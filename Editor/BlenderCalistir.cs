@@ -91,6 +91,22 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>u392: kabarık simgeli yedi ödül (siyah yama düzeltmesi: firtina, azkisi, sicak, aksam, dipten, gece, rakip);
+        /// yalnız odul_* ve yakin_* görselleri. Klasik ve toon ayrı menü.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kabarık simgeli ödüller")]
+        static void OdulDuvariKabarik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "firtina,azkisi,sicak,aksam,dipten,gece,rakip" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kabarık simgeli ödüller (toon)")]
+        static void OdulDuvariKabarikToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "firtina,azkisi,sicak,aksam,dipten,gece,rakip" }, { "KURYE_ODUL_STIL", "toon" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ödül duvarının yalnız odası: sahne.png, ışık katmanları (isik_*.png), ışık anahtarının kapalı yaması
         /// (anahtar_kapali.png) ve canlılık yerleri (canli.json). Ödüller, izler ve yakın çekimler yeniden render edilmez
         /// (panoların dışındaki çevre değişince yeter; tam üretimin ~üçte biri sürer). KURYE_ODUL_SADECE=sahne.</summary>
@@ -125,6 +141,28 @@ namespace KuryeTycoon.EditorTools
         static void OdulDuvariFare()
         {
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "fare" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Ödül duvarının yalnız kedi kareleri, KLASİK render (Resources/UI/OdulDuvari/kedi.png: 20 kare; uzun tüylü
+        /// sarman yavru, saç parçacığıyla) ve canlılık yerleri (canli.json: kedi, örümceğin yerleri). Model:
+        /// Tools/Blender/odul_kedi.py; Blender'sız poz önizlemesi: python3 Tools/kedi_onizleme.py. Sahne ve ödüller yeniden
+        /// çizilmez. KURYE_ODUL_SADECE=kedi. Arayüz: UiAlbumKedi.cs (kedi.png yokken eski vektör kuyruk / pati).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kedi kareleri (klasik)")]
+        static void OdulDuvariKedi()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "kedi" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Ödül duvarının yalnız kedi kareleri, TOON render (Resources/UI/OdulDuvariToon/kedi.png; tüy yok: kabuk tüy
+        /// kalınlığı kadar şişirilir, düz renk + sert ışık kademeleri; Tools/Blender/toon_gecis.py). Önce "Ödül duvarını üret
+        /// (toon deneme)" en az bir kez çalışmış olmalı (eşikler ~/FoxCourier/hud_icons_final/odul_duvari_toon/ altından).
+        /// KURYE_ODUL_SADECE=kedi, KURYE_ODUL_STIL=toon.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kedi kareleri (toon)")]
+        static void OdulDuvariKediToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "kedi" } };
             Calistir("odul_duvari.py", null);
         }
 
@@ -291,6 +329,29 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>Ödül duvarında "?"ye tıklayınca ortada açılan odak kartının YENİ hali: gerçek 3B kraft kargo etiketi (kalın
+        /// pahlı karton, köşeleri kıvrık, pirinç kuşgözü, arkadan gelen bükülmüş sicim; yazı alanı düz ve boş), TOON render.
+        /// Yalnız o çizilir (sahnenin küçük bir kırpıntısı, 3 kat çözünürlükte; birkaç dakika). Çıktı:
+        /// Resources/UI/OdulDuvariToon/ust_kart2.png ve canli.json > ust > kart2 / kart2Yazi. Eski ust_kart.png'ye dokunmaz
+        /// (arayüzde yedek: GameUI.OdYrdYeniKart = false). Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
+        /// olmalı (toon eşikleri ~/FoxCourier/hud_icons_final/odul_duvari_toon/toon_esik.json'dan okunur).
+        /// KURYE_ODUL_SADECE=ust_kart2, KURYE_ODUL_STIL=toon. Arayüz: UiAlbumYardimOdak.cs.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız soru kartı (toon; 3B kraft etiket)")]
+        static void OdulDuvariSoruKartiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "ust_kart2" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Aynı 3B kraft soru kartının KLASİK render'ı (Resources/UI/OdulDuvari/ust_kart2.png ve canli.json > ust >
+        /// kart2 / kart2Yazi). KURYE_ODUL_SADECE=ust_kart2. Bkz. toon olanı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız soru kartı (klasik; 3B kraft etiket)")]
+        static void OdulDuvariSoruKartiKlasik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "ust_kart2" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;
@@ -423,6 +484,37 @@ namespace KuryeTycoon.EditorTools
         static void ArayuzEsyalari()
         {
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_FORM_SADECE", "esya" } };
+            Calistir("kurulum_form.py", null);
+        }
+
+        /// <summary>u392: rozet panosunun yeni eşyaları (yalnız bunlar; öbür arayüz eşyaları yeniden üretilmez): "Puanları geri al"
+        /// sıfırlama kutusu ve düğmesi, "Şirketi kurmaya geç" koçanı / ok pulu / pirinç levhası / onay kâğıdı. kurulum_form.py,
+        /// KURYE_FORM_SADECE=esya + KURYE_ESYA_SADECE=… → Resources/UI/ArayuzToon/ (Tools/rozet_sifirla_kutusu.py'nin PIL
+        /// çıktılarının üstüne yazar; ölçüler aynı). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu eşyalarını üret (toon: sıfırlama kutusu, kur koçanı)")]
+        static void RozetPanosuEsyalari()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "KURYE_FORM_SADECE", "esya" },
+                { "KURYE_ESYA_SADECE", "sifirla_kutu,sifirla_dugme,kur_kocan,kur_ok,kur_plaka,onay_kagidi" }
+            };
+            Calistir("kurulum_form.py", null);
+        }
+
+        /// <summary>u393: rozet panosunun ikinci tur eşya ÖNİZLEMELERİ (yalnız bunlar çizilir): "Puanları geri al" için iki renkli
+        /// silgi (silgi_sifirla.png) ve kum saati + yapışkan not (kum_saati.png); "Şirketi kurmaya geç" için kraft kuruluş dosyası
+        /// (kur_dosya.png) ve araç anahtarı + etiket (kur_anahtar.png). kurulum_form.py, KURYE_FORM_SADECE=esya +
+        /// KURYE_ESYA_SADECE=… → Resources/UI/ArayuzToon/. Oyunda görünmeleri için UiRozetToonArayuz.cs > RpSifirlaSecim /
+        /// RpKurSecim değiştirilir (varsayılanlar eski görünüm). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yeni eşya önizlemeleri (silgi, kum saati, dosya, anahtar)")]
+        static void RozetPanosuOnizleme()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "KURYE_FORM_SADECE", "esya" },
+                { "KURYE_ESYA_SADECE", "silgi_sifirla,kum_saati,kur_dosya,kur_anahtar" }
+            };
             Calistir("kurulum_form.py", null);
         }
 

@@ -42,7 +42,51 @@ namespace KuryeTycoon
         /// <summary>u322'nin pirinç isimlik / kurye çantası / pense eşyaları (u323: Erman beğenmedi, kapalı).</summary>
         static readonly bool RpU322Esyalar = false;
 
-        void RkToonArayuz(VisualElement hap, VisualElement alt)
+        /// <summary>u392 / u393 (Erman: pirinç anahtar + ipli etiket "çok basit ve sahneye uyumsuz"): "Puanları geri al" eşyası.
+        /// u393: u392'nin kırmızı düğmeli kutusu ve fiş koçanı beğenilmedi ("çok dandik"); yeni seçenekler (Silgi, KumSaati;
+        /// ana eylemde KurulusDosyasi, AracAnahtari) Blender render'ları gelene kadar seçili değil: varsayılanlar eski görünüm.</summary>
+        enum RpSifirlaEsya
+        {
+            /// <summary>Önceki (u323 / u369): kutunun pirinç anahtarı ve sallanan ipli etiketi (kutu_anahtar.png).</summary>
+            PirincAnahtar,
+            /// <summary>u392 (beğenilmedi): ceviz blokta kırmızı düğme + pirinç levha (sifirla_kutu.png; RpSifirlaKutuKur).</summary>
+            SifirlaKutusu,
+            /// <summary>u393: büyük iki renkli (kırmızı / mavi) silgi, çevresinde kırıntılar; yazı mavi yüzdeki kabartma çerçevede
+            /// (silgi_sifirla.png).</summary>
+            Silgi,
+            /// <summary>u393: masaya yatmış pirinç kum saati, altına sıkıştırılmış sarı yapışkan not (yazı notta; kum_saati.png).</summary>
+            KumSaati
+        }
+        /// <summary>Seçili sıfırlama eşyası. Görseli eksik olan seçenek PirincAnahtar'a düşer.</summary>
+        static readonly RpSifirlaEsya RpSifirlaSecim = RpSifirlaEsya.PirincAnahtar;
+
+        /// <summary>u392 (Erman: sağ taraf çok kalabalık; not, makbuz, kimlik kartı, "Şirketi kurmaya geç" etiketi ve damga üst
+        /// üste): ana eylemin ("Şirketi kurmaya geç"; iflastan sonra "Hemen başla") yeri ve biçimi.</summary>
+        enum RpKurYeri
+        {
+            /// <summary>Önceki (u323): sağ altta not kâğıdı + lastik damga + ıstampa.</summary>
+            DamgaIstampa,
+            /// <summary>(a) Taşıma: rozet kutusunun alt ortasında, kutunun ön kenarına vidalı pirinç levha (kur_plaka.png).</summary>
+            AltOrta,
+            /// <summary>(b) Aynı yer, tek eşya: antetli onay kâğıdı, damga kâğıdın üstündeki damga yerinde durur (ıstampa yok;
+            /// onay_kagidi.png). Tıklanınca damga yerinde basar.</summary>
+            OnayKagidi,
+            /// <summary>(c) "Nasıl çalışır?" fişinin koparılabilir koçanı (kur_kocan.png): fişin altına bitişik; sağ alttaki kâğıt,
+            /// damga ve ıstampa kalkar (masadaki fatura, paralar ve kalem görünür). Tıklanınca koçana "ONAYLANDI" basılır.
+            /// u393: beğenilmedi.</summary>
+            FisKocani,
+            /// <summary>u393: sağ altta tek eşya: kraft "şirket kuruluş dosyası" (kur_dosya.png): sekmeli, ataşlı, ön kapaktaki
+            /// etikette başlık ve şirket adı satırı; düğmenin yazıları kapakta. Tıklanınca damga yerine "ONAYLANDI" basılır.</summary>
+            KurulusDosyasi,
+            /// <summary>u393: sağ altta araç anahtarı + anahtarlık halkası + ipli sarı kargo etiketi (kur_anahtar.png); yazı
+            /// etikette.</summary>
+            AracAnahtari
+        }
+        /// <summary>Seçili yerleşim. Görseli eksik olan seçenek DamgaIstampa'ya düşer.</summary>
+        static readonly RpKurYeri RpKurSecim = RpKurYeri.DamgaIstampa;
+
+        void RkToonArayuz(VisualElement hap, VisualElement alt, VisualElement bilgi = null, VisualElement kutu = null,
+                          VisualElement sahne = null, float kg = 0f, float ky2 = 0f)
         {
             if (Resources.Load<Texture2D>("UI/ArayuzToon/etiket_kraft") == null) return;
             var jeton = Resources.Load<Texture2D>("UI/ArayuzToon/yildiz_jeton");
@@ -67,6 +111,19 @@ namespace KuryeTycoon
             // u323: ana eylem Kurulum ekranındaki 3B lastik damga + ıstampa, sıfırlama kutunun küçük pirinç anahtarı
             bool damgaVar = Resources.Load<Texture2D>("UI/KurulumToon/form_damga") != null && Resources.Load<Texture2D>("UI/KurulumToon/form_istampa") != null;
             bool kutuAnahtarVar = Resources.Load<Texture2D>("UI/ArayuzToon/kutu_anahtar") != null;
+            // u392 / u393: sıfırlama eşyası (RpSifirlaSecim) ve ana eylemin yeri (RpKurSecim); görseli olmayan seçenek öncekine düşer
+            var sifirlaEsya = RpSifirlaSecim;
+            if (sifirlaEsya == RpSifirlaEsya.SifirlaKutusu && (Resources.Load<Texture2D>("UI/ArayuzToon/sifirla_kutu") == null ||
+                                                               Resources.Load<Texture2D>("UI/ArayuzToon/sifirla_dugme") == null)) sifirlaEsya = RpSifirlaEsya.PirincAnahtar;
+            if (sifirlaEsya == RpSifirlaEsya.Silgi && Resources.Load<Texture2D>("UI/ArayuzToon/silgi_sifirla") == null) sifirlaEsya = RpSifirlaEsya.PirincAnahtar;
+            if (sifirlaEsya == RpSifirlaEsya.KumSaati && Resources.Load<Texture2D>("UI/ArayuzToon/kum_saati") == null) sifirlaEsya = RpSifirlaEsya.PirincAnahtar;
+            var kurYeri = RpKurSecim;
+            if (kurYeri == RpKurYeri.FisKocani && (bilgi == null || Resources.Load<Texture2D>("UI/ArayuzToon/kur_kocan") == null)) kurYeri = RpKurYeri.DamgaIstampa;
+            if (kurYeri == RpKurYeri.AltOrta && Resources.Load<Texture2D>("UI/ArayuzToon/kur_plaka") == null) kurYeri = RpKurYeri.DamgaIstampa;
+            if (kurYeri == RpKurYeri.OnayKagidi && (!damgaVar || Resources.Load<Texture2D>("UI/ArayuzToon/onay_kagidi") == null)) kurYeri = RpKurYeri.DamgaIstampa;
+            if (kurYeri == RpKurYeri.KurulusDosyasi && Resources.Load<Texture2D>("UI/ArayuzToon/kur_dosya") == null) kurYeri = RpKurYeri.DamgaIstampa;
+            if (kurYeri == RpKurYeri.AracAnahtari && Resources.Load<Texture2D>("UI/ArayuzToon/kur_anahtar") == null) kurYeri = RpKurYeri.DamgaIstampa;
+            Button kurDugme = null;   // koçan / levha: sorgu bittikten sonra taşınır (gezinirken ağaç değişmesin)
             // u306: "Geri" bardak altında: ok yok (Erman), yazı tam ortada
             if (Resources.Load<Texture2D>("UI/ArayuzToon/bardak_alti") != null)
                 panoPerde?.Query<Button>(className: "pano-geri").ForEach(g => g.text = g.text.TrimStart('\u2190', ' ').Trim());
@@ -76,12 +133,26 @@ namespace KuryeTycoon
                 {
                     if (b.ClassListContains("ilk"))
                     {
-                        b.AddToClassList(kutuAnahtarVar ? "rp-anahtar-kutu" : penseVar ? "rp-pense" : "rp-silgi");
-                        if (kutuAnahtarVar) RpAnahtarBol(b);   // u369: anahtar + sallanan etiket, yazı etikete sığar
+                        if (sifirlaEsya == RpSifirlaEsya.SifirlaKutusu) RpSifirlaKutuKur(b);   // u392: kırmızı düğmeli sıfırlama kutusu
+                        else if (sifirlaEsya == RpSifirlaEsya.Silgi)        // u393: iki renkli silgi
+                            RpResimDugmeKur(b, "rp-silgi-sifirla", 640f, 190f, new Rect(306f, 54f, 272f, 76f), false)?.b.AddToClassList("rp-kapak-esya");
+                        else if (sifirlaEsya == RpSifirlaEsya.KumSaati)     // u393: kum saati + yapışkan not
+                            RpResimDugmeKur(b, "rp-kum-saati", 640f, 190f, new Rect(322f, 48f, 276f, 102f), false)?.b.AddToClassList("rp-kapak-esya");
+                        else
+                        {
+                            b.AddToClassList(kutuAnahtarVar ? "rp-anahtar-kutu" : penseVar ? "rp-pense" : "rp-silgi");
+                            if (kutuAnahtarVar) RpAnahtarBol(b);   // u369: anahtar + sallanan etiket, yazı etikete sığar
+                        }
                     }
                     else if (b.ClassListContains("vurgu"))
                     {
-                        if (damgaVar) RpDamgaKur(b);   // u323: Kurulum'daki lastik damga ve ıstampa
+                        if (kurYeri == RpKurYeri.FisKocani) { RpKocanKur(b); kurDugme = b; }      // u392 (c)
+                        else if (kurYeri == RpKurYeri.AltOrta) { RpPlakaKur(b); kurDugme = b; }    // u392 (a)
+                        else if (kurYeri == RpKurYeri.OnayKagidi) RpDamgaKur(b, true);             // u392 (b)
+                        else if (kurYeri == RpKurYeri.KurulusDosyasi) RpDosyaKur(b);               // u393
+                        else if (kurYeri == RpKurYeri.AracAnahtari)                                // u393
+                            RpResimDugmeKur(b, "rp-arac-anahtar", 640f, 220f, new Rect(352f, 52f, 250f, 116f), true);
+                        else if (damgaVar) RpDamgaKur(b);   // u323: Kurulum'daki lastik damga ve ıstampa
                         else b.AddToClassList(cantaVar ? "rp-canta" : zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
                     }
                 }
@@ -97,6 +168,298 @@ namespace KuryeTycoon
                 b.RegisterCallback<PointerEnterEvent>(_ => Temizle());
                 b.RegisterCallback<PointerLeaveEvent>(_ => Temizle());
             });
+            if (kurDugme != null && kurYeri == RpKurYeri.FisKocani) RpKocanFiseTak(kurDugme, bilgi);
+            else if (kurDugme != null && kurYeri == RpKurYeri.AltOrta && kutu != null && sahne != null) RpPlakaKutuyaKoy(kurDugme, kutu, sahne, kg, ky2);
+        }
+
+        // ==== u392: "Puanları geri al" sıfırlama kutusu (sifirla_kutu.png 640×190, sifirla_dugme.png 160×160, sifirla_isik.png
+        // 220×220; Tools/rozet_sifirla_kutusu.py ya da Blender: kurulum_form.py > esya_sifirla_kutu). Gövde düğmenin zemini (USS);
+        // kırmızı düğme ayrı katman: üstüne gelince hafif kalkar, basınca yuvasına gömülür (RozetToon.uss > u392). Yazılar pirinç
+        // levhanın vidaları arasındaki alana her dilde sığdırılır (RpAnahtarSigdir). Onayda ("Emin misin?"; düğmede "tehlike"
+        // sınıfı, pano yeniden kurulur) düğmenin altındaki kırmızı ışıma yanıp söner. Yeri anahtarınkiyle aynı: kapağın üstündeki
+        // boş masa (RpAnahtarKapagaKoy; "rp-anahtar-ust" sınıfı ve 300×89 tasarım boyu ortak).
+
+        /// <summary>sifirla_kutu.png içindeki yerler (resim pikseli): boy, düğme yuvasının ortası, düğme ve ışıma resimlerinin
+        /// boyu, yazı alanı (levhanın iki vidasının arası).</summary>
+        const float RskG = 640f, RskY = 190f, RskDugmeBoy = 160f, RskIsikBoy = 220f;
+        static readonly Vector2 RskDugme = new Vector2(96f, 91f);
+        static readonly Rect RskYaziAlani = new Rect(206f, 46f, 368f, 90f);
+
+        void RpSifirlaKutuKur(Button b)
+        {
+            if (b == null || b.ClassListContains("rp-sifirla-kutu")) return;
+            var dugmeDoku = Resources.Load<Texture2D>("UI/ArayuzToon/sifirla_dugme");
+            if (dugmeDoku == null) return;
+            b.AddToClassList("rp-sifirla-kutu");
+            var isik = new VisualElement { pickingMode = PickingMode.Ignore };
+            isik.AddToClassList("rp-sk-isik");
+            var isikDoku = Resources.Load<Texture2D>("UI/ArayuzToon/sifirla_isik");
+            if (isikDoku != null) isik.style.backgroundImage = new StyleBackground(isikDoku);
+            var dugme = new VisualElement { pickingMode = PickingMode.Ignore };
+            dugme.AddToClassList("rp-sk-dugme");
+            dugme.style.backgroundImage = new StyleBackground(dugmeDoku);
+            // yazılar (MasaDugme: masa-dg-yazi, masa-dg-alt) levhadaki yazı alanına; sığdırma anahtar etiketininkiyle aynı
+            var d = new RpAkDurum { b = b };
+            d.yazi = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.yazi.AddToClassList("rp-sk-yazi");
+            var yazilar = new System.Collections.Generic.List<Label>();
+            foreach (var c in b.Children()) if (c is Label l) yazilar.Add(l);
+            foreach (var l in yazilar)
+            {
+                if (l.ClassListContains("masa-dg-yazi") && d.baslik == null) d.baslik = l;
+                else if (l.ClassListContains("masa-dg-alt") && d.alt == null) d.alt = l;
+                d.yazi.Add(l);
+            }
+            b.Add(isik);
+            b.Add(dugme);
+            b.Add(d.yazi);
+            b.RegisterCallback<GeometryChangedEvent>(_ => RpSifirlaYerles(b, isik, dugme, d.yazi));
+            d.yazi.RegisterCallback<GeometryChangedEvent>(_ => RpAnahtarSigdir(d));
+            // onay bekleniyor: ışıma yanıp söner (geçiş USS'te; sınıf ~0,45 sn'de bir değişir)
+            if (b.ClassListContains("tehlike")) b.schedule.Execute(() => b.ToggleInClassList("nabiz")).Every(450);
+        }
+
+        /// <summary>Düğme, ışıma ve yazı alanının yeri kutunun o anki boyundan (alt şeritte 340×101, kapağın üstünde 300×89).</summary>
+        static void RpSifirlaYerles(Button b, VisualElement isik, VisualElement dugme, VisualElement yazi)
+        {
+            float W = b.layout.width, H = b.layout.height;
+            if (float.IsNaN(W) || float.IsNaN(H) || W < 2f || H < 2f) return;
+            float fx = W / RskG, fy = H / RskY;
+            void Ortala(VisualElement e, float boy)
+            {
+                e.style.left = (RskDugme.x - boy * 0.5f) * fx;
+                e.style.top = (RskDugme.y - boy * 0.5f) * fy;
+                e.style.width = boy * fx;
+                e.style.height = boy * fy;
+            }
+            Ortala(isik, RskIsikBoy);
+            Ortala(dugme, RskDugmeBoy);
+            yazi.style.left = RskYaziAlani.x * fx;
+            yazi.style.top = RskYaziAlani.y * fy;
+            yazi.style.width = RskYaziAlani.width * fx;
+            yazi.style.height = RskYaziAlani.height * fy;
+        }
+
+        // ==== u392: ana eylemin ("Şirketi kurmaya geç") üç yerleşimi (RpKurYeri) ====
+
+        /// <summary>(c) Düğme termal fişin koçanı olur (RozetToon.uss > .rp-kocan; kur_kocan.png): sağında kırmızı ok pulu
+        /// (kur_ok.png), tıklanınca düşen "ONAYLANDI" izi. Yazılar düğmenin doğrudan çocuğu kalır (VurguDugme'nin satır içi
+        /// rengini RkToonArayuz temizler).</summary>
+        static void RpKocanKur(Button b)
+        {
+            if (b == null || b.ClassListContains("rp-kocan")) return;
+            b.AddToClassList("rp-kocan");
+            var ok = new VisualElement { pickingMode = PickingMode.Ignore };
+            ok.AddToClassList("rp-kocan-ok");
+            var okDoku = Resources.Load<Texture2D>("UI/ArayuzToon/kur_ok");
+            if (okDoku != null) ok.style.backgroundImage = new StyleBackground(okDoku);
+            b.Add(ok);
+            var iz = new Label(Dil.L("ONAYLANDI")) { pickingMode = PickingMode.Ignore };
+            iz.AddToClassList("rp-damga-iz");
+            iz.AddToClassList("rp-kocan-iz");
+            b.Add(iz);
+        }
+
+        /// <summary>(c) Koçan alt şeritten çıkar, "Nasıl çalışır?" fişinin çocuğu olur: fişin alt kenarına bitişik durur (USS:
+        /// top 100%), fiş uzayıp kısaldıkça (dil, "En iyi döngü" satırı) onunla birlikte iner / çıkar ve fişle aynı açıda durur.
+        /// Çok basık pencerede ekranın altından taşacaksa taştığı kadar yukarı kayar (fişin son satırlarının üstüne biner).</summary>
+        void RpKocanFiseTak(Button b, VisualElement bilgi)
+        {
+            if (b == null || bilgi == null) return;
+            bilgi.AddToClassList("rp-kocanli");   // fiş taşanı kırpmasın (modal-kart: overflow hidden); RozetToon.uss
+            bilgi.Add(b);
+            var perde = panoPerde;
+            void Sigdir()
+            {
+                if (b.panel == null || perde == null || perde.panel == null) return;
+                float H = perde.layout.height, h = b.layout.height;
+                if (float.IsNaN(H) || float.IsNaN(h) || H < 1f || h < 1f) return;
+                var fis = bilgi.worldBound;
+                if (float.IsNaN(fis.height) || fis.height < 1f) return;
+                // koçanın alt kenarı (kaydırılmamış hâliyle; fişin altına RpKocanBindirme kadar biner)
+                float altKenar = perde.WorldToLocal(new Vector2(fis.xMin, fis.yMax)).y - RpKocanBindirme + h;
+                float tasma = altKenar - (H - 8f);
+                b.style.translate = new Translate(0f, tasma > 0f ? -tasma : 0f);
+            }
+            bilgi.RegisterCallback<GeometryChangedEvent>(_ => Sigdir());
+            b.RegisterCallback<GeometryChangedEvent>(_ => Sigdir());
+            b.schedule.Execute(Sigdir);
+        }
+        /// <summary>Koçanın fişin alt kenarına bindiği pay (RozetToon.uss > .rp-kocan margin-top ile aynı).</summary>
+        const float RpKocanBindirme = 9f;
+
+        /// <summary>(c) Koçana "ONAYLANDI" basılır (damga sesi), kısa bir an görünür, sonra son() (kuruluma geçiş).</summary>
+        static void RpKocanBas(Button b, Action son)
+        {
+            if (b.ClassListContains("basiyor")) return;   // ikinci tık yok sayılır
+            b.AddToClassList("basiyor");
+            b.Q(className: "rp-damga-iz")?.AddToClassList("dustu");
+            KurulumSesleri.Cal("damga");   // dil:yok
+            b.schedule.Execute(() =>
+            {
+                b.RemoveFromClassList("basiyor");
+                son?.Invoke();
+            }).StartingIn(380);
+        }
+
+        /// <summary>(a) Düğme kutunun ön kenarına vidalı pirinç levha olur (RozetToon.uss > .rp-kur-plaka; kur_plaka.png: sol
+        /// ucunda vida, sağ ucunda kırmızı ok). Yazılar levhaya kazıma (koyu kahve).</summary>
+        static void RpPlakaKur(Button b)
+        {
+            if (b == null) return;
+            b.AddToClassList("rp-kur-plaka");
+        }
+
+        /// <summary>(a) levhanın tasarım boyu (RozetToon.uss > .rp-kur-plaka ile aynı).</summary>
+        const float RpPlakaG = 330f, RpPlakaY = 77f;
+
+        /// <summary>(a) Levha alt şeritten çıkar, rozet kutusunun ALT ORTASINA konur: yatayda kutunun ortasında, dikeyde kutunun
+        /// alt kenarının üstünde (çekmecenin ön tahtası; fiyat levhalarının altı), ekranın altından taşmayacak kadar yukarıda.
+        /// Yer sahneyle birlikte her boyut değişiminde yeniden hesaplanır (RpAnahtarKapagaKoy'un yöntemi).</summary>
+        void RpPlakaKutuyaKoy(Button b, VisualElement kutu, VisualElement sahne, float kg, float ky2)
+        {
+            if (b == null || kutu == null || sahne == null || panoPerde == null) return;
+            var perde = panoPerde;
+            b.AddToClassList("rp-kur-plaka-alt");
+            perde.Add(b);   // bilgi kutusu ve odak katmanı sonradan eklenir: levhanın üstünde kalırlar
+            b.style.visibility = Visibility.Hidden;   // ilk yerleşimden önce sol üstte görünmesin
+            void Yerles()
+            {
+                if (b.panel == null || perde.panel == null) return;
+                float W = perde.layout.width, H = perde.layout.height;
+                if (float.IsNaN(W) || float.IsNaN(H) || W < 1f || H < 1f) return;
+                if (kutu.style.visibility.value != Visibility.Visible) return;   // sahne henüz ölçeklenmedi
+                float k = kutu.style.scale.value.value.x;
+                if (float.IsNaN(k) || k <= 0f) return;
+                float kx = kutu.style.left.value.value, ky = kutu.style.top.value.value;
+                float kw = kg * k, kh = ky2 * k;
+                float sc = Mathf.Clamp(k * 1.15f, 0.8f, 1f);   // küçük pencerede kutuyla birlikte biraz küçülür
+                float w = RpPlakaG * sc, h = RpPlakaY * sc;
+                float x = Mathf.Clamp(kx + kw * 0.5f - w * 0.5f, 12f, Mathf.Max(12f, W - 12f - w));
+                // kutunun alt kenarına ortalanır (yarısı ön tahtada, yarısı keçede); ekranın altından taşmaz
+                float y = Mathf.Min(ky + kh - h * 0.62f, H - h - 6f);
+                // ölçek elemanın ortasından: görünen kutu (x, y, w, h) olsun
+                b.style.left = x - (RpPlakaG - w) * 0.5f;
+                b.style.top = y - (RpPlakaY - h) * 0.5f;
+                b.style.scale = new Scale(new Vector3(sc, sc, 1f));
+                b.style.visibility = Visibility.Visible;
+            }
+            sahne.RegisterCallback<GeometryChangedEvent>(_ => Yerles());
+            perde.schedule.Execute(Yerles);
+        }
+
+        // ==== u393: tek resimli eşya düğmeleri (Blender: kurulum_form.py > esya_silgi_sifirla, esya_kum_saati, esya_kur_dosya,
+        // esya_kur_anahtar → ArayuzToon/; Kurye Tycoon > Blender > "Rozet panosu: yeni eşya önizlemeleri"). Resim düğmenin zemini
+        // (RozetToon.uss > u393), yazılar resmin içindeki yazı alanına (resim pikseli) oturur ve her dilde sığdırılır.
+
+        /// <summary>Düğmeyi tek resimli eşyaya çevirir: "rp-resim-dg" + sinif (zemin resmi USS'te), yazılar yaziAlani'na (resim
+        /// pikseli; resimG × resimY) taşınır ve RpAnahtarSigdir ile sığdırılır. kopya: ana eylemde ("vurgu") yazıların aslı
+        /// gizlenir, kopyaları konur (asıllarının rengini VurguDugme satır içi yazar; RpDamgaKur'daki yöntem).</summary>
+        static RpAkDurum RpResimDugmeKur(Button b, string sinif, float resimG, float resimY, Rect yaziAlani, bool kopya)
+        {
+            if (b == null || b.ClassListContains("rp-resim-dg")) return null;
+            b.AddToClassList("rp-resim-dg");
+            b.AddToClassList(sinif);
+            var d = new RpAkDurum { b = b };
+            d.yazi = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.yazi.AddToClassList("rp-rd-yazi");
+            var yazilar = new System.Collections.Generic.List<Label>();
+            foreach (var c in b.Children()) if (c is Label l) yazilar.Add(l);
+            foreach (var asil in yazilar)
+            {
+                Label hedef = asil;
+                if (kopya)
+                {
+                    hedef = new Label(asil.text) { pickingMode = PickingMode.Ignore };
+                    foreach (var s in asil.GetClasses()) hedef.AddToClassList(s);
+                    hedef.style.unityFontStyleAndWeight = asil.style.unityFontStyleAndWeight;   // U.Kalinlastir satır içi
+                    hedef.style.unityFontDefinition = asil.style.unityFontDefinition;
+                    asil.style.display = DisplayStyle.None;
+                }
+                if (hedef.ClassListContains("masa-dg-yazi") && d.baslik == null) d.baslik = hedef;
+                else if (hedef.ClassListContains("masa-dg-alt") && d.alt == null) d.alt = hedef;
+                d.yazi.Add(hedef);
+            }
+            b.Add(d.yazi);
+            b.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float W = b.layout.width, H = b.layout.height;
+                if (float.IsNaN(W) || float.IsNaN(H) || W < 2f || H < 2f) return;
+                RpResimeKoy(d.yazi, yaziAlani, W / resimG, H / resimY);
+            });
+            d.yazi.RegisterCallback<GeometryChangedEvent>(_ => RpAnahtarSigdir(d));
+            return d;
+        }
+
+        /// <summary>Elemanı resim pikselindeki dörtgene yerleştirir (fx, fy: düğme boyu / resim boyu).</summary>
+        static void RpResimeKoy(VisualElement e, Rect r, float fx, float fy)
+        {
+            e.style.left = r.x * fx;
+            e.style.top = r.y * fy;
+            e.style.width = r.width * fx;
+            e.style.height = r.height * fy;
+        }
+
+        /// <summary>kur_dosya.png içindeki yerler (resim pikseli; kurulum_form.py > esya_kur_dosya): boy, etiketteki başlık şeridi,
+        /// şirket adı satırı, kapaktaki yazı alanı, damga yerinin ortası.</summary>
+        const float RdsG = 640f, RdsY = 340f;
+        static readonly Rect RdsBaslik = new Rect(86f, 106f, 318f, 24f), RdsAd = new Rect(86f, 138f, 318f, 38f),
+                             RdsYazi = new Rect(60f, 206f, 380f, 90f);
+        static readonly Vector2 RdsDamga = new Vector2(520f, 214f);
+
+        /// <summary>u393: ana eylem kraft "şirket kuruluş dosyası": etikette başlık ve şirketin adı (boşsa satır boş kalır),
+        /// kapakta düğmenin yazıları (kopya; asılları gizli), damga yerinde tıklanınca düşen "ONAYLANDI" izi (RpKocanBas).</summary>
+        void RpDosyaKur(Button b)
+        {
+            if (b == null || b.ClassListContains("rp-dosya")) return;
+            b.AddToClassList("rp-dosya");
+            var baslik = new Label(Dil.L("ŞİRKET KURULUŞ DOSYASI")) { pickingMode = PickingMode.Ignore };
+            baslik.AddToClassList("rp-dosya-baslik");
+            var ad = new Label(companyName ?? "") { pickingMode = PickingMode.Ignore };
+            ad.AddToClassList("rp-dosya-ad");
+            var yazi = new VisualElement { pickingMode = PickingMode.Ignore };
+            yazi.AddToClassList("rp-dosya-yazi");
+            var yazilar = new System.Collections.Generic.List<Label>();
+            foreach (var c in b.Children()) if (c is Label l) yazilar.Add(l);
+            foreach (var asil in yazilar)
+            {
+                var k = new Label(asil.text) { pickingMode = PickingMode.Ignore };
+                foreach (var s in asil.GetClasses()) k.AddToClassList(s);
+                k.style.unityFontStyleAndWeight = asil.style.unityFontStyleAndWeight;   // U.Kalinlastir satır içi
+                k.style.unityFontDefinition = asil.style.unityFontDefinition;
+                yazi.Add(k);
+                asil.style.display = DisplayStyle.None;
+            }
+            var iz = new Label(Dil.L("ONAYLANDI")) { pickingMode = PickingMode.Ignore };
+            iz.AddToClassList("rp-damga-iz");
+            iz.AddToClassList("rp-dosya-iz");
+            b.Add(baslik);
+            b.Add(ad);
+            b.Add(yazi);
+            b.Add(iz);
+            b.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float W = b.layout.width, H = b.layout.height;
+                if (float.IsNaN(W) || float.IsNaN(H) || W < 2f || H < 2f) return;
+                float fx = W / RdsG, fy = H / RdsY;
+                RpResimeKoy(baslik, RdsBaslik, fx, fy);
+                RpResimeKoy(ad, RdsAd, fx, fy);
+                RpResimeKoy(yazi, RdsYazi, fx, fy);
+                // iz damga yerinin ortasında (USS: 92 × 24, ortasından döner)
+                iz.style.left = RdsDamga.x * fx - 46f;
+                iz.style.top = RdsDamga.y * fy - 12f;
+            });
+        }
+
+        /// <summary>Ana eylem tıklandı: seçili eşyanın hareketi (damga basar / koçan damgalanır), sonra son(). Düz düğmede ve
+        /// pirinç levhada (a) doğrudan son().</summary>
+        static void RpKurTikla(Button b, Action son)
+        {
+            if (b == null) { son?.Invoke(); return; }
+            if (b.ClassListContains("rp-onay")) RpDamgaBas(b, son, 0f, 0f);         // (b): damga yerinde basar
+            else if (b.ClassListContains("rp-damga")) RpDamgaBas(b, son);
+            else if (b.ClassListContains("rp-kocan") || b.ClassListContains("rp-dosya")) RpKocanBas(b, son);   // "ONAYLANDI" izi düşer
+            else son?.Invoke();
         }
 
         /// <summary>u367: kapağın üstüne konan anahtar etiketinin tasarım boyu (RozetToon.uss > .rp-anahtar-ust ile aynı).</summary>
@@ -500,10 +863,12 @@ namespace KuryeTycoon
         /// form_istampa.png; aynı render). Solda küçük kuruluş formu (not kâğıdı; düğmenin yazıları bunun üstünde), sağda ıstampanın
         /// üstünde damga. Üstüne gelince damga kalkar; tıklanınca RpDamgaBas forma basar.
         /// </summary>
-        static void RpDamgaKur(Button b)
+        static void RpDamgaKur(Button b, bool onay = false)
         {
             if (b == null || b.ClassListContains("rp-damga")) return;
             b.AddToClassList("rp-damga");
+            // u392 (b): tek eşya: antetli onay kâğıdı, damga kâğıttaki damga yerinde durur, ıstampa yok (RozetToon.uss > .rp-onay)
+            if (onay) b.AddToClassList("rp-onay");
             var kagit = new VisualElement { pickingMode = PickingMode.Ignore };
             kagit.AddToClassList("rp-damga-kagit");
             // başlık ve alt yazı formun üstünde: kopyaları (asıllarının rengini VurguDugme satır içi yazıyor; asıllar gizli kalır)
@@ -521,10 +886,13 @@ namespace KuryeTycoon
             iz.AddToClassList("rp-damga-iz");
             kagit.Add(iz);
             b.Add(kagit);
-            var istampa = new VisualElement { pickingMode = PickingMode.Ignore };
-            istampa.AddToClassList("rp-damga-istampa");
-            istampa.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("UI/KurulumToon/form_istampa"));
-            b.Add(istampa);
+            if (!onay)
+            {
+                var istampa = new VisualElement { pickingMode = PickingMode.Ignore };
+                istampa.AddToClassList("rp-damga-istampa");
+                istampa.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("UI/KurulumToon/form_istampa"));
+                b.Add(istampa);
+            }
             var damga = new VisualElement { pickingMode = PickingMode.Ignore };
             damga.AddToClassList("rp-damga-govde");
             damga.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("UI/KurulumToon/form_damga"));
@@ -532,8 +900,9 @@ namespace KuryeTycoon
         }
 
         /// <summary>u323: damga ıstampadan kalkar, formun üstüne gider, basar (iz düşer, KurulumSesleri "damga"), geri döner;
-        /// sonra son() (kuruluma geçiş). ~0,75 sn; basarken ikinci tık yok sayılır.</summary>
-        static void RpDamgaBas(Button b, Action son)
+        /// sonra son() (kuruluma geçiş). ~0,75 sn; basarken ikinci tık yok sayılır. dx, dy: damganın ıstampadan formdaki iz yerine
+        /// gidişi (u392: onay kâğıdında damga zaten yerinde, 0 / 0: kalkar ve olduğu yere basar).</summary>
+        static void RpDamgaBas(Button b, Action son, float dx = -148f, float dy = -8f)
         {
             var damga = b?.Q(className: "rp-damga-govde");
             var iz = b?.Q(className: "rp-damga-iz");
@@ -542,7 +911,6 @@ namespace KuryeTycoon
             float bas = Time.unscaledTime;
             bool bitti = false, izDustu = false;
             const float git = 0.22f, in_ = 0.08f, dur = 0.10f, don = 0.20f;
-            const float dx = -148f, dy = -8f;
             b.schedule.Execute(() =>
             {
                 if (bitti) return;

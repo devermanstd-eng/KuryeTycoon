@@ -17,11 +17,16 @@ namespace KuryeTycoon
     ///  • Ortada açılan şey (iki görünüm; hangisi kullanılacağı açılırken seçilir):
     ///     – "etiket": sahnedeki üst kısım görünürken (UiAlbumUstSahne.cs) "?" kargo etiketinin irisi, ust_kart.png (Blender
     ///       render'ı: kuşgözü, sicim, kırmızı çift çizgi; üstünde "?" YOK: odul_duvari.py > AYAR["ust_kart_soru"] = 0). Yazı
-    ///       alanı canli.json > kartYazi (kartın içindeki oranı). Sicim ekranın üst kenarına kadar uzatılır (od-yrd-sicim):
+    ///       alanı canli.json > kartYazi (kartın içindeki oranı; yeni kartta kart2Yazi: aşağıda "Yeni kart"). Sicim ekranın üst kenarına kadar uzatılır (od-yrd-sicim):
     ///       etiket yukarıdan sarkıyormuş gibi. Yazı alana sığan en büyük boyda (kartın boyunun en çok ~%4'ü; 1080p'de ~36 px), uzun dillerde sığana kadar küçülür.
     ///     – "belge": kurdele yedeğinde (klasik çizimde üst kısım render'ı yokken ya da pencere darken) "?" madalyonunun
     ///       mühürlü fildişi belgesi (Resources/UI/OdulArayuz/belge(.png / _toon); 9 dilimli), ortada ve iri (yazı 20 px).
     ///    İkisinde de yalnız açıklama metni ve altta (kartın dışında, karartmanın üstünde) "Kapatmak için…" ipucu.
+    /// Yeni kart: "etiket" görünümünün görseli artık gerçek 3B bir kraft kargo etiketi (ust_kart2.png; odul_duvari.py > "3B kraft
+    /// soru karti": kalın pahlı karton, köşeleri kıvrık, pirinç kuşgözü, arkadan gelen bükülmüş sicim; yazı alanı DÜZ: eski
+    /// etiketin ortasındaki yatay bant yok). Yerleşimi canli.json > kart2 / kart2Yazi'dan (resmin oranı ve sicimin yeri eskiyle
+    /// aynı: USS değişmedi). Eski etiket (ust_kart.png, kart / kartYazi) yedekte: OdYrdYeniKart = false ya da yeni render
+    /// yokken kendiliğinden o gösterilir.
     /// Görünüm: OdulDuvari.uss / OdulDuvariToon.uss > "od-yrd". Çeviri: yeni metin yok.
     /// </summary>
     public partial class GameUI
@@ -32,6 +37,12 @@ namespace KuryeTycoon
         float odYrdBas, odYrdE, odYrdKapanE, odYrdOran = 0.7f;
         Rect odYrdBaslangic, odYrdHedef;
         string odYrdSigAnahtar;
+        /// <summary>Açık kartın render'daki dikdörtgeni ve içindeki yazı alanı (yeni kart: kart2 / kart2Yazi; eski: kart / kartYazi).</summary>
+        ScKesit odYrdKart, odYrdKartYazi;
+
+        /// <summary>"?" odak kartının görseli: true = yeni 3B kraft kargo etiketi (ust_kart2.png; render'ı ya da yerleri yoksa
+        /// kendiliğinden eskiye düşer), false = eski düz etiket (ust_kart.png; yedek).</summary>
+        static readonly bool OdYrdYeniKart = true;
 
         /// <summary>Küçük "?" etiketinin duvardaki yamukluğu (odul_duvari.py > USTK["etiket_aci"]): iri etiket bu açıyla yola çıkar,
         /// ortada düzelir (yazı düz okunsun).</summary>
@@ -64,7 +75,22 @@ namespace KuryeTycoon
             OdBilgiGizle();
             // görünüm: sahnedeki üst kısım görünüyorsa ve iri etiketin render'ı varsa kargo etiketi, yoksa mühürlü belge
             var u = odUstYer;
-            var doku = OdUstSahnede && u.kart != null && u.kart.Gecerli && u.kartYazi != null && u.kartYazi.Gecerli ? OdUstDoku("ust_kart") : null;
+            Texture2D doku = null;
+            odYrdKart = odYrdKartYazi = null;
+            if (OdUstSahnede)
+            {
+                // önce yeni 3B kraft etiket (anahtar açıksa ve render edildiyse), yoksa eski etiket
+                if (OdYrdYeniKart && u.kart2 != null && u.kart2.Gecerli && u.kart2Yazi != null && u.kart2Yazi.Gecerli)
+                {
+                    doku = OdUstDoku("ust_kart2");
+                    if (doku != null) { odYrdKart = u.kart2; odYrdKartYazi = u.kart2Yazi; }
+                }
+                if (doku == null && u.kart != null && u.kart.Gecerli && u.kartYazi != null && u.kartYazi.Gecerli)
+                {
+                    doku = OdUstDoku("ust_kart");
+                    if (doku != null) { odYrdKart = u.kart; odYrdKartYazi = u.kartYazi; }
+                }
+            }
             odYrdEtiket = doku != null;
             U.Sinif(odYrd, "etiket", odYrdEtiket);
             U.Sinif(odYrd, "belge", !odYrdEtiket);
@@ -194,14 +220,14 @@ namespace KuryeTycoon
                 sol = Mathf.Round((pw - en) * 0.5f);
                 tepe = Mathf.Round(Mathf.Max(0f, (ph - boy) * 0.5f - boy * 0.055f));
                 odYrd.style.height = boy;
-                var u = odUstYer;
-                if (u != null && u.kart != null && u.kartYazi != null)
+                ScKesit kart = odYrdKart, kartYazi = odYrdKartYazi;   // açılırken seçilen görselin yerleri (yeni ya da eski kart)
+                if (kart != null && kartYazi != null)
                 {
-                    float kg = Mathf.Max(1e-5f, u.kart.x1 - u.kart.x0), kb = Mathf.Max(1e-5f, u.kart.y1 - u.kart.y0);
-                    odYrdYazi.style.left = (u.kartYazi.x0 - u.kart.x0) / kg * en;
-                    odYrdYazi.style.top = (u.kartYazi.y0 - u.kart.y0) / kb * boy;
-                    odYrdYazi.style.width = (u.kartYazi.x1 - u.kartYazi.x0) / kg * en;
-                    odYrdYazi.style.height = (u.kartYazi.y1 - u.kartYazi.y0) / kb * boy;
+                    float kg = Mathf.Max(1e-5f, kart.x1 - kart.x0), kb = Mathf.Max(1e-5f, kart.y1 - kart.y0);
+                    odYrdYazi.style.left = (kartYazi.x0 - kart.x0) / kg * en;
+                    odYrdYazi.style.top = (kartYazi.y0 - kart.y0) / kb * boy;
+                    odYrdYazi.style.width = (kartYazi.x1 - kartYazi.x0) / kg * en;
+                    odYrdYazi.style.height = (kartYazi.y1 - kartYazi.y0) / kb * boy;
                 }
             }
             else

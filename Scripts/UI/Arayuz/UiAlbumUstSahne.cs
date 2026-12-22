@@ -16,6 +16,9 @@ namespace KuryeTycoon
     public class OdcUstYer
     {
         public ScKesit yama, levha, levhaYazi, geri, geriYazi, geriIsik, soru, kart, kartYazi;
+        /// <summary>"?" açıklamasının YENİ odak kartı: 3B kraft kargo etiketi (ust_kart2.png) ve içindeki boş yazı alanı
+        /// (odul_duvari.py > "3B kraft soru karti"). Render edilmediyse geçersiz kalır: UiAlbumYardimOdak eski karta düşer.</summary>
+        public ScKesit kart2, kart2Yazi;
         public int lamba = -1;
         public bool Gecerli => yama != null && yama.Gecerli && levha != null && levha.Gecerli && levhaYazi != null && levhaYazi.Gecerli
             && geri != null && geri.Gecerli;

@@ -203,6 +203,11 @@ AYAR = dict(ornek_kutu=160, ornek_sahne=192, ornek_simge=96, simge_px=256, kutu_
             sahne_look='AgX - Medium High Contrast', kadife_sheen=0.45, kadife_yatik=0.35, masa_cizik=0.5,
             # kilif_parlama: kimlik kartinin PVC kilifindaki capraz, yumusak yansima seridinin gucu (0: yok)
             kilif_parlama=0.9,
+            # kimlik_portre: yaka kartindaki vesikalik. 'ozgun': oyunun kendi kurye karakteri (kimlik_portre_sekilleri: daginik,
+            # yukari taranmis koyu kahve sac, solgun ten, acik montun altinda antrasit tisort, ciddi ve sakin bakis; hicbir gercek
+            # kisiye ya da baska bir yapimin karakterine benzetilmedi). 'eski': onceki sapkali, yuzsuz vesikalik (yedekte durur;
+            # cfg.json'da "kimlik_portre": "eski" ile geri gelir).
+            kimlik_portre='ozgun',
             # yaka kartinin sirket rengi katmanlari (kimlik_katmanlari): ornek_maske maske ciziminin ornek sayisi (isik yok: hizli),
             # katman_kazanc katmanin parlakligi en cok bu kadar yukseltilir (carpilan sirket rengi canli kalsin)
             ornek_maske=32, katman_kazanc=1.6,
@@ -4151,6 +4156,79 @@ def boyanir(gri=0.80, puruz=0.5, tur='baski'):
     return plastik(renk, puruz, 0.25) if tur == 'plastik' else baski(renk, puruz)
 
 
+def kimlik_portre_sekilleri(fc, fy0):
+    """Yaka kartindaki vesikaligin OZGUN kurye karakteri (AYAR kimlik_portre='ozgun'): duz, ust uste basili sekiller.
+    Karakter oyunun kendisine ait; hicbir gercek kisiye, oyuncuya ya da film / dizi / oyun karakterine benzetilmedi:
+    genc yetiskin, solgun ten, daginik ve yukari taranmis hacimli koyu kahve sac (tepede duzensiz tutamlar), duz ve hafif
+    alcak kaslar, ust kapagi duz sakin gozler, duz agiz (ciddi, sakin bakis); onu acik kurye montunun (sirketin ana rengi)
+    altinda antrasit, sifir yaka tisort.
+    fc: vesikaligin yatay ortasi, fy0: alt kenari (kart koordinati; vesikalik 0.34 x 0.42). Saf Python (bpy yok):
+    Tools/kimlik_portre_onizleme.py ayni fonksiyonu bu dosyadan okuyup PIL ile 2B taslagini cizer.
+    -> [(ad, noktalar, renk, kat, grup)]: renk '#RRGGBB' (basili murekkep) ya da 0-1 gri (sirket rengine boyanir: boyanir());
+    kat ust uste sira (ms_kimlik > bas; 2 - 7.5: kilifin on yuzunun altinda kalir); grup 'A' (sirketin ana rengi) ya da None."""
+    hy = fy0 + 0.255                                   # basin ortasi (cene hy - 0.070, sacin tepesi hy + 0.132)
+    TEN, TEN_GOLGE, BOYUN, KULAK = '#ECD6C6', '#C9A593', '#DDC0AE', '#E0C5B3'
+    SAC, SAC_ARKA, SAC_ISIK = '#33221A', '#261913', '#523828'
+    TISORT, TISORT_YAKA, GOZ, KAS, AGIZ = '#1C1D22', '#2C2E35', '#1E1A1A', '#2B1D17', '#9A6A5E'
+
+    def g(pts):                                        # govde: fy0'a gore
+        return [(fc + px, fy0 + py) for px, py in pts]
+
+    def b(pts):                                        # bas: basin ortasina gore
+        return [(fc + px, hy + py) for px, py in pts]
+
+    def el(cx, cy, rx, ry, a0=0.0, a1=360.0, n=24):
+        kapali = abs(a1 - a0) >= 360.0
+        return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+                for i in range(n if kapali else n + 1)]
+
+    def ayna(pts):
+        return [(-px, py) for px, py in reversed(pts)]
+
+    S = []
+    # --- govde: mont (sirket rengi), onu acik; icinde antrasit tisort; montun yakalari bir ton koyu
+    mont = [(-0.155, 0.012), (0.155, 0.012), (0.155, 0.062), (0.142, 0.108), (0.110, 0.138), (0.056, 0.158),
+            (-0.056, 0.158), (-0.110, 0.138), (-0.142, 0.108), (-0.155, 0.062)]
+    S.append(("mont", g(mont), 0.80, 2, 'A'))
+    S.append(("tisort", g([(-0.030, 0.012), (0.030, 0.012), (0.050, 0.158), (-0.050, 0.158)]), 0.34, 3, 'A'))   # u393: markanin koyu tonu
+    yaka_sol = [(-0.050, 0.158), (-0.074, 0.152), (-0.058, 0.092), (-0.030, 0.012), (-0.022, 0.012), (-0.038, 0.100)]
+    S.append(("mont_yaka_sol", g(yaka_sol), 0.60, 3.5, 'A'))
+    S.append(("mont_yaka_sag", g(ayna(yaka_sol)), 0.60, 3.5, 'A'))
+    S.append(("tisort_yaka", g(el(0.0, 0.158, 0.040, 0.034, 180.0, 360.0, 14)), 0.46, 3.5, 'A'))   # sifir yaka bandi
+    # --- boyun (alti yuvarlak: tisortun yakasina oturur), cenenin golgesi
+    S.append(("boyun", g([(-0.027, 0.205)] + el(0.0, 0.160, 0.027, 0.026, 180.0, 360.0, 12) + [(0.027, 0.205)]), BOYUN, 4, None))
+    S.append(("cene_golgesi", b([(-0.027, -0.040), (0.027, -0.040), (0.027, -0.080), (0.0, -0.092), (-0.027, -0.080)]), TEN_GOLGE, 4.5, None))
+    # --- sacin arkasi: basin cevresinde hacim, tepede duzensiz (daginik) tutamlar
+    arka = [(-0.064, -0.014), (-0.071, 0.020), (-0.073, 0.048), (-0.079, 0.066), (-0.069, 0.074), (-0.070, 0.092),
+            (-0.056, 0.097), (-0.050, 0.114), (-0.036, 0.112), (-0.024, 0.127), (-0.010, 0.120), (0.006, 0.132),
+            (0.020, 0.121), (0.036, 0.126), (0.046, 0.110), (0.062, 0.106), (0.064, 0.090), (0.077, 0.076),
+            (0.071, 0.058), (0.075, 0.030), (0.064, -0.014)]
+    S.append(("sac_arka", b(arka), SAC_ARKA, 3, None))
+    # --- kulaklar, yuz (ustu oval, cenesi hafif daralan)
+    S.append(("kulak_sol", b(el(-0.057, -0.006, 0.010, 0.016)), KULAK, 4, None))
+    S.append(("kulak_sag", b(el(0.057, -0.006, 0.010, 0.016)), KULAK, 4, None))
+    yuz = []
+    for i in range(32):
+        a = 2.0 * math.pi * i / 32
+        cx_, sy = math.cos(a), math.sin(a)
+        dar = 1.0 - 0.20 * sy * sy if sy < 0.0 else 1.0          # cene: alt yarida daralir
+        yuz.append((0.056 * cx_ * dar, 0.070 * sy))
+    S.append(("yuz", b(yuz), TEN, 5, None))
+    # u393: yuz hatlari yok (kas, goz, burun, agiz cizilmez): yuz duz ten rengi kalir (kullanici istegi)
+    # --- sacin onu: alni acik birakan, yukari ve hafif saga taranmis percem; sac cizgisi dalgali, favoriler kisa
+    on = [(-0.059, -0.004), (-0.066, 0.030), (-0.064, 0.060), (-0.050, 0.088), (-0.028, 0.104), (0.000, 0.110),
+          (0.028, 0.104), (0.050, 0.088), (0.064, 0.060), (0.066, 0.030), (0.059, -0.004), (0.053, 0.014),
+          (0.054, 0.034), (0.043, 0.053), (0.031, 0.045), (0.020, 0.060), (0.005, 0.049), (-0.009, 0.062),
+          (-0.025, 0.047), (-0.039, 0.056), (-0.051, 0.034), (-0.052, 0.014)]
+    S.append(("sac_on", b(on), SAC, 7, None))
+    # --- sacta yukari taranmis acik tutam cizgileri (hacim)
+    for i, (x0, y0, x1, y1, w) in enumerate(((-0.040, 0.064, -0.050, 0.092, 0.006), (-0.016, 0.070, -0.020, 0.116, 0.007),
+                                             (0.010, 0.066, 0.014, 0.120, 0.007), (0.034, 0.064, 0.044, 0.108, 0.006),
+                                             (0.054, 0.052, 0.068, 0.078, 0.005))):
+        S.append(("sac_isik%d" % i, b([(x0 - w / 2, y0), (x0 + w / 2, y0), (x1, y1)]), SAC_ISIK, 7.5, None))
+    return S
+
+
 def ms_kimlik():
     """Kurye kimlik karti (5.4 x 8.6 cm, dik), seffaf PVC kilifinda, cilek desenli boyun askisiyla.
     Kart OYUNCUNUN SIRKETININ renklerinde: sirket rengine boyanacak parcalar render'da NOTR gri basilir (boyanir(): renk yok,
@@ -4158,13 +4236,13 @@ def ms_kimlik():
     sahnenin o pikselleri saydam, kirpilmis katmanlara yazilir (kimlik_katmanlari: kimlik_ana.png, kimlik_ikincil.png; yeri
     yazilar.json > katmanlar). Arayuz katmanlari sahnenin ustune ayni yere koyup sirketin ana / ikinci rengiyle CARPAR
     (UiRozetPanosu.cs > RkKimlikKur): isik, golge, kilifin yansimasi render'dan, renk oyuncudan.
-      ana renk:    marka bandi (ustunde bir ton acik capraz seritler), kuryenin montu ve sapkasindaki arma, sirket satirinin
+      ana renk:    marka bandi (ustunde bir ton acik capraz seritler), kuryenin montu (eski vesikalikta sapkasindaki arma da), sirket satirinin
                    onundeki kare, ayrinti cizgisi, kilifin cevresindeki vinil kenar seridi
       ikinci renk: bandin altindaki ince cizgi, vesikaligin fonu (ustu bir ton acik)
     Kart (beyaz PVC, baskili): ustte marka bandi; bandin solunda sirketin ARMASI (render'da beyaz zemin; arayuz dort kosesinden
     perspektifli oturtur: yazilar.json > ekranlar > kimlik_arma, r / g / b oradaki isik), yaninda sirketin adi (arayuzden,
-    ikinci renkte: "kimlik_sirket"); solda vesikalik (sirket renginde montlu, beyaz yakali, koyu sapkali kurye: bas, boyun, omuz
-    ayri katmanlar), saginda QR benzeri kod, altinda altin temas cipi, en sagda dikey hologram seridi; fotografin altinda
+    ikinci renkte: "kimlik_sirket"); solda vesikalik (oyunun ozgun kurye karakteri: kimlik_portre_sekilleri; AYAR kimlik_portre='eski'
+    ile onceki sirket renginde montlu, beyaz yakali, koyu sapkali kurye), saginda QR benzeri kod, altinda altin temas cipi, en sagda dikey hologram seridi; fotografin altinda
     unvan ("KURYE", arayuzde ana renkte), birim satiri (onunde ana renkte kucuk kare), ince cizgi, kart numarasi ve gecerlilik
     tarihi; en altta barkod ve yildizli yuvarlak hologram muhru. Yazilarin hepsi arayuzden.
     Kilif: karttan biraz buyuk, koseleri yuvarlak, cok saydam parlak PVC (pvc()); cevresinde sirket renginde vinil kenar seridi
@@ -4216,17 +4294,29 @@ def ms_kimlik():
     fc = (fx0 + fx1) / 2
     bas(yd(fc, (fy0 + fy1) / 2, fx1 - fx0, fy1 - fy0, 0.026), boyanir(0.78, 0.7), 0, False, I)
     bas(yd(fc, fy1 - 0.11, fx1 - fx0 - 0.03, 0.19, 0.02), boyanir(0.90, 0.7), 1, False, I)     # fonun ustu bir ton acik
-    mont = [(-0.155, fy0 + 0.012), (0.155, fy0 + 0.012), (0.155, fy0 + 0.065), (0.140, fy0 + 0.115), (0.105, fy0 + 0.145),
-            (0.050, fy0 + 0.163), (-0.050, fy0 + 0.163), (-0.105, fy0 + 0.145), (-0.140, fy0 + 0.115), (-0.155, fy0 + 0.065)]
-    bas([(fc + px, py) for px, py in mont], boyanir(0.80, 0.6), 2, False, A)
-    bas([(fc - 0.050, fy0 + 0.163), (fc, fy0 + 0.085), (fc + 0.050, fy0 + 0.163)], baski('#F4F2EE', 0.6), 3)        # yaka (V)
-    bas([(fc - 0.004, fy0 + 0.012), (fc + 0.004, fy0 + 0.012), (fc + 0.004, fy0 + 0.085), (fc - 0.004, fy0 + 0.085)], boyanir(0.52, 0.6), 3, False, A)   # fermuar (ana rengin koyusu)
-    bas([(fc - 0.034, fy0 + 0.135), (fc + 0.034, fy0 + 0.135), (fc + 0.030, fy0 + 0.215), (fc - 0.030, fy0 + 0.215)], baski('#C99A72', 0.7), 4)   # boyun
-    hy = fy0 + 0.262                                                                             # basin ortasi
-    bas(elips(fc, hy, 0.062, 0.076)[:-1], baski('#E2B48C', 0.7), 5)
-    bas(elips(fc, hy + 0.012, 0.068, 0.074, 0.0, 180.0, 18), baski('#252A36', 0.6), 6)          # sapka (basin ust yarisi)
-    bas(yd(fc + 0.012, hy + 0.014, 0.160, 0.020, 0.009), baski('#252A36', 0.6), 6)              # siperlik
-    bas(yd(fc, hy + 0.050, 0.040, 0.022, 0.008), boyanir(0.80, 0.6), 7, False, A)                # sapkadaki arma
+    if str(AYAR.get('kimlik_portre', 'ozgun')).strip().lower() != 'eski':
+        # ozgun kurye karakteri (kimlik_portre_sekilleri): sacli, yuzu cizili; mont ve yakalari sirketin ana renginde
+        murekkep = {}
+        for _ad, pts, renk, kat, grup in kimlik_portre_sekilleri(fc, fy0):
+            if isinstance(renk, str):
+                if renk not in murekkep:
+                    murekkep[renk] = baski(renk, 0.7)
+                bas(pts, murekkep[renk], kat)
+            else:
+                bas(pts, boyanir(renk, 0.6), kat, False, A if grup == 'A' else (I if grup == 'I' else None))
+    else:
+        # YEDEK (AYAR kimlik_portre='eski'): onceki sapkali, yuzsuz vesikalik
+        mont = [(-0.155, fy0 + 0.012), (0.155, fy0 + 0.012), (0.155, fy0 + 0.065), (0.140, fy0 + 0.115), (0.105, fy0 + 0.145),
+                (0.050, fy0 + 0.163), (-0.050, fy0 + 0.163), (-0.105, fy0 + 0.145), (-0.140, fy0 + 0.115), (-0.155, fy0 + 0.065)]
+        bas([(fc + px, py) for px, py in mont], boyanir(0.80, 0.6), 2, False, A)
+        bas([(fc - 0.050, fy0 + 0.163), (fc, fy0 + 0.085), (fc + 0.050, fy0 + 0.163)], baski('#F4F2EE', 0.6), 3)        # yaka (V)
+        bas([(fc - 0.004, fy0 + 0.012), (fc + 0.004, fy0 + 0.012), (fc + 0.004, fy0 + 0.085), (fc - 0.004, fy0 + 0.085)], boyanir(0.52, 0.6), 3, False, A)   # fermuar (ana rengin koyusu)
+        bas([(fc - 0.034, fy0 + 0.135), (fc + 0.034, fy0 + 0.135), (fc + 0.030, fy0 + 0.215), (fc - 0.030, fy0 + 0.215)], baski('#C99A72', 0.7), 4)   # boyun
+        hy = fy0 + 0.262                                                                             # basin ortasi
+        bas(elips(fc, hy, 0.062, 0.076)[:-1], baski('#E2B48C', 0.7), 5)
+        bas(elips(fc, hy + 0.012, 0.068, 0.074, 0.0, 180.0, 18), baski('#252A36', 0.6), 6)          # sapka (basin ust yarisi)
+        bas(yd(fc + 0.012, hy + 0.014, 0.160, 0.020, 0.009), baski('#252A36', 0.6), 6)              # siperlik
+        bas(yd(fc, hy + 0.050, 0.040, 0.022, 0.008), boyanir(0.80, 0.6), 7, False, A)                # sapkadaki arma
     # --- QR benzeri kod, temas cipi, hologram seridi
     duz_kareler(qr_kareleri(sag - 0.165, 0.265, 0.21, 21, 19), baski(KOYU), z + 0.0004, name="KimlikQR")
     cx_, cy_ = sag - 0.165, 0.045

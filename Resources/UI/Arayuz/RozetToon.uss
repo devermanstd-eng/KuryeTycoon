@@ -966,3 +966,407 @@
     flex-shrink: 0;
 }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-alt { margin-top: 2px; }
+
+/* ==== u392 (Erman: pirinç anahtar + ipli etiket "çok basit ve sahneye uyumsuz"): "Puanları geri al" masada duran küçük bir
+   SIFIRLAMA KUTUSU (UiRozetToonArayuz.cs > RpSifirlaSecim = SifirlaKutusu, RpSifirlaKutuKur; u393: beğenilmedi, seçili değil): ceviz blok (rozet kutusunun cevizi ve pirinç
+   köşebentleri), solda tırtıllı pirinç bilezikte kırmızı lake düğme, sağda iki vidalı pirinç levha; yazı levhaya kazıma
+   (kapaktaki "Rozet panosu" levhası gibi). Gövde sifirla_kutu.png (640×190), düğme ayrı katman (sifirla_dugme.png): üstüne
+   gelince hafif kalkar, basınca yuvasına gömülür. Onayda ("Emin misin?"; .tehlike) düğmenin altındaki kırmızı ışıma yanıp
+   söner (.nabiz koddan), başlık kırmızıya döner. Harcanan puan yokken (pasif) kutu solmaz, yalnız düğme söner.
+   Yer ve boy anahtarınkiyle aynı: alt şeritte 340×101, kapağın üstünde 300×89 (.rp-anahtar-ust; RpAnahtarKapagaKoy). */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.tehlike:hover {
+    background-image: resource("UI/ArayuzToon/sifirla_kutu");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    border-width: 0;
+    width: 340px;
+    min-width: 340px;
+    height: 101px;
+    min-height: 101px;
+    padding: 0;
+    opacity: 1;
+    overflow: visible;
+    rotate: -1deg;
+    translate: 0 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.rp-anahtar-ust.tehlike:hover {
+    position: absolute;
+    margin: 0;
+    width: 300px;
+    min-width: 300px;
+    height: 89px;
+    min-height: 89px;
+    padding: 0;
+    rotate: 0.6deg;
+    translate: 0 0;
+}
+.pano-perde .rp-sk-isik,
+.pano-perde .rp-sk-dugme {
+    position: absolute;
+    background-size: 100% 100%;
+}
+.pano-perde .rp-sk-isik { opacity: 0; transition-property: opacity; transition-duration: 0.42s; }
+.pano-perde Button.rp-sifirla-kutu.tehlike > .rp-sk-isik { opacity: 0.5; }
+.pano-perde Button.rp-sifirla-kutu.tehlike.nabiz > .rp-sk-isik { opacity: 1; }
+.pano-perde .rp-sk-dugme {
+    transition-property: translate, scale, -unity-background-image-tint-color;
+    transition-duration: 0.1s;
+    -unity-background-image-tint-color: rgb(238, 232, 232);
+}
+.pano-perde Button.rp-sifirla-kutu:hover > .rp-sk-dugme { translate: -1px -2px; scale: 1.05 1.05; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.pano-perde Button.rp-sifirla-kutu:active > .rp-sk-dugme,
+.pano-perde Button.rp-sifirla-kutu:hover:active > .rp-sk-dugme { translate: 1px 2px; scale: 0.93 0.93; -unity-background-image-tint-color: rgb(214, 196, 196); }
+.pano-perde Button.rp-sifirla-kutu.tehlike > .rp-sk-dugme { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.pano-perde Button.rp-sifirla-kutu:disabled > .rp-sk-dugme,
+.pano-perde Button.rp-sifirla-kutu.unity-disabled > .rp-sk-dugme { -unity-background-image-tint-color: rgb(150, 132, 132); }
+.pano-perde .rp-sk-yazi {
+    position: absolute;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu .rp-sk-yazi .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu .rp-sk-yazi .masa-dg-alt {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    opacity: 1;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu .rp-sk-yazi .masa-dg-yazi { color: rgb(74, 40, 14); font-size: 14px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu .rp-sk-yazi .masa-dg-alt { color: rgb(104, 66, 24); font-size: 10.5px; margin-top: 2px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.tehlike .rp-sk-yazi .masa-dg-yazi { color: rgb(150, 24, 24); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.tehlike .rp-sk-yazi .masa-dg-alt { color: rgb(120, 44, 24); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu:disabled .rp-sk-yazi .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.unity-disabled .rp-sk-yazi .masa-dg-yazi { color: rgb(112, 78, 34); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu:disabled .rp-sk-yazi .masa-dg-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-sifirla-kutu.unity-disabled .rp-sk-yazi .masa-dg-alt { color: rgb(128, 92, 44); }
+
+/* ==== u392 (Erman: sağ taraf çok kalabalık; "Nasıl çalışır?" notu, makbuz, kimlik kartı, "Şirketi kurmaya geç" etiketi ve
+   damga üst üste): ana eylemin üç yerleşimi (UiRozetToonArayuz.cs > RpKurYeri / RpKurSecim). Önceki kâğıt + damga + ıstampa
+   (u323, .rp-damga) yedekte.
+   (c) FİŞİN KOÇANI (.rp-kocan; öneri): düğme "Nasıl çalışır?" fişinin çocuğu, fişin alt kenarına bitişik sarımsı kupon
+       (kur_kocan.png, 9 dilim 40 / 46 / 40 / 40, 2x): üstte delikli kesim çizgisi, sağda kırmızı ok pulu (kur_ok.png).
+       Üstüne gelince koparılıyormuş gibi hafifçe döner, ok büyür; tıklanınca "ONAYLANDI" izi düşer (RpKocanBas). Dikey
+       kaydırma koddan (translate satır içi: taşarsa yukarı alınır), o yüzden vurgu yalnız dönme ve renkte. */
+/* koçan fişin dışına (altına) taşar: fiş kartı taşanı kırpmasın (Kurye.uss > .modal-kart overflow: hidden) */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi.rp-kocanli { overflow: visible; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kocan,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kocan:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kocan:active {
+    position: absolute;
+    top: 100%;
+    left: -3px;
+    right: -7px;
+    margin: -9px 0 0 0;
+    width: auto;
+    min-width: 0;
+    height: 104px;
+    min-height: 104px;
+    background-image: resource("UI/ArayuzToon/kur_kocan");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 46;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    padding: 20px 66px 18px 24px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: visible;
+    rotate: -0.8deg;
+    transform-origin: 0% 0%;
+    transition-property: rotate, -unity-background-image-tint-color;
+    transition-duration: 0.14s;
+    -unity-background-image-tint-color: rgb(250, 246, 240);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kocan:hover { rotate: -2.2deg; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kocan:active { rotate: -1.4deg; -unity-background-image-tint-color: rgb(236, 228, 214); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan .masa-dg-yazi {
+    color: rgb(40, 34, 30);
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kocan .masa-dg-alt {
+    color: rgb(96, 84, 66);
+    font-size: 11.5px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 1px 0 0 0;
+}
+.pano-perde .rp-kocan-ok {
+    position: absolute;
+    right: 22px;
+    top: 31px;
+    width: 42px;
+    height: 42px;
+    background-size: 100% 100%;
+    transition-property: scale, translate;
+    transition-duration: 0.14s;
+}
+.pano-perde Button.rp-kocan:hover > .rp-kocan-ok { scale: 1.12 1.12; translate: 2px 0; }
+.pano-perde Button.rp-kocan:active > .rp-kocan-ok { scale: 0.96 0.96; translate: 3px 0; }
+.pano-perde Button.rp-kocan > .rp-damga-iz.rp-kocan-iz { right: 58px; bottom: 16px; font-size: 13px; rotate: -8deg; background-color: rgba(246, 235, 196, 0.82); }
+
+/* (a) ALT ORTA (.rp-kur-plaka): kutunun ön kenarına vidalı pirinç levha (kur_plaka.png, 9 dilim 70 / 40 / 110 / 40, 2x; sol
+       ucunda vida, sağ ucunda kırmızı ok). Yazı levhaya kazıma. .rp-kur-plaka-alt: kutunun alt ortasında (yer ve ölçek koddan,
+       RpPlakaKutuyaKoy; tasarım boyu 330×77). */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kur-plaka,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kur-plaka:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kur-plaka:active {
+    background-image: resource("UI/ArayuzToon/kur_plaka");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 70;
+    -unity-slice-top: 40;
+    -unity-slice-right: 110;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    width: 330px;
+    min-width: 330px;
+    height: 77px;
+    min-height: 77px;
+    padding: 6px 70px 14px 46px;
+    justify-content: center;
+    rotate: 0deg;
+    translate: 0 0;
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+    -unity-background-image-tint-color: rgb(244, 240, 232);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka.rp-kur-plaka-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka.rp-kur-plaka-alt:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka.rp-kur-plaka-alt:active { position: absolute; margin: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kur-plaka:hover { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-kur-plaka:active { -unity-background-image-tint-color: rgb(224, 212, 196); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka .masa-dg-yazi { color: rgb(70, 38, 12); font-size: 17px; -unity-text-align: middle-center; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kur-plaka .masa-dg-alt { color: rgb(104, 66, 24); font-size: 11.5px; -unity-text-align: middle-center; }
+
+/* (b) ONAY KÂĞIDI (.rp-damga.rp-onay): u323'ün damgası, ama tek eşya: antetli onay kâğıdı (onay_kagidi.png, 9 dilim
+       40 / 70 / 230 / 40, 2x), damga kâğıttaki kesik çizgili damga yerinin (resimde 440, 168) üstünde durur; ıstampa yok.
+       Yazılar kâğıdın solunda. Tıklanınca damga kalkıp yerine basar (RpDamgaBas dx = dy = 0), iz damga yerine düşer. */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-damga.rp-onay,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-damga.rp-onay:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-damga.rp-onay,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-damga.rp-onay:hover {
+    width: 292px;
+    min-width: 292px;
+    height: 160px;
+    min-height: 160px;
+}
+.pano-perde Button.rp-onay > .rp-damga-kagit {
+    left: 0;
+    top: 8px;
+    width: 280px;
+    height: 150px;
+    background-image: resource("UI/ArayuzToon/onay_kagidi");
+    -unity-slice-left: 40;
+    -unity-slice-top: 70;
+    -unity-slice-right: 230;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    padding: 42px 124px 16px 18px;
+    rotate: -2deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-damga.rp-onay .masa-dg-yazi { white-space: normal; font-size: 15px; }
+.pano-perde Button.rp-onay .rp-damga-iz { right: 26px; bottom: 50px; }
+.pano-perde Button.rp-onay > .rp-damga-govde { left: 165px; right: auto; top: 12px; bottom: auto; width: 124px; height: 124px; }
+
+/* ==== u393 (Erman: u392'nin kırmızı düğmeli kutusu ve fiş koçanı "çok dandik"): ikinci tur, masa üstüne ait tek resimli eşyalar
+   (Blender 3B + toon: kurulum_form.py > esya_silgi_sifirla, esya_kum_saati, esya_kur_dosya, esya_kur_anahtar; menü: Kurye
+   Tycoon > Blender > "Rozet panosu: yeni eşya önizlemeleri"). Kod: UiRozetToonArayuz.cs > RpSifirlaSecim / RpKurSecim,
+   RpResimDugmeKur, RpDosyaKur. Resim düğmenin zemini; yazılar resmin içindeki alana koddan oturur (rp-rd-yazi), boyları koddan
+   (sığdırma). Resimler yokken bu kurallar hiçbir düğmeye değmez (sınıflar eklenmez). */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.tehlike:hover {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    border-width: 0;
+    padding: 0;
+    opacity: 1;
+    overflow: visible;
+    translate: 0 0;
+    transition-property: rotate, -unity-background-image-tint-color;
+    transition-duration: 0.14s;
+    -unity-background-image-tint-color: rgb(246, 242, 238);
+}
+/* "Puanları geri al" (1): büyük iki renkli silgi; yazı mavi yüzdeki kabartma çerçevede, kabartma gibi (açık yazı, koyu alt gölge) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla.tehlike:hover {
+    background-image: resource("UI/ArayuzToon/silgi_sifirla");
+    width: 340px;
+    min-width: 340px;
+    height: 101px;
+    min-height: 101px;
+    rotate: -1.5deg;
+}
+/* "Puanları geri al" (2): yatmış pirinç kum saati + altına sıkışmış sarı yapışkan not; yazı notta (not resimde 1,6° dönük) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati.tehlike:hover {
+    background-image: resource("UI/ArayuzToon/kum_saati");
+    width: 340px;
+    min-width: 340px;
+    height: 101px;
+    min-height: 101px;
+    rotate: 0deg;
+}
+/* kapağın üstündeki boş masada (RpAnahtarKapagaKoy: yer ve ölçek koddan; tasarım boyu anahtarınkiyle aynı 300×89) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.rp-anahtar-ust.tehlike:hover {
+    position: absolute;
+    margin: 0;
+    width: 300px;
+    min-width: 300px;
+    height: 89px;
+    min-height: 89px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya:hover { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla:hover { rotate: -3deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati:hover { rotate: -1.5deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.tehlike:hover { -unity-background-image-tint-color: rgb(255, 204, 194); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg.unity-disabled { -unity-background-image-tint-color: rgb(206, 200, 196); }
+.pano-perde .rp-rd-yazi {
+    position: absolute;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg .rp-rd-yazi .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg .rp-rd-yazi .masa-dg-alt {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    opacity: 1;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-resim-dg .rp-rd-yazi .masa-dg-alt { margin-top: 2px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla .rp-rd-yazi .masa-dg-yazi { color: rgb(238, 243, 255); font-size: 14px; text-shadow: 0 1.2px 0 rgba(18, 30, 78, 0.85); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla .rp-rd-yazi .masa-dg-alt { color: rgb(204, 216, 246); font-size: 10.5px; text-shadow: 0 1px 0 rgba(18, 30, 78, 0.7); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi-sifirla.tehlike .rp-rd-yazi .masa-dg-yazi { color: rgb(255, 232, 214); }
+.pano-perde Button.rp-kum-saati > .rp-rd-yazi { rotate: 1.6deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati .rp-rd-yazi .masa-dg-yazi { color: rgb(52, 42, 20); font-size: 14px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati .rp-rd-yazi .masa-dg-alt { color: rgb(98, 80, 36); font-size: 10.5px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-kum-saati.tehlike .rp-rd-yazi .masa-dg-yazi { color: rgb(150, 24, 24); }
+/* "Şirketi kurmaya geç": araç anahtarı + anahtarlık + ipli sarı kargo etiketi; yazı etikette (etiket resimde −3° dönük) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar:active {
+    background-image: resource("UI/ArayuzToon/kur_anahtar");
+    width: 350px;
+    min-width: 350px;
+    height: 120px;
+    min-height: 120px;
+    rotate: 0deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar:hover { rotate: -2deg; }
+.pano-perde Button.rp-arac-anahtar > .rp-rd-yazi { rotate: -3deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar .rp-rd-yazi .masa-dg-yazi { color: rgb(60, 36, 14); font-size: 14px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-arac-anahtar .rp-rd-yazi .masa-dg-alt { color: rgb(110, 70, 34); font-size: 10.5px; }
+/* "Şirketi kurmaya geç": kraft şirket kuruluş dosyası (kur_dosya.png 640×340 → 320×170). Etikette başlık ve şirket adı,
+   kapakta düğmenin yazıları, damga yerinde tıklanınca düşen "ONAYLANDI" (yerler koddan: RpDosyaKur). */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya:active {
+    background-image: resource("UI/ArayuzToon/kur_dosya");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    border-width: 0;
+    padding: 0;
+    width: 320px;
+    min-width: 320px;
+    height: 170px;
+    min-height: 170px;
+    overflow: visible;
+    rotate: -2deg;
+    translate: 0 0;
+    transition-property: rotate, translate, -unity-background-image-tint-color;
+    transition-duration: 0.14s;
+    -unity-background-image-tint-color: rgb(246, 242, 238);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya:hover { rotate: -3.5deg; translate: 0 -3px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya:active { rotate: -2.5deg; translate: 0 0; }
+.pano-perde .rp-dosya-baslik,
+.pano-perde .rp-dosya-ad {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pano-perde .rp-dosya-baslik { font-size: 8.5px; letter-spacing: 1.2px; color: rgb(106, 74, 42); -unity-font-style: bold; }
+.pano-perde .rp-dosya-ad { font-size: 14px; color: rgb(40, 34, 52); -unity-font-style: bold; }
+.pano-perde .rp-dosya-yazi { position: absolute; flex-direction: column; justify-content: center; align-items: stretch; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya .rp-dosya-yazi .masa-dg-yazi { color: rgb(70, 44, 18); font-size: 16px; -unity-text-align: middle-left; white-space: normal; margin: 0; padding: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-dosya .rp-dosya-yazi .masa-dg-alt { color: rgb(112, 82, 44); font-size: 11px; -unity-text-align: middle-left; white-space: normal; margin: 1px 0 0 0; padding: 0; }
+.pano-perde Button.rp-dosya > .rp-damga-iz.rp-dosya-iz { right: auto; bottom: auto; width: 92px; height: 24px; font-size: 12px; -unity-text-align: middle-center; rotate: -12deg; }

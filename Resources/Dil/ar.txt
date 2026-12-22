@@ -6917,3 +6917,4 @@ ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · إشعار
 SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
+ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
