@@ -56,7 +56,7 @@ namespace KuryeTycoon
         readonly List<KurVurgu> kurVurgular = new List<KurVurgu>();
         readonly List<VisualElement> kurSeritler = new List<VisualElement>();
         const int RenkTuru = 3;      // 0 ana, 1 ikincil, 2 armanın simge rengi
-        const int SimgeSirasi = 7, DesenSirasi = 6;   // "Arma" sekmesinde sıra başına kutu
+        const int SimgeSirasi = 7, DesenSirasi = 7;   // "Arma" sekmesinde sıra başına kutu (şekiller tek sırada: UiArma.SekilSayisi = 7)
         readonly VisualElement[] kurulumRenkler = new VisualElement[Presets.Length * RenkTuru];   // önce ana, sonra ikincil, sonra simge renginin kutuları
         readonly VisualElement[] kurOzelRenk = new VisualElement[RenkTuru];
         // "Şirketin" kutusunun sekmeleri (0 Renkler, 1 Arma) ve arma seçenekleri: her kutunun içinde küçük bir arma (UiArma)
@@ -64,7 +64,8 @@ namespace KuryeTycoon
         KurSecim kurSekme;
         VisualElement kurSekmeRenkler, kurSekmeArma;
         readonly List<VisualElement> kurSimgeKutular = new List<VisualElement>(), kurDesenKutular = new List<VisualElement>();   // [0] = baş harf / düz
-        Label kurSimgeBaslik, kurDesenBaslik;
+        readonly List<VisualElement> kurSekilKutular = new List<VisualElement>();   // [0] = yuvarlak köşeli kare
+        Label kurSimgeBaslik, kurDesenBaslik, kurSekilBaslik;
         ScrollView kurSimgeKaydir;            // simge ızgarası kendi içinde kayar (48 simge: 7 sıra; 4,5 sıra görünür)
         int kurSimgeGorunen = int.MinValue;   // en son görünür yere kaydırılan seçim (armaSimge değişince yeniden)
         readonly Slider[] kurKanal = new Slider[3];
@@ -137,6 +138,7 @@ namespace KuryeTycoon
                 secondary = IflasAkisi.Ikinci;
                 armaSimge = IflasAkisi.ArmaSimge;
                 armaDesen = IflasAkisi.ArmaDesen;
+                armaSekil = IflasAkisi.ArmaSekil;
                 armaRenk = IflasAkisi.ArmaRenk.a > 0.01f ? IflasAkisi.ArmaRenk : IflasAkisi.Ikinci;
                 setupDifficulty = (DifficultyLevel)IflasAkisi.Zorluk;
                 setupDifficultyLoaded = true;
@@ -261,6 +263,7 @@ namespace KuryeTycoon
             onizKenar = new Color(-1f, 0f, 0f);
             kurSimgeKutular.Clear();
             kurDesenKutular.Clear();
+            kurSekilKutular.Clear();
             kurSekme = null;
             KsSifirla();   // 3D sahne (UiKurulumSahne.cs)
             kurNasilPerde = null;
@@ -442,7 +445,7 @@ namespace KuryeTycoon
         /// <summary>Kurulumda seçilmekte olan arma (önizleme ve seçenek kutuları bununla boyanır).</summary>
         ArmaVeri KurArma => new ArmaVeri
         {
-            simge = armaSimge, desen = armaDesen, ana = primary, ikincil = secondary, simgeRenk = armaRenk, ad = companyName,
+            simge = armaSimge, desen = armaDesen, sekil = armaSekil, ana = primary, ikincil = secondary, simgeRenk = armaRenk, ad = companyName,
         };
 
         /// <summary>
@@ -455,12 +458,14 @@ namespace KuryeTycoon
             string ad = companyName.Trim();
             if (string.IsNullOrEmpty(ad)) ad = Dil.L("Swift Courier");
             if (CompanyProfile.Name == ad && CompanyProfile.Primary == primary && CompanyProfile.Secondary == secondary &&
-                CompanyProfile.ArmaSimge == armaSimge && CompanyProfile.ArmaDesen == armaDesen && CompanyProfile.ArmaRenk == armaRenk) return;
+                CompanyProfile.ArmaSimge == armaSimge && CompanyProfile.ArmaDesen == armaDesen && CompanyProfile.ArmaSekil == armaSekil &&
+                CompanyProfile.ArmaRenk == armaRenk) return;
             CompanyProfile.Name = ad;
             CompanyProfile.Primary = primary;
             CompanyProfile.Secondary = secondary;
             CompanyProfile.ArmaSimge = armaSimge;
             CompanyProfile.ArmaDesen = armaDesen;
+            CompanyProfile.ArmaSekil = armaSekil;
             CompanyProfile.ArmaRenk = armaRenk;
             CompanyProfile.Degisti();
         }
@@ -628,7 +633,7 @@ namespace KuryeTycoon
                 if (sd == null) continue;
                 sb.Append(SaveSystem.Summary(sd)).Append(SaveSystem.IsOld(sd) ? 'e' : 'y')
                   .Append(ColorUtility.ToHtmlStringRGB(sd.primary)).Append(ColorUtility.ToHtmlStringRGB(sd.secondary))
-                  .Append(sd.armaVar ? 'a' : '-').Append(sd.armaSimge).Append('.').Append(sd.armaDesen).Append(ColorUtility.ToHtmlStringRGB(sd.armaRenk));
+                  .Append(sd.armaVar ? 'a' : '-').Append(sd.armaSimge).Append('.').Append(sd.armaDesen).Append('.').Append(sd.armaSekil).Append(ColorUtility.ToHtmlStringRGB(sd.armaRenk));
             }
             string imza = sb.ToString();
             if (imza == kurKayitImza) return;
@@ -850,14 +855,17 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// "Arma" sekmesi (simge rengi "Renkler" sekmesinde): simge ızgarası (ilk kutu şirketin baş harfi, sonra UiArma.Simgeler) ve desen ızgarası (ilk kutu düz).
-        /// Her kutu küçük bir armadır: simge kutuları düz zeminde o simgeyi, desen kutuları seçili simgeyle o deseni gösterir;
-        /// hepsi seçili renklerle boyanır (ArmaSecenekleriYenile).
+        /// "Arma" sekmesi (simge rengi "Renkler" sekmesinde): simge ızgarası (ilk kutu şirketin baş harfi, sonra UiArma.Simgeler), şekil sırası
+        /// (ilk kutu yuvarlak köşeli kare, sonra UiArma.Sekiller) ve desen ızgarası (ilk kutu düz).
+        /// Her kutu küçük bir armadır: simge kutuları düz kare zeminde o simgeyi, şekil kutuları seçili desen ve simgeyle o şekli,
+        /// desen kutuları kare zeminde seçili simgeyle o deseni gösterir (desen kırpılmadan görünsün; seçilen şekille birleşimi
+        /// önizlemede); hepsi seçili renklerle boyanır (ArmaSecenekleriYenile).
         /// </summary>
         void ArmaSecenekleriKur(VisualElement ust)
         {
             kurSimgeKutular.Clear();
             kurDesenKutular.Clear();
+            kurSekilKutular.Clear();
             kurSimgeBaslik = U.Kalin(ust, "", "masa-etiket", "kurulum-alan");
             // Simgeler çoğaldı: ızgara sabit boyda bir kaydırma alanında (USS: kurulum-arma-kaydir; yarım sıra görünür ki
             // devamı olduğu anlaşılsın), desenler hep altında kalır. Çubuk yok, tekerlekle kayar (panonun kendisi gibi); sona
@@ -874,6 +882,14 @@ namespace KuryeTycoon
                 int simge = i;
                 if ((i + 1) % SimgeSirasi == 0) sira = U.El(simgeler, "kurulum-arma-sira");
                 kurSimgeKutular.Add(ArmaKutusuKur(sira, "simge", () => armaSimge = simge));
+            }
+            kurSekilBaslik = U.Kalin(ust, "", "masa-etiket", "kurulum-alan");
+            var sekiller = U.El(ust, "kurulum-arma-izgara");
+            for (int i = 0; i < UiArma.SekilSayisi; i++)
+            {
+                int sekil = i;
+                if (i % SimgeSirasi == 0) sira = U.El(sekiller, "kurulum-arma-sira");
+                kurSekilKutular.Add(ArmaKutusuKur(sira, "sekil", () => armaSekil = sekil));
             }
             kurDesenBaslik = U.Kalin(ust, "", "masa-etiket", "kurulum-alan");
             var desenler = U.El(ust, "kurulum-arma-izgara");
@@ -900,7 +916,9 @@ namespace KuryeTycoon
             if (kurSimgeBaslik == null) return;
             if (armaSimge >= UiArma.SimgeSayisi) armaSimge = -1;
             if (armaDesen < 0 || armaDesen >= UiArma.DesenSayisi) armaDesen = 0;
+            if (armaSekil < 0 || armaSekil >= UiArma.SekilSayisi) armaSekil = 0;
             U.Metin(kurSimgeBaslik, Dil.L("SİMGE") + " · " + UiArma.SimgeAdi(armaSimge));
+            U.Metin(kurSekilBaslik, Dil.L("ŞEKİL") + " · " + UiArma.SekilAdi(armaSekil));
             U.Metin(kurDesenBaslik, Dil.L("DESEN") + " · " + UiArma.DesenAdi(armaDesen));
             if (kurSirketSekme != 1) return;   // gizliyken boyanmaz
             var v = KurArma;
@@ -911,6 +929,7 @@ namespace KuryeTycoon
                 var s = v;
                 s.simge = i - 1;
                 s.desen = 0;
+                s.sekil = 0;
                 UiArma.Boya(kutu[0], s);
             }
             if (kurSimgeGorunen != armaSimge && kurSimgeKaydir != null && armaSimge + 1 < kurSimgeKutular.Count)
@@ -922,12 +941,21 @@ namespace KuryeTycoon
                 var hedef = kurSimgeKutular[armaSimge + 1];
                 alan.schedule.Execute(() => { if (hedef.panel != null && alan.Contains(hedef)) alan.ScrollTo(hedef); }).StartingIn(60);
             }
+            for (int i = 0; i < kurSekilKutular.Count; i++)
+            {
+                var kutu = kurSekilKutular[i];
+                U.Sinif(kutu, "secili", i == armaSekil);
+                var k = v;
+                k.sekil = i;
+                UiArma.Boya(kutu[0], k);
+            }
             for (int i = 0; i < kurDesenKutular.Count; i++)
             {
                 var kutu = kurDesenKutular[i];
                 U.Sinif(kutu, "secili", i == armaDesen);
                 var d = v;
                 d.desen = i;
+                d.sekil = 0;
                 UiArma.Boya(kutu[0], d);
             }
         }

@@ -12,6 +12,8 @@ namespace KuryeTycoon
         public static int ArmaSimge = -1;
         /// <summary>Armanın deseni: 0 = düz, 1.. = UiArma.Desenler'deki desen (ikincil renkle).</summary>
         public static int ArmaDesen = 0;
+        /// <summary>Armanın şekli: 0 = yuvarlak köşeli kare, 1.. = UiArma.Sekiller'deki şekil (kalkan, rozet...).</summary>
+        public static int ArmaSekil = 0;
         /// <summary>Simgenin / harfin rengi (varsayılan: ikincil renk).</summary>
         public static Color ArmaRenk = Color.white;
         /// <summary>Şirket değişince (yeni oyun, kayıt yükleme, kurulumda seçim) artar: marka dokuları yenilensin.</summary>
@@ -27,6 +29,7 @@ namespace KuryeTycoon
             Secondary = Color.white;
             ArmaSimge = -1;
             ArmaDesen = 0;
+            ArmaSekil = 0;
             ArmaRenk = Secondary;
             Degisti();   // Surum sıfırlanmaz: eski sürümle üretilmiş marka dokusu yeniymiş gibi görünmesin
             Reputation = 3.5f;

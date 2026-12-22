@@ -6941,3 +6941,26 @@ Baykuş	フクロウ
 Çapa	錨
 Gezegen	惑星
 Şimşekli kalkan	稲妻の盾
+Çeyrekli	四分割
+Alt yarım daire	下半円
+Testere kenar	のこぎり歯
+Artı bandı	十字帯
+Çarpı bandı	斜め十字
+Puantiye	水玉
+İnce çift şerit	細い二本線
+Köşe bandı	コーナー帯
+Dalga bandı	波の帯
+Güneş ışınları	サンバースト
+Üçgen	三角
+Eşkenar dörtgen	ひし形
+Kareli ızgara	格子
+Üst bant	上の帯
+Çapraz şeritler	斜めストライプ
+Orta kuşak	中央の帯
+ŞEKİL	形
+Köşeli kare	角丸四角
+Yuvarlak rozet	丸バッジ
+Altıgen	六角形
+Flama	ペナント
+Tepeli kalkan	とがり盾
+Pul	切手

@@ -6941,3 +6941,26 @@ Baykuş	Sowa
 Çapa	Kotwica
 Gezegen	Planeta
 Şimşekli kalkan	Tarcza z błyskawicą
+Çeyrekli	W czwórdziale
+Alt yarım daire	Półkole u dołu
+Testere kenar	Krawędź w ząbki
+Artı bandı	Pas w plus
+Çarpı bandı	Krzyż ukośny
+Puantiye	Groszki
+İnce çift şerit	Podwójny prążek
+Köşe bandı	Pas narożny
+Dalga bandı	Pasy faliste
+Güneş ışınları	Promienie słońca
+Üçgen	Trójkąt
+Eşkenar dörtgen	Romb
+Kareli ızgara	Kratka
+Üst bant	Pas górny
+Çapraz şeritler	Ukośne pasy
+Orta kuşak	Pas środkowy
+ŞEKİL	KSZTAŁT
+Köşeli kare	Zaokrąglony kwadrat
+Yuvarlak rozet	Okrągła odznaka
+Altıgen	Sześciokąt
+Flama	Proporzec
+Tepeli kalkan	Tarcza ze szczytami
+Pul	Znaczek

@@ -6941,3 +6941,26 @@ Baykuş	Hibou
 Çapa	Ancre
 Gezegen	Planète
 Şimşekli kalkan	Bouclier éclair
+Çeyrekli	Écartelé
+Alt yarım daire	Demi-cercle bas
+Testere kenar	Bord en dents de scie
+Artı bandı	Bande en plus
+Çarpı bandı	Croix diagonale
+Puantiye	Pois
+İnce çift şerit	Double filet
+Köşe bandı	Bande d'angle
+Dalga bandı	Bandes ondulées
+Güneş ışınları	Rayons de soleil
+Üçgen	Triangle
+Eşkenar dörtgen	Losange
+Kareli ızgara	Quadrillage
+Üst bant	Bande haute
+Çapraz şeritler	Rayures diagonales
+Orta kuşak	Bande centrale
+ŞEKİL	FORME
+Köşeli kare	Carré arrondi
+Yuvarlak rozet	Badge rond
+Altıgen	Hexagone
+Flama	Fanion
+Tepeli kalkan	Écu à pointes
+Pul	Timbre

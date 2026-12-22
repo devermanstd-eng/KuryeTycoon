@@ -6941,3 +6941,26 @@ Baykuş	Owl
 Çapa	Anchor
 Gezegen	Planet
 Şimşekli kalkan	Lightning shield
+Çeyrekli	Quartered
+Alt yarım daire	Lower half-circle
+Testere kenar	Sawtooth edge
+Artı bandı	Plus band
+Çarpı bandı	Diagonal cross
+Puantiye	Polka dots
+İnce çift şerit	Twin pinstripes
+Köşe bandı	Corner band
+Dalga bandı	Wave bands
+Güneş ışınları	Sunburst
+Üçgen	Triangle
+Eşkenar dörtgen	Lozenge
+Kareli ızgara	Grid
+Üst bant	Top band
+Çapraz şeritler	Diagonal stripes
+Orta kuşak	Middle band
+ŞEKİL	SHAPE
+Köşeli kare	Rounded square
+Yuvarlak rozet	Round badge
+Altıgen	Hexagon
+Flama	Pennant
+Tepeli kalkan	Crested shield
+Pul	Stamp

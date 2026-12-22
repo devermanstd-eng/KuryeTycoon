@@ -818,6 +818,7 @@ namespace KuryeTycoon
                 var k = ArmaVeri.Kayittan(sd);
                 v.simge = k.simge;
                 v.desen = k.desen;
+                v.sekil = k.sekil;
                 v.simgeRenk = k.simgeRenk;
             }
             return v;
@@ -883,11 +884,14 @@ namespace KuryeTycoon
                 t.ikincil = U.A(Color.Lerp(ikinci, Color.black, 0.10f) * isik, 1f);
                 t.simgeRenk = U.A(Color.Lerp(arma.simgeRenk, Color.black, 0.10f) * isik, 1f);
                 if (amgTabLogo.arma != null) UiArma.Boya(amgTabLogo.arma, t);
-                amgTabLogo.ic.style.backgroundColor = t.ana;   // armanın köşesi çerçeveninkinden yuvarlaksa arada armanın zemini görünsün
-                amgTabLogo.ic.style.borderLeftColor = yazi;
-                amgTabLogo.ic.style.borderRightColor = yazi;
-                amgTabLogo.ic.style.borderTopColor = yazi;
-                amgTabLogo.ic.style.borderBottomColor = yazi;
+                // şekilli armada (kalkan, rozet...) kare çerçeve ve zemini gizlenir: arma levhada kendi konturuyla durur
+                bool sekilli = amgTabLogo.arma != null && UiArma.Sekilli(t);
+                Color cerceve = sekilli ? Color.clear : yazi;
+                amgTabLogo.ic.style.backgroundColor = sekilli ? Color.clear : t.ana;   // armanın köşesi çerçeveninkinden yuvarlaksa arada armanın zemini görünsün
+                amgTabLogo.ic.style.borderLeftColor = cerceve;
+                amgTabLogo.ic.style.borderRightColor = cerceve;
+                amgTabLogo.ic.style.borderTopColor = cerceve;
+                amgTabLogo.ic.style.borderBottomColor = cerceve;
                 foreach (var k in amgTabHarfler) k.harf.style.color = yazi;
             }
         }

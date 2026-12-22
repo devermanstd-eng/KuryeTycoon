@@ -6941,3 +6941,26 @@ Baykuş	Сова
 Çapa	Якорь
 Gezegen	Планета
 Şimşekli kalkan	Щит с молнией
+Çeyrekli	Четверти
+Alt yarım daire	Полукруг снизу
+Testere kenar	Зубчатый край
+Artı bandı	Плюс
+Çarpı bandı	Косой крест
+Puantiye	Горошек
+İnce çift şerit	Двойная полоска
+Köşe bandı	Угловая лента
+Dalga bandı	Волны
+Güneş ışınları	Лучи солнца
+Üçgen	Треугольник
+Eşkenar dörtgen	Ромб
+Kareli ızgara	Сетка
+Üst bant	Верхняя полоса
+Çapraz şeritler	Косые полосы
+Orta kuşak	Средняя полоса
+ŞEKİL	ФОРМА
+Köşeli kare	Скруглённый квадрат
+Yuvarlak rozet	Круглый значок
+Altıgen	Шестиугольник
+Flama	Вымпел
+Tepeli kalkan	Щит с зубцами
+Pul	Марка

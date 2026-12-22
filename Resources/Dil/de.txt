@@ -6941,3 +6941,26 @@ Baykuş	Eule
 Çapa	Anker
 Gezegen	Planet
 Şimşekli kalkan	Blitzschild
+Çeyrekli	Geviert
+Alt yarım daire	Halbkreis unten
+Testere kenar	Sägezahnkante
+Artı bandı	Kreuzband
+Çarpı bandı	Schrägkreuz
+Puantiye	Punkte
+İnce çift şerit	Doppelstreifen
+Köşe bandı	Eckband
+Dalga bandı	Wellenbänder
+Güneş ışınları	Sonnenstrahlen
+Üçgen	Dreieck
+Eşkenar dörtgen	Raute
+Kareli ızgara	Gitter
+Üst bant	Band oben
+Çapraz şeritler	Schrägstreifen
+Orta kuşak	Mittelband
+ŞEKİL	FORM
+Köşeli kare	Abgerundetes Quadrat
+Yuvarlak rozet	Rundes Abzeichen
+Altıgen	Sechseck
+Flama	Wimpel
+Tepeli kalkan	Wappenschild
+Pul	Briefmarke

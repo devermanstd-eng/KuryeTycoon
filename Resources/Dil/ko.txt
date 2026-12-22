@@ -6941,3 +6941,26 @@ Baykuş	부엉이
 Çapa	닻
 Gezegen	행성
 Şimşekli kalkan	번개 방패
+Çeyrekli	4분할
+Alt yarım daire	아래 반원
+Testere kenar	톱니 가장자리
+Artı bandı	십자 띠
+Çarpı bandı	대각 십자
+Puantiye	물방울무늬
+İnce çift şerit	가는 두 줄
+Köşe bandı	모서리 띠
+Dalga bandı	물결 띠
+Güneş ışınları	햇살
+Üçgen	삼각형
+Eşkenar dörtgen	마름모
+Kareli ızgara	격자
+Üst bant	위쪽 띠
+Çapraz şeritler	사선 줄무늬
+Orta kuşak	가운데 띠
+ŞEKİL	모양
+Köşeli kare	둥근 사각형
+Yuvarlak rozet	원형 배지
+Altıgen	육각형
+Flama	페넌트
+Tepeli kalkan	뾰족 방패
+Pul	우표

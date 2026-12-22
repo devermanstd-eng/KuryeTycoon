@@ -54,6 +54,7 @@ namespace KuryeTycoon
         int editingColor;   // 0 ana, 1 ikincil, 2 armanın simge rengi
         // Arma (UiArma.cs): simge -1 = baş harf, desen 0 = düz; simge rengi ikincil renkle aynıyken onu izler (RenkSec)
         int armaSimge = -1, armaDesen;
+        int armaSekil;      // armanın şekli: 0 = yuvarlak köşeli kare (UiArma.Sekiller)
         Color armaRenk = Color.white;
 
         Courier selectedCourier;
@@ -82,6 +83,7 @@ namespace KuryeTycoon
             secondary = CompanyProfile.Secondary;
             armaSimge = CompanyProfile.ArmaSimge;
             armaDesen = CompanyProfile.ArmaDesen;
+            armaSekil = CompanyProfile.ArmaSekil;
             armaRenk = CompanyProfile.ArmaRenk;
             DilDurumunuUygula();
         }
@@ -92,7 +94,7 @@ namespace KuryeTycoon
         {
             public Tab tab; public bool panelOpen; public int settingsPage;
             public AnaEkran anaEkran; public string companyName; public Color primary, secondary;
-            public int armaSimge, armaDesen; public Color armaRenk;
+            public int armaSimge, armaDesen, armaSekil; public Color armaRenk;
         }
         static DilDurumu dilDurumu;
 
@@ -103,7 +105,7 @@ namespace KuryeTycoon
             {
                 tab = tab, panelOpen = panelOpen, settingsPage = settingsPage,
                 anaEkran = anaEkran, companyName = companyName, primary = primary, secondary = secondary,
-                armaSimge = armaSimge, armaDesen = armaDesen, armaRenk = armaRenk,
+                armaSimge = armaSimge, armaDesen = armaDesen, armaSekil = armaSekil, armaRenk = armaRenk,
             };
         }
 
@@ -117,7 +119,7 @@ namespace KuryeTycoon
             if (GameBootstrap.I == null || !GameBootstrap.I.Started)
             {
                 companyName = d.companyName; primary = d.primary; secondary = d.secondary;
-                armaSimge = d.armaSimge; armaDesen = d.armaDesen; armaRenk = d.armaRenk;
+                armaSimge = d.armaSimge; armaDesen = d.armaDesen; armaSekil = d.armaSekil; armaRenk = d.armaRenk;
             }
         }
 

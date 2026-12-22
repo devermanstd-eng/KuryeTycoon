@@ -6941,3 +6941,26 @@ Baykuş	Búho
 Çapa	Ancla
 Gezegen	Planeta
 Şimşekli kalkan	Escudo con rayo
+Çeyrekli	Cuartelado
+Alt yarım daire	Semicírculo inferior
+Testere kenar	Borde dentado
+Artı bandı	Banda en cruz
+Çarpı bandı	Cruz diagonal
+Puantiye	Lunares
+İnce çift şerit	Doble raya fina
+Köşe bandı	Banda de esquina
+Dalga bandı	Bandas onduladas
+Güneş ışınları	Rayos de sol
+Üçgen	Triángulo
+Eşkenar dörtgen	Rombo
+Kareli ızgara	Cuadrícula
+Üst bant	Banda superior
+Çapraz şeritler	Rayas diagonales
+Orta kuşak	Banda central
+ŞEKİL	FORMA
+Köşeli kare	Cuadrado redondeado
+Yuvarlak rozet	Insignia redonda
+Altıgen	Hexágono
+Flama	Banderín
+Tepeli kalkan	Escudo con puntas
+Pul	Sello

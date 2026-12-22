@@ -6941,3 +6941,26 @@ Baykuş	Bagoly
 Çapa	Horgony
 Gezegen	Bolygó
 Şimşekli kalkan	Villámos pajzs
+Çeyrekli	Negyedelt
+Alt yarım daire	Alsó félkör
+Testere kenar	Fűrészfogas szél
+Artı bandı	Pluszsáv
+Çarpı bandı	Átlós kereszt
+Puantiye	Pöttyös
+İnce çift şerit	Vékony ikercsík
+Köşe bandı	Saroksáv
+Dalga bandı	Hullámsávok
+Güneş ışınları	Napsugarak
+Üçgen	Háromszög
+Eşkenar dörtgen	Rombusz
+Kareli ızgara	Rács
+Üst bant	Felső sáv
+Çapraz şeritler	Átlós csíkok
+Orta kuşak	Középső sáv
+ŞEKİL	FORMA
+Köşeli kare	Lekerekített négyzet
+Yuvarlak rozet	Kerek jelvény
+Altıgen	Hatszög
+Flama	Zászló
+Tepeli kalkan	Csúcsos pajzs
+Pul	Bélyeg

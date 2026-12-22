@@ -216,7 +216,7 @@
 .kurulum-zemin.ks-kok .kurulum-renk.ozel.secili { border-color: rgb(255, 240, 214); }
 .kurulum-zemin.ks-kok .kurulum-renk-arti { font-size: 13px; color: rgb(238, 222, 196); }
 .kurulum-zemin.ks-kok .kurulum-renkler { margin-bottom: -5px; }
-/* arma seçenekleri: 7 simge / 6 desen bir sırada; seçili olan krem çerçeveli */
+/* arma seçenekleri: 7 simge / 7 şekil / 7 desen bir sırada (aynı boy kutu); seçili olan krem çerçeveli */
 .kurulum-zemin.ks-kok .kurulum-arma-izgara { margin-bottom: -4px; }
 .kurulum-zemin.ks-kok .kurulum-arma-kaydir { max-height: 173px; margin-bottom: 4px; }   /* 4,5 sıra x 38 px + 2 px pay */
 .kurulum-zemin.ks-kok .kurulum-arma-kutu {
@@ -227,7 +227,6 @@
     border-radius: 9px;
     border-width: 2px;
 }
-.kurulum-zemin.ks-kok .kurulum-arma-kutu.desen { width: 40px; height: 40px; }
 .kurulum-zemin.ks-kok .kurulum-arma-kutu:hover { border-color: rgba(255, 240, 214, 0.45); }
 .kurulum-zemin.ks-kok .kurulum-arma-kutu.secili,
 .kurulum-zemin.ks-kok .kurulum-arma-kutu.secili:hover { border-color: rgb(255, 240, 214); }

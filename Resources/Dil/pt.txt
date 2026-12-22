@@ -6941,3 +6941,26 @@ Baykuş	Coruja
 Çapa	Âncora
 Gezegen	Planeta
 Şimşekli kalkan	Escudo com raio
+Çeyrekli	Esquartelado
+Alt yarım daire	Semicírculo inferior
+Testere kenar	Borda serrilhada
+Artı bandı	Faixa em mais
+Çarpı bandı	Cruz diagonal
+Puantiye	Bolinhas
+İnce çift şerit	Risca dupla fina
+Köşe bandı	Faixa de canto
+Dalga bandı	Faixas onduladas
+Güneş ışınları	Raios de sol
+Üçgen	Triângulo
+Eşkenar dörtgen	Losango
+Kareli ızgara	Grelha
+Üst bant	Faixa superior
+Çapraz şeritler	Riscas diagonais
+Orta kuşak	Faixa central
+ŞEKİL	FORMA
+Köşeli kare	Quadrado arredondado
+Yuvarlak rozet	Emblema redondo
+Altıgen	Hexágono
+Flama	Flâmula
+Tepeli kalkan	Escudo com pontas
+Pul	Selo

@@ -6941,3 +6941,26 @@ Baykuş	Gufo
 Çapa	Ancora
 Gezegen	Pianeta
 Şimşekli kalkan	Scudo con fulmine
+Çeyrekli	Inquartato
+Alt yarım daire	Semicerchio in basso
+Testere kenar	Bordo a dente di sega
+Artı bandı	Banda a più
+Çarpı bandı	Croce diagonale
+Puantiye	Pois
+İnce çift şerit	Doppia riga sottile
+Köşe bandı	Banda d'angolo
+Dalga bandı	Bande ondulate
+Güneş ışınları	Raggi di sole
+Üçgen	Triangolo
+Eşkenar dörtgen	Rombo
+Kareli ızgara	Griglia
+Üst bant	Banda superiore
+Çapraz şeritler	Righe diagonali
+Orta kuşak	Banda centrale
+ŞEKİL	FORMA
+Köşeli kare	Quadrato arrotondato
+Yuvarlak rozet	Distintivo tondo
+Altıgen	Esagono
+Flama	Gagliardetto
+Tepeli kalkan	Scudo a punte
+Pul	Francobollo

@@ -37,7 +37,7 @@ namespace KuryeTycoon
         /// <summary>Yeni şirketin "Hemen başla" ile aynı kurulacağı ayarlar (yeniden başlatmada GameUI yeniden kurulur).</summary>
         public static string Ad;
         public static Color Ana, Ikinci;
-        public static int ArmaSimge = -1, ArmaDesen;
+        public static int ArmaSimge = -1, ArmaDesen, ArmaSekil;
         public static Color ArmaRenk;
         public static int Zorluk, Senaryo_, Anlatici_ = 1, Yuva = -1;
         public static bool AyarVar;
@@ -83,6 +83,7 @@ namespace KuryeTycoon
             Ikinci = CompanyProfile.Secondary;
             ArmaSimge = CompanyProfile.ArmaSimge;
             ArmaDesen = CompanyProfile.ArmaDesen;
+            ArmaSekil = CompanyProfile.ArmaSekil;
             ArmaRenk = CompanyProfile.ArmaRenk;
             Zorluk = (int)Difficulty.Level;
             Senaryo_ = (int)Senaryo.Secili;
