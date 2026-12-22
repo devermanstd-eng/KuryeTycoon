@@ -6924,3 +6924,20 @@ ONAYLANDI	承認
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 開発者
 Dizüstünü kapat / aç	ノートPCを閉じる / 開く
 ▼ devamı	▼ 続き
+Koli	段ボール箱
+Alışveriş torbası	買い物袋
+Dondurma	アイスクリーム
+Karton bardak	テイクアウトカップ
+Taco	タコス
+Suşi	寿司
+Anahtar	鍵
+Pusula	コンパス
+Çam ağacı	松の木
+Dağ	山
+Dalga	波
+Kedi	猫
+Tilki	キツネ
+Baykuş	フクロウ
+Çapa	錨
+Gezegen	惑星
+Şimşekli kalkan	稲妻の盾

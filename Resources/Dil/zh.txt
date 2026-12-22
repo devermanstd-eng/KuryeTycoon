@@ -6924,3 +6924,20 @@ ONAYLANDI	已批准
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 开发者
 Dizüstünü kapat / aç	合上 / 打开笔记本
 ▼ devamı	▼ 更多
+Koli	纸箱
+Alışveriş torbası	购物袋
+Dondurma	冰淇淋
+Karton bardak	外带杯
+Taco	塔可
+Suşi	寿司
+Anahtar	钥匙
+Pusula	指南针
+Çam ağacı	松树
+Dağ	山
+Dalga	海浪
+Kedi	猫
+Tilki	狐狸
+Baykuş	猫头鹰
+Çapa	船锚
+Gezegen	行星
+Şimşekli kalkan	闪电盾牌

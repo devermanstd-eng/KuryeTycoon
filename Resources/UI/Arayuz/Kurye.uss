@@ -2361,6 +2361,11 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
 
 /* "Arma" sekmesi: simge ve desen ızgaraları. Her kutu küçük bir arma (UiArma); seçili olanın çerçevesi yanar */
 .kurulum-arma-izgara { margin-bottom: -6px; }
+/* simge ızgarası kendi içinde kayar (UiKurulum.cs > ArmaSecenekleriKur): 4,5 sıra görünür (sıra = kutu + alt boşluk), çubuk yok */
+.kurulum-arma-kaydir { flex-grow: 0; flex-shrink: 0; max-height: 227px; margin: 0 0 6px -2px; }
+/* 2 px pay: üstüne gelinen / seçili kutunun büyüyen kenarı kaydırma alanında kırpılmasın */
+.kurulum-arma-kaydir .kurulum-arma-izgara { padding: 2px 0 0 2px; }
+.kurulum-arma-kaydir .unity-scroll-view__content-container { padding-right: 0; }
 .kurulum-arma-sira { flex-direction: row; }
 .kurulum-arma-kutu {
     width: 44px;

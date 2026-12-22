@@ -218,6 +218,7 @@
 .kurulum-zemin.ks-kok .kurulum-renkler { margin-bottom: -5px; }
 /* arma seçenekleri: 7 simge / 6 desen bir sırada; seçili olan krem çerçeveli */
 .kurulum-zemin.ks-kok .kurulum-arma-izgara { margin-bottom: -4px; }
+.kurulum-zemin.ks-kok .kurulum-arma-kaydir { max-height: 173px; margin-bottom: 4px; }   /* 4,5 sıra x 38 px + 2 px pay */
 .kurulum-zemin.ks-kok .kurulum-arma-kutu {
     width: 34px;
     height: 34px;

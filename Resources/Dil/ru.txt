@@ -6924,3 +6924,20 @@ ONAYLANDI	ОДОБРЕНО
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · РАЗРАБОТЧИК
 Dizüstünü kapat / aç	Закрыть / открыть ноутбук
 ▼ devamı	▼ далее
+Koli	Коробка
+Alışveriş torbası	Сумка для покупок
+Dondurma	Мороженое
+Karton bardak	Стакан навынос
+Taco	Тако
+Suşi	Суши
+Anahtar	Ключ
+Pusula	Компас
+Çam ağacı	Ель
+Dağ	Гора
+Dalga	Волна
+Kedi	Кот
+Tilki	Лиса
+Baykuş	Сова
+Çapa	Якорь
+Gezegen	Планета
+Şimşekli kalkan	Щит с молнией
