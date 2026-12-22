@@ -11,10 +11,16 @@ yastiklari ve burun pembe; kulak icinde acik renk tuy.
 Dosya iki parca:
   1) SAF MATEMATIK (yalniz numpy; Blender gerekmez): pozlar, iskelet, govdeyi olusturan elipsoitler, tuy deseni. Blender'siz
      onizleme (Tools/kedi_onizleme.py) ve odul_duvari.py > canli_yaz (gozlerin karedeki yeri) bunu kullanir.
-  2) BLENDER (kedi_kur): elipsoitler tek bir kabukta birlestirilir (voksel yeniden orgu + yumusatma: boyun, omuz, kalca
-     gecisleri dikissiz), desen UV'ye yazilir (U = tekir cizgisi, V = krem; poza bagli degil: cizgiler kareden kareye kaymaz),
-     ustune sac parcacigi (tuy) ekilir. Tuy boyu bolgeye gore (yuz kisa, gogus yelesi ve kuyruk uzun) bir kose agirligindan.
-     Toon'da tuy ekilmez: kabuk tuyun kalinligi kadar sisirilir (kabarik siluet, duz renk; toon gecisi desenle calisir).
+  2) BLENDER (kedi_kur): govde TEK PARCA organik kabuk: kas / kemik hatlarini veren hacimler (kurek kemigi, but, dirsek, diz,
+     bilek, topuk, pati ve parmaklar, alin, yanak, biyik yastiklari) voksel yeniden orguyle birlestirilip yumusatilir (metaball
+     gibi: gecisler dikissiz, ilkel sekil gorunmez). Desen UV'ye yazilir (U = tekir cizgisi, V = krem; poza bagli degil:
+     cizgiler kareden kareye kaymaz). Klasikte ustune sac parcacigi (tuy) ekilir; tuy boyu bolgeye gore kose agirligindan.
+     TOON'da (ve kedi_tuy kapaliyken) sac yok: kabugun ustune ~2600 TUY TUTAMI (geometri; tutam_uret) dizilir: konturda
+     tirtikli tuy, gogus yelesi, yanakta favori, kulak ucunda ve icinde tutam, sorguc kuyruk. Tutamlar kokun yuzey normaliyle
+     golgelenir (ic sakin, kontur tuylu).
+     Yuz: iri kehribar goz (koyu cevre, bebek, parlama noktasi), pembe burun, agiz cizgisi, kalin beyaz biyiklar.
+     2. tur (kullanici: "cok detaysiz ve dandik"): ilk surumde bacaklar cubuk, patiler kucuk, yuz gorunmez, toon'da siluet
+     puruzsuz plastikti. Poz yine iskelet matematigiyle (ters kinematik) verilir; Blender armaturu yok (bulutta denenemedi).
 
 Yerel eksenler: burun +x, sirt +z, kedinin solu +y (kamera -y'den bakar: kedinin SAG yani kameraya donuk). Olcu metre, zemin z = 0.
 Kareler (KARELER; atlasta soldan saga, ustten asagi):
@@ -31,12 +37,12 @@ import numpy as np
 # ------------------------------------------------------------------ 1) saf matematik
 KARELER = (("kuyruk", 6), ("pati", 4), ("bakis", 4), ("zipla", 5), ("donus", 1))
 KARE_SAYISI = sum(n for _a, n in KARELER)
-SUTUN = 5
+SUTUN = 4                     # 20 kare 4 x 5: 512 x 384'luk karelerle atlas 2048 x 1920 (Unity'nin 2048 sinirinda)
 
-RENK_TURUNCU = '#E0994F'      # taban tuy rengi
-RENK_CIZGI = '#B9692B'        # tekir cizgileri (koyu turuncu)
-RENK_KREM = '#F6E8D2'         # gogus, karin, cene, patiler
-RENK_GOZ = '#D9962B'          # kehribar
+RENK_TURUNCU = '#E59A4C'      # taban tuy rengi
+RENK_CIZGI = '#A9551C'        # tekir cizgileri (koyu turuncu)
+RENK_KREM = '#FBF0DE'         # gogus, karin, cene, patiler
+RENK_GOZ = '#E2A22A'          # kehribar
 RENK_PEMBE = '#E7A7A0'        # burun, pati yastiklari, kulak ici
 
 # tuy boylari (m)
@@ -169,9 +175,9 @@ def poz(ad, k):
                         kulak=(10.0, 10.0), kuyruk=dict(a0=-12.0, kivrim=38.0, yan=0.0, boy=0.25))
         if k == 2:      # havada (referanstaki an): govde capraz, on patiler iki yana ve yukari acik, arka ayaklar sarkmis
             return _poz({}, K=(-0.055, 0.270), O=(0.060, 0.395), boyun=(0.080, 60.0), bas=(-36.0, 2.0, -6.0), agiz=1,
-                        on=((0.130, 0.125, 0.530), (0.165, -0.120, 0.510)), arka=((-0.055, 0.045, 0.110), (-0.015, -0.050, 0.090)),
+                        on=((0.120, 0.140, 0.530), (0.160, -0.135, 0.505)), arka=((-0.055, 0.045, 0.110), (-0.015, -0.050, 0.090)),
                         kulak=(4.0, 4.0), kuyruk=dict(a0=24.0, kivrim=-30.0, dalga=10.0, faz=1.0, yan=0.02, boy=0.26),
-                        donme=-24.0, taban=(0.80, -0.55, 0.25))
+                        donme=-38.0, taban=(0.80, -0.55, 0.25))
         if k == 3:      # iner: on taraf asagida, on patiler yere uzanir, arka ayaklar geride
             return _poz({}, K=(-0.065, 0.320), O=(0.075, 0.235), boyun=(0.080, 14.0), bas=(-14.0, -6.0, 0.0),
                         on=((0.180, 0.045, 0.090), (0.205, -0.045, 0.070)), arka=((-0.170, 0.040, 0.310), (-0.185, -0.040, 0.285)),
@@ -229,29 +235,31 @@ def iskelet(p):
     nb = nk(G, (L + 0.028, 0.0, 0.018))
     ba = math.radians(p["boyun"][1])
     hc = nb + _v(math.cos(ba), 0.0, math.sin(ba)) * p["boyun"][0]
-    _zincir(ks, nb, hc, 0.040, 0.036, "boyun", TUY["boyun"], TUY["boyun"], 0.0, 1.0)
+    _zincir(ks, nb, hc, 0.044, 0.040, "boyun", TUY["boyun"], TUY["boyun"], 0.0, 1.0)
     sapma, yukari, yatma = [math.radians(a) for a in p["bas"]]
     H = mT(hc[0], hc[1], hc[2]) @ mR(sapma, 'Z') @ mR(-yukari, 'Y') @ mR(yatma, 'X')
     agiz = float(p.get("agiz", 0))
-    ks.append(_kure(H, (0.054, 0.052, 0.048), "kafa", TUY["kafa"]))
-    ks.append(_kure(H @ mT(0.040, 0.0, -0.012), (0.024, 0.027, 0.019), "kafa", TUY["burun"]))
+    ks.append(_kure(H, (0.060, 0.058, 0.054), "kafa", TUY["kafa"]))
+    ks.append(_kure(H @ mT(0.020, 0.0, 0.020), (0.044, 0.046, 0.034), "kafa", TUY["kafa"]))            # alin
+    ks.append(_kure(H @ mT(0.044, 0.0, -0.014), (0.026, 0.030, 0.020), "kafa", TUY["burun"]))          # burun kemeri
     for sy in (1.0, -1.0):
-        ks.append(_kure(H @ mT(0.012, sy * 0.034, -0.016), (0.028, 0.022, 0.025), "kafa", TUY["yanak"]))
-    ks.append(_kure(H @ mT(0.032, 0.0, -0.029 - 0.010 * agiz), (0.015, 0.017, 0.010), "kafa", TUY["burun"]))
+        ks.append(_kure(H @ mT(0.012, sy * 0.039, -0.019), (0.031, 0.025, 0.028), "kafa", TUY["yanak"]))   # yanak (favori)
+        ks.append(_kure(H @ mT(0.056, sy * 0.0125, -0.0185), (0.0135, 0.0135, 0.0115), "kafa", TUY["burun"]))   # biyik yastigi
+    ks.append(_kure(H @ mT(0.040, 0.0, -0.033 - 0.011 * agiz), (0.015, 0.017, 0.010), "kafa", TUY["burun"]))   # cene
     gozler, kapali = [], p.get("goz", 1) < 0.5
     for sy in (1.0, -1.0):
-        gm = _v(0.0365, sy * 0.0240, 0.0085)
-        gy = _birim(_v(1.0, sy * 0.36, 0.06))
+        gm = _v(0.0415, sy * 0.0265, 0.0100)
+        gy = _birim(_v(1.0, sy * 0.30, 0.05))
         if kapali:
-            ks.append(_kure(H @ mT(gm[0] + 0.0012, gm[1], gm[2]), (0.0116, 0.0118, 0.0110), "kafa", TUY["kapak"]))
+            ks.append(_kure(H @ mT(gm[0] + 0.0012, gm[1], gm[2]), (0.0136, 0.0140, 0.0130), "kafa", TUY["kapak"]))
         else:
-            gozler.append(dict(merkez=nk(Y @ H, gm), r=0.0105, bebek=nk(Y @ H, gm + gy * 0.0071),
+            gozler.append(dict(merkez=nk(Y @ H, gm), r=0.0126, bebek=nk(Y @ H, gm + gy * 0.0086),
                                yon=(Y @ H)[:3, :3] @ gy, M=Y @ H @ mT(gm[0], gm[1], gm[2])))
     # kulaklar: taban kafatasinin ust yaninda; yukari ve disa; 'geri' ile geriye yatar
     kulaklar = []
     for i, sy in enumerate((1.0, -1.0)):
         geri = math.radians(p["kulak"][i])
-        KM = H @ mT(-0.006, sy * 0.031, 0.034) @ mR(sy * -0.36, 'X') @ mR(-0.10 - geri, 'Y') @ mR(sy * 0.70, 'Z')
+        KM = H @ mT(-0.008, sy * 0.034, 0.038) @ mR(sy * -0.34, 'X') @ mR(-0.10 - geri, 'Y') @ mR(sy * 0.62, 'Z')
         kulaklar.append(dict(M=Y @ KM, yan=sy))
     # on bacaklar: omuz -> dirsek (geriye bukulur) -> bilek / pati
     yastiklar = []
@@ -261,8 +269,11 @@ def iskelet(p):
         hedef = _v(*p["on"][i])
         bilek_h = hedef + _v(-0.004, 0.0, 0.010) if hedef[2] < 0.03 else hedef
         dirsek, bilek = _ik(om, bilek_h, 0.088, 0.088, _v(-1.0, 0.0, 0.25))
-        _zincir(ks, om, dirsek, 0.026, 0.020, "on_bacak", TUY["on_ust"], TUY["on_ust"], 0.0, 0.5)
-        _zincir(ks, dirsek, bilek, 0.019, 0.014, "on_bacak", TUY["on_ust"], TUY["on_alt"], 0.5, 0.95)
+        ks.append(_kure(G @ mT(L - 0.004, sy * 0.031, 0.006), (0.036, 0.022, 0.046), "govde", TUY["govde"]))      # kurek kemigi / omuz kasi
+        _zincir(ks, om, dirsek, 0.029, 0.023, "on_bacak", TUY["on_ust"], TUY["on_ust"], 0.0, 0.5)
+        ks.append(_kure(mT(*(dirsek + _v(-0.004, 0.0, 0.0))), (0.0235,) * 3, "on_bacak", TUY["on_ust"], 0.5))       # dirsek
+        _zincir(ks, dirsek, bilek, 0.021, 0.017, "on_bacak", TUY["on_ust"], TUY["on_alt"], 0.5, 0.92)
+        ks.append(_kure(mT(*bilek), (0.0185,) * 3, "on_bacak", TUY["on_alt"], 0.93))                                # bilek
         havada = hedef[2] >= 0.03
         yon = _birim(bilek - dirsek) if havada else _v(1.0, 0.0, 0.0)
         pm = bilek + yon * 0.012 if havada else _v(bilek[0] + 0.006, bilek[1], 0.0125)
@@ -272,12 +283,18 @@ def iskelet(p):
             y_ = np.cross(z_, x_)
             PM = np.eye(4)
             PM[:3, 0], PM[:3, 1], PM[:3, 2], PM[:3, 3] = x_, y_, z_, pm
-            ks.append(_kure(PM, (0.015, 0.019, 0.022), "pati", TUY["pati"], 1.0))
+            ks.append(_kure(PM, (0.018, 0.023, 0.025), "pati", TUY["pati"], 1.0))
+            for j in range(4):                                                    # parmaklar (uzuvun ucunda)
+                ks.append(_kure(PM @ mT(0.002, (j - 1.5) * 0.0112, 0.019 - 0.003 * abs(j - 1.5)), (0.0085, 0.0070, 0.0100),
+                                "pati", TUY["pati"], 1.0))
             if taban is not None:
                 tb = _birim(_v(*taban))
                 yastiklar.append(dict(merkez=nk(Y, pm + tb * 0.0125), yon=Y[:3, :3] @ tb, eksen=Y[:3, :3] @ yon))
         else:
-            ks.append(_kure(mT(pm[0], pm[1], pm[2]), (0.022, 0.018, 0.013), "pati", TUY["pati"], 1.0))
+            ks.append(_kure(mT(pm[0], pm[1], pm[2] + 0.002), (0.026, 0.023, 0.0155), "pati", TUY["pati"], 1.0))
+            for j in range(4):                                                    # parmaklar (onde, yerde)
+                ks.append(_kure(mT(pm[0] + 0.019 - 0.003 * abs(j - 1.5), pm[1] + (j - 1.5) * 0.0112, 0.0095),
+                                (0.0105, 0.0072, 0.0090), "pati", TUY["pati"], 1.0))
     # arka bacaklar: kalca -> diz (ileri bukulur) -> topuk -> pati
     for i, sy in enumerate((1.0, -1.0)):
         kl = nk(G, (-0.006, sy * 0.036, -0.016))
@@ -289,16 +306,22 @@ def iskelet(p):
             # havada: ayak bacagin devami gibi sarkar / geride kalir
             topuk_h = hedef - _birim(hedef - kl) * 0.058
         diz, topuk = _ik(kl, topuk_h, 0.086, 0.080, _v(1.0, 0.0, 0.15))
-        _zincir(ks, kl, diz, 0.040, 0.024, "arka_bacak", TUY["arka_ust"], TUY["arka_ust"], 0.0, 0.45, yassi=0.74)
-        _zincir(ks, diz, topuk, 0.021, 0.014, "arka_bacak", TUY["arka_ust"], TUY["arka_alt"], 0.45, 0.75)
+        ks.append(_kure(mT(*(kl + (diz - kl) * 0.30)) , (0.050, 0.031, 0.054), "arka_bacak", TUY["arka_ust"], 0.1))   # but
+        _zincir(ks, kl, diz, 0.041, 0.027, "arka_bacak", TUY["arka_ust"], TUY["arka_ust"], 0.0, 0.45, yassi=0.76)
+        ks.append(_kure(mT(*diz), (0.0275, 0.0235, 0.0275), "arka_bacak", TUY["arka_ust"], 0.45))                    # diz
+        _zincir(ks, diz, topuk, 0.023, 0.016, "arka_bacak", TUY["arka_ust"], TUY["arka_alt"], 0.45, 0.75)
+        ks.append(_kure(mT(*topuk), (0.0175,) * 3, "arka_bacak", TUY["arka_alt"], 0.76))                             # topuk
         if yerde:
             pm = _v(hedef[0], hedef[1], 0.0125)
-            _zincir(ks, topuk, pm + _v(-0.008, 0.0, 0.004), 0.013, 0.012, "arka_bacak", TUY["arka_alt"], TUY["arka_alt"], 0.75, 0.95)
-            ks.append(_kure(mT(pm[0], pm[1], pm[2]), (0.023, 0.018, 0.013), "pati", TUY["pati"], 1.0))
+            _zincir(ks, topuk, pm + _v(-0.008, 0.0, 0.004), 0.016, 0.015, "arka_bacak", TUY["arka_alt"], TUY["arka_alt"], 0.75, 0.95)
+            ks.append(_kure(mT(pm[0], pm[1], pm[2] + 0.002), (0.027, 0.023, 0.0155), "pati", TUY["pati"], 1.0))
+            for j in range(4):
+                ks.append(_kure(mT(pm[0] + 0.020 - 0.003 * abs(j - 1.5), pm[1] + (j - 1.5) * 0.0112, 0.0095),
+                                (0.0105, 0.0072, 0.0090), "pati", TUY["pati"], 1.0))
         else:
             yon = _birim(hedef - topuk)
-            _zincir(ks, topuk, hedef, 0.013, 0.012, "arka_bacak", TUY["arka_alt"], TUY["arka_alt"], 0.75, 0.95)
-            ks.append(_kure(mT(*(hedef + yon * 0.010)), (0.016, 0.017, 0.018), "pati", TUY["pati"], 1.0))
+            _zincir(ks, topuk, hedef, 0.016, 0.015, "arka_bacak", TUY["arka_alt"], TUY["arka_alt"], 0.75, 0.95)
+            ks.append(_kure(mT(*(hedef + yon * 0.012)), (0.020, 0.022, 0.022), "pati", TUY["pati"], 1.0))
     # kuyruk: kokten uca noktalar (govde cercevesinde geriye), yaricap (deri) ve tuy boyu
     kq = p["kuyruk"]
     kok = nk(G, (-0.058, 0.0, 0.020))
@@ -322,24 +345,34 @@ def iskelet(p):
         k_["M"] = Y @ k_["M"]
     pts = [nk(Y, q) for q in pts]
     YG, YH = Y @ G, Y @ H
-    burun = dict(M=YH @ mT(0.0640, 0.0, -0.0060), yari=(0.0050, 0.0068, 0.0046))
-    agiz_p = dict(M=YH @ mT(0.050, 0.0, -0.0255), yari=(0.012, 0.012, 0.0080)) if agiz > 0.5 else None
+    burun = dict(M=YH @ mT(0.0705, 0.0, -0.0075), yari=(0.0058, 0.0084, 0.0054))
+    agiz_p = dict(M=YH @ mT(0.056, 0.0, -0.0300), yari=(0.012, 0.013, 0.0090)) if agiz > 0.5 else None
     biyik = []
     for sy in (1.0, -1.0):
         for i in range(4):
-            a_ = nk(YH, (0.052, sy * 0.018, -0.014 + 0.002 * (i - 1.5)))
-            b_ = nk(YH, (0.040 + 0.006 * i, sy * 0.096, -0.028 + 0.015 * (i - 1.0)))
+            a_ = nk(YH, (0.060, sy * 0.020, -0.018 + 0.0022 * (i - 1.5)))
+            b_ = nk(YH, (0.046 + 0.007 * i, sy * 0.118, -0.036 + 0.019 * (i - 1.0)))
             biyik.append((a_, b_))
-        biyik.append((nk(YH, (0.036, sy * 0.018, 0.024)), nk(YH, (0.040, sy * 0.054, 0.066))))     # kas biyigi
+        biyik.append((nk(YH, (0.040, sy * 0.020, 0.028)), nk(YH, (0.043, sy * 0.046, 0.062))))     # kas biyigi
+    # agiz cizgisi: burnun altindan asagi kisa cizgi, sonra iki yana kivrilan dudaklar (ters "Y")
+    agiz_cizgi = []
+    _a0, _a1 = (0.0725, 0.0, -0.0128), (0.0715, 0.0, -0.0205)
+    agiz_cizgi.append((nk(YH, _a0), nk(YH, _a1)))
+    for sy in (1.0, -1.0):
+        _o = _a1
+        for _q in ((0.0690, sy * 0.0075, -0.0242), (0.0640, sy * 0.0150, -0.0232), (0.0590, sy * 0.0205, -0.0200)):
+            agiz_cizgi.append((nk(YH, _o), nk(YH, _q)))
+            _o = _q
     return dict(kureler=ks, G_ters=np.linalg.inv(YG), H_ters=np.linalg.inv(YH), H=YH, omurga=L, kuyruk=(pts, rr, tt),
-                kulaklar=kulaklar, gozler=gozler, burun=burun, agiz=agiz_p, biyiklar=biyik, yastiklar=yastiklar, Y=Y)
+                kulaklar=kulaklar, gozler=gozler, burun=burun, agiz=agiz_p, agiz_cizgi=agiz_cizgi, biyiklar=biyik,
+                yastiklar=yastiklar, Y=Y)
 
 
 def kuyruk_deseni(t):
     """Kuyrukta t (0 kok .. 1 uc; dizi) -> (cizgi, krem, tuy boyu)."""
     t = np.asarray(t, dtype=float)
-    cizgi = _ss(0.15, 0.85, np.sin(2.0 * math.pi * t * 5.0 + 0.6)) * 0.62 * _ss(0.02, 0.12, t)
-    krem = 0.16 + 0.30 * _ss(0.78, 1.0, t)
+    cizgi = _ss(0.10, 0.70, np.sin(2.0 * math.pi * t * 5.5 + 0.6)) * 0.85 * _ss(0.02, 0.12, t)
+    krem = 0.10 + 0.45 * _ss(0.80, 1.0, t)
     tuy = TUY["kuyruk"] * (0.62 + 0.38 * np.sin(np.clip(t * 1.25, 0.0, 1.0) * math.pi) ** 0.6) * (1.0 - 0.25 * _ss(0.85, 1.0, t))
     return cizgi, krem, tuy
 
@@ -364,9 +397,15 @@ def desen(isk, P):
     L = isk["omurga"]
     a = pb[:, 0] / max(L, 1e-6)
     fi = np.arctan2(pb[:, 1], pb[:, 2])                       # 0: sirtin tepesi, +-pi: karin
-    bant = np.sin(2.0 * math.pi * a * 4.6 + 0.9 * np.sin(3.0 * fi) + 0.5 * np.sin(7.0 * a + 1.0))
-    g_cizgi = _ss(0.10, 0.80, bant) * _ss(2.3, 1.2, np.abs(fi)) * 0.70
-    g_krem = _ss(1.75, 2.55, np.abs(fi))
+    # tekir: sirt cizgisinden yanlara inen, geriye taranmis, kivrimli cizgiler; karina dogru incelir ve kopar
+    af = np.abs(fi)
+    kivrim = 0.55 * np.sin(2.6 * fi + 3.0 * a) + 0.30 * np.sin(9.0 * a + 1.7 * fi) + 0.18 * np.sin(17.0 * a - 3.1 * fi)
+    bant = np.sin(2.0 * math.pi * a * 5.2 + 1.6 * kivrim - 1.3 * af)
+    esik = 0.05 + 0.62 * _ss(0.25, 2.1, af)                        # asagi indikce cizgi incelir
+    kopuk = 0.50 + 0.50 * _ss(-0.35, 0.25, np.sin(11.0 * a + 2.3 * fi + 0.7))
+    g_cizgi = _ss(esik, esik + 0.20, bant) * _ss(2.25, 1.45, af) * kopuk
+    g_cizgi = np.maximum(g_cizgi * 0.90, _ss(0.20, 0.07, af) * 0.85)     # omurga boyunca koyu serit
+    g_krem = _ss(1.70, 2.40, af)
     cizgi, krem, tuy = np.zeros(n), np.zeros(n), np.zeros(n)
     turler = [k_["tur"] for k_ in ks]
     tuyler = np.array([k_["tuy"] for k_ in ks])
@@ -391,25 +430,148 @@ def desen(isk, P):
             cizgi[m] = g_cizgi[m] * (1.0 - kr) * 0.8
         elif tur == "kafa":
             x, y, z = ph[m, 0], ph[m, 1], ph[m, 2]
-            k1 = _ss(0.026, 0.044, x) * _ss(0.010, -0.004, z)                # burun yastigi (agiz cevresi)
-            k2 = _ss(-0.012, -0.032, z) * _ss(-0.015, 0.015, x)              # cene, girtlak
-            k3 = 0.45 * _ss(-0.006, -0.030, z)                               # yanaklarin alti
-            krem[m] = np.clip(np.maximum(np.maximum(k1, k2), k3), 0.0, 1.0)
-            alin = _ss(0.20, 0.80, np.sin(2.0 * math.pi * y / 0.017 + 1.57)) * _ss(0.018, 0.034, z) * _ss(0.042, 0.014, x)
-            yanak = _ss(0.25, 0.85, np.sin(2.0 * math.pi * z / 0.017 + x * 55.0)) * _ss(0.030, 0.040, np.abs(y)) * _ss(0.024, -0.01, x)
-            cizgi[m] = np.maximum(alin * 0.70, yanak * 0.50) * (1.0 - krem[m])
+            ay_ = np.abs(y)
+            k1 = _ss(0.030, 0.048, x) * _ss(0.008, -0.006, z)                # burun yastigi (agiz cevresi)
+            k2 = _ss(-0.014, -0.034, z) * _ss(-0.020, 0.015, x)              # cene, girtlak
+            k3 = 0.55 * _ss(-0.008, -0.032, z)                               # yanaklarin alti (favori uclari acik)
+            k4 = 0.50 * _ss(0.012, 0.004, ay_) * _ss(0.030, 0.046, x) * _ss(-0.004, 0.010, z)     # burun sirtinda ince acik serit
+            krem[m] = np.clip(np.maximum(np.maximum(k1, k2), np.maximum(k3, k4)), 0.0, 1.0)
+            # alinda "M": one dogru yelpaze gibi acilan dort cizgi; tepede enseye giden cizgiler
+            alin = _ss(0.25, 0.80, np.sin(2.0 * math.pi * y / (0.016 + 0.10 * np.clip(0.05 - x, 0.0, 0.1)) + 1.57)) \
+                * _ss(0.022, 0.038, z) * _ss(0.050, 0.020, x)
+            # yanakta geriye taranmis iki uc cizgi; gozun dis kosesinden geriye "surme" cizgisi
+            yanak = _ss(0.30, 0.85, np.sin(2.0 * math.pi * (z + 0.35 * x) / 0.018 + 0.6)) * _ss(0.034, 0.046, ay_) * _ss(0.030, -0.005, x) \
+                * _ss(0.030, 0.012, z)
+            surme = _ss(0.0050, 0.0015, np.abs(z - 0.010 + 0.25 * (0.030 - x))) * _ss(0.040, 0.047, ay_ + 0.3 * (0.03 - x)) * _ss(0.034, 0.022, x) \
+                * _ss(-0.020, -0.005, x)
+            cizgi[m] = np.clip(np.maximum(np.maximum(alin * 0.80, yanak * 0.60), surme * 0.85) * (1.0 - krem[m]), 0.0, 1.0)
         elif tur == "on_bacak":
-            krem[m] = _ss(0.30, 0.68, t[m])
-            cizgi[m] = _ss(0.2, 0.8, np.sin(2.0 * math.pi * t[m] * 3.5)) * (1.0 - krem[m]) * 0.45
+            krem[m] = _ss(0.42, 0.74, t[m])
+            # bilezikler: disa bakan yanda kalin, ice dogru incelip kopar
+            dis = _ss(-0.2, 0.6, np.abs(pb[m, 1]) / 0.04 - 0.2)
+            cizgi[m] = _ss(0.25, 0.70, np.sin(2.0 * math.pi * t[m] * 4.2 + 1.2 * np.sin(40.0 * pb[m, 0]))) * (1.0 - krem[m]) * (0.35 + 0.50 * dis)
         elif tur == "arka_bacak":
-            krem[m] = np.maximum(_ss(0.58, 0.84, t[m]), g_krem[m] * (t[m] < 0.3))
-            cizgi[m] = _ss(0.2, 0.8, np.sin(2.0 * math.pi * t[m] * 4.0 + 1.0)) * (1.0 - krem[m]) * 0.50
+            krem[m] = np.maximum(_ss(0.62, 0.86, t[m]), g_krem[m] * (t[m] < 0.3))
+            dis = _ss(-0.2, 0.6, np.abs(pb[m, 1]) / 0.045 - 0.2)
+            cizgi[m] = _ss(0.25, 0.70, np.sin(2.0 * math.pi * t[m] * 4.6 + 1.0 + 1.3 * np.sin(36.0 * pb[m, 0]))) * (1.0 - krem[m]) * (0.40 + 0.50 * dis)
         elif tur == "pati":
             krem[m] = 1.0
         elif tur == "kuyruk":
             c_, k__, _t = kuyruk_deseni(t[m])
             cizgi[m], krem[m] = c_, k__
     return np.clip(cizgi, 0.0, 1.0), np.clip(krem, 0.0, 1.0), tuy, sec
+
+
+def tutam_uret(isk, P, cizgi, krem, tuy, sec, adet=2600, boy_c=1.0, tohum=5):
+    """Tuy TUTAMLARI (geometri): tuysuz (toon) kabugun ustune, siluette tirtikli tuy hissi veren yassi, sivri tutamlar.
+    Kabugun noktalarindan (P; desen() ciktisiyla) tuy boyuyla orantili olasilikla secilen koklere birer tutam: kok yuzeyde,
+    govdeye yatik (geriye ve asagi taranmis; goguste asagi sarkan yele, yanakta favori), ucu sivri. Yuz, burun ve patiler
+    (kisa tuy) tutamsiz kalir. Ayrica kuyruk boyunca uca yatik iri tutamlar (sorguc), kulak uclarinda ve icinde tutamlar.
+    Golgelendirme normali kokun yuzey normali (tutamlarin ici sakin, yalniz kontur tirtikli).
+    -> sozluk: v (n, 3), f (m, 3; ucgenler), cizgi / krem (n), normal (n, 3)."""
+    rng = np.random.default_rng(tohum)
+    P = np.asarray(P, dtype=float)
+    ks = isk["kureler"]
+    merkez = np.array([k_["M"][:3, 3] for k_ in ks])
+    turler = np.array([k_["tur"] for k_ in ks])
+    Yr = isk["Y"][:3, :3]
+    geri, asagi = Yr @ np.array([-1.0, 0.0, 0.0]), np.array([0.0, 0.0, -1.0])
+    V, F_, C, K_, N_ = [], [], [], [], []
+
+    def ekle(kok, n, yon, boy, en, c, k):
+        """m adet tutam (diziler: kok (m,3), n (m,3) yuzey normali, yon (m,3) tutamin uzandigi yon, boy / en (m), c / k (m))."""
+        m = len(kok)
+        if m == 0:
+            return
+        yan = np.cross(yon, n)
+        ym = np.linalg.norm(yan, axis=1)
+        yan = np.where(ym[:, None] > 1e-6, yan / np.maximum(ym, 1e-9)[:, None], np.cross(yon, np.array([0.0, 0.0, 1.0]))[:, :])
+        b0 = kok + yan * (en * 0.5)[:, None] - n * 0.002
+        b1 = kok - yan * (en * 0.5)[:, None] - n * 0.002
+        b2 = kok - yon * (boy * 0.30)[:, None] - n * 0.003
+        b3 = kok + n * (en * 0.30)[:, None] + yon * (boy * 0.25)[:, None]
+        uc = kok + yon * boy[:, None] - n * (boy * 0.10)[:, None]
+        taban = sum(len(x) for x in V)
+        V.append(np.concatenate([b0, b1, b2, b3, uc]))
+        i0 = taban + np.arange(m)
+        i1, i2, i3, i4 = i0 + m, i0 + 2 * m, i0 + 3 * m, i0 + 4 * m
+        F_.append(np.concatenate([np.stack([i0, i3, i4], 1), np.stack([i3, i1, i4], 1), np.stack([i2, i3, i0], 1),
+                                  np.stack([i1, i3, i2], 1), np.stack([i1, i0, i4], 1)]))
+        C.append(np.concatenate([c, c, c, c, c * 0.85]))
+        K_.append(np.concatenate([k, k, k, k, np.clip(k + 0.14, 0.0, 1.0)]))        # uc biraz acik
+        nu = n + yon * 0.45
+        nu /= np.linalg.norm(nu, axis=1)[:, None]
+        N_.append(np.concatenate([n, n, n, n, nu]))
+
+    # 1) govde: tuy boyuyla orantili olasilikla kokler
+    Ph_ = (np.concatenate([P, np.ones((len(P), 1))], axis=1) @ isk["H_ters"].T)[:, :3]
+    yuz = (turler[sec] == "kafa") & (Ph_[:, 0] > 0.012) & (Ph_[:, 2] > -0.030) & (Ph_[:, 2] < 0.036) & (np.abs(Ph_[:, 1]) < 0.046)
+    uygun = np.nonzero((tuy >= 0.009) & ~yuz)[0]          # yuz (gozler, burun, agiz cevresi) tutamsiz: ifade okunur kalsin
+    if len(uygun) > 0 and adet > 0:
+        agirlik = tuy[uygun] ** 1.5
+        sec_i = rng.choice(uygun, size=min(int(adet), len(uygun)), replace=False, p=agirlik / agirlik.sum())
+        kok = P[sec_i]
+        n = kok - merkez[sec[sec_i]]
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+        tur = turler[sec[sec_i]]
+        g = np.tile(geri * 0.42 + asagi * 0.30, (len(kok), 1))
+        g[tur == "gogus"] = -geri * 0.10 + asagi * 0.75
+        g[(tur == "on_bacak") | (tur == "arka_bacak")] = geri * 0.20 + asagi * 0.60
+        kafa = tur == "kafa"
+        if kafa.any():
+            ph = (np.concatenate([kok[kafa], np.ones((int(kafa.sum()), 1))], axis=1) @ isk["H_ters"].T)[:, :3]
+            yanlar = isk["H"][:3, 1][None, :] * np.sign(ph[:, 1])[:, None]
+            g[kafa] = geri * 0.45 + asagi * 0.30 + yanlar * 0.35
+        tg = g - n * (g * n).sum(axis=1)[:, None]
+        tm = np.linalg.norm(tg, axis=1)
+        tg = np.where(tm[:, None] > 0.08, tg / np.maximum(tm, 1e-9)[:, None], n)
+        yon = tg * 0.85 + n * 0.50
+        yon /= np.linalg.norm(yon, axis=1)[:, None]
+        boy = tuy[sec_i] * 1.30 * boy_c * rng.uniform(0.70, 1.30, len(kok))
+        ekle(kok, n, yon, boy, np.maximum(0.006, boy * 0.42), cizgi[sec_i], krem[sec_i])
+    # 2) kuyruk: uca yatik iri tutamlar (sorguc) ve ucta demet
+    pts, rr, tt = isk["kuyruk"]
+    c_k, k_k, t_k = kuyruk_deseni(np.array(tt))
+    kk, kn, ky, kb, kc, kkr = [], [], [], [], [], []
+    for i in range(len(pts) - 1):
+        tgt = _birim(pts[i + 1] - pts[i])
+        a_ = _birim(np.cross(tgt, np.array([0.0, 1.0, 0.0])) if abs(tgt[1]) < 0.95 else np.cross(tgt, np.array([0.0, 0.0, 1.0])))
+        b_ = np.cross(tgt, a_)
+        for j in range(13):
+            q = 2.0 * math.pi * (j + rng.random()) / 13.0
+            rad = a_ * math.cos(q) + b_ * math.sin(q)
+            u = rng.random()
+            kk.append(pts[i] + (pts[i + 1] - pts[i]) * u + rad * rr[i] * 0.9)
+            kn.append(rad)
+            ky.append(_birim(tgt * 0.78 + rad * 0.62))
+            kb.append(t_k[i] * 1.20 * boy_c * rng.uniform(0.8, 1.25))
+            kc.append(c_k[i])
+            kkr.append(k_k[i])
+    tgt = _birim(pts[-1] - pts[-2])
+    for j in range(9):
+        sap = rng.normal(0.0, 0.35, 3)
+        kk.append(pts[-1])
+        kn.append(_birim(tgt + sap * 0.3))
+        ky.append(_birim(tgt + sap))
+        kb.append(t_k[-1] * 1.25 * boy_c)
+        kc.append(c_k[-1])
+        kkr.append(k_k[-1])
+    kb = np.array(kb)
+    ekle(np.array(kk), np.array(kn), np.array(ky), kb, np.maximum(0.008, kb * 0.50), np.array(kc), np.array(kkr))
+    # 3) kulak: ucta ince tutamlar (vasak ucu gibi), icinde acik renk tuyler
+    for kl in isk["kulaklar"]:
+        KM = kl["M"]
+        ex, ey, ez = KM[:3, 0], KM[:3, 1], KM[:3, 2]
+        kok = np.array([nk(KM, (0.0, d_, 0.052)) for d_ in (-0.003, 0.0, 0.003)])
+        yon = np.array([_birim(ez + ey * d_) for d_ in (-0.25, 0.0, 0.25)])
+        ekle(kok, np.tile(ex, (3, 1)), yon, np.array([0.011, 0.016, 0.011]) * boy_c, np.full(3, 0.0055), np.full(3, 0.5), np.zeros(3))
+        ic_k = np.array([nk(KM, (0.009, d_, 0.004 + 0.004 * abs(i_ - 2))) for i_, d_ in enumerate((-0.014, -0.007, 0.0, 0.007, 0.014))])
+        ic_y = np.array([_birim(ez * 0.9 + ex * 0.45 + ey * d_) for d_ in (-0.35, -0.15, 0.0, 0.15, 0.35)])
+        ekle(ic_k, np.tile(ex, (5, 1)), ic_y, np.array([0.020, 0.026, 0.028, 0.026, 0.020]) * boy_c, np.full(5, 0.0075), np.zeros(5), np.ones(5))
+    if not V:
+        return None
+    return dict(v=np.concatenate(V), f=np.concatenate(F_).astype(int), cizgi=np.concatenate(C), krem=np.concatenate(K_),
+                normal=np.concatenate(N_))
 
 
 def renk_karistir(cizgi, krem):
@@ -554,9 +716,11 @@ def kedi_malzemeleri(bpy):
     _girdi(b, ("Sheen Weight", "Sheen"), 0.55)
     _girdi(b, ("Sheen Roughness",), 0.5)
     tuy.diffuse_color = _hx4(RENK_TURUNCU)
-    _MALZEME.update(tuy=tuy, goz=duz("goz", RENK_GOZ, 0.08, 1.0), bebek=duz("bebek", '#060505', 0.06, 1.0),
+    _MALZEME.update(tuy=tuy, goz=duz("goz", RENK_GOZ, 0.10, 1.0, 0.25), bebek=duz("bebek", '#060505', 0.06, 1.0),
                     pembe=duz("pembe", RENK_PEMBE, 0.5), agiz=duz("agiz", '#8A3038', 0.55),
-                    kulak_ici=duz("kulak_ici", '#EBB9AE', 0.7), biyik=duz("biyik", '#FBF6EC', 0.45, 0.0, 0.25))
+                    kulak_ici=duz("kulak_ici", '#EBB9AE', 0.7), biyik=duz("biyik", '#FFFBF2', 0.45, 0.0, 0.6),
+                    goz_cevre=duz("goz_cevre", '#3A2112', 0.6), parlama=duz("parlama", '#FFFFFF', 0.2, 0.0, 3.0),
+                    cizgi=duz("cizgi", '#4A261E', 0.7))
     return _MALZEME
 
 
@@ -568,8 +732,9 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
     tuylu = bool(ayar.get("kedi_tuy", True)) and not toon
     adet_c = float(ayar.get("kedi_tuy_adet", 1.0))
     boy_c = float(ayar.get("kedi_tuy_boy", 1.0))
-    voksel = max(0.002, float(ayar.get("kedi_voksel", 0.004)))
-    sisir = 0.0 if tuylu else float(ayar.get("kedi_sisir", 0.55))     # tuysuz kabuk tuyun kalinligi kadar siser
+    voksel = max(0.002, float(ayar.get("kedi_voksel", 0.003)))
+    sisir = 0.0 if tuylu else float(ayar.get("kedi_sisir", 0.25))     # tuysuz kabuk tuyun bir kismi kadar siser (gerisi tutamlar)
+    tutam_adet = 0 if tuylu else int(2600 * float(ayar.get("kedi_tutam", 1.0)))
     mal = kedi_malzemeleri(bpy)
     isk = iskelet(poz(ad, k))
     sc = bpy.context.scene
@@ -723,6 +888,25 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
     geri = R3 @ np.array([-0.42, 0.0, 0.0]) + np.array([0.0, 0.0, -0.30])
     if tuylu:
         tuy_ek(govde, tuy_boy, 26000, 5, geri, 0.80, 0.0011, 0.022, 11)
+    elif tutam_adet > 0:
+        # tuysuz (toon): siluette tuy hissi veren tutamlar (geometri)
+        try:
+            tt_ = tutam_uret(isk, co.reshape(nv, 3), cizgi, krem, tuy_boy, _sec, tutam_adet, boy_c, 5 + 13 * k)
+            if tt_ is not None:
+                tme = bpy.data.meshes.new(onek + "_tutam")
+                tme.from_pydata(tt_["v"].tolist(), [], tt_["f"].tolist())
+                tme.update()
+                uv_yaz(tme, tt_["cizgi"], tt_["krem"])
+                to = bitir(tme, mal["tuy"], onek + "_tutam")
+                # golgelendirme normali = kokun yuzey normali (tutamlarin ici sakin; yalniz kontur tirtikli)
+                try:
+                    _ayarla(tme, "use_auto_smooth", True)
+                    R_ = np.array([[FY[i][j] for j in range(3)] for i in range(3)])
+                    tme.normals_split_custom_set_from_vertices((tt_["normal"] @ R_.T).tolist())
+                except Exception as e:
+                    gunluk("kedi: tutam normalleri yazilamadi (tutamlar kendi normaliyle golgelenir):", e)
+        except Exception as e:
+            gunluk("UYARI kedi: tuy tutamlari kurulamadi:", e)
 
     # ---- kuyruk
     pts, rr, tt = isk["kuyruk"]
@@ -759,7 +943,7 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         for i in range(n):
             tg = _birim(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)])
             uc = 1.0 if i < n - 1 else 0.45
-            halkalar.append(halka(pts[i], tg, (rr[i] + (sisir + 0.25) * t_k[i]) * uc))
+            halkalar.append(halka(pts[i], tg, (rr[i] + (sisir + 0.22) * t_k[i]) * uc))
             cizgi_l += [c_k[i]] * kesit
             krem_l += [k_k[i]] * kesit
             tuy_l += [t_k[i]] * kesit
@@ -784,8 +968,8 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         KM = kl["M"]
         ek = sisir * 0.006
         bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=14, radius1=0.027 + ek, radius2=0.0025, depth=0.054 + ek,
-                              matrix=_mat4(Matrix, KM @ mT(0.0, 0.0, 0.025) @ mS(0.34, 1.0, 1.0)))
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=14, radius1=0.031 + ek, radius2=0.0030, depth=0.060 + ek,
+                              matrix=_mat4(Matrix, KM @ mT(0.0, 0.0, 0.026) @ mS(0.34, 1.0, 1.0)))
         me = bpy.data.meshes.new(onek + "_kulak")
         bm.to_mesh(me)
         bm.free()
@@ -795,8 +979,8 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         if tuylu:
             tuy_ek(ko, np.full(nvk, TUY["kulak"]), 1500, 3, (0.0, 0.0, 0.0), 1.0, 0.0008, 0.01, 31 + i)
         bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=12, radius1=0.0195, radius2=0.0015, depth=0.043,
-                              matrix=_mat4(Matrix, KM @ mT(0.0072 + ek * 0.4, 0.0, 0.023) @ mS(0.16, 1.0, 1.0)))
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=12, radius1=0.0225, radius2=0.0018, depth=0.047,
+                              matrix=_mat4(Matrix, KM @ mT(0.0080 + ek * 0.4, 0.0, 0.024) @ mS(0.16, 1.0, 1.0)))
         me = bpy.data.meshes.new(onek + "_kulak_ici")
         bm.to_mesh(me)
         bm.free()
@@ -819,7 +1003,15 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         zz = np.cross(x_, yy)
         BM = np.eye(4)
         BM[:3, 0], BM[:3, 1], BM[:3, 2], BM[:3, 3] = x_, yy, zz, g["bebek"]
-        elips_nesne(BM, (0.0040, 0.0036, 0.0062), mal["bebek"], onek + "_bebek%d" % i, 14, 8)
+        elips_nesne(BM, (0.0046, 0.0044, 0.0082), mal["bebek"], onek + "_bebek%d" % i, 16, 10)
+        # goz cevresi: gozun arkasinda, biraz iri koyu halka (surme); parlama: ust on yanda kucuk beyaz nokta
+        CM_ = BM.copy()
+        CM_[:3, 3] = g["merkez"] - x_ * 0.0030
+        elips_nesne(CM_, (g["r"] * 0.80, g["r"] * 1.17, g["r"] * 1.13), mal["goz_cevre"], onek + "_goz_cevre%d" % i, 16, 10)
+        pv = _birim(x_ * 0.75 + np.array([0.0, -0.35, 0.55]))
+        PM_ = np.eye(4)
+        PM_[:3, 3] = g["merkez"] + pv * (g["r"] * 0.93)
+        elips_nesne(PM_, (0.0030, 0.0030, 0.0030), mal["parlama"], onek + "_parlama%d" % i, 10, 6)
     elips_nesne(isk["burun"]["M"], isk["burun"]["yari"], mal["pembe"], onek + "_burun", 12, 8)
     if isk["agiz"] is not None:
         elips_nesne(isk["agiz"]["M"], isk["agiz"]["yari"], mal["agiz"], onek + "_agiz", 12, 8)
@@ -833,7 +1025,9 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         for j in range(4):
             q = (j - 1.5) * 0.0068
             elips_nesne(PM @ mT(0.0, q, 0.0125 - 0.0022 * abs(j - 1.5)), (0.0036, 0.0034, 0.0044), mal["pembe"], onek + "_parmak", 8, 6)
-    for i, (a_, b_) in enumerate(isk["biyiklar"]):
+    cubuklar = [(a_, b_, 0.00125, 0.00045, mal["biyik"], "biyik") for (a_, b_) in isk["biyiklar"]]
+    cubuklar += [(a_, b_, 0.00150, 0.00130, mal["cizgi"], "agiz_cizgi") for (a_, b_) in isk.get("agiz_cizgi", ())]
+    for i, (a_, b_, r1_, r2_, cm_, cad_) in enumerate(cubuklar):
         a_, b_ = np.asarray(a_), np.asarray(b_)
         v = b_ - a_
         boy = float(np.linalg.norm(v))
@@ -843,10 +1037,10 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         CM = np.eye(4)
         CM[:3, 0], CM[:3, 1], CM[:3, 2], CM[:3, 3] = x_, y_, z_, (a_ + b_) * 0.5
         bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=6, radius1=0.00085, radius2=0.00030, depth=max(boy, 1e-4),
+        bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=6, radius1=r1_, radius2=r2_, depth=max(boy, 1e-4),
                               matrix=_mat4(Matrix, CM))
-        me = bpy.data.meshes.new(onek + "_biyik")
+        me = bpy.data.meshes.new(onek + "_" + cad_)
         bm.to_mesh(me)
         bm.free()
-        bitir(me, mal["biyik"], onek + "_biyik%d" % i)
+        bitir(me, cm_, onek + "_%s%d" % (cad_, i))
     return nesneler
