@@ -546,9 +546,10 @@
     -unity-slice-bottom: 28;
     -unity-slice-scale: 0.5px;
 }
-.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-baslik { font-size: 12.5px; color: rgb(40, 34, 52); -unity-text-align: middle-left; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-baslik { font-size: 12.5px; color: rgb(40, 34, 52); -unity-text-align: middle-left; white-space: nowrap; max-width: 100%; }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-yuva { font-size: 10px; color: rgb(92, 84, 100); -unity-text-align: middle-left; margin-top: 1px; white-space: nowrap; }
-.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-ipucu { font-size: 12.5px; color: rgb(176, 40, 34); width: 58px; margin-top: 4px; white-space: normal; rotate: -4deg; -unity-text-align: upper-left; }
+/* u395: tek satır, kutunun enine sığdırılır (dilde uzun düşerse küçülür: UiKurulumEvrak.cs > KsEvrakTekSatirSigdir) */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-ipucu { font-size: 12.5px; color: rgb(176, 40, 34); max-width: 100%; margin-top: 6px; white-space: nowrap; rotate: -3deg; -unity-text-align: upper-left; }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-resim {
     width: 168px;
     height: 168px;

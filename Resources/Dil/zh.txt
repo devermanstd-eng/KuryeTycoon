@@ -6918,7 +6918,7 @@ SAYFA	页码
 EK · KISAYOLLAR	附件 · 快捷键
 KAPAT	关闭
 ŞİRKET KURULUŞ DOSYASI	公司设立档案
-Şirketi kur ve başla	成立公司并开始
+Şirketi kur ve başla	成立并开始
 formu damgala	在表格上盖章
 ONAYLANDI	已批准
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 开发者

@@ -458,9 +458,7 @@ namespace KuryeTycoon
         static bool evYaziArandi;
         static Dil.Tur evYaziDil;
 
-        /// <summary>Tek satırda kalan (white-space: nowrap) basılı başlıklar: dilde uzun düşerse (ör. Rusça) yazı boyu küçülerek
-        /// kâğıda sığar (USS boyunun en az %62'si). Pencere büyüyünce USS boyuna dönüp yeniden ölçülür.</summary>
-        static readonly string[] EvSinifTekSatir = { "ev-form-baslik", "ev-formno-deger" };
+        /// <summary>Tek satırlık yazıların sığdırılırken inebileceği en küçük boy (USS boyuna oranla; KsEvrakTekSatirSigdir).</summary>
         const float EvTekSatirEnAzOran = 0.62f;
 
         static readonly string[] EvSinifDaktiloKalin =
@@ -570,31 +568,68 @@ namespace KuryeTycoon
             if (test != null) KsEvrakTekSatirSigdir(test);
         }
 
-        /// <summary>EvSinifTekSatir yazılarını kapsayıcılarının enine sığdırır (her çağrıda en çok 0,5 px küçültür; saniyede bir).</summary>
+        /// <summary>
+        /// u395: evrak kâğıtlarındaki TEK SATIRLIK (white-space: nowrap) bütün yazıları yerlerine sığdırır: dilde uzun düşen yazı
+        /// (Rusça, Almanca, Macarca...) kâğıttan, kutudan ya da komşusunun üstüne taşmasın. Saniyede bir, her seferinde en çok
+        /// orantılı bir adım küçültür (USS boyunun en az %62'si); yer açılınca USS boyuna döner. Mutlak konumlu etiketler ve
+        /// karolar (KsEvrakKaroSigdir) dışarıda. Sığacağı en:
+        ///  • yazının kendi kutusu kısılabiliyorsa (flex-shrink &gt; 0, büyüyen ya da genişliği verilmiş: başlık notu, seçenek,
+        ///    damga izindeki ad) kendi içeriğinin eni;
+        ///  • satırda (flex-direction: row) kardeşleriyle birlikteyse satırın taşan kısmı kadar daralması gerekir;
+        ///  • sütundaysa kapsayıcının içerik eni.
+        /// </summary>
         static void KsEvrakTekSatirSigdir(VisualElement kok)
         {
             kok.Query<TextElement>().ForEach(t =>
             {
-                if (!KsEvrakSinifVar(t, EvSinifTekSatir) || t.panel == null || string.IsNullOrEmpty(t.text)) return;
+                if (t.panel == null || string.IsNullOrEmpty(t.text) || t is TextField) return;
+                var rs = t.resolvedStyle;
+                if (rs.whiteSpace != WhiteSpace.NoWrap || rs.position == Position.Absolute || rs.display == DisplayStyle.None) return;
+                if (t.ClassListContains("kurulum-karo")) return;
                 var ust = t.parent;
-                if (ust == null) return;
-                float en = ust.contentRect.width;
-                foreach (var kardes in ust.Children())
-                    if (kardes != t && kardes.resolvedStyle.display != DisplayStyle.None && !float.IsNaN(kardes.layout.width))
-                        en -= kardes.layout.width + kardes.resolvedStyle.marginLeft + kardes.resolvedStyle.marginRight;
-                en -= t.resolvedStyle.marginLeft + t.resolvedStyle.marginRight;
-                if (float.IsNaN(en) || en < 20f) return;
-                float boy = t.resolvedStyle.fontSize;
+                if (ust == null || float.IsNaN(t.layout.width)) return;
+                float boy = rs.fontSize;
+                if (boy < 1f) return;
                 float yazi = t.MeasureTextSize(t.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
-                bool kucuk = t.style.fontSize.keyword == StyleKeyword.Undefined;   // satır içi boy verilmiş (bizim küçültmemiz)
-                if (yazi > en + 0.5f)
+                if (float.IsNaN(yazi) || yazi < 1f) return;
+                float ic = rs.paddingLeft + rs.paddingRight + rs.borderLeftWidth + rs.borderRightWidth;
+
+                // taşma: yazının sığması gereken enden ne kadar fazla olduğu (px; <= 0 sığıyor)
+                float tasma, bosluk;
+                float ustEn = ust.contentRect.width;
+                if (float.IsNaN(ustEn) || ustEn < 12f) return;
+                if (ust.resolvedStyle.flexDirection == FlexDirection.Row && rs.flexShrink <= 0f)
                 {
-                    float uss = kucuk ? (t.userData is float u ? u : boy) : boy;
-                    if (!kucuk) t.userData = boy;
-                    float yeni = Mathf.Max(uss * EvTekSatirEnAzOran, Mathf.Min(boy - 0.5f, boy * en / yazi));
+                    // kısılmayan yazı satırı iter: satırın toplamı kapsayıcıdan taşıyorsa o kadar daralmalı
+                    float toplam = 0f;
+                    foreach (var k in ust.Children())
+                    {
+                        var ks = k.resolvedStyle;
+                        if (ks.display == DisplayStyle.None || ks.position == Position.Absolute || float.IsNaN(k.layout.width)) continue;
+                        toplam += k.layout.width + ks.marginLeft + ks.marginRight;
+                    }
+                    tasma = toplam - ustEn;
+                    bosluk = -tasma;
+                }
+                else
+                {
+                    // kısılabilen (ya da sütundaki) yazı: kendi kutusunun ve kapsayıcısının dar olanına sığmalı
+                    float en = Mathf.Min(t.contentRect.width, ustEn - rs.marginLeft - rs.marginRight - ic);
+                    if (float.IsNaN(en) || en < 12f) return;
+                    tasma = yazi - en;
+                    bosluk = -tasma;
+                }
+
+                bool kucuk = t.style.fontSize.keyword == StyleKeyword.Undefined;   // satır içi boy verilmiş (bizim küçültmemiz)
+                if (tasma > 0.5f)
+                {
+                    float uss = kucuk && t.userData is float u ? u : boy;
+                    if (!kucuk || !(t.userData is float)) t.userData = uss;
+                    float hedef = boy * Mathf.Clamp01((yazi - tasma) / yazi);
+                    float yeni = Mathf.Max(uss * EvTekSatirEnAzOran, Mathf.Min(boy - 0.5f, hedef));
                     if (yeni < boy - 0.01f) t.style.fontSize = yeni;
                 }
-                else if (kucuk && t.userData is float uss2 && boy < uss2 - 0.01f && yazi * uss2 / boy < en - 2f)
+                else if (kucuk && t.userData is float uss2 && boy < uss2 - 0.01f && yazi * (uss2 / boy - 1f) < bosluk - 2f)
                     t.style.fontSize = StyleKeyword.Null;   // yer açıldı: USS boyuna dön
             });
         }

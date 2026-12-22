@@ -6918,7 +6918,7 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATAJOS
 KAPAT	CERRAR
 ŞİRKET KURULUŞ DOSYASI	EXPEDIENTE DE CONSTITUCIÓN
-Şirketi kur ve başla	Fundar la empresa y empezar
+Şirketi kur ve başla	Fundar y empezar
 formu damgala	sella el formulario
 ONAYLANDI	APROBADO
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DESARROLLADOR

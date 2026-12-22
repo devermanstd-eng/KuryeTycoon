@@ -6918,7 +6918,7 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEX · SHORTCUTS
 KAPAT	CLOSE
 ŞİRKET KURULUŞ DOSYASI	COMPANY FORMATION FILE
-Şirketi kur ve başla	Found the company and start
+Şirketi kur ve başla	Found & start
 formu damgala	stamp the form
 ONAYLANDI	APPROVED
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DEVELOPER
