@@ -73,3 +73,16 @@ git push -u origin ozellik/ozel-kampanya
 | Hikaye ve aile borcu | `Scripts/Story/FamilyLoan.cs` |
 | Rastgele olaylar | `Scripts/Events/EventManager.cs` |
 | Arayüz | `Scripts/UI/GameUI.cs` |
+
+## Denge doğrulama
+- Denge bandı: rakiplerin normal olduğu oyunda pazar payı **%45–55** (oyunun ortası dahil); 22–60 kuryelik platform
+  paketleri **9–12 gün** dolu kalır (toplu testte 9'dan kısa `↓`, 13'ten uzun `!`); bütün bölgeler ~45–55. günde açık.
+  Toplu test özetindeki "en uzun ölü dönem" (hiçbir şey alınmayan kesintisiz gün) tempo ölçüsüdür.
+- Toplu simülasyon (Mac, Unity **kapalıyken**, repo kökünden): `Tools/toplu_test.sh` (5 şehir tohumu × 60 gün +
+  senaryolar). Uzun vade: `--gun 120 --sec tohum`. Denge onayı için `--hiz 32`.
+  Rapor: `<proje>/TopluTest/toplu_*/toplu_ozet.txt`.
+
+## Blender modelleri
+- Betikler `Tools/Blender/`; Unity'de **Kurye Tycoon > Blender** menüsü Blender'ı arka planda çalıştırır.
+- Ölçü metre, ön −Y, zemin z = 0; oyuncunun şirket rengine boyanacak malzemeler `SirketRengi_*` / `SirketRengi2_*`.
+- Üretilen FBX ve dokuları `.meta`'larıyla commit'le.
