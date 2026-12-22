@@ -72,8 +72,8 @@ namespace KuryeTycoon
     ///  • Borudan ipiyle inip çıkan örümcek (UiAlbumOrumcek.cs) ve köşelere kurduğu ağlar (UiAlbumAg.cs); süpürgeliğin dibinden ara
     ///    sıra koşan ev faresi (UiAlbumFare.cs; ikisi de seyrek) ve çok seyrek, onu kovalayan kedinin kenardan görünen kuyruğu
     ///    (UiAlbumKedi.cs); duvardaki yırtmalı takvimde bugünün tarihi (UiAlbumTakvim.cs);
-    ///    günün saatine göre ince renk tonu (AnaMenuIsik; öteki sahnelerle aynı). 22.12: akşam / gece tonu lamba katmanlarının
-    ///    ALTINDA (odcGece): yanan floresanın ışığı karartmanın üstünde kalır, lambası sönük pano ve köşeler koyulaşır.
+    ///    günün saatine göre ince renk tonu (AnaMenuIsik; öteki sahnelerle aynı). Akşam / gece: parçalı koyu haritalar
+    ///    (odcIc*): yanan floresanın havuzu açık kalır, lambası sönük pano ve köşeler koyulaşır.
     /// Ekran kapalıyken hiçbir şey çalışmaz (OdCanlandir çağrılmaz). Grafik kalitesi Düşük'ken adımların yarısı atlanır; örümcek,
     /// fare ve tüp vızıltısı yoktur, parıltılar seyrekleşir. canli.json yoksa yalnız sahneye bağlı olmayanlar (parıltı, sallanma,
     /// iz nefesi, ton) çalışır. Görünüm: Resources/UI/Arayuz/OdulDuvari.uss ("odc-").
@@ -94,27 +94,62 @@ namespace KuryeTycoon
         OdcYerler odcYer;
         VisualElement odcAlt, odcUst, odcKaranlik, odcTon, odcYama, odcTusGolge, odcAnahtar;
         /// <summary>
-        /// 22.12 (kullanıcı: "tüm sahnelerin ışıklarını olması gerektiği hale getir"): akşam / gece tonu. Eskiden odcTon bütün
-        /// sahnenin ÜSTÜNE tek düz mor-mavi seriyordu (ScDonemTonu): yanan floresanın aydınlattığı pano da uzak köşe de aynı
-        /// oranda soluyordu. Burada her sayfanın lambası ayrı yanar (isik_&lt;sayfa&gt;.png: yalnız ışık farkı, saydamlığı ışıkla
-        /// orantılı), bu yüzden hazır harita yerine düz ton sahne resminin hemen üstüne, lamba katmanlarının ALTINA konur
-        /// (odSahne'nin ilk çocuğu): yanan lambanın ışığı tonun üstünde temiz kalır, sönük lambanın panosu, zemin ve köşeler
-        /// koyulaşır. Lamba katmanı örttüğü için ton eskisinden güçlü (OdcGeceTonu). Sabah / ikindi eskisi gibi odcTon'da.
+        /// 22.12 / 23.12 (kullanıcı: "tüm sahnelerin ışıklarını olması gerektiği hale getir"): akşam / gece karartması. Eskiden
+        /// odcTon bütün sahnenin üstüne tek düz mor-mavi seriyordu (ScDonemTonu): yanan floresanın aydınlattığı pano da uzak köşe
+        /// de aynı oranda soluyordu. Burada her sayfanın lambası ayrı yanar, bu yüzden koyu harita PARÇALI
+        /// (Tools/sahne_isik_haritalari.py --sahne odul; beyaz + alfa, aynı koyu renkle üst üste):
+        ///  • ic_koyu.png: bütün lambalar yanıkken karanlık kalan yerler (hep görünür);
+        ///  • ic_koyu_&lt;sayfa&gt;.png: o sayfanın lambasının aydınlattığı yer; lamba SÖNÜKKEN görünür (1 − OdSayfaSeviye).
+        /// Hepsi sönükken toplam düz bir karartma; lamba yanınca kendi havuzu açılır. Katmanlar odcTon'un yerinde: sahnenin,
+        /// lamba katmanlarının VE alt tuvaldeki yamaların (kupa, anahtar, farenin önündeki eşyalar, üst kısım) ÜSTÜNDE: hepsi
+        /// aynı tonu alır, yamaların kenarında iz kalmaz (ilk denemede ton lamba katmanlarının altındaydı: yamalar açık kalırdı).
+        /// Haritalar yoksa (orijinal render) null: eski düz ton sürer.
         /// </summary>
-        VisualElement odcGece;
-        Color odcGeceHedef, odcGeceRenk;
-        bool odcGeceIlk;
+        VisualElement odcIcKap, odcIcTaban;
+        readonly List<VisualElement> odcIcLamba = new List<VisualElement>();
+        readonly List<int> odcIcSayfa = new List<int>();
+        float odcIcSev, odcIcHedef;
+        bool odcIcIlk;
+        static readonly Color OdcIcAksamRenk = new Color(0.10f, 0.09f, 0.22f), OdcIcGeceRenk = new Color(0.03f, 0.04f, 0.11f);
+        /// <summary>Koyu haritaların gücü (dosyadaki en yüksek alfa 0,85 ile çarpılır: akşam ~0,34, gece ~0,64).</summary>
+        const float OdcIcAksam = 0.40f, OdcIcGece = 0.75f;
 
-        /// <summary>Akşam / gece tonu (lamba katmanlarının altında; alfasıyla). Öteki dönemlerde saydam.</summary>
-        static Color OdcGeceTonu(AnaMenuIsik.Donem d)
+        /// <summary>OdcKur'dan: koyu harita katmanları (odcTon'un hemen üstünde; yeri OdcOlcekle'den, sahneyle aynı).</summary>
+        void OdcIcKoyuKur()
         {
-            switch (d)
+            odcIcKap = odcIcTaban = null;
+            odcIcLamba.Clear();
+            odcIcSayfa.Clear();
+            odcIcSev = odcIcHedef = 0f;
+            odcIcIlk = true;
+            var taban = Resources.Load<Texture2D>("UI/OdulDuvariToon/ic_koyu");   // dil:yok
+            if (!OdToon.Acik || taban == null || odcTon == null) return;
+            odcIcKap = U.Gecirgen(null, "odc-tuval");
+            odSahne.Insert(odSahne.IndexOf(odcTon) + 1, odcIcKap);
+            odcIcTaban = U.Gecirgen(odcIcKap, "odc-ic-koyu");
+            odcIcTaban.style.backgroundImage = new StyleBackground(taban);
+            foreach (var i in odIsiklar)
             {
-                case AnaMenuIsik.Donem.Aksam: return new Color(0.10f, 0.09f, 0.22f, 0.34f);
-                case AnaMenuIsik.Donem.Gece: return new Color(0.03f, 0.04f, 0.11f, 0.64f);
-                default: return new Color(0.03f, 0.04f, 0.11f, 0f);
+                var d = Resources.Load<Texture2D>("UI/OdulDuvariToon/ic_koyu_" + i.s.ToString(CultureInfo.InvariantCulture));   // dil:yok
+                if (d == null) continue;
+                var e = U.Gecirgen(odcIcKap, "odc-ic-koyu");
+                e.style.backgroundImage = new StyleBackground(d);
+                odcIcLamba.Add(e);
+                odcIcSayfa.Add(i.s);
             }
         }
+
+        /// <summary>Her adımda: dönemin gücü 1,6 sn'de geçer (ilk karede hemen); lamba parçaları lambanın o anki parlaklığıyla.</summary>
+        void OdcIcKoyuYaz(float dt)
+        {
+            if (odcIcKap == null) return;
+            odcIcSev = odcIcIlk ? odcIcHedef : Mathf.MoveTowards(odcIcSev, odcIcHedef, dt / 1.6f);
+            odcIcIlk = false;
+            ScOpak(odcIcTaban, odcIcSev);
+            for (int n = 0; n < odcIcLamba.Count; n++)
+                ScOpak(odcIcLamba[n], odcIcSev * (1f - Mathf.Clamp01(OdSayfaSeviye(odcIcSayfa[n]))));
+        }
+
         /// <summary>Toon: okunması gereken yazıların (duvar takvimi) FİLTRESİZ tuvali: odSahne'nin (fırça filtreli) hemen üstünde
         /// kardeş, odcAlt / odcUst ile aynı yer ve boyda (OdcOlcekle). Karartmanın altında kalamadığı için ışık kapanınca
         /// saydamlığı karartmayla birlikte düşer (koyu mürekkep kararmış kâğıtta kaybolur). Klasikte null (takvim odcAlt'ta).</summary>
@@ -142,7 +177,9 @@ namespace KuryeTycoon
         {
             odcYer = null;
             odcAlt = odcUst = odcKaranlik = odcTon = odcYama = odcTusGolge = odcAnahtar = odcYazi = null;
-            odcGece = null;
+            odcIcKap = odcIcTaban = null;
+            odcIcLamba.Clear();
+            odcIcSayfa.Clear();
             odcGostergeSizma = odcGostergeHale = odcGosterge = odcAnahtarVurgu = null;
             odcGostergeYazilan = -1f;
             odcAglar = null;
@@ -175,20 +212,17 @@ namespace KuryeTycoon
             odcUst?.RemoveFromHierarchy();
             odcKaranlik?.RemoveFromHierarchy();
             odcTon?.RemoveFromHierarchy();
-            odcGece?.RemoveFromHierarchy();
+            odcIcKap?.RemoveFromHierarchy();
             odcYazi?.RemoveFromHierarchy();
             OdcSifirla();
             if (!odSahneli || odSahne == null) return;
             var y = odcYer = OdcDosya.Yukle();
             var pus = OdToon.Leke(AnaMenuGaraj.Pus);   // toon denemesinde yumuşak leke yerine sert halkalı disk (UiAlbumToon.cs)
 
-            // 22.12: akşam / gece tonu: sahne resminin hemen üstünde, lamba katmanlarının (od-isik) ALTINDA (ilk çocuk)
-            odcGece = U.Gecirgen(null, "odc-ton");
-            odSahne.Insert(0, odcGece);
-            odcGeceIlk = true;
             odcAlt = U.Gecirgen(odSahne, "odc-tuval");
             odcKaranlik = U.Gecirgen(odSahne, "odc-karanlik");
             odcTon = U.Gecirgen(odSahne, "odc-ton");
+            OdcIcKoyuKur();   // akşam / gece koyu haritaları: tonun hemen üstünde (yamaların da üstünde), üst tuvalin altında
             odcUst = U.Gecirgen(odSahne, "odc-tuval");
             if (odToonKurulan && odSahne.parent != null)
             {
@@ -293,7 +327,7 @@ namespace KuryeTycoon
             odcDy = dy;
             odcOx = ox;
             odcOy = oy;
-            foreach (var t in new[] { odcAlt, odcUst, odcYazi })
+            foreach (var t in new[] { odcAlt, odcUst, odcYazi, odcIcKap })
             {
                 if (t == null) continue;
                 t.style.left = ox;
@@ -477,22 +511,19 @@ namespace KuryeTycoon
             if (simdi >= odcKontrol && odcTon != null)
             {
                 odcKontrol = simdi + 1f;
-                // 22.12: akşam / gece odcTon saydam (bütün sahneyi aynı oranda solduruyordu); ton lamba katmanlarının altında (odcGece)
+                // akşam / gece: haritalar varsa düz ton yok (bütün sahneyi aynı oranda solduruyordu); koyu haritalar boyar
                 var donem = AnaMenuIsik.SimdikiDonem();
-                odcTon.style.backgroundColor = odcGece != null && ScIcIsikDonemi(donem) ? new Color(1f, 1f, 1f, 0f) : ScDonemTonu(donem);
-                odcGeceHedef = OdcGeceTonu(donem);
+                bool harita = odcIcKap != null && ScIcIsikDonemi(donem);
+                odcTon.style.backgroundColor = harita ? new Color(1f, 1f, 1f, 0f) : ScDonemTonu(donem);
+                odcIcHedef = !harita ? 0f : donem == AnaMenuIsik.Donem.Gece ? OdcIcGece : OdcIcAksam;
+                if (harita)
+                {
+                    var renk = donem == AnaMenuIsik.Donem.Gece ? OdcIcGeceRenk : OdcIcAksamRenk;
+                    odcIcTaban.style.unityBackgroundImageTintColor = renk;
+                    foreach (var e in odcIcLamba) e.style.unityBackgroundImageTintColor = renk;
+                }
             }
-            if (odcGece != null)
-            {
-                // dönem değişince 1,6 sn'de geçer (ana menüdeki yamalar gibi); ilk karede hemen. Yalnız değişince yazar.
-                float adim = ScAdimMs * 0.001f * (dusuk ? 2f : 1f) / 1.6f;
-                var c = odcGeceIlk ? odcGeceHedef : new Color(
-                    Mathf.MoveTowards(odcGeceRenk.r, odcGeceHedef.r, adim), Mathf.MoveTowards(odcGeceRenk.g, odcGeceHedef.g, adim),
-                    Mathf.MoveTowards(odcGeceRenk.b, odcGeceHedef.b, adim), Mathf.MoveTowards(odcGeceRenk.a, odcGeceHedef.a, adim));
-                if (odcGeceIlk || c != odcGeceRenk) odcGece.style.backgroundColor = c;
-                odcGeceRenk = c;
-                odcGeceIlk = false;
-            }
+            OdcIcKoyuYaz(ScAdimMs * 0.001f * (dusuk ? 2f : 1f));
             OdcTupYaz(simdi, dusuk);
             OdcOdulYaz(simdi);
             OdcParlamaAdim(simdi, karanlik, dusuk);

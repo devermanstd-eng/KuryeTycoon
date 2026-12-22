@@ -279,6 +279,7 @@ namespace KuryeTycoon
         {
             if (s == null) return;
             foreach (var kv in s.vel) if (kv.Value != null) U.Goster(kv.Value, false);
+            U.Goster(s.taban, true);
             if (k.varyantlar == null || k.varyantlar.Length == 0) return;
             for (int i = 0; i < amoYamaKod.Count; i++)
             {
@@ -307,6 +308,7 @@ namespace KuryeTycoon
                 foreach (var kod in amoYamaKod)
                     if (s.vel.TryGetValue(kod, out var el) && el != null) el.BringToFront();
             }
+            AmoSetSizintiKes(s);   // 23.12: gündüz tabanı varyantın saydam kenarından sızmasın (UiAnaMenuEtkilesim.cs)
         }
 
         void AmkSifirla()

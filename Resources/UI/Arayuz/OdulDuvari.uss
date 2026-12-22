@@ -909,6 +909,13 @@
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
 }
+/* akşam / gece koyu haritaları (ic_koyu*.png; rengi ve gücü koddan: UiAlbumCanli.cs > OdcIcKoyu*); kabı odc-tuval */
+.od-perde .odc-ic-koyu {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
 .od-perde .odc-karanlik { background-color: rgb(3, 5, 12); opacity: 0; }
 .od-perde .odc-ton { background-color: rgba(0, 0, 0, 0); }
 /* yumuşak leke (tüpün parıltısı, kupanın dudağındaki ışık noktası, anahtar göstergesinin halesi): dokusu ve rengi koddan */

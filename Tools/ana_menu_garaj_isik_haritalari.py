@@ -14,7 +14,8 @@ Yazdiklari (beyaz RGB + alfa; rengi arayuz boyar):
                                                 (UiAnaMenuGaraj.cs > AmgIcIsik*)
 
 Ic isik haritalari garaj_isik_gece.png'nin aydinlik kademesinden cikar (gece yalniz ic lambalar yanar): parlak pikseller
-maskelenir (kepenk araligi = disarisi ve floresan haric), uc olcekte yumusatilir. Lamba ya da esya yer degistirirse (yeniden
+maskelenir (kepenk araligi = disarisi ve floresan haric). Sicak harita YUMUSATILMAZ (golge sinirlari korunur); koyu harita genis
+yumusatilir (yalniz karartir: golgeyi de isigi da ayni oranda, sinirlari bozmaz). Lamba ya da esya yer degistirirse (yeniden
 render) bu betik yeniden calistirilmali; ZEMIN cokgeni elle cizildi (1920 x 1080 resim pikseli): esya tasinirsa guncelle.
 """
 import json
@@ -33,7 +34,7 @@ ZEMIN = [(770, 668), (1095, 636), (1150, 640), (1172, 700), (1262, 724), (1350, 
 
 # ic isik haritalarinin ayarlari
 ESIK = 0.30                    # gece yamasinda "aydinlik kademe" parlakligi (goruntu degeri)
-S_HAVUZ, S_HALE, S_ORTAM = 10, 60, 170    # yumusatma (piksel, 1920 genislikte)
+S_ORTAM = 170                  # koyu haritanin yumusatmasi (piksel, 1920 genislikte); sicak harita yumusatilmaz
 A_HAVUZ, A_HALE = 0.28, 0.18   # sicak haritanin alfasi: havuzun ici + cevresindeki hale
 A_KOYU, K_ORTAM = 0.40, 1.8    # koyu haritanin en yuksek alfasi; ortam isiginin ne kadar cabuk "aydinlik" sayildigi
 
@@ -77,10 +78,11 @@ def ic_isik():
     if t:   # floresan serin beyaz: sicak haritaya girmez (tup ve tavandaki havuzu)
         fx0, fx1 = int((t["x0"] - 0.10) * W), int((t["x1"] + 0.10) * W)
         parlak[0:int((t["y1"] + 0.07) * H), max(0, fx0):fx1] = 0
-    havuz = _bulanik(parlak, S_HAVUZ)
-    hale = _bulanik(parlak, S_HALE)
-    hale = np.clip(hale / max(1e-3, np.percentile(hale, 99.5)), 0, 1)
-    sicak = np.clip(A_HAVUZ * havuz + A_HALE * hale, 0, 1) * (1 - kapi)
+    # Sicak harita = yamanin KENDI aydinlik kademesi, YUMUSATILMADAN (yalniz 1,5 piksel kenar). Eskiden 10 + 60 piksel
+    # yumusatiliyordu (havuz + hale): isik esyalarin ve toon golgelerinin USTUNE tasiyor, cantanin / kolilerin / montun cevresinde
+    # hale, masa altindaki sert golgede aydinlanma oluyordu (kullanici: "isiklandirma golgeleri bozdu"). Artik golgedeki piksel
+    # haritanin disinda: golge sinirlari render'daki gibi kalir.
+    sicak = (A_HAVUZ + A_HALE) * _bulanik(parlak, 1.5) * (1 - kapi)
     # sirket tabelasi (beyaz levha, ustunde logo ve ad): sicak katman levhayi kreme boyayip logoyla adi solduruyordu
     # (kullanici: "tabelayi soldurup beyazlatiyor"). Levhanin dortgeni (yerlesim > tabela) sicak haritadan dusulur: tabela
     # yamadaki kendi isigiyla kalir. Kenar yumusak (cevresindeki duvarin sicakligi levhaya dogru soner).

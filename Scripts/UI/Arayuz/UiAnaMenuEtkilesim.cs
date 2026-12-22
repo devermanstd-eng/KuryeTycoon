@@ -876,6 +876,7 @@ namespace KuryeTycoon
         {
             if (s == null) return;
             foreach (var kv in s.vel) if (kv.Value != null) U.Goster(kv.Value, false);
+            U.Goster(s.taban, true);
             if (v.varyantlar == null || v.varyantlar.Length == 0) return;
             for (int i = 0; i < amoYamaKod.Count; i++)
             {
@@ -904,6 +905,34 @@ namespace KuryeTycoon
                 foreach (var kod in amoYamaKod)
                     if (s.vel.TryGetValue(kod, out var el) && el != null) el.BringToFront();
             }
+            AmoSetSizintiKes(s);
+        }
+
+        /// <summary>Üstteki varyant en az bu kadar opaksa altındaki taban ve varyantlar çizilmez (AmoSetSizintiKes).</summary>
+        const float AmoVaryantTam = 0.9f;
+
+        /// <summary>
+        /// 23.12 (kullanıcı: "tıklanabilir şeylere tıkladığımda çıkan izleri düzelt": mont, tabela, çanta, teker açılınca
+        /// çevrelerinde ince açık renkli kontur, masa ayağının yanında açık şerit). Neden: katman = taban resmi (GÜNDÜZ ışığı)
+        /// + üstünde ışık varyantı (akşam / gece), ikisi de AYNI saydam kenarlı. Kenarda (alfa a) varyant tabanı tam örtmez:
+        /// gündüz tabanından a × (1 − a) kadarı sızar; koyu gece sahnesinde bu, katmanın sınırı boyunca açık renkli bir çizgi
+        /// (doku büyütülünce kenar genişler: çizgi kalınlaşır). Üstteki varyant (neredeyse) opaksa taban ve alttaki varyantlar
+        /// gizlenir: kenarda yalnız varyant × a + sahne × (1 − a) kalır (sahne zaten aynı varyantın yaması). Geçişte / klasik
+        /// stilin derin titremesinde (varyant &lt; AmoVaryantTam) eskisi gibi hepsi çizilir (içi doğru karışsın).
+        /// AmoSetVaryant / AmkSetVaryant'ın sonunda çağrılır (ikisi de önce hepsini görünür yapar).
+        /// </summary>
+        void AmoSetSizintiKes(AmoSet s)
+        {
+            if (s == null) return;
+            bool kes = false;
+            for (int i = amoYamaKod.Count - 1; i >= 0; i--)
+            {
+                if (!s.vel.TryGetValue(amoYamaKod[i], out var el) || el == null || el.style.display == DisplayStyle.None) continue;
+                if (kes) U.Goster(el, false);
+                else if (amoYamaOp[i] >= AmoVaryantTam) kes = true;
+                else break;   // üstteki yarı saydam: altındakiler gerekli
+            }
+            U.Goster(s.taban, !kes);
         }
 
         void AmoKatmanGoster(AmoParca p, bool goster)

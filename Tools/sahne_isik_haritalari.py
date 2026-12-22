@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Menu sahneleri (toon): aksam / gece ic isik haritalari. Blender GEREKMEZ (PIL + numpy); sahne YENIDEN RENDER EDILINCE calistir:
 
-    python3 Tools/sahne_isik_haritalari.py                      # butun sahneler (kayitlar, ayarlar)
+    python3 Tools/sahne_isik_haritalari.py                      # butun sahneler (kayitlar, ayarlar, odul)
     python3 Tools/sahne_isik_haritalari.py --sahne kayitlar     # yalniz biri
     python3 Tools/sahne_isik_haritalari.py --onizleme /tmp/x    # harita YAZMAZ: once / sonra resimleri (odul duvari ve
-                                                                # ana menu garaji dahil; garajin haritalarini oteki betik yazar)
+                                                                # ana menu garaji + canli katmanlari dahil; garajin haritalarini oteki betik yazar)
 
 Neden: bu sahneler kapali koseler (pencere yok), tek render'lari var (gunduz / lambalar yanik). Aksam ve gece eskiden butun
 resmin ustune TEK DUZ renk seriliyordu (UiSahneCanli.cs > ScDonemTonu, UiKayitlarCanli.cs > KycToonDonemTonu): lambanin
@@ -18,9 +18,13 @@ UiAnaMenuGaraj.cs > AmgIcIsik*): iki harita, duz renkle alfa karisimi olarak sah
 Arayuzun ustune YAZI yazdigi kagitlar (kayit kartlari, takvim, ayarlar defteri) koyu haritada korunur (KAGIT_KOYU): okunur kalir.
 
 (beyaz RGB + alfa; rengi ve gucu arayuz verir: UiSahneCanli.cs > ScIcIsik*, UiKayitlarCanli.cs, UiAyarlarCanli.cs.)
-Odul duvarinda harita YOK: orada her sayfanin lambasi ayri yanar (isik_<sayfa>.png katmanlari), bu yuzden aksam / gece tonu
-lamba katmanlarinin ALTINA duz renk olarak konur (UiAlbumCanli.cs > odcGece): yanan lambanin isigi karartmanin ustunde kalir.
-Bu betik onun yalniz onizlemesini cizer.
+Odul duvari (--sahne odul): orada her sayfanin lambasi AYRI yanar (isik_<sayfa>.png katmanlari), bu yuzden koyu harita parcali:
+
+  Resources/UI/OdulDuvariToon/ic_koyu.png       butun lambalar YANIKKEN karanlik kalan yerler (hep gorunur)
+  Resources/UI/OdulDuvariToon/ic_koyu_<n>.png   <n>. sayfanin lambasinin aydinlattigi yer (o lamba SONUKKEN gorunur)
+
+Arayuz hepsini ayni koyu renkle ust uste koyar (UiAlbumCanli.cs > OdcIcKoyu*): yanan lambanin havuzu acik kalir, sonuk lambanin
+panosu ve koseler kararir; hepsi sonukken karartma duzdur. Lambanin isigi isik_<n>.png'nin alfasindan (isik farki) okunur.
 
 Nasil: (1) lambanin yeri sahnenin yerlesim.json'undan (Blender betigi yazar: kayitlar_sahne.py > kys_canli lamba / lambaHedef,
 ayarlar_sahne.py > ays_canli floresan + tahta); (2) havuzlar sahne.png'nin parlakligindan (toon'da isikli kademe acik, golge
@@ -38,7 +42,7 @@ CW = 960                       # calisma genisligi (piksel); yumusatma yaricapla
 A_HAVUZ, A_HALE = 0.28, 0.18   # isik haritasinin alfasi: havuzun ici + cevresindeki hale
 A_KOYU = 0.85                  # koyu haritanin en yuksek alfasi (havuzun DISI; gucu arayuz donemle carpar)
 T_KOYU = 0.08                  # havuzun icinde kalan pay (gece havuz da bir tik kisilsin; A_KOYU'nun orani)
-S_HAVUZ, S_HALE, S_AYDIN, S_KAGIT = 10, 60, 90, 34    # yumusatma (piksel, 1920 genislikte)
+S_AYDIN, S_KAGIT = 90, 34    # yumusatma (piksel, 1920 genislikte)
 
 
 def _kayitlar_lamba(j):
@@ -89,7 +93,7 @@ ON_GARAJ = ((1.00, 0.88, 0.72), 0.10, 0.16)                     # UiAnaMenuGaraj
 ON_ESKI = {"kayitlar": (((0.42, 0.32, 0.40), 0.06), ((0.12, 0.10, 0.14), 0.10)),     # KycToonDonemTonu (aksam, gece)
            "ayarlar": (((0.34, 0.32, 0.70), 0.075), ((0.05, 0.08, 0.24), 0.13)),     # ScDonemTonu
            "odul": (((0.34, 0.32, 0.70), 0.075), ((0.05, 0.08, 0.24), 0.13))}
-ON_ODUL = (((0.10, 0.09, 0.22), 0.34), ((0.03, 0.04, 0.11), 0.64))                   # UiAlbumCanli.cs > OdcGeceTonu (aksam, gece)
+ON_ODUL = (((0.10, 0.09, 0.22), 0.40), ((0.03, 0.04, 0.11), 0.75))                   # UiAlbumCanli.cs > OdcIcKoyu* (aksam, gece)
 
 
 def _bulanik(m, s, w):
@@ -124,10 +128,12 @@ def haritalar(ad):
         d = u if d is None else np.minimum(d, u)
     yakin = np.exp(-(d / (s["yakin"] * h)) ** 2)
     genis = np.exp(-(d / (s["genis"] * h)) ** 2)
-    havuz = _bulanik(parlak * yakin, S_HAVUZ, w)
-    hale = _bulanik(parlak * yakin, S_HALE, w)
-    hale = np.clip(hale / max(1e-3, float(np.percentile(hale, 99.5))), 0, 1)
-    isik = np.clip(A_HAVUZ * havuz + A_HALE * hale, 0, 1)
+    # Isik haritasi = render'in KENDI aydinlik kademesi (lambaya uzaklikla agirlikli), YUMUSATILMADAN (yalniz 1,5 piksel kenar):
+    # yumusatilmis havuz / hale esyalarin ve toon golgelerinin ustune tasiyip golgeleri aydinlatiyordu (kullanici: "isiklandirma
+    # golgeleri bozdu"). Golgedeki piksel haritanin disinda kalir.
+    isik = (A_HAVUZ + A_HALE) * _bulanik(parlak * yakin, 1.5, w)
+    # Koyu harita yalniz KARARTIR ve genis yumusaktir: bir bolgede golgeyi de isigi da ayni oranda karartir, toon golge
+    # sinirlarini ve esya kenarlarini bozmaz (hale olusmaz).
     # aydinlik bolge: lambanin cevresindeki isikli kademe, genis yumusatilmis (gecis yumusak). Disinda kalan her yer kararir
     # (yalniz uzak koseler degil): aksam belirgin, gece cok daha koyu (gucu arayuz verir).
     aydin = _bulanik(parlak * genis, S_AYDIN, w)
@@ -142,6 +148,43 @@ def haritalar(ad):
     kagit = np.clip(kagit * 1.6, 0, 1)
     koyu = koyu * (1 - kagit) + np.minimum(koyu, KAGIT_KOYU) * kagit
     return isik, A_KOYU * koyu
+
+
+ODUL_BOY = (640, 360)
+ODUL_KAZANC, S_ODUL = 2.4, 46     # lamba katmaninin alfasi > "aydinlik" (kazanc), yumusatma (piksel, 1920 genislikte)
+
+
+def _odul_isik_yerleri():
+    """yerlesim.txt > isik <sayfa> <x> <y> <g> <h> (sahne pikseli)."""
+    yerler = {}
+    for satir in open(os.path.join(KOK, "OdulDuvari", "yerlesim.txt"), encoding="utf-8"):
+        p = satir.split("#")[0].split()
+        if len(p) >= 4 and p[0] == "isik":
+            yerler[int(p[1])] = (int(float(p[2])), int(float(p[3])))
+    return yerler
+
+
+def haritalar_odul():
+    """(taban, {sayfa: lamba}): taban = hep gorunen koyu harita; lamba = o sayfanin lambasi sonukken eklenen. Toplam (hepsi
+    sonuk) duz A_KOYU; lamba yaninca kendi parcasi kalkar. Yumusak, yalniz karartir (golge sinirlarini bozmaz)."""
+    kl = os.path.join(KOK, "OdulDuvariToon")
+    W0, H0 = Image.open(os.path.join(kl, "sahne.png")).size
+    w, h = CW, int(round(CW * H0 / W0))
+    isik = {}
+    for n, (x, y) in sorted(_odul_isik_yerleri().items()):
+        yol = os.path.join(kl, "isik_%d.png" % n)
+        if not os.path.exists(yol):
+            continue
+        t = Image.new("L", (W0, H0), 0)
+        t.paste(Image.open(yol).convert("RGBA").getchannel("A"), (x, y))
+        a = np.asarray(t.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+        isik[n] = np.clip(_bulanik(a, S_ODUL, w) * ODUL_KAZANC, 0, 1)
+    top = sum(isik.values()) if isik else np.zeros((h, w), np.float32)
+    aydin = np.clip(top, 0, 1)
+    aydin = aydin * aydin * (3 - 2 * aydin)
+    taban = A_KOYU * (1 - aydin)
+    lamba = {n: A_KOYU * aydin * v / np.maximum(top, 1e-4) for n, v in isik.items()}
+    return taban, lamba
 
 
 def yaz(alfa, yol, boy):
@@ -160,16 +203,17 @@ def _boya(g, renk, alfa):
     return g * (1 - a) + np.array(renk, np.float32) * a
 
 
-def _izgara(kareler, yazilar, yol, en=960):
-    """2 x 2: ust sira aksam (once, sonra), alt sira gece."""
+def _izgara(kareler, yazilar, yol, en=960, sutun=2):
+    """Izgara (varsayilan 2 x 2: ust sira aksam once / sonra, alt sira gece)."""
     h = int(round(en * kareler[0].shape[0] / kareler[0].shape[1]))
-    t = Image.new("RGB", (en * 2 + 6, h * 2 + 6), (0, 0, 0))
+    satir = (len(kareler) + sutun - 1) // sutun
+    t = Image.new("RGB", (en * sutun + 6 * (sutun - 1), h * satir + 6 * (satir - 1)), (0, 0, 0))
     for i, (k, y) in enumerate(zip(kareler, yazilar)):
         im = Image.fromarray((np.clip(k, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((en, h), Image.LANCZOS)
         c = ImageDraw.Draw(im)
         c.rectangle([0, 0, 9 + 7 * len(y), 20], fill=(0, 0, 0))
         c.text((5, 4), y, fill=(255, 255, 255))
-        t.paste(im, ((i % 2) * (en + 6), (i // 2) * (h + 6)))
+        t.paste(im, ((i % sutun) * (en + 6), (i // sutun) * (h + 6)))
     t.save(yol, quality=88)
     print("onizleme:", yol)
 
@@ -190,28 +234,21 @@ def onizleme(ad, klasor):
 
 
 def onizleme_odul(klasor):
-    """Odul duvari: soldaki iki lamba yanik, sagdaki sonuk. Once: ton lamba katmanlarinin USTUNDE; sonra: ALTINDA (daha guclu)."""
+    """Odul duvari: soldaki iki lamba yanik, sagdaki sonuk. Once: duz ton her seyin ustunde; sonra: parcali koyu harita."""
     kl = os.path.join(KOK, "OdulDuvariToon")
-    taban = Image.open(os.path.join(kl, "sahne.png")).convert("RGB")
-    yerler = {}
-    for satir in open(os.path.join(KOK, "OdulDuvari", "yerlesim.txt"), encoding="utf-8"):
-        p = satir.split("#")[0].split()
-        if len(p) >= 4 and p[0] == "isik":
-            yerler[int(p[1])] = (int(float(p[2])), int(float(p[3])))
-
-    def lambalar(rgb):
-        t = Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGBA")
-        for n in (0, 1):
-            t.alpha_composite(Image.open(os.path.join(kl, "isik_%d.png" % n)).convert("RGBA"), yerler[n])
-        return np.asarray(t.convert("RGB")).astype(np.float32) / 255
-
-    g = np.asarray(taban).astype(np.float32) / 255
+    t = Image.open(os.path.join(kl, "sahne.png")).convert("RGBA")
+    yerler = _odul_isik_yerleri()
+    for n in (0, 1):
+        t.alpha_composite(Image.open(os.path.join(kl, "isik_%d.png" % n)).convert("RGBA"), yerler[n])
+    taban, lamba = haritalar_odul()
+    h, w = taban.shape
+    g = np.asarray(t.convert("RGB").resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
     kareler = []
     for n in (0, 1):
         er, ea = ON_ESKI["odul"][n]
-        kareler.append(_boya(lambalar(g), er, ea))
+        kareler.append(_boya(g, er, ea))
         yr, ya = ON_ODUL[n]
-        kareler.append(lambalar(_boya(g, yr, ya)))
+        kareler.append(_boya(_boya(g, yr, taban * ya), yr, lamba[2] * ya))
     _izgara(kareler, ["aksam ONCE", "aksam SONRA", "gece ONCE", "gece SONRA"], os.path.join(klasor, "odul_onizleme.jpg"))
 
 
@@ -232,22 +269,66 @@ def onizleme_anamenu(klasor):
     _izgara(kareler, ["aksam ONCE", "aksam SONRA", "gece ONCE", "gece SONRA"], os.path.join(klasor, "anamenu_onizleme.jpg"))
 
 
+def onizleme_anamenu_katman(klasor, olcek=2):
+    """Ana menu, gece, tiklanabilir canli katmanlar ACIK (mont, tabela: yerlesim > canli > nesneler; sarkac acisi 0), ekran
+    2 kat buyuk (doku buyutulunce saydam kenar genisler: oyundaki gibi). Once: katman = gunduz tabani + gece varyanti ust uste
+    (tabanin kenardan sizmasi: nesnenin cevresinde acik kontur). Sonra: yalniz varyant (UiAnaMenuEtkilesim.cs > AmoSetSizintiKes).
+    Ikisinde de isik haritalari katmanlarin USTUNDE (oyundaki sira): katman ve sahne ayni tonu alir."""
+    kl = os.path.join(KOK, "AnaMenuToon")
+    j = json.load(open(os.path.join(kl, "garaj_yerlesim.json"), encoding="utf-8"))
+    W2, H2 = 1920 * olcek, 1080 * olcek
+    sahne = Image.open(os.path.join(kl, "garaj_isik_gece.png")).convert("RGBA").resize((W2, H2), Image.BILINEAR)
+
+    def harita(ad):
+        return np.asarray(Image.open(os.path.join(kl, ad)).convert("RGBA").resize((W2, H2), Image.BILINEAR)).astype(np.float32)[..., 3] / 255
+
+    sicak, koyu = harita("garaj_ic_sicak.png"), harita("garaj_ic_koyu.png")
+    kutu = (int(0.58 * W2), int(0.08 * H2), int(0.96 * W2), int(0.50 * H2))
+    kareler = []
+    for tabanli in (True, False):
+        t = sahne.copy()
+        for n in j["canli"]["nesneler"]:
+            if not n.get("dosya"):
+                continue
+            x0, y0 = int(round(n["x0"] * W2)), int(round(n["y0"] * H2))
+            boy = (int(round(n["x1"] * W2)) - x0, int(round(n["y1"] * H2)) - y0)
+            for ek in ("_arka", "", "_on"):
+                for ad in ([n["kod"] + ek] if tabanli else []) + [n["kod"] + ek + "_v_gece"]:
+                    yol = os.path.join(kl, "Canli", ad + ".png")
+                    if os.path.exists(yol):
+                        t.alpha_composite(Image.open(yol).convert("RGBA").resize(boy, Image.BILINEAR), (x0, y0))
+        g = np.asarray(t.convert("RGB")).astype(np.float32) / 255
+        g = _boya(_boya(g, (0.03, 0.04, 0.11), koyu * 0.35), ON_GARAJ[0], sicak * ON_GARAJ[2])
+        kareler.append(g[kutu[1]:kutu[3], kutu[0]:kutu[2]])
+    _izgara(kareler, ["gece, katmanlar acik ONCE (taban + varyant)", "gece, katmanlar acik SONRA (yalniz varyant)"],
+            os.path.join(klasor, "anamenu_katman_onizleme.jpg"), en=960, sutun=1)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Menu sahnelerinin aksam / gece ic isik haritalari (toon).")
-    ap.add_argument("--sahne", default="hepsi", choices=sorted(SAHNELER) + ["hepsi"])
+    ap.add_argument("--sahne", default="hepsi", choices=sorted(SAHNELER) + ["odul", "hepsi"])
     ap.add_argument("--onizleme", metavar="KLASOR", help="harita yazma; once / sonra resimlerini bu klasore yaz")
     a = ap.parse_args()
-    adlar = sorted(SAHNELER) if a.sahne == "hepsi" else [a.sahne]
+    adlar = sorted(SAHNELER) if a.sahne == "hepsi" else [x for x in [a.sahne] if x in SAHNELER]
+    odul = a.sahne in ("hepsi", "odul")
     if a.onizleme:
         os.makedirs(a.onizleme, exist_ok=True)
         for ad in adlar:
             onizleme(ad, a.onizleme)
-        if a.sahne == "hepsi":
+        if odul:
             onizleme_odul(a.onizleme)
+        if a.sahne == "hepsi":
             onizleme_anamenu(a.onizleme)
+            onizleme_anamenu_katman(a.onizleme)
     else:
         for ad in adlar:
             isik, koyu = haritalar(ad)
             kl = os.path.join(KOK, SAHNELER[ad]["klasor"])
             yaz(isik, os.path.join(kl, "ic_isik.png"), SAHNELER[ad]["boy"])
             yaz(koyu, os.path.join(kl, "ic_koyu.png"), SAHNELER[ad]["boy"])
+        if odul:
+            taban, lamba = haritalar_odul()
+            kl = os.path.join(KOK, "OdulDuvariToon")
+            yaz(taban, os.path.join(kl, "ic_koyu.png"), ODUL_BOY)
+            for n, v in sorted(lamba.items()):
+                yaz(v, os.path.join(kl, "ic_koyu_%d.png" % n), ODUL_BOY)
