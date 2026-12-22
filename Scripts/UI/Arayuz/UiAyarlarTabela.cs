@@ -76,7 +76,7 @@ namespace KuryeTycoon
             Bordo = 5,            // seçili: bordo zemin + krem yazı; üstünde: bordomsu koyu + gül çizgi
         }
         /// <summary>Seçili etiket vurgusu (kullanıcı seçene kadar şimdiki hâl).</summary>
-        static readonly AysEtiketVurgusu AysEtiketVurgu = AysEtiketVurgusu.Simdiki;
+        static readonly AysEtiketVurgusu AysEtiketVurgu = AysEtiketVurgusu.TebesirKrem;   // kullanıcı seçimi (22.12): A
         /// <summary>Seçili etiketin yazı rengi, vurgu 1…5 sırasıyla (USS'teki ".ays-etv-N … .secili" ile aynı).</summary>
         static readonly Color32[] AysEtiketVurguSeciliYazi =
         {
