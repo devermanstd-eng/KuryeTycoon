@@ -202,6 +202,7 @@ namespace KuryeTycoon
                 var arma = ArmaVeri.Kayittan(d);   // eski kayıtta arma yok: baş harf, düz zemin, ikincil renk
                 CompanyProfile.ArmaSimge = arma.simge;
                 CompanyProfile.ArmaDesen = arma.desen;
+                CompanyProfile.ArmaSekil = arma.sekil;
                 CompanyProfile.ArmaRenk = arma.simgeRenk;
                 CompanyProfile.Degisti();
                 Itibar.Yukle(d.itibarToplam, d.itibarAdet, d.itibarGun, d.itibarOlay, Mathf.Clamp(d.reputation, 1f, 5f));

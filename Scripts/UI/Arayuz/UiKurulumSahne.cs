@@ -566,7 +566,7 @@ namespace KuryeTycoon
 
         /// <summary>İki arma aynı mı (simge, desen, renkler, ad): sahne yalnız değişince yeniden boyanır.</summary>
         static bool KsArmaAyni(ArmaVeri a, ArmaVeri b) =>
-            a.simge == b.simge && a.desen == b.desen && a.ana == b.ana && a.ikincil == b.ikincil && a.simgeRenk == b.simgeRenk && a.ad == b.ad;
+            a.simge == b.simge && a.desen == b.desen && a.sekil == b.sekil && a.ana == b.ana && a.ikincil == b.ikincil && a.simgeRenk == b.simgeRenk && a.ad == b.ad;
 
         /// <summary>
         /// Kurulum ekranında o an seçili arma: simge, desen ve simge rengi CompanyProfile'dan (ArmaVeri.Simdiki; kurulum formu
@@ -774,6 +774,14 @@ namespace KuryeTycoon
                 t.ikincil = U.A(Color.Lerp(arma.ikincil, Color.black, 0.10f), 1f);
                 t.simgeRenk = U.A(Color.Lerp(arma.simgeRenk, Color.black, 0.10f), 1f);
                 UiArma.Boya(ksTabelaArma, t);
+                // şekilli armada (kalkan, rozet...) kare çerçeve ve zemini gizlenir: arma levhada kendi konturuyla durur
+                bool sekilli = UiArma.Sekilli(t);
+                Color cerceve = sekilli ? Color.clear : ksTabelaYaziRenk;
+                ksTabelaLogo.style.borderLeftColor = cerceve;
+                ksTabelaLogo.style.borderRightColor = cerceve;
+                ksTabelaLogo.style.borderTopColor = cerceve;
+                ksTabelaLogo.style.borderBottomColor = cerceve;
+                ksTabelaLogo.style.backgroundColor = sekilli ? Color.clear : U.A(Color.Lerp(primary, Color.black, 0.12f), 1f);
                 // basılı armalardaki simge / harf: baskı gibi ana renk, armanın ışığıyla (ikincil katman da aynı ışıkla boyanır)
                 var ton = KsTon(primary);
                 foreach (var k in ksArmalar)

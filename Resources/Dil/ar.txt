@@ -6924,3 +6924,26 @@ ONAYLANDI	تمت الموافقة
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · المطوّر
 Dizüstünü kapat / aç	إغلاق / فتح الحاسوب المحمول
 ▼ devamı	▼ المزيد
+Çeyrekli	أرباع
+Alt yarım daire	نصف دائرة سفلي
+Testere kenar	حافة مسننة
+Artı bandı	شريط زائد
+Çarpı bandı	صليب قطري
+Puantiye	منقط
+İnce çift şerit	خطان رفيعان
+Köşe bandı	شريط الزاوية
+Dalga bandı	أشرطة موجية
+Güneş ışınları	أشعة الشمس
+Üçgen	مثلث
+Eşkenar dörtgen	معين
+Kareli ızgara	شبكة
+Üst bant	شريط علوي
+Çapraz şeritler	خطوط مائلة
+Orta kuşak	شريط أوسط
+ŞEKİL	الشكل
+Köşeli kare	مربع مستدير الزوايا
+Yuvarlak rozet	شارة دائرية
+Altıgen	سداسي
+Flama	راية
+Tepeli kalkan	درع مدبب
+Pul	طابع

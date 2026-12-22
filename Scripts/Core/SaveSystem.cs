@@ -154,6 +154,7 @@ namespace KuryeTycoon
         // sayılır (JsonUtility eksik alanı 0 bırakır: 0 "ilk simge" ve saydam siyah demek olurdu). Okurken ArmaVeri.Kayittan kullan.
         public bool armaVar;
         public int armaSimge = -1, armaDesen;
+        public int armaSekil;   // armanın şekli (UiArma.Sekiller); şekilden önceki kayıtlarda yok: 0 = yuvarlak köşeli kare
         public Color armaRenk;
         public float reputation;
 
@@ -426,6 +427,7 @@ namespace KuryeTycoon
                 armaVar = true,
                 armaSimge = CompanyProfile.ArmaSimge,
                 armaDesen = CompanyProfile.ArmaDesen,
+                armaSekil = CompanyProfile.ArmaSekil,
                 armaRenk = CompanyProfile.ArmaRenk,
                 reputation = CompanyProfile.Reputation,
                 itibarToplam = Itibar.KayitToplam(), itibarAdet = Itibar.KayitAdet(), itibarGun = Itibar.KayitGun, itibarOlay = Itibar.OlayEtkisi,

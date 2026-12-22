@@ -6924,3 +6924,26 @@ ONAYLANDI	已批准
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 开发者
 Dizüstünü kapat / aç	合上 / 打开笔记本
 ▼ devamı	▼ 更多
+Çeyrekli	四分格
+Alt yarım daire	下半圆
+Testere kenar	锯齿边
+Artı bandı	十字带
+Çarpı bandı	斜十字
+Puantiye	波点
+İnce çift şerit	细双条纹
+Köşe bandı	角带
+Dalga bandı	波浪带
+Güneş ışınları	太阳光芒
+Üçgen	三角形
+Eşkenar dörtgen	菱形
+Kareli ızgara	网格
+Üst bant	顶带
+Çapraz şeritler	斜条纹
+Orta kuşak	中间带
+ŞEKİL	形状
+Köşeli kare	圆角方形
+Yuvarlak rozet	圆形徽章
+Altıgen	六边形
+Flama	燕尾旗
+Tepeli kalkan	尖顶盾
+Pul	邮票

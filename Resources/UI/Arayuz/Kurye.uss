@@ -2359,7 +2359,8 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
 .kurulum-renk-arti { font-size: 16px; color: var(--soluk); -unity-text-align: middle-center; margin: 0; padding: 0; }
 .kurulum-renk.ozel.secili .kurulum-renk-arti { display: none; }
 
-/* "Arma" sekmesi: simge ve desen ızgaraları. Her kutu küçük bir arma (UiArma); seçili olanın çerçevesi yanar */
+/* "Arma" sekmesi: simge ızgarası, şekil sırası ve desen ızgarası (hepsi 7'li sıra, aynı boy kutu). Her kutu küçük bir arma
+   (UiArma); seçili olanın çerçevesi yanar */
 .kurulum-arma-izgara { margin-bottom: -6px; }
 .kurulum-arma-sira { flex-direction: row; }
 .kurulum-arma-kutu {
@@ -2373,13 +2374,14 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
     transition-property: scale;
     transition-duration: 0.08s;
 }
-.kurulum-arma-kutu.desen { width: 52px; height: 52px; }
 .kurulum-arma-kutu:hover { scale: 1.08 1.08; border-color: var(--ton-35); }
 .kurulum-arma-kutu.secili,
 .kurulum-arma-kutu.secili:hover { border-color: var(--yazi); }
 .kurulum-arma-secenek { flex-grow: 1; border-radius: 7px; }
 /* simge kutusunda simge biraz büyük (resimde %70'e sığar; küçük kutuda okunmuyor) */
 .kurulum-arma-kutu.simge .arma-simge { scale: 1.22 1.22; }
+/* şekilli arma (UiArma: kalkan, rozet...): zemin şeklin maskesinden, üstünde kontur; katmanlar armayı doldurur (konumları koddan) */
+.arma-sekil-zemin, .arma-kontur { flex-shrink: 0; }
 .kurulum-ozel {
     margin-top: 16px;
     padding: 12px 16px 8px 16px;
