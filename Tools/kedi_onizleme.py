@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Odul duvari kedisinin BLENDER'SIZ onizlemesi: Tools/Blender/odul_kedi.py'nin pozlarini ve tuy desenini nokta bulutu olarak
-cizer (numpy + PIL). Amac render'dan once anatomiye, pozlara ve desene bakmak; gercek kareler (kedi.png) Blender'da cizilir
-(Kurye Tycoon > Blender > Odul duvari: yalniz kedi kareleri). Buradaki tuy yalnizca noktalarin tuy boyunca sacilmasidir: gercek
-render'in yerini tutmaz.
+"""Odul duvari kedisinin BLENDER'SIZ onizlemesi: Tools/Blender/odul_kedi.py'nin pozlarini, tuy desenini ve (toon) tuy tutamlarini
+nokta bulutu olarak cizer (numpy + PIL). Amac render'dan once anatomiye, pozlara ve desene bakmak; gercek kareler (kedi.png) Blender'da cizilir
+(Kurye Tycoon > Blender > Odul duvari: yalniz kedi kareleri). Gercek render'in yerini tutmaz.
 
 Kullanim (repo kokunden):  python3 Tools/kedi_onizleme.py [cikti.png] [kare boyu piksel]
 Cikti: atlas (odul_kedi.SUTUN sutun; kareler kedi.png ile ayni sirada ve ayni kadrajda: en 0.96 m, oran 4:3).
@@ -35,17 +34,23 @@ def _hx(h):
     return np.array([int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)])
 
 
-def kare_ciz(ad, k, kh, rng):
+def kare_ciz(ad, k, kh, rng, sisir=0.25):
+    """Bir karenin TOON benzeri onizlemesi: sisirilmis kabuk + tuy tutamlari (odul_kedi.tutam_uret) + yuz parcalari; uc
+    kademeli sicak golge. Nokta bulutu: gercek render'in yerini tutmaz, oran / poz / desen / siluet fikri verir."""
     kw = int(round(kh / KARE_ORAN))
     isk = K.iskelet(K.poz(ad, k))
     ks = isk["kureler"]
-    ters = [np.linalg.inv(q["M"]) for q in ks]
-    birim = _fib(2600)
+    Ms = []
+    for q in ks:
+        y = q["yari"]
+        e = sisir * q["tuy"]
+        Ms.append(q["M"] @ K.mS((y[0] + e) / y[0], (y[1] + e) / y[1], (y[2] + e) / y[2]))
+    ters = [np.linalg.inv(M) for M in Ms]
+    birim = _fib(5200)
     P, N = [], []
-    for i, q in enumerate(ks):
-        M = q["M"]
+    for i, M in enumerate(Ms):
         p = birim @ M[:3, :3].T + M[:3, 3]
-        nrm = birim @ ters[i][:3, :3]              # normal: ters devrik
+        nrm = birim @ ters[i][:3, :3]
         nrm /= np.linalg.norm(nrm, axis=1)[:, None]
         ph = np.concatenate([p, np.ones((len(p), 1))], axis=1)
         dis = np.ones(len(p), dtype=bool)
@@ -57,77 +62,87 @@ def kare_ciz(ad, k, kh, rng):
         P.append(p[dis])
         N.append(nrm[dis])
     P, N = np.concatenate(P), np.concatenate(N)
-    cizgi, krem, tuy, _sec = K.desen(isk, P)
-    renk = K.renk_karistir(cizgi, krem)
-    # tuy: her noktadan tuy boyunca birkac kopya (geriye ve asagi yatik)
-    geri = isk["Y"][:3, :3] @ np.array([-0.42, 0.0, 0.0]) + np.array([0.0, 0.0, -0.30])
-    yon = N * 0.8 + geri[None, :]
-    PP, CC, NN = [P], [renk * 0.80], [N]
-    for u in (0.3, 0.6, 0.85, 1.0):
-        s = u * (0.7 + 0.5 * rng.random(len(P)))
-        PP.append(P + yon * (tuy * s)[:, None] + rng.normal(0.0, 0.0015, P.shape))
-        CC.append(renk * (0.80 + 0.26 * u))
-        NN.append(N)
-    # kuyruk: sorguc
-    pts, rr, tt = isk["kuyruk"]
-    c_k, k_k, t_k = K.kuyruk_deseni(np.array(tt))
-    for i in range(len(pts) - 1):
-        for u in np.linspace(0.0, 1.0, 5, endpoint=False):
-            m = pts[i] + (pts[i + 1] - pts[i]) * u
-            tg = K._birim(pts[i + 1] - pts[i])
-            d = _fib(260)
-            d = d - np.outer(d @ tg, tg) * 0.45 + tg[None, :] * 0.45
-            d /= np.linalg.norm(d, axis=1)[:, None]
-            boy = (rr[i] + t_k[i] * rng.random(len(d)) ** 0.5)
-            PP.append(m[None, :] + d * boy[:, None])
-            c = K.renk_karistir(np.full(len(d), c_k[i]), np.full(len(d), k_k[i]))
-            CC.append(c * (0.85 + 0.2 * rng.random(len(d)))[:, None])
-            NN.append(d)
-    # kulaklar (ucgen), gozler, burun, agiz, yastiklar
-    for kl in isk["kulaklar"]:
-        u, v = rng.random(900), rng.random(900)
-        z = 0.054 * u
-        y = (v - 0.5) * 2.0 * 0.027 * (1.0 - u)
-        lokal = np.stack([np.zeros(900), y, z, np.ones(900)], axis=1)
-        w = (lokal @ kl["M"].T)[:, :3]
-        ic = (np.abs(y) < 0.016 * (1.0 - u)) & (u < 0.75)
-        c = np.where(ic[:, None], _hx('#EBB9AE')[None, :], _hx(K.RENK_TURUNCU)[None, :] * 0.92)
-        PP.append(w)
-        CC.append(c)
-        NN.append(np.tile(kl["M"][:3, 0], (900, 1)))
+    cizgi, krem, tuy, sec = K.desen(isk, P)
+    PP, CC, NN, DUZ = [P], [K.renk_karistir(cizgi, krem)], [N], [np.zeros(len(P), dtype=bool)]
 
-    def top(merkez, yari, c, M=None, n=500):
+    def ekle(p, c, n, duz=False):
+        PP.append(p)
+        CC.append(c)
+        NN.append(n)
+        DUZ.append(np.full(len(p), duz))
+    # tuy tutamlari: her ucgenin icine rastgele noktalar
+    tt = K.tutam_uret(isk, P, cizgi, krem, tuy, sec, 2600, 1.0, 5 + 13 * k)
+    if tt is not None:
+        v, f = tt["v"], tt["f"]
+        for _tek in range(9):
+            a_, b_ = rng.random(len(f)), rng.random(len(f))
+            ters_ = a_ + b_ > 1.0
+            a_[ters_], b_[ters_] = 1.0 - a_[ters_], 1.0 - b_[ters_]
+            w = np.stack([1.0 - a_ - b_, a_, b_], axis=1)
+            p = (v[f] * w[:, :, None]).sum(axis=1)
+            ekle(p, K.renk_karistir((tt["cizgi"][f] * w).sum(axis=1), (tt["krem"][f] * w).sum(axis=1)), (tt["normal"][f] * w[:, :, None]).sum(axis=1))
+    # kuyrugun govdesi
+    pts, rr, tk_ = isk["kuyruk"]
+    c_k, k_k, t_k = K.kuyruk_deseni(np.array(tk_))
+    for i in range(len(pts) - 1):
+        for u in np.linspace(0.0, 1.0, 4, endpoint=False):
+            d = _fib(300)
+            r = rr[i] + (sisir + 0.22) * t_k[i]
+            ekle((pts[i] + (pts[i + 1] - pts[i]) * u)[None, :] + d * r, K.renk_karistir(np.full(300, c_k[i]), np.full(300, k_k[i])), d)
+    # kulaklar (ucgen), gozler, burun, agiz, biyiklar, yastiklar
+    for kl in isk["kulaklar"]:
+        n_ = 2600
+        u, v_ = rng.random(n_), rng.random(n_)
+        z = 0.060 * u
+        y = (v_ - 0.5) * 2.0 * 0.031 * (1.0 - u)
+        w = (np.stack([np.zeros(n_), y, z, np.ones(n_)], axis=1) @ kl["M"].T)[:, :3]
+        ekle(w, np.tile(_hx(K.RENK_TURUNCU) * 0.95, (n_, 1)), np.tile(kl["M"][:3, 0], (n_, 1)))
+        ic = (np.abs(y) < 0.021 * (1.0 - u / 0.8)) & (u < 0.78)
+        wi = (np.stack([np.full(n_, 0.011), y, z, np.ones(n_)], axis=1) @ kl["M"].T)[:, :3][ic]
+        ekle(wi, np.tile(_hx('#EBB9AE'), (len(wi), 1)), np.tile(kl["M"][:3, 0], (len(wi), 1)), True)
+
+    def top(merkez, yari, c, M=None, n=700, duz=True):
         d = _fib(n)
         p = d * np.array(yari)[None, :]
         if M is not None:
             p = p @ M[:3, :3].T + M[:3, 3]
-            nr = d @ M[:3, :3].T
         else:
             p = p + np.asarray(merkez)[None, :]
-            nr = d
-        PP.append(p)
-        CC.append(np.tile(_hx(c), (n, 1)))
-        NN.append(nr)
+        ekle(p, np.tile(_hx(c), (n, 1)), d, duz)
+
+    def cubuk(a_, b_, c, r=0.0012, n=60):
+        u = np.linspace(0.0, 1.0, n)[:, None]
+        p = np.asarray(a_)[None, :] * (1.0 - u) + np.asarray(b_)[None, :] * u
+        p = np.concatenate([p, p + np.array([0.0, 0.0, r]), p - np.array([0.0, 0.0, r])])
+        ekle(p - np.array([0.0, 0.004, 0.0]), np.tile(_hx(c), (len(p), 1)), np.tile(np.array([0.0, -1.0, 0.0]), (len(p), 1)), True)
     for g in isk["gozler"]:
+        x_ = K._birim(g["yon"])
+        top(g["merkez"] - x_ * 0.003, (g["r"] * 1.15,) * 3, '#3A2112')
         top(g["merkez"], (g["r"],) * 3, K.RENK_GOZ)
-        top(g["bebek"], (0.0042, 0.0042, 0.0062), '#0A0808', n=200)
-    top(None, isk["burun"]["yari"], K.RENK_PEMBE, isk["burun"]["M"], 200)
+        top(g["bebek"], (0.0046, 0.0046, 0.0082), '#0A0808', n=400)
+        pv = K._birim(x_ * 0.75 + np.array([0.0, -0.35, 0.55]))
+        top(g["merkez"] + pv * g["r"] * 0.93, (0.003,) * 3, '#FFFFFF', n=120)
+    top(None, isk["burun"]["yari"], K.RENK_PEMBE, isk["burun"]["M"], 300)
     if isk["agiz"] is not None:
-        top(None, isk["agiz"]["yari"], '#8A3038', isk["agiz"]["M"], 300)
+        top(None, isk["agiz"]["yari"], '#8A3038', isk["agiz"]["M"], 400)
+    for a_, b_ in isk["agiz_cizgi"]:
+        cubuk(a_, b_, '#4A261E', 0.0014, 30)
+    for a_, b_ in isk["biyiklar"]:
+        cubuk(a_, b_, '#FFFBF2', 0.0010, 90)
     for ys in isk["yastiklar"]:
-        top(ys["merkez"], (0.009, 0.009, 0.009), K.RENK_PEMBE, n=200)
-    P, C, N = np.concatenate(PP), np.concatenate(CC), np.concatenate(NN)
-    # isik: yukaridan ve kameradan
-    isik = K._birim(np.array([-0.25, -0.55, 0.80]))
-    lam = np.clip(N @ isik, 0.0, 1.0) * 0.55 + 0.50
-    C = np.clip(C * lam[:, None], 0.0, 1.0)
-    # kamera -y'den, hafif yukaridan: ekran x = x; ekran y = z cos - y sin; derinlik = y
+        top(ys["merkez"], (0.009, 0.009, 0.009), K.RENK_PEMBE, n=300)
+    P, C, N, D = np.concatenate(PP), np.concatenate(CC), np.concatenate(NN), np.concatenate(DUZ)
+    # toon: uc kademe, sicak golge
+    isik = K._birim(np.array([-0.30, -0.55, 0.78]))
+    lam = N @ isik
+    kademe = np.where(lam > 0.30, 1.03, np.where(lam > -0.12, 0.86, 0.66))[:, None] * np.where(lam > -0.12, 1.0, 0.0)[:, None] \
+        + np.array([0.70, 0.57, 0.56])[None, :] * np.where(lam > -0.12, 0.0, 1.0)[:, None]
+    C = np.clip(np.where(D[:, None], C, C * kademe), 0.0, 1.0)
     sx = P[:, 0]
     sy = P[:, 2] * math.cos(EGIM) - P[:, 1] * math.sin(EGIM)
     px = ((sx / KARE_EN + ORTA) * kw).astype(int)
     py = ((TABAN - sy / (KARE_EN * KARE_ORAN)) * kh).astype(int)
     img = np.zeros((kh, kw, 4), dtype=np.float32)
-    zb = np.full((kh, kw), 1e9)
     sira = np.argsort(-P[:, 1])               # uzaktan yakina
     for dx in (0, 1):
         for dy in (0, 1):
@@ -135,7 +150,6 @@ def kare_ciz(ad, k, kh, rng):
             m = (x >= 0) & (x < kw) & (y >= 0) & (y < kh)
             img[y[m], x[m], :3] = C[sira][m]
             img[y[m], x[m], 3] = 1.0
-    # zemin golgesi (yalniz fikir versin)
     gx = ((P[:, 0] / KARE_EN + ORTA) * kw).astype(int)
     gy = ((TABAN + (P[:, 1] * math.sin(EGIM)) / (KARE_EN * KARE_ORAN)) * kh).astype(int)
     m = (gx >= 0) & (gx < kw) & (gy >= 0) & (gy < kh)
@@ -148,7 +162,7 @@ def kare_ciz(ad, k, kh, rng):
 
 def main():
     cikti = sys.argv[1] if len(sys.argv) > 1 else "kedi_onizleme.png"
-    kh = int(sys.argv[2]) if len(sys.argv) > 2 else 288
+    kh = int(sys.argv[2]) if len(sys.argv) > 2 else 384
     kw = int(round(kh / KARE_ORAN))
     kareler = K.kare_listesi()
     satir = (len(kareler) + K.SUTUN - 1) // K.SUTUN

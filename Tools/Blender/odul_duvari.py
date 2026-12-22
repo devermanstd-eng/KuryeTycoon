@@ -191,14 +191,19 @@ AYAR = dict(
     fare_boy=64,          # fare karelerinin yuksekligi (piksel; eni iki kati). 12 kare, 4 sutun: atlas 512 x 192
     ornek_fare=64,        # fare karelerinin ornek sayisi
     # Kedi (odul_kedi.py; render_kedi): kedi.png atlasi
-    kedi_boy=288,         # kedi karelerinin yuksekligi (piksel; eni 4:3). 20 kare, 5 sutun: atlas 1920 x 1152
-    ornek_kedi=96,        # kedi karelerinin ornek sayisi
+    kedi_boy=384,         # kedi karelerinin yuksekligi (piksel; eni 4:3 = 512). 20 kare, 4 sutun: atlas 2048 x 1920
+                          # (2. tur: 288 -> 384; oyunda kedi iri gorunuyor. Atlasin kenari Unity'nin 2048 sinirini asmasin)
+    ornek_kedi=160,       # kedi karelerinin ornek sayisi (2. tur: 96 -> 160)
     kedi_tuy=True,        # klasik render'da sac parcacigi (tuy). False: tuysuz, sisirilmis kabuk (toon'da hep boyle)
     kedi_tuy_adet=1.0,    # tel sayisi carpani (1: govdede 26 bin ana tel x 5 cocuk). Seyrekse artir, render yavassa azalt
     kedi_tuy_boy=1.0,     # tuy boyu carpani. DIKKAT: Blender'da tel boyu "boy x hiz" ile olcekleniyor; tuyler cok uzun / kisa
                           # cikarsa (kirpi ya da kel) once bunu ayarla (ornek 0.5 ya da 2)
-    kedi_voksel=0.004,    # kabugun yeniden orgu adimi (m): kucuk = ayrintili ama yavas
-    kedi_sisir=0.55,      # tuysuz kabugun (toon) tuy boyunun ne kadari kadar sisirilecegi
+    kedi_voksel=0.003,    # kabugun yeniden orgu adimi (m): kucuk = ayrintili ama yavas (parmaklar 3 mm'de secilir)
+    kedi_sisir=0.25,      # tuysuz kabugun (toon) tuy boyunun ne kadari kadar sisirilecegi (gerisini tutamlar verir)
+    kedi_tutam=1.0,       # toon'da tuy tutami sayisinin carpani (1: ~2600 tutam; siluet az tuyluyse artir, kirpi gibiyse azalt)
+    kedi_toon_kademe=((0.66, 0.53, 0.50), (0.66, 0.53, 0.50), (0.86, 0.78, 0.72), (0.86, 0.78, 0.72), (1.04, 1.02, 0.97), (1.07, 1.05, 1.0)),
+                          # kediye ozel toon kademeleri: UC kademe (ciftler ayni), SICAK golge (sahnenin lavanta golgesi krem
+                          # tuyu griye ceviriyordu). None: sahnenin toon_kademe'si
 )
 try:
     if os.path.exists(AYAR_YOLU):
@@ -4891,7 +4896,15 @@ def render_kedi():
             r.filepath = yol
             try:
                 if TOON:
-                    toon_saydam_ciz(yol)
+                    # kediye ozel kademeler (uc kademe, sicak golge); sahnenin kademeleri cizimden sonra geri konur
+                    sahne_kademe = AYAR.get('toon_kademe')
+                    try:
+                        if AYAR.get("kedi_toon_kademe") and sahne_kademe is not None \
+                                and len(AYAR["kedi_toon_kademe"]) == len(sahne_kademe):
+                            AYAR['toon_kademe'] = AYAR["kedi_toon_kademe"]
+                        toon_saydam_ciz(yol)
+                    finally:
+                        AYAR['toon_kademe'] = sahne_kademe
                 else:
                     bpy.ops.render.render(write_still=True)
                 a = _oku(yol)
