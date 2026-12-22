@@ -799,6 +799,15 @@ def kur_sahne():
             pass
     try:
         prefs = bpy.context.preferences.addons['cycles'].preferences
+        # u399: Mac'te (Apple Silicon) tercihlerde aygit secilmemisse Metal GPU'yu ac (yoksa Cycles islemciyle cizer, cok yavas)
+        if (not prefs.compute_device_type or prefs.compute_device_type == 'NONE') and __import__('sys').platform == 'darwin':
+            try:
+                prefs.compute_device_type = 'METAL'
+                prefs.get_devices()
+                for _d in prefs.devices:
+                    _d.use = True
+            except Exception as _e:
+                print('metal:', _e)
         if prefs.compute_device_type and prefs.compute_device_type != 'NONE':
             SC.cycles.device = 'GPU'
     except Exception as e:
