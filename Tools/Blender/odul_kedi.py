@@ -39,11 +39,17 @@ KARELER = (("kuyruk", 6), ("pati", 4), ("bakis", 4), ("zipla", 5), ("donus", 1))
 KARE_SAYISI = sum(n for _a, n in KARELER)
 SUTUN = 4                     # 20 kare 4 x 5: 512 x 384'luk karelerle atlas 2048 x 1920 (Unity'nin 2048 sinirinda)
 
-RENK_TURUNCU = '#E59A4C'      # taban tuy rengi
-RENK_CIZGI = '#A9551C'        # tekir cizgileri (koyu turuncu)
-RENK_KREM = '#FBF0DE'         # gogus, karin, cene, patiler
+RENK_TURUNCU = '#E8913A'      # taban tuy rengi
+RENK_CIZGI = '#B85A1E'        # tekir cizgileri (koyu turuncu)
+RENK_KREM = '#F3E3C8'         # gogus, karin, cene, patiler
 RENK_GOZ = '#E2A22A'          # kehribar
 RENK_PEMBE = '#E7A7A0'        # burun, pati yastiklari, kulak ici
+
+# TOON paleti (toon_boya): isik alan / golgede kalan yuz icin turuncu, tekir cizgisi ve krem. Mor / lavanta yok.
+TOON_PALET = dict(turuncu=('#E8913A', '#A8582A'), cizgi=('#B85A1E', '#853F14'), krem=('#F3E3C8', '#D2B48C'))
+TOON_ESIK = (-0.10, 0.35, 0.03)     # N.L: golge -> orta kademe, orta -> isik kademesi, gecis yari genisligi
+ISIK_YON = (-0.30, -0.60, 0.74)     # toon boyamanin isik yonu (dunya; kamera -y'de: sol ust onden)
+UV_ISIK = "kedi_isik"
 
 # tuy boylari (m)
 TUY = dict(govde=0.030, gogus=0.044, boyun=0.034, kafa=0.015, yanak=0.027, burun=0.005, kapak=0.004, on_ust=0.022, on_alt=0.010,
@@ -582,6 +588,51 @@ def renk_karistir(cizgi, krem):
     return c * (1.0 - krem[:, None]) + hx(RENK_KREM)[None, :] * krem[:, None]
 
 
+def toon_boya(D, A=None):
+    """KEDIYE OZEL TOON BOYAMA (sahnenin toon gecisinden bagimsiz: orada AO ve lavanta golge kademeleri tuy tutamlarini camurlu
+    pembe-mora ceviriyordu; 3. tur). D: "veri" cizimi (h, w, 4; goruntu degeri, duz alfa): R = tekir cizgisi, G = krem,
+    B = 0.5 + 0.5 x N.L (kose basina yazilmis isik; veri_malzemesi), alfa = tuylu parcalarin ortusu. Her piksel paletten
+    boyanir: uc sert kademe (golge / orta / isik), turuncu - koyu turuncu cizgi - krem. A (varsa): sahnenin toon cizimi (gozler,
+    burun, biyiklar, kulak ici, zemindeki golge); tuylu pikseller onun ustune konur. -> (h, w, 4) goruntu degeri, duz alfa."""
+    D = np.asarray(D, dtype=np.float64)
+    a = np.clip(D[..., 3], 0.0, 1.0)
+    rgb = np.clip(D[..., :3], 0.0, 1.0)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    cz, kr, nl = lin[..., 0:1], lin[..., 1:2], 2.0 * lin[..., 2] - 1.0
+
+    def hx(h):
+        return np.array([int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)])
+
+    def karis(i):
+        t = hx(TOON_PALET["turuncu"][i]) * (1.0 - cz) + hx(TOON_PALET["cizgi"][i]) * cz
+        return t * (1.0 - kr) + hx(TOON_PALET["krem"][i]) * kr
+    isikli, golge = karis(0), karis(1)
+    orta = isikli * 0.55 + golge * 0.45
+    e1, e2, g = TOON_ESIK
+    w1 = _ss(e1 - g, e1 + g, nl)[..., None]
+    w2 = _ss(e2 - g, e2 + g, nl)[..., None]
+    c = golge + (orta - golge) * w1 + (isikli - orta) * w2
+    cik = np.zeros(D.shape[:-1] + (4,), dtype=np.float32)
+    if A is None:
+        cik[..., :3] = c * (a > 0.0)[..., None]
+        cik[..., 3] = a
+        return cik
+    A = np.asarray(A, dtype=np.float64)
+    aa = np.clip(A[..., 3], 0.0, 1.0) if A.shape[-1] >= 4 else np.ones(a.shape)
+    alfa = a + aa * (1.0 - a)
+    renk = (c * a[..., None] + A[..., :3] * (aa * (1.0 - a))[..., None]) / np.maximum(alfa, 1e-4)[..., None]
+    cik[..., :3] = np.clip(renk, 0.0, 1.0) * (alfa > 0.0)[..., None]
+    cik[..., 3] = alfa
+    return cik
+
+
+def isik_degeri(normaller):
+    """Kose normalleri (n, 3) -> toon boyamanin isik degeri 0.5 + 0.5 x N.L (n)."""
+    n = np.asarray(normaller, dtype=float)
+    n = n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    return 0.5 + 0.5 * (n @ _birim(np.array(ISIK_YON)))
+
+
 def goz_yerleri(ad="bakis", k=0):
     """Pozun acik gozlerinin merkezleri (kedinin yerel koordinati). canli.json > kedi > goz icin."""
     return [g["merkez"] for g in iskelet(poz(ad, k))["gozler"]]
@@ -724,6 +775,40 @@ def kedi_malzemeleri(bpy):
     return _MALZEME
 
 
+def veri_malzemesi(bpy):
+    """toon_boya'nin girdisini cizen isik yayan malzeme: renk = (UV "kedi".x = tekir cizgisi, UV "kedi".y = krem,
+    UV "kedi_isik".x = 0.5 + 0.5 x N.L). Goruntu donusumu 'Standard', pozlama 0 iken PNG'ye sRGB kodlu yazilir."""
+    if "veri" in _MALZEME:
+        return _MALZEME["veri"]
+    m = bpy.data.materials.new("odul_kedi_veri")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    cik = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.0
+    uv1 = nt.nodes.new("ShaderNodeUVMap")
+    uv1.uv_map = "kedi"
+    uv2 = nt.nodes.new("ShaderNodeUVMap")
+    uv2.uv_map = UV_ISIK
+    a1 = nt.nodes.new("ShaderNodeSeparateXYZ")
+    a2 = nt.nodes.new("ShaderNodeSeparateXYZ")
+    bir = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(uv1.outputs["UV"], a1.inputs[0])
+    nt.links.new(uv2.outputs["UV"], a2.inputs[0])
+    nt.links.new(a1.outputs["X"], bir.inputs["X"])
+    nt.links.new(a1.outputs["Y"], bir.inputs["Y"])
+    nt.links.new(a2.outputs["X"], bir.inputs["Z"])
+    nt.links.new(bir.outputs[0], em.inputs["Color"])
+    nt.links.new(em.outputs[0], cik.inputs["Surface"])
+    _MALZEME["veri"] = m
+    return m
+
+
 def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk=print):
     """Bir kareyi sahneye kurar. F: kedinin zemindeki yeri (mathutils 4x4; burun F'nin +x'i). kaydet(nesne): sahneye baglayan
     ve gruba yazan fonksiyon (odul_duvari.py > kaydet). ayar: kedi_tuy (tuy ekilsin mi), kedi_tuy_adet (tel sayisi carpani),
@@ -778,6 +863,25 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         uv[:, 0], uv[:, 1] = cizgi[li], krem[li]
         katman = me.uv_layers.get("kedi") or me.uv_layers.new(name="kedi")
         katman.data.foreach_set("uv", uv.ravel())
+
+    def isik_yaz(me, normaller=None):
+        """Toon boyamanin isik degeri kose basina ikinci UV katmanina (UV_ISIK). normaller yoksa orgunun kose normalleri."""
+        try:
+            nvx = len(me.vertices)
+            if normaller is None:
+                nr = np.empty(nvx * 3, dtype=np.float32)
+                me.vertices.foreach_get("normal", nr)
+                normaller = nr.reshape(nvx, 3)
+            deger = isik_degeri(normaller)
+            n = len(me.loops)
+            li = np.empty(n, dtype=np.int32)
+            me.loops.foreach_get("vertex_index", li)
+            uv = np.zeros((n, 2), dtype=np.float32)
+            uv[:, 0] = deger[li]
+            katman = me.uv_layers.get(UV_ISIK) or me.uv_layers.new(name=UV_ISIK)
+            katman.data.foreach_set("uv", uv.ravel())
+        except Exception as e:
+            gunluk("UYARI kedi: isik degeri yazilamadi (%s):" % me.name, e)
 
     def tuy_ek(o, tuy_boy, adet, cocuk, hizalama, normal, kok_en, karisik=0.02, tohum=7):
         """Sac parcacigi: tel boyu = en uzun boy x 'uzunluk' kose agirligi. hizalama: tellerin yattigi yon (dunya)."""
@@ -882,6 +986,7 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
     kabuk.vertices.foreach_get("co", co)
     cizgi, krem, tuy_boy, _sec = desen(isk, co.reshape(nv, 3))
     uv_yaz(kabuk, cizgi, krem)
+    isik_yaz(kabuk)
     govde = bitir(kabuk, mal["tuy"], onek + "_govde")
     # tuyun yattigi yon: kedinin gerisine ve asagi (dunyada; govde donmusse onunla doner)
     R3 = np.array([[FY[i][j] for j in range(3)] for i in range(3)]) @ isk["Y"][:3, :3]
@@ -896,7 +1001,8 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
                 tme = bpy.data.meshes.new(onek + "_tutam")
                 tme.from_pydata(tt_["v"].tolist(), [], tt_["f"].tolist())
                 tme.update()
-                uv_yaz(tme, tt_["cizgi"], tt_["krem"])
+                uv_yaz(tme, tt_["cizgi"], tt_["krem"])        # tutam, kokundeki govdenin desenini tasir (cizgi / krem)
+                isik_yaz(tme, tt_["normal"])
                 to = bitir(tme, mal["tuy"], onek + "_tutam")
                 # golgelendirme normali = kokun yuzey normali (tutamlarin ici sakin; yalniz kontur tirtikli)
                 try:
@@ -959,6 +1065,8 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
     bm.to_mesh(kme)
     bm.free()
     uv_yaz(kme, np.array(cizgi_l), np.array(krem_l))
+    kme.update()
+    isik_yaz(kme)
     kuyruk = bitir(kme, mal["tuy"], onek + "_kuyruk")
     if tuylu:
         tuy_ek(kuyruk, np.array(tuy_l), 5200, 5, (0.0, 0.0, -0.10), 1.0, 0.0012, 0.030, 23)
@@ -975,6 +1083,8 @@ def kedi_kur(bpy, bmesh, Matrix, F, ad, k, kaydet, ayar=None, toon=False, gunluk
         bm.free()
         nvk = len(me.vertices)
         uv_yaz(me, np.full(nvk, 0.30), np.zeros(nvk))
+        me.update()
+        isik_yaz(me)
         ko = bitir(me, mal["tuy"], onek + "_kulak%d" % i)
         if tuylu:
             tuy_ek(ko, np.full(nvk, TUY["kulak"]), 1500, 3, (0.0, 0.0, 0.0), 1.0, 0.0008, 0.01, 31 + i)

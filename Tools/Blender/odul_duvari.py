@@ -210,9 +210,14 @@ AYAR = dict(
     kedi_voksel=0.003,    # kabugun yeniden orgu adimi (m): kucuk = ayrintili ama yavas (parmaklar 3 mm'de secilir)
     kedi_sisir=0.25,      # tuysuz kabugun (toon) tuy boyunun ne kadari kadar sisirilecegi (gerisini tutamlar verir)
     kedi_tutam=1.0,       # toon'da tuy tutami sayisinin carpani (1: ~2600 tutam; siluet az tuyluyse artir, kirpi gibiyse azalt)
-    kedi_toon_kademe=((0.66, 0.53, 0.50), (0.66, 0.53, 0.50), (0.86, 0.78, 0.72), (0.86, 0.78, 0.72), (1.04, 1.02, 0.97), (1.07, 1.05, 1.0)),
-                          # kediye ozel toon kademeleri: UC kademe (ciftler ayni), SICAK golge (sahnenin lavanta golgesi krem
-                          # tuyu griye ceviriyordu). None: sahnenin toon_kademe'si
+    kedi_toon_kademe=((0.72, 0.62, 0.58), (0.72, 0.62, 0.58), (0.88, 0.82, 0.78), (0.88, 0.82, 0.78), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)),
+                          # kedinin TUYSUZ parcalari (goz, burun, biyik, kulak ici) icin toon kademeleri: uc kademe, sicak golge.
+                          # None: sahnenin toon_kademe'si. (Tuylu parcalar bunlari kullanmaz: kedi_toon_palet)
+    kedi_toon_palet=True, # 3. tur: tuylu parcalar (govde, tutamlar, kuyruk, kulak) sahnenin toon gecisi yerine KENDI paletiyle
+                          # boyanir (odul_kedi.toon_boya: turuncu / koyu turuncu cizgi / krem, uc kademe; mor yok). Sahnenin
+                          # gecisinde temas golgesi (AO) ve lavanta kademeler tutamlari camurlu pembe-mora ceviriyordu.
+                          # False: eski yol (yalniz sahnenin toon gecisi)
+    kedi_golge_renk=(0.11, 0.08, 0.08),   # kedinin zemindeki golgesinin rengi (toon; sahnenin laciverti yerine notr sicak koyu)
 )
 try:
     if os.path.exists(AYAR_YOLU):
@@ -5317,6 +5322,95 @@ def kedi_canli():
     return veri
 
 
+def kedi_toon_boya(yol, nesneler):
+    """Toon kedinin tuylu parcalarini kendi paletiyle boyar (3. tur; neden: AYAR > kedi_toon_palet). yol'daki toon cizimin
+    (gozler, burun, biyiklar, zemindeki golge ondan kalir) ustune: ayni kamerayla hizli bir "veri" cizimi (tuylu parcalar isik
+    yayan veri malzemesiyle: cizgi, krem, isik; otekiler maske; sahnenin geri kalani gizli; 'Standard' donusum, pozlama 0,
+    gurultu giderici kapali) -> odul_kedi.toon_boya -> yol'a yazilir. Butun ayarlar cikista eski haline doner."""
+    import numpy as np
+    tuy = odul_kedi.kedi_malzemeleri(bpy)["tuy"]
+    veri = odul_kedi.veri_malzemesi(bpy)
+    kume = set(o.name for o in nesneler)
+    degisen, maskeli, gizlenen = [], [], []
+    vs = sc.view_settings
+    onceki = dict(vt=vs.view_transform, poz=vs.exposure, gama=vs.gamma, look=vs.look, ornek=sc.cycles.samples, yol=r.filepath)
+    try:
+        onceki["dn"] = sc.cycles.use_denoising
+    except Exception:
+        onceki["dn"] = None
+    gecici = os.path.join(CIKTI, "kedi_veri_gecici.png")
+    try:
+        A = _oku(yol)
+        for o in nesneler:
+            try:
+                ms = o.data.materials
+                if len(ms) > 0 and ms[0] is not None and ms[0].name == tuy.name:
+                    ms[0] = veri
+                    degisen.append(o)
+                else:
+                    o.is_holdout = True
+                    maskeli.append(o)
+            except Exception as e:
+                yaz("UYARI kedi veri cizimi: nesne hazirlanamadi:", o.name, e)
+        for o in sc.objects:
+            if o.name not in kume and o.type not in ('CAMERA', 'LIGHT') and not o.hide_render:
+                o.hide_render = True
+                gizlenen.append(o)
+        for ad_, deger in (("view_transform", 'Standard'), ("look", 'None'), ("exposure", 0.0), ("gamma", 1.0)):
+            try:
+                setattr(vs, ad_, deger)
+            except Exception:
+                pass
+        try:
+            sc.cycles.use_denoising = False
+        except Exception:
+            pass
+        sc.cycles.samples = 48
+        r.film_transparent = True
+        r.image_settings.color_mode = 'RGBA'
+        r.filepath = gecici
+        bpy.ops.render.render(write_still=True)
+        D = _oku(gecici)
+        if D.shape[:2] == A.shape[:2] and D.shape[2] >= 4:
+            _yaz_png(odul_kedi.toon_boya(D[:, :, :4], A), yol)
+        else:
+            yaz("UYARI kedi veri cizimi beklenen boyda degil; kare sahnenin toon gecisiyle kaldi:", D.shape, A.shape)
+    except Exception:
+        import traceback as _tb
+        yaz("UYARI kedi: palet boyamasi yapilamadi; kare sahnenin toon gecisiyle kaldi\n" + _tb.format_exc())
+    finally:
+        for o in degisen:
+            try:
+                o.data.materials[0] = tuy
+            except Exception:
+                pass
+        for o in maskeli:
+            try:
+                o.is_holdout = False
+            except Exception:
+                pass
+        for o in gizlenen:
+            o.hide_render = False
+        for ad_, deger in (("view_transform", onceki["vt"]), ("look", onceki["look"]), ("exposure", onceki["poz"]), ("gamma", onceki["gama"])):
+            try:
+                setattr(vs, ad_, deger)
+            except Exception:
+                pass
+        if onceki["dn"] is not None:
+            try:
+                sc.cycles.use_denoising = onceki["dn"]
+            except Exception:
+                pass
+        sc.cycles.samples = onceki["ornek"]
+        r.filepath = onceki["yol"]
+        for f in (gecici, gecici + ".meta"):
+            try:
+                if os.path.exists(f):
+                    os.remove(f)
+            except Exception:
+                pass
+
+
 def render_kedi():
     """kedi.png: kedinin butun pozlari tek atlasta (saydam zemin; zemindeki golgesiyle). Her kare: model kurulur, cizilir, silinir."""
     global _grup
@@ -5360,14 +5454,20 @@ def render_kedi():
             try:
                 if TOON:
                     # kediye ozel kademeler (uc kademe, sicak golge); sahnenin kademeleri cizimden sonra geri konur
-                    sahne_kademe = AYAR.get('toon_kademe')
+                    sahne_ayar = dict((k__, AYAR.get(k__)) for k__ in ('toon_kademe', 'toon_taban', 'toon_golge_renk'))
                     try:
-                        if AYAR.get("kedi_toon_kademe") and sahne_kademe is not None \
-                                and len(AYAR["kedi_toon_kademe"]) == len(sahne_kademe):
+                        if AYAR.get("kedi_toon_kademe") and sahne_ayar['toon_kademe'] is not None \
+                                and len(AYAR["kedi_toon_kademe"]) == len(sahne_ayar['toon_kademe']):
                             AYAR['toon_kademe'] = AYAR["kedi_toon_kademe"]
+                        AYAR['toon_taban'] = (0.0, 0.0, 0.0)                       # en koyu renge lavanta taban eklenmez
+                        if AYAR.get("kedi_golge_renk"):
+                            AYAR['toon_golge_renk'] = AYAR["kedi_golge_renk"]
                         toon_saydam_ciz(yol)
                     finally:
-                        AYAR['toon_kademe'] = sahne_kademe
+                        for k__, v__ in sahne_ayar.items():
+                            AYAR[k__] = v__
+                    if AYAR.get("kedi_toon_palet", True):
+                        kedi_toon_boya(yol, list(GRUP.get(g, ())))
                 else:
                     bpy.ops.render.render(write_still=True)
                 a = _oku(yol)
