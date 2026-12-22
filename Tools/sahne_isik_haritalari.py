@@ -3,17 +3,19 @@
 
     python3 Tools/sahne_isik_haritalari.py                      # butun sahneler (kayitlar, ayarlar)
     python3 Tools/sahne_isik_haritalari.py --sahne kayitlar     # yalniz biri
-    python3 Tools/sahne_isik_haritalari.py --onizleme /tmp/x    # harita YAZMAZ: once / sonra resimleri (odul duvari dahil)
+    python3 Tools/sahne_isik_haritalari.py --onizleme /tmp/x    # harita YAZMAZ: once / sonra resimleri (odul duvari ve
+                                                                # ana menu garaji dahil; garajin haritalarini oteki betik yazar)
 
 Neden: bu sahneler kapali koseler (pencere yok), tek render'lari var (gunduz / lambalar yanik). Aksam ve gece eskiden butun
 resmin ustune TEK DUZ renk seriliyordu (UiSahneCanli.cs > ScDonemTonu, UiKayitlarCanli.cs > KycToonDonemTonu): lambanin
 aydinlattigi yer de uzak kose de ayni oranda soluyordu. Ana menu garajindaki yontem (Tools/ana_menu_garaj_isik_haritalari.py,
 UiAnaMenuGaraj.cs > AmgIcIsik*): iki harita, duz renkle alfa karisimi olarak sahnenin ustune konur (UI Toolkit'te carpim yok):
 
-  Resources/UI/KayitlarToon/ic_isik.png   lambanin isik havuzu ve halesi   (arayuz SICAK renkle boyar: calisma lambasi, tungsten)
-  Resources/UI/KayitlarToon/ic_koyu.png   lambadan uzak yerler             (arayuz koyu maviyle boyar)
-  Resources/UI/AyarlarToon/ic_isik.png    floresanin havuzu ve halesi      (arayuz SERIN BEYAZLA boyar: floresan)
-  Resources/UI/AyarlarToon/ic_koyu.png    floresandan uzak yerler
+  Resources/UI/KayitlarToon/ic_isik.png   lambanin isik havuzu ve halesi   (arayuz cok hafif ilik beyazla boyar: calisma lambasi)
+  Resources/UI/KayitlarToon/ic_koyu.png   isik havuzunun DISI              (arayuz koyu maviyle boyar; gece aksamdan guclu)
+  Resources/UI/AyarlarToon/ic_isik.png    floresanin havuzu ve halesi      (arayuz cok hafif notr beyazla boyar: floresan)
+  Resources/UI/AyarlarToon/ic_koyu.png    isik havuzunun DISI
+Arayuzun ustune YAZI yazdigi kagitlar (kayit kartlari, takvim, ayarlar defteri) koyu haritada korunur (KAGIT_KOYU): okunur kalir.
 
 (beyaz RGB + alfa; rengi ve gucu arayuz verir: UiSahneCanli.cs > ScIcIsik*, UiKayitlarCanli.cs, UiAyarlarCanli.cs.)
 Odul duvarinda harita YOK: orada her sayfanin lambasi ayri yanar (isik_<sayfa>.png katmanlari), bu yuzden aksam / gece tonu
@@ -34,8 +36,9 @@ from PIL import Image, ImageDraw, ImageFilter
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Resources", "UI")
 CW = 960                       # calisma genisligi (piksel); yumusatma yaricaplari 1920 genislik icin yazildi
 A_HAVUZ, A_HALE = 0.28, 0.18   # isik haritasinin alfasi: havuzun ici + cevresindeki hale
-A_KOYU = 0.40                  # koyu haritanin en yuksek alfasi
-S_HAVUZ, S_HALE, S_ORTAM = 10, 60, 170    # yumusatma (piksel, 1920 genislikte)
+A_KOYU = 0.85                  # koyu haritanin en yuksek alfasi (havuzun DISI; gucu arayuz donemle carpar)
+T_KOYU = 0.08                  # havuzun icinde kalan pay (gece havuz da bir tik kisilsin; A_KOYU'nun orani)
+S_HAVUZ, S_HALE, S_AYDIN, S_KAGIT = 10, 60, 90, 34    # yumusatma (piksel, 1920 genislikte)
 
 
 def _kayitlar_lamba(j):
@@ -51,22 +54,42 @@ def _ayarlar_lamba(j):
     return [((cx, (f["y0"] + f["y1"]) * 0.5), (cx, (t["y0"] + t["y1"]) * 0.5), (f["x1"] - f["x0"]) * 0.5)]
 
 
+def _kayitlar_kagit(j):
+    """Ustune arayuzun YAZI yazdigi kagitlar (render'da bos kagit): uc klips panonun kagidi ve duvar takvimi."""
+    k = [(y["x0"], y["y0"], y["x1"], y["y1"]) for y in j["yuvalar"]]
+    t = j["canli"].get("takvimSayfa")
+    return k + ([(t["x0"], t["y0"], t["x1"], t["y1"])] if t else [])
+
+
+def _ayarlar_kagit(j):
+    """Ayarlarin yazildigi defter sayfasi."""
+    t = j["sayfa"]
+    return [(t["x0"], t["y0"], t["x1"], t["y1"])]
+
+
 # esik: "isikli kademe" parlakligi (goruntu degeri). yakin / genis: lambaya uzakligin yumusak siniri (resim YUKSEKLIGINE oran):
-# yakin = isik haritasi (havuz), genis = "burasi hala aydinlik" (koyu harita baslamaz). k_ortam: ortam isiginin ne kadar cabuk
-# "aydinlik" sayildigi. boy: yazilan haritanin boyu (yumusak: kucuk yeter).
+# yakin = isik haritasi (sicak / beyaz havuz), genis = aydinlik bolge (koyu haritanin BASLAMADIGI yer). k_aydin: havuzun ne kadar
+# cabuk "tam aydinlik" sayildigi. kagit: arayuzun ustune koyu murekkeple yazdigi kagitlar; koyu harita buralarda en cok
+# KAGIT_KOYU (A_KOYU'nun orani) kadar: yazi her donemde okunur. boy: yazilan haritanin boyu (yumusak: kucuk yeter).
+KAGIT_KOYU = 0.22
 SAHNELER = {
-    "kayitlar": dict(klasor="KayitlarToon", lamba=_kayitlar_lamba, esik=0.62, yakin=0.42, genis=0.50, k_ortam=1.7, boy=(640, 360)),
-    "ayarlar": dict(klasor="AyarlarToon", lamba=_ayarlar_lamba, esik=0.60, yakin=0.40, genis=0.55, k_ortam=1.7, boy=(800, 360)),
+    "kayitlar": dict(klasor="KayitlarToon", lamba=_kayitlar_lamba, kagit=_kayitlar_kagit, esik=0.62, yakin=0.42, genis=0.62,
+                     k_aydin=1.5, boy=(640, 360)),
+    "ayarlar": dict(klasor="AyarlarToon", lamba=_ayarlar_lamba, kagit=_ayarlar_kagit, esik=0.60, yakin=0.40, genis=0.50,
+                    k_aydin=1.5, boy=(800, 360)),
 }
 
 # ---- onizleme: C# ile AYNI tut. (renk, aksam gucu, gece gucu)
-ON_KOYU = ((0.03, 0.04, 0.11), 0.60, 1.00)                      # UiSahneCanli.cs > ScIcKoyuRenk, ScIcIsikYaz
-ON_ISIK = {"kayitlar": ((1.00, 0.72, 0.40), 0.30, 0.42),        # UiKayitlarCanli.cs > KycIcIsik*
-           "ayarlar": ((0.90, 0.95, 1.00), 0.22, 0.30)}         # UiAyarlarCanli.cs > AycIcIsik*
+ON_KOYU = ((0.03, 0.04, 0.11), 0.54, 0.86)                      # UiSahneCanli.cs > ScIcKoyuRenk, ScIcKoyuAksam / Gece
+# isik haritasi COK hafif (kullanici: "isik fazla sari; ilk halindeki isigin rengi gercege daha yakin"): havuz render'daki
+# rengi ve parlakligiyla kalir, renklendirilmez; iyilestirmenin ozu havuzun DISININ kararmasi.
+ON_ISIK = {"kayitlar": ((1.00, 0.90, 0.78), 0.05, 0.08),        # UiKayitlarCanli.cs > KycIcIsik*
+           "ayarlar": ((0.95, 0.97, 1.00), 0.04, 0.06)}         # UiAyarlarCanli.cs > AycIcIsik*
+ON_GARAJ = ((1.00, 0.88, 0.72), 0.10, 0.16)                     # UiAnaMenuGaraj.cs > AmgIcSicakRenk, AmgIcIsikYaz
 ON_ESKI = {"kayitlar": (((0.42, 0.32, 0.40), 0.06), ((0.12, 0.10, 0.14), 0.10)),     # KycToonDonemTonu (aksam, gece)
            "ayarlar": (((0.34, 0.32, 0.70), 0.075), ((0.05, 0.08, 0.24), 0.13)),     # ScDonemTonu
            "odul": (((0.34, 0.32, 0.70), 0.075), ((0.05, 0.08, 0.24), 0.13))}
-ON_ODUL = (((0.10, 0.09, 0.22), 0.20), ((0.03, 0.04, 0.11), 0.36))                   # UiAlbumCanli.cs > OdcGeceTonu (aksam, gece)
+ON_ODUL = (((0.10, 0.09, 0.22), 0.34), ((0.03, 0.04, 0.11), 0.64))                   # UiAlbumCanli.cs > OdcGeceTonu (aksam, gece)
 
 
 def _bulanik(m, s, w):
@@ -105,11 +128,20 @@ def haritalar(ad):
     hale = _bulanik(parlak * yakin, S_HALE, w)
     hale = np.clip(hale / max(1e-3, float(np.percentile(hale, 99.5))), 0, 1)
     isik = np.clip(A_HAVUZ * havuz + A_HALE * hale, 0, 1)
-    ortam = _bulanik(parlak, S_ORTAM, w)                               # lambadan uzakta da aydinlik yer (oda isigi) kararmasin
-    ortam = np.clip(ortam / max(1e-3, float(np.percentile(ortam, 99.5))), 0, 1)
-    ortam = np.maximum(ortam, genis)
-    koyu = A_KOYU * (1 - np.clip(ortam * s["k_ortam"], 0, 1)) ** 1.5
-    return isik, koyu
+    # aydinlik bolge: lambanin cevresindeki isikli kademe, genis yumusatilmis (gecis yumusak). Disinda kalan her yer kararir
+    # (yalniz uzak koseler degil): aksam belirgin, gece cok daha koyu (gucu arayuz verir).
+    aydin = _bulanik(parlak * genis, S_AYDIN, w)
+    aydin = np.clip(aydin / max(1e-3, float(np.percentile(aydin, 99.5))) * s["k_aydin"], 0, 1)
+    aydin = aydin * aydin * (3 - 2 * aydin)
+    koyu = T_KOYU + (1 - T_KOYU) * (1 - aydin) ** 1.3
+    # yazi yazilan kagitlar: koyu harita en cok KAGIT_KOYU (kenari yumusak: kagit cevresiyle birlikte hafifce aydinlik kalir)
+    m = Image.new("L", (w, h), 0)
+    for x0, y0, x1, y1 in s["kagit"](j):
+        ImageDraw.Draw(m).rectangle([x0 * w, y0 * h, x1 * w, y1 * h], fill=255)
+    kagit = np.asarray(m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(S_KAGIT * w / 1920.0))).astype(np.float32) / 255
+    kagit = np.clip(kagit * 1.6, 0, 1)
+    koyu = koyu * (1 - kagit) + np.minimum(koyu, KAGIT_KOYU) * kagit
+    return isik, A_KOYU * koyu
 
 
 def yaz(alfa, yol, boy):
@@ -183,6 +215,23 @@ def onizleme_odul(klasor):
     _izgara(kareler, ["aksam ONCE", "aksam SONRA", "gece ONCE", "gece SONRA"], os.path.join(klasor, "odul_onizleme.jpg"))
 
 
+def onizleme_anamenu(klasor):
+    """Ana menu garaji (haritalari Tools/ana_menu_garaj_isik_haritalari.py yazar): once = yalniz aksam / gece yamasi, sonra =
+    yama + garaj_ic_koyu + garaj_ic_sicak (UiAnaMenuGaraj.cs > AmgIcIsikYaz: sicak ON_GARAJ; koyu aksam 1, gece 0,35)."""
+    kl = os.path.join(KOK, "AnaMenuToon")
+
+    def oku(ad):
+        return np.asarray(Image.open(os.path.join(kl, ad)).convert("RGBA").resize((960, 540), Image.LANCZOS)).astype(np.float32) / 255
+
+    s, k = oku("garaj_ic_sicak.png")[..., 3], oku("garaj_ic_koyu.png")[..., 3]
+    kareler = []
+    for ad, hs, hk in (("aksam", ON_GARAJ[1], 1.0), ("gece", ON_GARAJ[2], 0.35)):
+        g = oku("garaj_isik_%s.png" % ad)[..., :3]
+        kareler.append(g)
+        kareler.append(_boya(_boya(g, (0.03, 0.04, 0.11), k * hk), ON_GARAJ[0], s * hs))
+    _izgara(kareler, ["aksam ONCE", "aksam SONRA", "gece ONCE", "gece SONRA"], os.path.join(klasor, "anamenu_onizleme.jpg"))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Menu sahnelerinin aksam / gece ic isik haritalari (toon).")
     ap.add_argument("--sahne", default="hepsi", choices=sorted(SAHNELER) + ["hepsi"])
@@ -195,6 +244,7 @@ if __name__ == "__main__":
             onizleme(ad, a.onizleme)
         if a.sahne == "hepsi":
             onizleme_odul(a.onizleme)
+            onizleme_anamenu(a.onizleme)
     else:
         for ad in adlar:
             isik, koyu = haritalar(ad)

@@ -1062,7 +1062,10 @@ namespace KuryeTycoon
         VisualElement amgIcSicak, amgIcKoyu;
         float amgIcSicakSev, amgIcKoyuSev;
         bool amgIcIlk;
-        static readonly Color AmgIcSicakRenk = new Color(1f, 0.72f, 0.40f), AmgIcKoyuRenk = new Color(0.03f, 0.04f, 0.11f);
+        // 23.12 (kullanıcı: "ışık fazla sarı; ilk hâlindeki ışığın rengi gerçeğe daha yakın"): sıcak katman doygun turuncuydu
+        // (1, 0,72, 0,40; güç 0,85 / 1) ve havuzları sarıya boyuyordu. Artık az doygun ılık beyaz ve çok düşük güç (AmgIcIsikYaz):
+        // havuz yamadaki rengi ve parlaklığıyla kalır; iyileştirmenin özü havuzun DIŞININ kararması (koyu harita).
+        static readonly Color AmgIcSicakRenk = new Color(1f, 0.88f, 0.72f), AmgIcKoyuRenk = new Color(0.03f, 0.04f, 0.11f);
         readonly Dictionary<string, VisualElement> amgIsikEl = new Dictionary<string, VisualElement>();
         readonly Dictionary<VisualElement, float> amgIsikSev = new Dictionary<VisualElement, float>();
         readonly List<VisualElement> amgIsikGecici = new List<VisualElement>();
@@ -1231,8 +1234,9 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// u400: iç ışık katmanlarının gücü. Gece: sıcak tam, koyu az (gece yaması zaten çok karanlık); akşam: sıcak biraz az
-        /// (yamanın aydınlık kademesi zaten hafif ılık), koyu tam. Gündüz ve yamasız (taban) görünümde ikisi de kapalı.
+        /// u400: iç ışık katmanlarının gücü. Gece: koyu az (gece yaması zaten çok karanlık); akşam: koyu tam. Sıcak katman
+        /// 23.12'den beri çok hafif (0,10 / 0,16; eskiden 0,85 / 1: havuzları sarıya boyuyordu; AmgIcSicakRenk'in notu); şirket
+        /// tabelası sıcak haritanın dışında (betik düşer). Gündüz ve yamasız (taban) görünümde ikisi de kapalı.
         /// Dönem değişince yamalarla aynı sürede (1,6 sn) geçer.
         /// </summary>
         void AmgIcIsikYaz(float dt)
@@ -1241,8 +1245,8 @@ namespace KuryeTycoon
             float hs = 0f, hk = 0f;
             if (amgIsikOn != null)
             {
-                if (amgDonem == AnaMenuIsik.Donem.Gece) { hs = 1f; hk = 0.35f; }
-                else if (amgDonem == AnaMenuIsik.Donem.Aksam) { hs = 0.85f; hk = 1f; }
+                if (amgDonem == AnaMenuIsik.Donem.Gece) { hs = 0.16f; hk = 0.35f; }
+                else if (amgDonem == AnaMenuIsik.Donem.Aksam) { hs = 0.10f; hk = 1f; }
             }
             float s = amgIcIlk ? hs : Mathf.MoveTowards(amgIcSicakSev, hs, dt / 1.6f);
             float k = amgIcIlk ? hk : Mathf.MoveTowards(amgIcKoyuSev, hk, dt / 1.6f);

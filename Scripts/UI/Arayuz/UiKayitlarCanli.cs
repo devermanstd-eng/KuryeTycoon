@@ -88,7 +88,7 @@ namespace KuryeTycoon
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
     ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
     ///  • Günün saatine göre ince renk tonu (AnaMenuIsik; ana menüyle aynı dönem). 22.12: akşam / gece düz ton yerine iç ışık
-    ///    haritaları (lambanın çevresi sıcak, uzak köşeler koyu: kycIcIsik; UiSahneCanli.cs > ScIcIsik); yağmurda duvarda
+    ///    haritaları (lamba havuzu render'daki rengiyle kalır, dışı koyulaşır: kycIcIsik; UiSahneCanli.cs > ScIcIsik); yağmurda duvarda
     ///    oynayan serin ışık KAPALI (KycYagmurIsigi: bu köşede pencere yok).
     ///  • Işık anahtarı (solda, borunun altındaki beyaz kutu) ÇALIŞIR: tıklayınca oda ışıkları söner (hızlı, yumuşak), tekrar
     ///    tıklayınca floresan gibi kısa bir titremeyle yanar; anahtar tıkı (KurulumSesleri "tik"). Karanlıkta sahnenin, şirket
@@ -110,12 +110,13 @@ namespace KuryeTycoon
         /// geziyordu. KAPALI (kod duruyor; öğeler kurulmaz).
         /// </summary>
         static readonly bool KycYagmurIsigi = false;
-        /// <summary>22.12: akşam / gece iç ışık haritaları (ScIcIsik) ve ışık haritasının rengi (çalışma lambası: tungsten;
-        /// ana menü garajındaki AmgIcSicakRenk) ile akşam / gece gücü. Yalnız haritası olan klasörde (toon) kurulur.</summary>
+        /// <summary>22.12: akşam / gece iç ışık haritaları (ScIcIsik) ve ışık haritasının rengi (çalışma lambası: az doygun
+        /// ılık beyaz) ile akşam / gece gücü. Yalnız haritası olan klasörde (toon) kurulur.</summary>
         ScIcIsik kycIcIsik;
         AnaMenuIsik.Donem kycDonem = AnaMenuIsik.Donem.Ogle;
-        static readonly Color KycIcIsikRenk = new Color(1f, 0.72f, 0.40f);
-        const float KycIcIsikAksam = 0.30f, KycIcIsikGece = 0.42f;
+        static readonly Color KycIcIsikRenk = new Color(1f, 0.90f, 0.78f);
+        // çok düşük (kullanıcı: "ışık fazla sarı; ilk hâlindeki ışığın rengi gerçeğe daha yakın"): havuz render'daki rengiyle kalır
+        const float KycIcIsikAksam = 0.05f, KycIcIsikGece = 0.08f;
         /// <summary>Fare üstündeyken panonun büyümesi (oran) ve geçiş hızı (1 / sn).</summary>
         const float KycBuyume = 0.007f, KycGecisHizi = 6f;
         /// <summary>

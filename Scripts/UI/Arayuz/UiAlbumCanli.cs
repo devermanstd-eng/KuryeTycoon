@@ -110,8 +110,8 @@ namespace KuryeTycoon
         {
             switch (d)
             {
-                case AnaMenuIsik.Donem.Aksam: return new Color(0.10f, 0.09f, 0.22f, 0.20f);
-                case AnaMenuIsik.Donem.Gece: return new Color(0.03f, 0.04f, 0.11f, 0.36f);
+                case AnaMenuIsik.Donem.Aksam: return new Color(0.10f, 0.09f, 0.22f, 0.34f);
+                case AnaMenuIsik.Donem.Gece: return new Color(0.03f, 0.04f, 0.11f, 0.64f);
                 default: return new Color(0.03f, 0.04f, 0.11f, 0f);
             }
         }

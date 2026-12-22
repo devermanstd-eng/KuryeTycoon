@@ -73,8 +73,8 @@ namespace KuryeTycoon
         /// değil) ile akşam / gece gücü. Yalnız haritası olan klasörde (toon) kurulur.</summary>
         ScIcIsik aycIcIsik;
         AnaMenuIsik.Donem aycDonem = AnaMenuIsik.Donem.Ogle;
-        static readonly Color AycIcIsikRenk = new Color(0.90f, 0.95f, 1f);
-        const float AycIcIsikAksam = 0.22f, AycIcIsikGece = 0.30f;
+        static readonly Color AycIcIsikRenk = new Color(0.95f, 0.97f, 1f);
+        const float AycIcIsikAksam = 0.04f, AycIcIsikGece = 0.06f;   // çok düşük: havuz render'daki rengiyle kalır
 
         AycYerler aycYer;
         VisualElement aycKap, aycKis, aycTon, aycTahtaIsik, aycTup, aycTozKap, aycPriz, aycMonitorIsik, aycSigorta;

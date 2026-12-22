@@ -8,7 +8,8 @@ Yazdiklari (beyaz RGB + alfa; rengi arayuz boyar):
                                                 duvarlar disarida) + kepenk araliginin kendisi. Iki stil de bunu kullanir (ayni
                                                 kamera). UiAnaMenuDetay.cs > AmdFarCizim isik orgusunu bu dokuyla carpar.
   Resources/UI/AnaMenuToon/garaj_ic_sicak.png   Toon aksam / gece: ic lambalarin (tavan ampulu, masa lambasi, raf lambasi) isik
-                                                havuzlari + cevrelerindeki yumusak hale. Arayuz sicak (tungsten) renkle ustune koyar.
+                                                havuzlari + cevrelerindeki yumusak hale. Arayuz COK hafif ilik beyazla ustune koyar
+                                                (havuz yamadaki rengiyle kalir); sirket tabelasinin levhasi haritadan dusulur.
   Resources/UI/AnaMenuToon/garaj_ic_koyu.png    Toon aksam / gece: lambalardan UZAK yerler (koseler). Arayuz koyu maviyle ustune koyar.
                                                 (UiAnaMenuGaraj.cs > AmgIcIsik*)
 
@@ -62,7 +63,7 @@ def _bulanik(m, s):
 
 def ic_isik():
     toon = os.path.join(KOK, "AnaMenuToon")
-    q, _ = _cam(os.path.join(toon, "garaj_yerlesim.json"))
+    q, jt = _cam(os.path.join(toon, "garaj_yerlesim.json"))   # jt: toon yerlesiminin tamami (tabela icin)
     _, j0 = _cam(os.path.join(KOK, "AnaMenu", "garaj_yerlesim.json"))   # floresan tupun yeri orijinal yerlesimde
     g = np.asarray(Image.open(os.path.join(toon, "garaj_isik_gece.png")).convert("RGB")).astype(np.float32) / 255
     parlak = (g @ np.array([0.2126, 0.7152, 0.0722], np.float32) > ESIK).astype(np.float32)
@@ -80,6 +81,15 @@ def ic_isik():
     hale = _bulanik(parlak, S_HALE)
     hale = np.clip(hale / max(1e-3, np.percentile(hale, 99.5)), 0, 1)
     sicak = np.clip(A_HAVUZ * havuz + A_HALE * hale, 0, 1) * (1 - kapi)
+    # sirket tabelasi (beyaz levha, ustunde logo ve ad): sicak katman levhayi kreme boyayip logoyla adi solduruyordu
+    # (kullanici: "tabelayi soldurup beyazlatiyor"). Levhanin dortgeni (yerlesim > tabela) sicak haritadan dusulur: tabela
+    # yamadaki kendi isigiyla kalir. Kenar yumusak (cevresindeki duvarin sicakligi levhaya dogru soner).
+    tb = jt.get("tabela")
+    if tb:
+        t = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(t).polygon([(tb[k + "x"] * W, tb[k + "y"] * H) for k in "abcd"], fill=255)
+        t = np.asarray(t.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255
+        sicak *= 1.0 - t
     koyu = np.clip(A_KOYU * (1 - np.clip(ortam * K_ORTAM, 0, 1)) ** 1.5, 0, 1) * (1 - kapi)
     return sicak, koyu
 

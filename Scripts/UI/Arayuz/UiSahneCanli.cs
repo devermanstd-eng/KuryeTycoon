@@ -126,8 +126,10 @@ namespace KuryeTycoon
         /// uzak köşe de aynı oranda soluyordu. Ana menü garajındaki yöntem (UiAnaMenuGaraj.cs > AmgIcIsikKur): önceden üretilmiş
         /// iki harita (&lt;sahne klasörü&gt;/ic_isik.png, ic_koyu.png; beyaz + alfa; Tools/sahne_isik_haritalari.py) düz renkle
         /// alfa karışımı olarak sahnenin üstüne konur (UI Toolkit'te çarpım / ekleme karışımı yok):
-        ///  • koyu: lambadan UZAK yerler koyu maviye çekilir (köşeler koyulaşır);
-        ///  • isik: lambanın ışık havuzu ve halesi lambanın rengine çekilir (çalışma lambası sıcak, floresan serin beyaz).
+        ///  • koyu: ışık havuzunun DIŞINDA kalan her yer koyu maviye çekilir (akşam belirgin, gece çok daha koyu). Arayüzün
+        ///    üstüne yazı yazdığı kâğıtlar (kayıt kartları, takvim, ayarlar defteri) haritada korunur: yazı okunur kalır;
+        ///  • isik: lambanın ışık havuzu ve halesi; ÇOK hafif (kullanıcı: "ışık fazla sarı; ilk hâlindeki ışığın rengi gerçeğe
+        ///    daha yakın"): havuz render'daki rengi ve parlaklığıyla kalır, renklendirilmez. İyileştirmenin özü koyu harita.
         /// sev*: yumuşatılmış güçler (dönem değişince 1,6 sn'de geçer; ilk karede hemen).
         /// </summary>
         class ScIcIsik
@@ -139,7 +141,7 @@ namespace KuryeTycoon
 
         /// <summary>Koyu haritanın rengi (ana menü garajıyla aynı: AmgIcKoyuRenk) ve akşam / gece gücü.</summary>
         static readonly Color ScIcKoyuRenk = new Color(0.03f, 0.04f, 0.11f);
-        const float ScIcKoyuAksam = 0.60f, ScIcKoyuGece = 1f;
+        const float ScIcKoyuAksam = 0.54f, ScIcKoyuGece = 0.86f;
 
         /// <summary>
         /// Haritaları yükler (onek: sahnenin Resources klasörü, sonu "/") ve iki katmanı günün tonunun (ton) hemen ÜSTÜNE,
