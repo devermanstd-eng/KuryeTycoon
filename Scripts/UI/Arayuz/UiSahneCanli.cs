@@ -146,26 +146,37 @@ namespace KuryeTycoon
         /// <summary>
         /// Haritaları yükler (onek: sahnenin Resources klasörü, sonu "/") ve iki katmanı günün tonunun (ton) hemen ÜSTÜNE,
         /// aynı kaba ekler (öteki ışık lekelerinin, tozun altında). sinif: tuvali kaplayan, resmi geren USS sınıfı.
-        /// Haritalardan biri bile yoksa (orijinal render'ın klasörü, eski üretim) null: çağıran eski düz tonu kullanır.
+        /// Koyu harita yoksa (orijinal render'ın klasörü, eski üretim) null: çağıran eski düz tonu kullanır.
         /// </summary>
+        /// <summary>
+        /// 23.12: ışık haritası katmanı (ic_isik) KAPALI. Harita render'ın aydınlık piksellerinden çıkıyor; katman her şeyin
+        /// üstünde olduğu için şirket rengine boyanan / oynayan eşyaların (ana menüde mont, kapatılan dizüstü; burada renkli
+        /// klips panolar, asılı aletler) üstünde render'daki eski hâlin izini bırakabiliyor (ana menüde görüldü: UiAnaMenuGaraj.cs
+        /// > AmgIcSicakAcik). Havuz zaten renklendirilmiyor; iyileştirmenin özü koyu harita. Kod ve dosyalar duruyor.
+        /// </summary>
+        static readonly bool ScIcIsikHaritaAcik = false;
+
         static ScIcIsik ScIcIsikKur(VisualElement ton, string onek, string sinif, Color isikRenk)
         {
             if (ton == null || ton.parent == null) return null;
-            var isik = Resources.Load<Texture2D>(onek + "ic_isik");   // dil:yok
+            var isik = ScIcIsikHaritaAcik ? Resources.Load<Texture2D>(onek + "ic_isik") : null;   // dil:yok
             var koyu = Resources.Load<Texture2D>(onek + "ic_koyu");   // dil:yok
-            if (isik == null || koyu == null) return null;
+            if (koyu == null) return null;
             var h = new ScIcIsik();
             h.koyu = U.Gecirgen(null, sinif);
             h.koyu.style.backgroundImage = new StyleBackground(koyu);
             h.koyu.style.unityBackgroundImageTintColor = ScIcKoyuRenk;
             h.koyu.style.opacity = 0f;
-            h.isik = U.Gecirgen(null, sinif);
-            h.isik.style.backgroundImage = new StyleBackground(isik);
-            h.isik.style.unityBackgroundImageTintColor = isikRenk;
-            h.isik.style.opacity = 0f;
             int yer = ton.parent.IndexOf(ton) + 1;
             ton.parent.Insert(yer, h.koyu);
-            ton.parent.Insert(yer + 1, h.isik);
+            if (isik != null)
+            {
+                h.isik = U.Gecirgen(null, sinif);
+                h.isik.style.backgroundImage = new StyleBackground(isik);
+                h.isik.style.unityBackgroundImageTintColor = isikRenk;
+                h.isik.style.opacity = 0f;
+                ton.parent.Insert(yer + 1, h.isik);
+            }
             return h;
         }
 

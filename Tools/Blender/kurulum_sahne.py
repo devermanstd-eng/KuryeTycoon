@@ -2857,6 +2857,9 @@ def yuzey_ust(fn, d, merkez):
     return g
 
 
+CANTA_IC_KOLI_Z = 0.10      # cantanin icindeki kolinin tabani (m); 0.19: ustu agiz hizasinda (23.12'ye kadarki hal)
+
+
 def canta_ciz():
     """Termal teslimat cantasi (yerde, masanin sag onunde; referans: yumusak kumas kup sirt cantasi). Govde ve tepe ANA renk
     mat naylon (ince orgu kabartmasi, hafif sisik paneller, yumusak kenarlar, dipte toz). Onde: ustte koyu gri bant (tepeye
@@ -2985,9 +2988,13 @@ def canta_ciz():
             kare = [C.tepe_xy(x + dx, y0 + dy, 0.0045) for dx, dy in ((-0.009, -0.012), (0.009, -0.012), (0.009, 0.012), (-0.009, 0.012), (-0.009, -0.012))]
             yol_tekrar(egri(kare, 4), lambda i: (0, 0, 1), 0.003, (0.0024, 0.0007, 0.0005), duz('#2A2B2E', 0.7), "Canta_dikis", bosluk=0.0015)
     kapak_kapat(n0)
-    # --- icindeki koli (ustu agiz hizasinda: kapak acilinca ust yuzu, bandi ve kapaklari gorunur). Kapaliyken gizli.
+    # --- icindeki koli. Kapaliyken gizli. 23.12 (kullanici, ana menu: "cantanin ici bulanik gorunuyor"): koli agiz hizasindaydi
+    # (taban 0,19, ustu 0,435 = cantanin boyu): kapak acilinca agzi boydan boya dolduran duz, acik kahve bir levha gorunuyor,
+    # cantanin ICI (folyo astarli duvarlar, derinlik) hic gorunmuyordu; toon'da kolinin bandi / kapaklari da birkac piksellik
+    # lekeye donuyordu. Koli 9 cm asagi (taban 0,10, ustu 0,345): agzin altinda astarli duvarlar ve golgede duran koli gorunur.
+    # RENDER EDILIP BAKILMADI (CANTA_IC_KOLI_Z'yi 0,19 yapmak eski hali geri getirir).
     n0 = len(OBJS)
-    koli(0.0, -0.004, 0.19, 0.275, 0.215, 0.245, renk='#B98F5C', rz=math.radians(5.0))
+    koli(0.0, -0.004, CANTA_IC_KOLI_Z, 0.275, 0.215, 0.245, renk='#B98F5C', rz=math.radians(5.0))
     ROOT = kok
     ic = list(OBJS[n0:])
     for o in ic:

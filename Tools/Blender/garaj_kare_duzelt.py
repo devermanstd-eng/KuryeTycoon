@@ -160,11 +160,11 @@ def _doldur(o, bolge, gecerli):
     return out
 
 
-def _benzer_doldur(o, F, S, hedef, aday, s):
+def _benzer_doldur(o, F, S, hedef, aday, s, uzak=40.0, sig=30.0):
     """Cismi degisen piksellerin orani: yakindaki degismeyen ve rengi (sahnede) bu pikselin yeni rengine benzeyen piksellerin
     oraninin agirlikli ortalamasi (acilan duvar duvardan, kapagin ici cantanin govdesinden; renk ve uzaklik agirligi)."""
     ys, xs = np.nonzero(hedef)
-    cand = _genislet(hedef, max(4, int(round(40 * s)))) & aday
+    cand = _genislet(hedef, max(4, int(round(uzak * s)))) & aday
     cy, cx = np.nonzero(cand)
     if len(cy) == 0:
         return np.ones((len(ys), 3), np.float32)
@@ -172,7 +172,7 @@ def _benzer_doldur(o, F, S, hedef, aday, s):
         sec = np.random.RandomState(7).choice(len(cy), 6000, replace=False)
         cy, cx = cy[sec], cx[sec]
     cS, cO = S[cy, cx], o[cy, cx]
-    sd = (30.0 * s) ** 2
+    sd = (sig * s) ** 2
     sc = 0.10 ** 2
     out = np.empty((len(ys), 3), np.float32)
     med = np.median(cO, axis=0)
@@ -408,9 +408,19 @@ class _Sahne:
             ic_b = bolge & gec & (np.ones_like(ayni_cisim) if ek else ~ayni_cisim)
             o2 = o.copy()
             if ic_b.any():
-                o2[ic_b] = _benzer_doldur(o, F[:, :, :3], Sr3, ic_b, gec & ~bolge, self.s)
-                lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
-                o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
+                if ek:
+                    # 23.12 (kullanici: "laptopu kapatmama ragmen isigi duruyor"): kapanan ekranin actigi duvar / masa. Eskiden
+                    # oran hemen cevredeki (ekranin isiginin vurdugu) piksellerden alinip yari yariya griye cekiliyordu: aksam /
+                    # gecede duvarda ekranin yerinde acik, yesilimsi-gri bir dikdortgen kaliyordu (lacivert gece duvarinda
+                    # "isik hala yaniyor" gibi). Artik oran, ekran isiginin ULASMADIGI uzaktaki (EKRAN_PAY otesi) benzer renkli
+                    # piksellerin SAHNEDEKI (duzeltilmemis) oranindan, soldurulmadan.
+                    uz = _genislet(bolge, max(4, int(round(EKRAN_PAY * self.s))))
+                    o2[ic_b] = _benzer_doldur(self.O[v][y0:y0 + h, x0:x0 + w], F[:, :, :3], Sr3, ic_b, gec & ~uz, self.s,
+                                              uzak=3.5 * EKRAN_PAY, sig=2.0 * EKRAN_PAY)
+                else:
+                    o2[ic_b] = _benzer_doldur(o, F[:, :, :3], Sr3, ic_b, gec & ~bolge, self.s)
+                    lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
+                    o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
             V = np.zeros((h, w, 4), np.float32)
             renk = np.clip(F[:, :, :3] * o2, 0.0, 1.0)
             if alt is not None and v in alt:
@@ -723,6 +733,35 @@ def duzelt(d, log=print, oku=None, yaz=None, kodlar=None):
     log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi; sabit renk katmanı kenarı: %d piksel; lamba sönükken dizüstü: %d" % (d, k, c, e, sn))
 
 
+def varyant_yenile(d, kod="dizustu", log=print):
+    """23.12: yeniden render ETMEDEN, bir karenin (isik karesi: dizustu) isik varyantlarini diskteki DUZELTILMIS karelerden
+    yeniden turetir (k_<kod>_<i>_v_*.png ve lamba sonukken k_<kod>_<n>_s*.png). Karenin kendisine (renk, alfa) dokunmaz;
+    tekrar calisinca ayni dosyalar. Kullanim: python3 garaj_kare_duzelt.py --varyant-yenile <Resources/UI/AnaMenuToon>"""
+    global _OKU, _YAZ
+    _OKU, _YAZ = None, None
+    sh = _Sahne(d)
+    say = 0
+    for k in ((sh.j.get("canliKare") or {}).get("kareler") or []):
+        if k.get("kod") != kod:
+            continue
+        x0, y0 = int(round(k["kx0"] * sh.W)), int(round(k["ky0"] * sh.H))
+        for i in range(1, int(k["kare"]) + 1):
+            ad = "k_%s_%d" % (kod, i)
+            if not os.path.exists(sh.yol(ad)):
+                continue
+            F = _oku(sh.yol(ad))
+            Sr = sh.S[y0:y0 + F.shape[0], x0:x0 + F.shape[1]]
+            degisen = (np.abs(F[:, :, :3] - Sr).max(2) > 0.03) & (F[:, :, 3] > 0.02)
+            sh.varyantlar(ad, F, x0, y0, degisen, ek=kod in ISIK_EK)
+            say += 1
+    sn = sh.sonuk_kareler() if kod in ("dizustu", "lamba") else 0
+    log("garaj_kare_duzelt: %s: %s varyantlari yenilendi: %d kare; lamba sonukken dizustu: %d" % (d, kod, say, sn))
+
+
 if __name__ == "__main__":
-    for d in sys.argv[1:]:
-        duzelt(d)
+    if len(sys.argv) > 1 and sys.argv[1] == "--varyant-yenile":
+        for d in sys.argv[2:]:
+            varyant_yenile(d)
+    else:
+        for d in sys.argv[1:]:
+            duzelt(d)

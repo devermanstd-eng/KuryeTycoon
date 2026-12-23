@@ -405,6 +405,12 @@ namespace KuryeTycoon.EditorTools
         static void AnaMenuGarajiKareToon() => AnaMenuGarajiCanli("kare", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Lamba ve dizüstü kareleri")]
         static void AnaMenuGarajiKareLambaToon() => AnaMenuGarajiCanli("kare_lamba,kare_dizustu", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Çanta kareleri")]
+        static void AnaMenuGarajiKareCantaToon() => AnaMenuGarajiCanli("kare_canta", true);
+        /// <summary>23.12: yalnız sabah yaması (toon). Sabah yaması değişince ardından "Bütün kareler" ve "yalnız canlı
+        /// nesneler" de çalıştırılmalı: onların sabah varyantları bu yamadan kesilir.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız sabah yaması")]
+        static void AnaMenuGarajiSabahToon() => AnaMenuGarajiCanli("sabah", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Mont")]
         static void AnaMenuGarajiCanliMontToon() => AnaMenuGarajiCanli("canli_mont", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Tabela")]

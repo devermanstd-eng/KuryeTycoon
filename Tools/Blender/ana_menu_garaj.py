@@ -2295,7 +2295,11 @@ TOON_VARYANT = {
     #   bulutlu: (arayuz bulutlu gunduzde) gunessiz, notr gri, az doygun.
     #   yagmur: gunes yok; gri-mavi, az doygun, dusuk kontrast; iceride su birikintileri (su_ic: islak zemin parlamasi).
     #   kar   : gunes yok; soguk beyaz-mavi, yumusak (golge kademesi acik: dusuk kontrast); kepengin altinda kar (kar_ic).
-    "sabah":       dict(tam=True, golge=(0.30, 0.34, 0.52), ara=(0.50, 0.55, 0.72), orta=(0.76, 0.80, 0.92), acik=(1.08, 1.02, 0.88),
+    # 23.12 (kullanici: "sabah isiginda cantada garip golge olusuyor"): sabahin golge kademeleri cok koyu ve cok maviydi
+    # (golge 0.30 0.34 0.52, ara 0.50 0.55 0.72; ogle: 0.44 0.43 0.50 / 0.64 0.63 0.68): sicak bej zeminde cantanin dibindeki
+    # temas golgesi doygun mavi bir su birikintisi, 'ara' kademesi de cevresinde acik mavi bir halka gibi duruyordu. Golge ve ara
+    # aciklastirildi, mavisi azaltildi (hala serin). RENDER EDILIP BAKILMADI; begenilmezse eski degerler yukarida.
+    "sabah":       dict(tam=True, golge=(0.38, 0.40, 0.52), ara=(0.58, 0.61, 0.72), orta=(0.76, 0.80, 0.92), acik=(1.08, 1.02, 0.88),
                         taban=(0.030, 0.038, 0.070), doygunluk=1.30, isik_renk=0.45, gri=(0.10, 0.05, 0.0),
                         parlak=(1.30, 1.10, 0.74), parlak_esik=0.55, sirket_doy=1.0,
                         dis=dict(gunes=2.2, yuk=15.0, yon=-24.0, gr=(1.0, 0.80, 0.52), gok=(0.66, 0.80, 1.0), gg=0.50,

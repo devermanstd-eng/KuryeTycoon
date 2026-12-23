@@ -1060,6 +1060,8 @@ namespace KuryeTycoon
         float amgAcX0, amgAcY0, amgAcX1, amgAcY1, amgAcIcY0, amgAcIcY1, amgAcUstSol, amgAcUstSag, amgAcAltSol = 1f, amgAcAltSag = 1f;
         /// <summary>u400: toon akşam / gece iç ışık katmanları (AmgIcIsikKur) ve yumuşatılmış güçleri.</summary>
         VisualElement amgIcSicak, amgIcKoyu;
+        /// <summary>23.12: sıcak harita katmanı kapalı (neden: AmgIcIsikKur). Koyu harita (köşeler) açık.</summary>
+        static readonly bool AmgIcSicakAcik = false;
         float amgIcSicakSev, amgIcKoyuSev;
         bool amgIcIlk;
         // 23.12 (kullanıcı: "ışık fazla sarı; ilk hâlindeki ışığın rengi gerçeğe daha yakın"): sıcak katman doygun turuncuydu
@@ -1212,7 +1214,12 @@ namespace KuryeTycoon
             amgIcSicakSev = amgIcKoyuSev = 0f;
             amgIcIlk = true;
             var koyu = AnaMenuGaraj.IcHarita("koyu");     // dil:yok
-            var sicak = AnaMenuGaraj.IcHarita("sicak");   // dil:yok
+            // 23.12 (kullanıcı: "laptopu kapatmama rağmen ışığı duruyor; mont oldukça garip duruyor"): sıcak katman KAPALI.
+            // Harita gece yamasının aydınlık piksellerinden çıkıyor: yamadaki AÇIK dizüstünün ekranını, BEYAZ montun ışıklı
+            // kabartmalarını ve çantanın tepesini de içeriyor. Katman her şeyin üstünde olduğu için dizüstü kapatılınca ekranın
+            // biçimi yerinde hafif aydınlık kalıyor, şirket rengine boyanmış (koyu) montun üstünde de düşük çözünürlüklü, bloklu
+            // açık lekeler oluşuyordu. Havuz zaten renklendirilmiyor (güç 0,10 / 0,16 idi): katmanın görünür tek etkisi bu izlerdi.
+            var sicak = AmgIcSicakAcik ? AnaMenuGaraj.IcHarita("sicak") : null;   // dil:yok
             // Sıra: şirket katmanlarının, basılı armaların ve tıklanabilir eşya katmanlarının (mont, çanta, tabela: hepsi kapı
             // parıltısından önce eklenir) ÜSTÜNE, kapı parıltısının / hava efektlerinin / lamba parıltılarının ALTINA.
             int yer = amgKapiParilti != null ? amgTuval.IndexOf(amgKapiParilti) : -1;
