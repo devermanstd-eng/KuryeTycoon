@@ -126,10 +126,12 @@ namespace KuryeTycoon
             if (malzeme.HasProperty("_BaseMap")) malzeme.SetTexture("_BaseMap", doku);
 
             // Mesh: şehir dikdörtgeni, nehir yatağında çukur (diziler ön hesapta)
-            var t = o.t;
+            var t = (int[])o.t.Clone();
+            var kv = o.v; var ku = o.uv;
+            HedefSehir.NehirKes(ref kv, ref ku, ref t);      // u406
             var mesh = new Mesh { name = "OrganikZemin", indexFormat = IndexFormat.UInt32 };
-            mesh.vertices = o.v;
-            mesh.uv = o.uv;
+            mesh.vertices = kv;
+            mesh.uv = ku;
             mesh.triangles = t;
             mesh.RecalculateNormals();
             var nr = mesh.normals;

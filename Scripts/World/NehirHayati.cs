@@ -14,7 +14,7 @@ namespace KuryeTycoon
     /// </summary>
     public class NehirHayati : MonoBehaviour
     {
-        const float SuZ = -0.0015f;        // OrganikSehir3D.ZSu ile aynı (−Z yukarı)
+        static float SuZ => -0.0015f + HedefSehir.SuInis;        // OrganikSehir3D.ZSu ile aynı (−Z yukarı); u406: hedef şehirde rıhtımın dibinde
         readonly List<Vector2> yol = new List<Vector2>();
         readonly List<float> topUz = new List<float>();
         float toplam;
@@ -341,6 +341,7 @@ namespace KuryeTycoon
                         var p = new Vector2(x + (float)rng.NextDouble() - 0.5f, y + (float)rng.NextDouble() - 0.5f);
                         float cuk = Arazi.NehirCukur(p.x, p.y);
                         if (cuk < 0.45f) continue;                       // kuru zemin
+                        if (HedefSehir.Acik && cuk <= 0.9f) continue;      // u406: kıyı rıhtım duvarı, saz yok
                         if (cuk <= 0.9f)
                             Ekle(sazlar[rng.Next(sazlar.Count)], new Vector3(p.x, p.y, Arazi.Z(p) - 0.001f), (float)rng.NextDouble() * 360f,
                                  SazOlcek * (0.75f + (float)rng.NextDouble() * 0.5f));
@@ -358,6 +359,7 @@ namespace KuryeTycoon
         void Sazlik(System.Random rng)
         {
             if (AtolyeVar && AtolyeUretici.Nehir("sazlik").Count > 0) { AtolyeSazlik(rng); return; }
+            if (HedefSehir.Acik) return;
             var v = new List<Vector3>();
             var tr = new List<int>();
             int W = CityMap.Width, H = CityMap.Height;

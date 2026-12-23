@@ -622,7 +622,7 @@ namespace KuryeTycoon
             // yerel +X ileri, −Z yukarı
             var yukari = HedefSehir.Egim((on.x + arka.x) * 0.5f, (on.y + arka.y) * 0.5f) * Vector3.back;
             yukari = Vector3.ProjectOnPlane(ho + ha > 0.01f ? Vector3.back : yukari, ileri).normalized;
-            a.t.localPosition = (po + pa) * 0.5f + new Vector3(0f, 0f, -0.0065f);      // asfalt yüzeyi zeminin 9 cm üstünde
+            a.t.localPosition = (po + pa) * 0.5f;      // model asfalt yüzeyine göre (şablonda 8,5 cm yukarıda)
             a.t.localRotation = Quaternion.LookRotation(-yukari, Vector3.Cross(-yukari, ileri));
         }
 

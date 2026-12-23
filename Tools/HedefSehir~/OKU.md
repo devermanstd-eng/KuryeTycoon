@@ -22,3 +22,9 @@ Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye gir
 
 `oyun.json` değişirse (arsa sayısı / sırası) yeniden üretilmeli; oyun arsa sayısı tutmazsa Console'a yazar ve Atölye binalarına döner.
 Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cpp > sablonlar()`; hangi arsaya ne konacağı `binalar()`.
+
+## Nehir, köprüler ve yamaç (u406)
+
+- `kopru.h`: `SUD` suyun zeminden aşağısı (m); `gecisBul` yol × nehir geçişlerini, `kopruCiz` köprü türlerini, `kiyiKur` rıhtım duvarlarını kurar; `nehirYaz` oyunun zemini kestiği maskeyi yazar.
+- `uret.cpp` `arsaDuzle` çok eğimli arsayı düzler, `oturt` yapının tabanını ayak izinin en yüksek noktasına çıkarır (`Yer.dz`). `YERLER=1` ile `@dik` satırları 2,6 m'den çok fark kalan yapıları verir (şu an yok).
+- `citler` / `engel`: bahçe parçaları yol, kaldırım, su ve komşu yapıda kesilir.

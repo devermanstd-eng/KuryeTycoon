@@ -53,7 +53,7 @@ namespace KuryeTycoon
         public struct Yer
         {
             public short sablon, tx, ty, arsa0, arsa1;
-            public float x, y, aci, olcek;
+            public float x, y, aci, olcek, ek;      // ek: zeminden ek yükseklik (yamaçta taban)
         }
 
         /// <summary>Kır ağacı (koru, çit boyu, nehir kıyısı): nesnesi yok, <see cref="HedefOrman"/> toplu çizer.</summary>
@@ -152,6 +152,7 @@ namespace KuryeTycoon
                 r.sablon = I16(ref p);
                 r.x = F32(ref p); r.y = F32(ref p); r.aci = F32(ref p); r.olcek = F32(ref p);
                 r.tx = I16(ref p); r.ty = I16(ref p); r.arsa0 = I16(ref p); r.arsa1 = I16(ref p);
+                r.ek = I16(ref p) * 0.01f / KareMetre;
                 y[i] = r;
             }
             var o = new Agac[I32(ref p)];
@@ -175,6 +176,12 @@ namespace KuryeTycoon
             p += yz.Length * 2;
             var dn = new Vector4[I32(ref p)];
             for (int i = 0; i < dn.Length; i++) dn[i] = new Vector4(F32(ref p), F32(ref p), F32(ref p), F32(ref p));
+            // nehir maskesi (u406): içeride artı uzaklık
+            nX0 = F32(ref p); nY0 = F32(ref p); nAdim = F32(ref p); nEn = I32(ref p); nBoy = I32(ref p);
+            suDerin = F32(ref p);
+            var nm = new byte[nEn * nBoy];
+            Buffer.BlockCopy(veri, p, nm, 0, nm.Length);
+            p += nm.Length;
             HedefTrafik.Oku(veri, ref p);      // u405
             if (p != veri.Length) throw new Exception("boy");
 
@@ -207,6 +214,7 @@ namespace KuryeTycoon
             }
             finally { veri = ana; }
             yukseklik = yz;
+            nehir = nm;
             doneller = dn;
             sablonlar = s; yerler = y; cevre = c; kirAgaclari = o;
             Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası, {o.Length} kır ağacı");
@@ -338,6 +346,77 @@ namespace KuryeTycoon
                 float dp = p.x * a + p.y * b - c, dq = q.x * a + q.y * b - c;
                 if (dp >= 0f) r.Add(p);
                 if ((dp > 1e-6f && dq < -1e-6f) || (dp < -1e-6f && dq > 1e-6f)) r.Add(Vector3.Lerp(p, q, dp / (dp - dq)));
+            }
+        }
+
+        // ---------------------------------------------------------------- nehir (u406)
+
+        static byte[] nehir;
+        static float nX0, nY0, nAdim = 0.25f, suDerin;
+        static int nEn, nBoy;
+
+        /// <summary>Su yüzeyinin zeminden aşağısı (kare; −Z yukarı olduğu için z'ye eklenir). Hedef şehir kapalıysa 0.</summary>
+        public static float SuInis => acik ? suDerin : 0f;
+
+        /// <summary>Nehrin içinde artı, karada eksi (kıyıya uzaklık, kare; ±0,5'te kırpılı).</summary>
+        static float NehirIc(float x, float y)
+        {
+            float a = Mathf.Clamp((x - nX0) / nAdim, 0f, nEn - 1.001f), b = Mathf.Clamp((y - nY0) / nAdim, 0f, nBoy - 1.001f);
+            int i = (int)a, j = (int)b;
+            a -= i; b -= j;
+            int k = j * nEn + i;
+            float u = Mathf.Lerp(nehir[k], nehir[k + 1], a), v = Mathf.Lerp(nehir[k + nEn], nehir[k + nEn + 1], a);
+            return (Mathf.Lerp(u, v, b) - 128f) / 18f / KareMetre;
+        }
+
+        /// <summary>
+        /// Zemin mesh'inden nehri keser (su artık rıhtım duvarının dibinde): suyun içindeki üçgenler atılır, kıyıdakiler küçük parçalara
+        /// bölünüp kıyı çizgisinde kesilir.
+        /// </summary>
+        public static void NehirKes(ref Vector3[] v, ref Vector2[] uv, ref int[] t)
+        {
+            if (!acik || nehir == null) return;
+            var yv = new List<Vector3>(v);
+            var yu = new List<Vector2>(uv);
+            var yt = new List<int>(t.Length);
+            const float Tam = 0.45f;            // maskenin kırpıldığı uzaklığa yakın: bütünüyle içeride / dışarıda
+            for (int q = 0; q < t.Length; q += 3)
+            {
+                Vector3 a = v[t[q]], b = v[t[q + 1]], c = v[t[q + 2]];
+                float da = NehirIc(a.x, a.y), db = NehirIc(b.x, b.y), dc = NehirIc(c.x, c.y);
+                float enAz = Mathf.Min(da, Mathf.Min(db, dc)), enCok = Mathf.Max(da, Mathf.Max(db, dc));
+                if (enCok <= -Tam) { yt.Add(t[q]); yt.Add(t[q + 1]); yt.Add(t[q + 2]); continue; }
+                if (enAz >= Tam) continue;
+                Bol(a, b, c, uv[t[q]], uv[t[q + 1]], uv[t[q + 2]], 0);
+            }
+            v = yv.ToArray(); uv = yu.ToArray(); t = yt.ToArray();
+
+            void Bol(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc, int derin)
+            {
+                float uzun = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
+                if (uzun > 0.16f * 0.16f && derin < 7)
+                {
+                    Vector3 ab = (a + b) * 0.5f, bc = (b + c) * 0.5f, ca = (c + a) * 0.5f;
+                    Vector2 uab = (ua + ub) * 0.5f, ubc = (ub + uc) * 0.5f, uca = (uc + ua) * 0.5f;
+                    Bol(a, ab, ca, ua, uab, uca, derin + 1); Bol(ab, b, bc, uab, ub, ubc, derin + 1);
+                    Bol(ca, bc, c, uca, ubc, uc, derin + 1); Bol(ab, bc, ca, uab, ubc, uca, derin + 1);
+                    return;
+                }
+                // Sutherland-Hodgman: karada kalan (d <= 0) parça
+                Vector3[] p = { a, b, c }; Vector2[] u = { ua, ub, uc };
+                float[] d = { NehirIc(a.x, a.y), NehirIc(b.x, b.y), NehirIc(c.x, c.y) };
+                int ilk = yv.Count;
+                for (int i = 0; i < 3; i++)
+                {
+                    int j = (i + 1) % 3;
+                    if (d[i] <= 0f) { yv.Add(p[i]); yu.Add(u[i]); }
+                    if ((d[i] < 0f && d[j] > 0f) || (d[i] > 0f && d[j] < 0f))
+                    {
+                        float f = d[i] / (d[i] - d[j]);
+                        yv.Add(Vector3.Lerp(p[i], p[j], f)); yu.Add(Vector2.Lerp(u[i], u[j], f));
+                    }
+                }
+                for (int i = ilk + 1; i + 1 < yv.Count; i++) { yt.Add(ilk); yt.Add(i); yt.Add(i + 1); }
             }
         }
 

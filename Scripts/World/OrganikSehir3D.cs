@@ -288,7 +288,7 @@ namespace KuryeTycoon
                 var pts = new List<Vector2>(c.Sayi);
                 for (int i = 0; i < c.Sayi; i++) pts.Add(c[i]);
                 if ((pts[0] - pts[pts.Count - 1]).sqrMagnitude < 1e-4f) pts.RemoveAt(pts.Count - 1);
-                Poligon(su, pts, ZSu);
+                Poligon(su, pts, ZSu + HedefSehir.SuInis);      // u406: hedef şehirde su rıhtımın dibinde
             }
             if (su.v.Count > 0)
             {
@@ -583,8 +583,9 @@ namespace KuryeTycoon
                 {
                     Vector2 a = kol.P[i], b = kol.P[i + 1], na = Yan(i), nb = Yan(i + 1);
                     float ga = kol.G[i] * 0.5f, gb = kol.G[i + 1] * 0.5f;
-                    su.Dortgen(V(a + na * ga, ZSu), V(b + nb * gb, ZSu), V(b - nb * gb, ZSu), V(a - na * ga, ZSu));
-                    if (!Disarida(a) && !Disarida(b)) continue;          // şehrin içinde kıyıyı plan çizer
+                    float zs = ZSu + HedefSehir.SuInis;
+                    su.Dortgen(V(a + na * ga, zs), V(b + nb * gb, zs), V(b - nb * gb, zs), V(a - na * ga, zs));
+                    if (HedefSehir.Acik || (!Disarida(a) && !Disarida(b))) continue;          // şehrin içinde kıyıyı plan çizer; u406: rıhtım hedef veride
                     for (int k = -1; k <= 1; k += 2)
                     {
                         float ia = ga - 0.05f, ib = gb - 0.05f, da = ga + 0.3f, db = gb + 0.3f;
@@ -598,6 +599,7 @@ namespace KuryeTycoon
             sonuc.Add(Nesne(Dil.L("Swan River · şehir dışı"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
             if (kum.v.Count > 0) sonuc.Add(Nesne(Dil.L("Swan River kıyısı · şehir dışı"), parent, kum, Malzeme("OrganikKum", KumRenk)));
 
+            if (HedefSehir.Acik) return;      // u406: köprüler hedef veride (Tools/HedefSehir~/kopru.h)
             // Köprüler: kır yolu × nehir kolu kesişimleri
             var kopruler = new GameObject("Kır köprüleri").transform;
             kopruler.SetParent(parent, false);

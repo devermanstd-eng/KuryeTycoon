@@ -8,6 +8,9 @@ namespace KuryeTycoon
     /// </summary>
     public partial class City3D
     {
+        /// <summary>Kurulan hedef yapının zeminden ek yüksekliği (kare); AddPrefabIc okur.</summary>
+        float hedefEk;
+
         void HedefYerlestir(bool[] dolu)
         {
             int konan = 0, atlanan = 0;
@@ -23,7 +26,9 @@ namespace KuryeTycoon
                 var kare = y.tx < 0 ? CityMap.I.HQTile : new Vector2Int(y.tx, y.ty);
                 // ön yüzün ortası (x, y); yeniOlcu: ölçek 1 = 14 m kare, yüz açısı aci − 90
                 bool bina = y.arsa0 >= 0;
+                hedefEk = y.ek;          // u406: yamaçta yapının tabanı (gömülmesin)
                 AddPrefab(s, kare, y.olcek, y.aci - 90f, null, new Vector2(y.x - kare.x, y.y - kare.y), 0f, bina, true, true);
+                hedefEk = 0f;
                 konan++;
             }
             Debug.Log($"Kurye Tycoon · hedef şehir: {konan} nesne kondu, {atlanan} bina dükkân / merkez ofis arsasında olduğu için atlandı");

@@ -2017,6 +2017,7 @@ namespace KuryeTycoon
                         tr[k++] = a; tr[k++] = c; tr[k++] = b;
                         tr[k++] = b; tr[k++] = c; tr[k++] = d;
                     }
+                HedefSehir.NehirKes(ref v, ref uv, ref tr);      // u406: nehir rıhtımın dibinde, zemin suda kesik
                 m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 m.vertices = v;
                 m.uv = uv;
@@ -2924,7 +2925,7 @@ namespace KuryeTycoon
                 if (!bekleyenler.TryGetValue(prefab, out var bl)) bekleyenler[prefab] = bl = new List<Bekleyen>();
                 if (bekleyenler.Count == 1 && bl.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
                 bl.Add(new Bekleyen { tile = tile, footprint = footprint, face = faceAngle, targetHeight = targetHeight, offset = offset,
-                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop, yeni = yeniOlcu });
+                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop, yeni = yeniOlcu, ek = hedefEk });
                 ertelenenHazir++;
                 return;
             }
@@ -3113,7 +3114,7 @@ namespace KuryeTycoon
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
             if (CityMap.Organik)
             {
-                if (hedefModel) holder.position += new Vector3(0f, 0f, Arazi.Z(holder.position.x, holder.position.y));
+                if (hedefModel) holder.position += new Vector3(0f, 0f, Arazi.Z(holder.position.x, holder.position.y) - hedefEk);
                 else if (ownModel)
                 {
                     // u124: yokuşta bina arsanın EN YÜKSEK noktasına oturur (eskiden en alçak köşeye iniyordu: yokuş yukarı tarafta
@@ -3651,6 +3652,7 @@ namespace KuryeTycoon
             public Shop shop;   // u142: dükkân binası da ertelenebilir
             public bool bitti;  // u143: model kuruldu (geçici kutu kuyruktaysa artık kurulmaz)
             public bool yeni;   // u362: yeni şehir arsasındaki bina (AddPrefabIc yeniOlcu)
+            public float ek;    // u406: hedef yapının zeminden ek yüksekliği (hedefEk)
         }
         readonly Dictionary<GameObject, List<Bekleyen>> bekleyenler = new Dictionary<GameObject, List<Bekleyen>>();
         int arkaPlanKurulan;
@@ -3666,7 +3668,7 @@ namespace KuryeTycoon
         void YerTutucu(GameObject prefab, Vector2Int tile, float footprint, float face, Vector2 offset, float targetHeight, bool registerHeight, bool own,
                        Shop shop = null, bool yeni = false)
         {
-            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop, yeni = yeni };
+            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop, yeni = yeni, ek = hedefEk };
             if (!bekleyenler.TryGetValue(prefab, out var l)) bekleyenler[prefab] = l = new List<Bekleyen>();
             if (bekleyenler.Count == 1 && l.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
             l.Add(e);
@@ -3858,7 +3860,9 @@ namespace KuryeTycoon
                         AcOlcSay(10);
                     }
                     sonSanal = false;
-                    AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own, e.yeni);
+                    hedefEk = e.ek;
+                    try { AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own, e.yeni); }
+                    finally { hedefEk = 0f; }
                     AcOlcSay(sonSanal ? 8 : 9);
                     if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
                     else degisti = true;

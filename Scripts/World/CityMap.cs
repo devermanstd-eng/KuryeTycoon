@@ -1321,6 +1321,7 @@ namespace KuryeTycoon
                         kirSprite.Add(bank);   // u404: 3D zeminde gizlenir; yeşil şerit rıhtımın dışından taşıyordu
                         bank.transform.rotation = Quaternion.Euler(0f, 0f, ang);
                         var water = Deco("Swan River", countryRoot, false, WaterColor, mid, new Vector2(len, kol.G[k]), -8, false);
+                        kirSprite.Add(water);  // u406: hedef şehirde su aşağıda; 3D zeminde suyu OrganikSehir3D çizer
                         water.transform.rotation = Quaternion.Euler(0f, 0f, ang);
                     }
             // Plan kırsalı veriyorsa şehir dışı yolları OrganikSehir3D çizer (eğri şerit, araziye oturur): 2D kutu yok
@@ -1675,7 +1676,7 @@ namespace KuryeTycoon
 
         void Kir2DGizle()
         {
-            float a = Mathf.Clamp01(snowCover * 2f);   // kar örtüsü en çok ~0,55: yoğun karda kır tamamen beyaz
+            float a = HedefSehir.Acik ? 0f : Mathf.Clamp01(snowCover * 2f);   // u406: hedef boyama karı kendi örter. Kar örtüsü en çok ~0,55: yoğun karda kır tamamen beyaz
             void Ayarla(SpriteRenderer sr)
             {
                 if (sr == null) return;
