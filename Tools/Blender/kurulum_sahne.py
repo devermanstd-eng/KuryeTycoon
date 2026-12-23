@@ -2857,7 +2857,7 @@ def yuzey_ust(fn, d, merkez):
     return g
 
 
-CANTA_IC_KOLI_Z = 0.10      # cantanin icindeki kolinin tabani (m); 0.19: ustu agiz hizasinda (23.12'ye kadarki hal)
+CANTA_IC_KOLI_Z = 0.19      # cantanin icindeki kolinin tabani (m); ustu agiz hizasinda, acikken kolinin ustu gorunur (kurulum ekraniyla ayni; 0.10 denendi: ana menude koli kayboldu)
 
 
 def canta_ciz():
@@ -2992,7 +2992,7 @@ def canta_ciz():
     # (taban 0,19, ustu 0,435 = cantanin boyu): kapak acilinca agzi boydan boya dolduran duz, acik kahve bir levha gorunuyor,
     # cantanin ICI (folyo astarli duvarlar, derinlik) hic gorunmuyordu; toon'da kolinin bandi / kapaklari da birkac piksellik
     # lekeye donuyordu. Koli 9 cm asagi (taban 0,10, ustu 0,345): agzin altinda astarli duvarlar ve golgede duran koli gorunur.
-    # RENDER EDILIP BAKILMADI (CANTA_IC_KOLI_Z'yi 0,19 yapmak eski hali geri getirir).
+    # 23.12 ogleden sonra (kullanici): ana menude koli tamamen kayboldu, kurulum ekranindaki hal isteniyor -> 0,19 geri.
     n0 = len(OBJS)
     koli(0.0, -0.004, CANTA_IC_KOLI_Z, 0.275, 0.215, 0.245, renk='#B98F5C', rz=math.radians(5.0))
     ROOT = kok
