@@ -6923,3 +6923,4 @@ Haberler	Nachrichten
 Sipariş #{0}	Bestellung #{0}
 Fatura: {0} gün	Rechnung: {0} Tage
 {0:0} dk	{0:0} Min.
+günlük kâr	Tagesgewinn

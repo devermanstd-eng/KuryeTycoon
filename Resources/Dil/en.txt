@@ -6923,3 +6923,4 @@ Haberler	News
 Sipariş #{0}	Order #{0}
 Fatura: {0} gün	Bill: {0} days
 {0:0} dk	{0:0} min
+günlük kâr	daily profit

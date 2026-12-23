@@ -6923,3 +6923,4 @@ Haberler	Hírek
 Sipariş #{0}	Rendelés #{0}
 Fatura: {0} gün	Számla: {0} nap
 {0:0} dk	{0:0} perc
+günlük kâr	napi profit

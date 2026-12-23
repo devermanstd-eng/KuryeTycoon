@@ -6923,3 +6923,4 @@ Haberler	소식
 Sipariş #{0}	주문 #{0}
 Fatura: {0} gün	청구서: {0}일
 {0:0} dk	{0:0} 분
+günlük kâr	일일 이익

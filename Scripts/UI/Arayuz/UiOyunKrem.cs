@@ -72,32 +72,50 @@ namespace KuryeTycoon
         /// <summary>Simgenin krem dokusu ("ic_" adıyla). Krem kapalıysa ya da çizilmemişse null.</summary>
         internal static Texture2D KremSimge(string ad) => U.Krem ? KremDoku("ic_" + KremAdi(ad)) : null;
 
-        /// <summary>Şirket rengi alan simgelerde (ekip, siparisler, sirket, ag_araba) boyalı üst katman; öbürlerinde kaldırılır.</summary>
+        /// <summary>
+        /// Şirket rengi alan simgelerin boyalı üst katmanları: "_renk" ana renk (kask, kart bandı, çantanın kumaşı, logolar),
+        /// "_renk2" ikincil renk (çantanın ön yaması). Çantanın yamasında kurulumda seçilen arma simgesi durur. Karşılığı
+        /// olmayan simgede katmanlar gizlenir.
+        /// </summary>
         internal static void KremRenk(VisualElement e, string ad)
         {
-            var doku = U.Krem && ad != null ? KremDoku("ic_" + KremAdi(ad) + "_renk") : null;
+            KremRenkKatmani(e, ad, "_renk", "krem-renk", CompanyProfile.Primary, 0);
+            KremRenkKatmani(e, ad, "_renk2", "krem-renk2", CompanyProfile.Secondary, 1);
+            bool canta = U.Krem && ad != null && KremAdi(ad) == "siparisler";
+            VisualElement arma = null;
+            for (int i = 0; i < e.childCount; i++) if (e[i].ClassListContains("krem-canta-arma")) { arma = e[i]; break; }
+            if (!canta) { if (arma != null) U.Goster(arma, false); return; }
+            if (arma == null) arma = UiArma.KurSimge(e, "krem-canta-arma");
+            U.Goster(arma, true);
+            UiArma.BoyaSimge(arma, ArmaVeri.Simdiki, CompanyProfile.Primary);
+        }
+
+        static void KremRenkKatmani(VisualElement e, string ad, string ek, string sinif, Color c, int sira)
+        {
+            var doku = U.Krem && ad != null ? KremDoku("ic_" + KremAdi(ad) + ek) : null;
             VisualElement k = null;
-            for (int i = 0; i < e.childCount; i++) if (e[i].ClassListContains("krem-renk")) { k = e[i]; break; }
+            for (int i = 0; i < e.childCount; i++) if (e[i].ClassListContains(sinif)) { k = e[i]; break; }
             if (doku == null) { if (k != null) U.Goster(k, false); return; }
             if (k == null)
             {
                 k = new VisualElement { pickingMode = PickingMode.Ignore };
-                k.AddToClassList("krem-renk");
+                k.AddToClassList(sinif);
                 k.style.position = Position.Absolute;
                 k.style.left = 0; k.style.top = 0; k.style.right = 0; k.style.bottom = 0;
                 k.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
-                e.Insert(0, k);
+                e.Insert(Mathf.Min(sira, e.childCount), k);
             }
             U.Goster(k, true);
             if (k.style.backgroundImage.value.texture != doku) k.style.backgroundImage = new StyleBackground(doku);
-            var c = CompanyProfile.Primary; c.a = 1f;
+            c.a = 1f;
             if (k.style.unityBackgroundImageTintColor.value != c) k.style.unityBackgroundImageTintColor = c;
         }
 
         // ------------------------------------------------------------------ kurulum
 
-        VisualElement kremPara, kremArac, kremHiz, kremHaber, kremHarita, kremKarart, kremKasa, kremKasaAnim, kremHizli, kremOynat, kremDur;
-        Label kremKar, kremItibar, kremSaatYazi, kremTarih, kremFatura, kremHaberRozet, kremHizYazi, kremGun;
+        VisualElement kremPara, kremArac, kremHiz, kremHaber, kremHarita, kremKarart, kremKasa, kremKasaAnim, kremHizli, kremOynat, kremDur, kremEk;
+        PazarPastasi kremPasta;
+        Label kremPay, kremCevrim, kremGunKar, kremKar, kremItibar, kremSaatYazi, kremTarih, kremFatura, kremHaberRozet, kremHizYazi, kremGun;
         readonly Label[] kremAracSayi = new Label[3];
         KremSaat kremSaat;
         bool kremHaberAcik, kremHaritaAcik;
@@ -134,7 +152,7 @@ namespace KuryeTycoon
             // ---- kasa ve itibar
             kremPara = U.El(katHud, "krem-kutu", "krem-para");
             var kasa = U.El(kremPara, "krem-kasa");
-            Ipucu(kasa, () => gKasa.ipucu() + "\n" + gKar.ipucu());
+            Ipucu(kasa, () => gKasa.ipucu());
             U.Tikla(kasa, () => { financePage = 0; SekmeyeGit(Tab.Finans); });
             kremKasa = U.Gecirgen(kasa, "krem-kasa-simge");
             kremKasaAnim = U.Gecirgen(kremKasa, "krem-kasa-anim");
@@ -160,6 +178,18 @@ namespace KuryeTycoon
                 V2Simge(g, adlar[i], "krem-arac-simge");
                 kremAracSayi[i] = U.Kalin(g, "0", "krem-arac-sayi");
             }
+
+            // ---- günlük kâr, pazar payı, çevrimiçi kurye
+            kremEk = U.El(katHud, "krem-kutu", "krem-arac", "krem-ek");
+            var ek1 = KremGosterge(() => SekmeyeGit(Tab.Istatistik), () => gKar.ipucu(), out var y1);
+            V2Simge(ek1, "kar", "krem-ek-simge").SendToBack();
+            kremGunKar = U.Kalin(y1, "", "krem-ek-deger"); U.Yazi(y1, Dil.L("günlük kâr"), "krem-ek-alt");
+            var ek2 = KremGosterge(() => SekmeyeGit(Tab.Dukkanlar), PazarIpucu, out var y2);
+            kremPasta = new PazarPastasi(); kremPasta.AddToClassList("krem-ek-simge"); ek2.Insert(0, kremPasta);
+            kremPay = U.Kalin(y2, "", "krem-ek-deger"); U.Yazi(y2, Dil.L("pazar payı"), "krem-ek-alt");
+            var ek3 = KremGosterge(() => SekmeyeGit(Tab.Kuryeler), () => gKurye.ipucu(), out var y3);
+            V2Simge(ek3, "kurye", "krem-ek-simge").SendToBack();
+            kremCevrim = U.Kalin(y3, "", "krem-ek-deger"); U.Yazi(y3, Dil.L("çevrimiçi"), "krem-ek-alt");
 
             // ---- saat
             kremSaat = new KremSaat();
@@ -194,13 +224,19 @@ namespace KuryeTycoon
             kremHaberRozet = U.Kalin(kremHaber, "", "krem-rozet");
             kremHarita = KremRaf("harita", Dil.L("Harita"), "krem-harita", () => { kremHaritaAcik = !kremHaritaAcik; if (!kremHaritaAcik) heatMenuOpen = false; });
 
-            // ---- plaket: motor ve şirketin günü
-            var pl = V2Simge(null, "motor", "krem-plaket-simge");
-            ustMarka.Insert(Mathf.Min(4, ustMarka.childCount), pl);
+            // ---- plaket: şirketin kurulumda seçilen arması (ustLogo, UiArma) ve şirketin günü
             kremGun = U.Kalin(ustMarka, "", "krem-plaket-alt");
 
             // ---- pencere: sekmeler başlık satırında, kapat düğmesinin solunda
             KremTasi(sekmeSerit, pencereBaslikSatir, pencereBaslikSatir.childCount - 1);
+        }
+
+        VisualElement KremGosterge(System.Action tik, System.Func<string> ipucu, out VisualElement yazi)
+        {
+            var g = U.Tikla(U.El(kremEk, "krem-ek-oge"), tik);
+            Ipucu(g, ipucu);
+            yazi = U.Gecirgen(g, "kolon");
+            return g;
         }
 
         VisualElement KremDaire(string simge, System.Action tik, string ipucu)
@@ -225,7 +261,7 @@ namespace KuryeTycoon
         {
             if (krem) UiKremKur();
             if (kremPara == null) return;
-            foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart }) U.Goster(e, krem);
+            foreach (var e in new VisualElement[] { kremPara, kremArac, kremEk, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart }) U.Goster(e, krem);
             if (krem) { U.Goster(v2Durum, false); return; }
             for (int i = kremTasinan.Count - 1; i >= 0; i--)
             {
@@ -233,7 +269,7 @@ namespace KuryeTycoon
                 if (ust != null) ust.Insert(Mathf.Min(sira, ust.childCount), e);
             }
             kremTasinan.Clear();
-            foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremGun }) e.RemoveFromHierarchy();
+            foreach (var e in new VisualElement[] { kremPara, kremArac, kremEk, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremGun }) e.RemoveFromHierarchy();
             foreach (var k in durumKok.Children()) k.style.visibility = StyleKeyword.Null;
             kremPara = null; kasaSimge = null; kremKademe = -1;
             pencereKok.style.left = StyleKeyword.Null; pencereKok.style.top = StyleKeyword.Null;
@@ -270,6 +306,7 @@ namespace KuryeTycoon
             }
             // araç sayıları pencerenin altında kalmasın; sağdaki kart açılınca haberler kapanır
             U.Goster(kremArac, !panelOpen);
+            U.Goster(kremEk, !panelOpen);
             U.Goster(kremHaber, !sagKart);
 
             // harita araçları: Harita düğmesinin solunda, yalnız açıkken
@@ -374,8 +411,23 @@ namespace KuryeTycoon
                 kremKasa.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             }
             long kar = Buyume.OrtalamaNet(7);
-            U.Metin(kremKar, gKar.deger.text);
-            U.Renk(kremKar, kar < 0 ? V2KirmiziYazi : V2Yesil);
+            U.Metin(kremKar, gKasa.alt.text);   // "harcanabilir ..."
+            U.Renk(kremKar, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
+            U.Metin(kremGunKar, gKar.deger.text);
+            U.Renk(kremGunKar, kar < 0 ? V2KirmiziYazi : V2Yesil);
+            var karSimge = kremEk[0][0];
+            V2Resim(karSimge, kar < 0 ? "kar_eksi" : "kar");
+            U.Metin(kremCevrim, gKurye.deger.text);
+            var rv = RivalCompany.I;
+            U.Goster(kremEk[1], rv != null);
+            if (rv != null)
+            {
+                U.Metin(kremPay, gPazar.deger.text);
+                bool veri = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0;
+                v2PastaDilim.Clear();
+                if (veri) foreach (var r in rv.Rakipler) if (!r.satinAlindi) v2PastaDilim.Add(new PazarPastasi.Dilim { renk = r.renk, oran = rv.PayiOf(r) });
+                kremPasta.Ayarla(veri ? rv.MarketShare : -1f, CompanyProfile.Primary, veri ? v2PastaDilim : null);
+            }
 
             float fark = ItibarFarki();
             U.Metin(kremItibar, CompanyProfile.Reputation.ToString("0.0"));
@@ -392,7 +444,7 @@ namespace KuryeTycoon
             if (pencere3d.userData is string pad) KremRenk(pencere3d, pad);
 
             U.Metin(kremSaatYazi, $"{clock.Hour:00}:{clock.Minute:00}");
-            U.Metin(kremTarih, $"{KisaGun(clock.DayName)} {clock.DayOfMonth} {KisaAy(clock.MonthName)}");
+            U.Metin(kremTarih, gZaman.alt.text);   // gün, tarih · hava
             kremSaat.Ayarla(DayNight.HourF, WeatherSystem.I != null ? WeatherSystem.I.Current : WeatherKind.Gunesli);
             var fat = Faturalar.I;
             var fs = fat != null && Faturalar.Etkin ? fat.Siradaki : null;
@@ -403,7 +455,7 @@ namespace KuryeTycoon
                 U.Metin(kremFatura, Dil.F("Fatura: {0} gün", Mathf.Max(0, gun)));
                 U.Renk(kremFatura, gun <= 1 ? V2KirmiziYazi : V2Murekkep);
             }
-            U.Metin(kremGun, Dil.F("{0}. gün", clock.CompanyDay));
+            U.Metin(kremGun, Dil.F("{0}. gün", clock.CompanyDay) + (U.Gorunur(gSeri.kok) ? " · " + Dil.L("Seri ") + gSeri.deger.text : ""));
 
             bool dur = clock.Paused;
             float hiz = clock.SpeedMultiplier;

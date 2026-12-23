@@ -6923,3 +6923,4 @@ Haberler	ニュース
 Sipariş #{0}	注文 #{0}
 Fatura: {0} gün	請求: {0}日
 {0:0} dk	{0:0} 分
+günlük kâr	1日の利益

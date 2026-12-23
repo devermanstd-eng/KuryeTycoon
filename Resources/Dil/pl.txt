@@ -6923,3 +6923,4 @@ Haberler	Wieści
 Sipariş #{0}	Zamówienie #{0}
 Fatura: {0} gün	Rachunek: {0} dni
 {0:0} dk	{0:0} min
+günlük kâr	zysk dzienny

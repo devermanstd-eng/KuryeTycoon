@@ -121,7 +121,7 @@ namespace KuryeTycoon
             Ekle(aracKok);
             Ekle(durumKok);
             if (HudV2) { Ekle(v2Durum); Ekle(dockKok); Ekle(ustMarka); Ekle(v2Mesaj); }
-            if (kremPara != null) { Ekle(kremPara); Ekle(kremArac); Ekle(kremSaat); Ekle(kremHiz); Ekle(kremHaber); Ekle(kremHarita); }
+            if (kremPara != null) { Ekle(kremPara); Ekle(kremArac); Ekle(kremEk); Ekle(kremSaat); Ekle(kremHiz); Ekle(kremHaber); Ekle(kremHarita); }
             if (heatMenuOpen) Ekle(katmanMenu);
             Ekle(telKok);        // kurye telefonu (kayarken de)
             Ekle(binaKok);       // bina kartı

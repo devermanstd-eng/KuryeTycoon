@@ -6923,3 +6923,4 @@ Haberler	新闻
 Sipariş #{0}	订单 #{0}
 Fatura: {0} gün	账单：{0}天
 {0:0} dk	{0:0} 分
+günlük kâr	每日利润

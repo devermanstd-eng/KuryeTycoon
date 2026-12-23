@@ -52,12 +52,11 @@
 
 /* ---------------------------------------------------------------- 2) sol üst: plaket ve haftalık hedefler */
 .krem.hud-v2 .ust { left: 18px; top: 26px; }
-.krem.hud-v2 .marka { height: 76px; min-width: 326px; padding: 6px 20px 24px 112px; rotate: 0deg; align-items: center; }
+.krem.hud-v2 .marka { height: 76px; min-width: 326px; padding: 6px 20px 24px 88px; rotate: 0deg; align-items: center; }
 .krem.hud-v2 .marka > .v2z-yuz { display: flex; }
-.krem.hud-v2 .marka .logo { display: none; }
+.krem.hud-v2 .marka .logo { position: absolute; left: 20px; top: 8px; width: 54px; height: 54px; border-width: 3px; border-color: rgb(43, 29, 58); border-radius: 15px; }
 .krem.hud-v2 .sirket-adi { color: rgb(43, 29, 58); font-size: 25px; margin-left: 0; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.krem-plaket-simge { position: absolute; left: 4px; bottom: 6px; width: 100px; height: 100px; }
-.krem-plaket-alt { position: absolute; left: 112px; bottom: 11px; font-size: 14.5px; color: rgb(111, 98, 128); margin: 0; padding: 0; }
+.krem-plaket-alt { position: absolute; left: 88px; bottom: 11px; font-size: 14.5px; color: rgb(111, 98, 128); margin: 0; padding: 0; }
 .krem.hud-v2 .hedef-kutu,
 .krem.hud-v2 .hedef-kutu:hover { left: 18px; top: 116px; width: 326px; padding: 12px 18px 18px 18px; }
 .krem.hud-v2 .hedef-3d { display: none; }
@@ -87,9 +86,18 @@
 .krem-arac-simge { width: 58px; height: 58px; margin-top: -10px; }
 .krem-arac-sayi { font-size: 26px; margin: 0 0 0 8px; padding: 0; }
 
+.krem-ek { top: 194px; }
+.krem-ek:hover { background-color: rgb(247, 238, 219); }
+.krem-ek-oge { flex-direction: row; align-items: center; height: 100%; padding: 0 8px 0 6px; border-radius: 13px; }
+.krem-ek-oge:hover { background-color: rgb(255, 238, 192); }
+.krem-ek-simge { width: 36px; height: 36px; margin-right: 7px; flex-shrink: 0; }
+.krem-ek-deger { font-size: 18px; margin: 0; padding: 0; white-space: nowrap; }
+.krem-ek-alt { font-size: 12.5px; margin: -3px 0 0 0; padding: 0; color: rgb(111, 98, 128); white-space: nowrap; }
+.krem-canta-arma { position: absolute; left: 27.8%; top: 65.8%; width: 9.4%; height: 9.4%; rotate: 2deg; }
+
 .krem-saat { position: absolute; top: 18px; right: 18px; width: 208px; height: 214px; align-items: center; }
 .krem-saat-yazi { position: absolute; left: 0; right: 0; top: 78px; font-size: 45px; margin: 0; padding: 0; -unity-text-align: middle-center; }
-.krem-tarih { position: absolute; left: 0; right: 0; top: 131px; font-size: 15.5px; margin: 0; padding: 0; color: rgb(111, 98, 128); -unity-text-align: middle-center; }
+.krem-tarih { position: absolute; left: 0; right: 0; top: 131px; font-size: 13.5px; margin: 0; padding: 0; color: rgb(111, 98, 128); -unity-text-align: middle-center; }
 .krem-fatura { position: absolute; left: 40px; right: 40px; top: 151px; font-size: 14px; margin: 0; padding: 0; -unity-text-align: middle-center; }
 .krem-fatura:hover { color: rgb(181, 87, 31); }
 

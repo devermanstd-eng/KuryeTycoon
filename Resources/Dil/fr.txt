@@ -6923,3 +6923,4 @@ Haberler	Actualités
 Sipariş #{0}	Commande #{0}
 Fatura: {0} gün	Facture : {0} jours
 {0:0} dk	{0:0} min
+günlük kâr	profit du jour

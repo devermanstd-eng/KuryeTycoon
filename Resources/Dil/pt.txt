@@ -6923,3 +6923,4 @@ Haberler	Notícias
 Sipariş #{0}	Pedido #{0}
 Fatura: {0} gün	Conta: {0} dias
 {0:0} dk	{0:0} min
+günlük kâr	lucro diário
