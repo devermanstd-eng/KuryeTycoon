@@ -141,6 +141,11 @@ namespace KuryeTycoon
 
         Vector2 KasaHedefi()
         {
+            if (U.Krem && kremKasa != null && kremKasa.worldBound.width > 1f)   // krem: domuzun yarığı
+            {
+                var d = kremKasa.worldBound;
+                return efKat.WorldToLocal(new Vector2(d.x + d.width * 0.49f, d.y + d.height * 0.22f));
+            }
             var w = v2Kasa.worldBound;
             if (w.width < 1f) return new Vector2(efKat.layout.width - 300f, efKat.layout.height - 150f);
             return efKat.WorldToLocal(new Vector2(w.x + 30f, w.center.y));

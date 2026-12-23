@@ -60,7 +60,7 @@ namespace KuryeTycoon
                 if (!gorunur) continue;
                 bool ayar = IsSettingsGroup(o.g);
                 float h = ayar ? 62f : step - 6f;
-                bool aktif = panelOpen && GroupIndexOf(tab) == o.g;
+                bool aktif = panelOpen && GroupIndexOf(tab) == o.g && !(U.Krem && tab == Tab.Mesajlar);
                 U.Sinif(o.kok, "aktif", aktif);
                 if (HudV2)
                 {
@@ -199,13 +199,14 @@ namespace KuryeTycoon
             var def = MenuGroups[g];
             U.Zemin(pencereSimgeKutu, U.A(UITheme.Accent, 0.25f));   // elle çizilmiş renkli simge: zemin şirket renginin saydam tonu
             U.SimgeAyarla(pencereSimge, def.icon, UITheme.AccentText);
-            U.Metin(pencereBaslik, def.title);
+            bool mesajlar = U.Krem && tab == Tab.Mesajlar;   // menüde grubu yok: kendi adı ve simgesi
+            U.Metin(pencereBaslik, mesajlar ? BaseTabNames[(int)tab] : def.title);
             if (HudV2)
             {
                 // v2: başlık şeridi şirket renginde, yazı şirketin ikinci renginde, solda menünün 3B simgesi
                 if (U.Krem) { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }   // krem: başlık kâğıt renginde (OyunKrem.uss)
                 else { U.Zemin(pencereBaslikSatir, UITheme.Accent); U.Renk(pencereBaslik, UITheme.AccentText); }
-                V2Resim(pencere3d, V2MenuSimgesi(def.tabs[0]));
+                V2Resim(pencere3d, mesajlar ? "mesaj" : V2MenuSimgesi(def.tabs[0]));
             }
             else { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }
 

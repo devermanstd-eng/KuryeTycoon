@@ -234,6 +234,7 @@ namespace KuryeTycoon
             }
             kremTasinan.Clear();
             foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremGun }) e.RemoveFromHierarchy();
+            foreach (var k in durumKok.Children()) k.style.visibility = StyleKeyword.Null;
             kremPara = null; kasaSimge = null; kremKademe = -1;
             pencereKok.style.left = StyleKeyword.Null; pencereKok.style.top = StyleKeyword.Null;
             U.Goster(v2Durum, HudV2);
@@ -332,6 +333,14 @@ namespace KuryeTycoon
                 durumKok.style.maxHeight = Mathf.Max(80f, taban - 424f - 10f);
             }
             durumlar.Esitle(durumGoster);
+            if (!gor) return;
+            // Sütuna sığmayan kart yarım kesilmesin: bütünüyle gizlenir (Haberler sayacında görünür)
+            float sinir = durumKok.style.maxHeight.value.value;
+            foreach (var k in durumKok.Children())
+            {
+                var v = k.layout.yMax > sinir + 1f ? Visibility.Hidden : Visibility.Visible;
+                if (k.style.visibility != v) k.style.visibility = v;
+            }
         }
 
         int kremHaberSayi;
