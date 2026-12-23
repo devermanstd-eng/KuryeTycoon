@@ -218,7 +218,7 @@ namespace KuryeTycoon
             {
                 // v2: üstte çubuk yok. Rehber kartı üst ortada duruyorsa bildirimler onun altına iner.
                 ust = 14f;
-                if (panelOpen) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
+                if (panelOpen && !OyunKrem) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
                 if (rehberKart != null && U.Gorunur(rehberKart) && rehberKart.worldBound.height > 1f) ust = rehberKart.worldBound.yMax + BildirimAra;
             }
 
@@ -229,6 +229,7 @@ namespace KuryeTycoon
             bool hedefVar = hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f && hedefKok.worldBound.xMax + BildirimAra > sol;
             if (hedefVar) hedef = hedefKok.worldBound;
             float durumSol = durumVar ? Mathf.Min(sag, durum.x - BildirimAra) : sag;
+            durumSol = KremSag(durumSol);
 
             // 1. Üstte, hedeflerin sağında
             float sol1 = hedefVar ? Mathf.Max(sol, hedef.xMax + BildirimAra) : sol;

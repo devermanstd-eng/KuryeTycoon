@@ -6918,3 +6918,8 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEXE · RACCOURCIS
 KAPAT	FERMER
 ŞİRKET KURULUŞ DOSYASI	DOSSIER DE CRÉATION D'ENTREPRISE
+Haberler	Actualités
+Şirketin geliri	Revenu de l'entreprise
+Sipariş #{0}	Commande #{0}
+Fatura: {0} gün	Facture : {0} jours
+{0:0} dk	{0:0} min

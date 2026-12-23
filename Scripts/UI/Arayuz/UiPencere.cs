@@ -69,7 +69,7 @@ namespace KuryeTycoon
                     ZeminSil(o.kok);
                     RenkSil(o.yazi);
                     // Kenar şirket rengi; seçili düğmede sarı (dolgu sarısı HudV2.uss'te)
-                    V2Cerceve(o.disk, aktif ? V2AktifKenar : UITheme.Accent);
+                    if (!U.Krem) V2Cerceve(o.disk, aktif ? V2AktifKenar : UITheme.Accent);
                 }
                 else
                 {
@@ -192,7 +192,8 @@ namespace KuryeTycoon
                 gosterilenUst = null;
                 return;
             }
-            if (pencereKok.style.width != panelWidth) pencereKok.style.width = panelWidth;
+            float pw = U.Krem ? Mathf.Min(1120f, UiEkranGenisligi - 48f) : panelWidth;
+            if (pencereKok.style.width != pw) pencereKok.style.width = pw;
 
             int g = GroupIndexOf(tab);
             var def = MenuGroups[g];
@@ -202,8 +203,8 @@ namespace KuryeTycoon
             if (HudV2)
             {
                 // v2: başlık şeridi şirket renginde, yazı şirketin ikinci renginde, solda menünün 3B simgesi
-                U.Zemin(pencereBaslikSatir, UITheme.Accent);
-                U.Renk(pencereBaslik, UITheme.AccentText);
+                if (U.Krem) { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }   // krem: başlık kâğıt renginde (OyunKrem.uss)
+                else { U.Zemin(pencereBaslikSatir, UITheme.Accent); U.Renk(pencereBaslik, UITheme.AccentText); }
                 V2Resim(pencere3d, V2MenuSimgesi(def.tabs[0]));
             }
             else { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }
@@ -219,8 +220,13 @@ namespace KuryeTycoon
                 bool sec = so.t == tab;
                 int rozet = BadgeOf(so.t);
                 U.Metin(so.l, so.ad + (rozet > 0 ? $" ({rozet})" : ""));
+                if (U.Krem && agir)   // içinde "yeni" noktası olan yazı kendi enini ölçemiyor: en koddan
+                {
+                    float en = Mathf.Ceil(so.l.MeasureTextSize(so.l.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x) + 38f;
+                    if (en > 40f && so.l.style.width != en) so.l.style.width = en;
+                }
                 U.Sinif(so.l, "secili", sec);   // u174: oyunsu görünümde seçili sekme kabarık değil, basılı durur (HudV2.uss)
-                if (sec) { U.Zemin(so.l, UITheme.Accent); U.Renk(so.l, UITheme.AccentText); }
+                if (sec && !U.Krem) { U.Zemin(so.l, UITheme.Accent); U.Renk(so.l, UITheme.AccentText); }
                 else { ZeminSil(so.l); RenkSil(so.l); }
                 U.Goster(so.yeni, !sec && newTabs.Contains(so.t));
             }

@@ -121,6 +121,7 @@ namespace KuryeTycoon
             Ekle(aracKok);
             Ekle(durumKok);
             if (HudV2) { Ekle(v2Durum); Ekle(dockKok); Ekle(ustMarka); Ekle(v2Mesaj); }
+            if (kremPara != null) { Ekle(kremPara); Ekle(kremArac); Ekle(kremSaat); Ekle(kremHiz); Ekle(kremHaber); Ekle(kremHarita); }
             if (heatMenuOpen) Ekle(katmanMenu);
             Ekle(telKok);        // kurye telefonu (kayarken de)
             Ekle(binaKok);       // bina kartı
@@ -195,7 +196,8 @@ namespace KuryeTycoon
         void UiOlaylarYenile(bool agir)
         {
             bool gor = popupCourier == null && !InfoOpen && EventManager.I != null;
-            U.Goster(olayKok, gor);
+            bool krem = OyunKrem && kremPara != null;   // krem: Haberler düğmesiyle açılır; sayaç kapalıyken de yenilenir
+            U.Goster(olayKok, gor && (!krem || (kremHaberAcik && !panelOpen)));
             if (!gor || !agir) return;
 
             if (Time.unscaledTime >= uyariToplamaAni)
@@ -208,7 +210,7 @@ namespace KuryeTycoon
             int nUyari = uyarilar.Count;
             U.Metin(olayOk, kucuk ? "▲" : "▼");
             U.SimgeAyarla(olayBaslikSimge, nUyari > 0 ? Icons.Kind.Warning : Icons.Kind.Clock, nUyari > 0 ? U.Uyari : U.Soluk);
-            if (HudV2) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.Accent);
+            if (HudV2 && !U.Krem) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.Accent);
             U.Metin(olayBaslik, nUyari > 0 ? Dil.F("Dikkat ({0})", nUyari) : Dil.L("Son olaylar"));
 
             U.Goster(olayDikkat, !kucuk && nUyari > 0);
@@ -229,7 +231,7 @@ namespace KuryeTycoon
             for (int i = 0; i < akisSatirlari.Count; i++)
             {
                 var (kok, nokta, yazi) = akisSatirlari[i];
-                bool vr = i < feed.Count;
+                bool vr = i < feed.Count && (!krem || i < 2);   // krem: haber kartlarına yer kalsın
                 U.Goster(kok, vr);
                 if (!vr) continue;
                 U.Zemin(nokta, i == 0 ? UITheme.Accent : U.A(U.Soluk, 0.5f));

@@ -6918,3 +6918,8 @@ SAYFA	PAGINA
 EK · KISAYOLLAR	ALLEGATO · SCORCIATOIE
 KAPAT	CHIUDI
 ŞİRKET KURULUŞ DOSYASI	FASCICOLO DI COSTITUZIONE
+Haberler	Notizie
+Şirketin geliri	Ricavo dell'azienda
+Sipariş #{0}	Ordine #{0}
+Fatura: {0} gün	Bolletta: {0} giorni
+{0:0} dk	{0:0} min

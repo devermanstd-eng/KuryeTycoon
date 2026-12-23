@@ -6918,3 +6918,8 @@ SAYFA	STRONA
 EK · KISAYOLLAR	ZAŁĄCZNIK · SKRÓTY
 KAPAT	ZAMKNIJ
 ŞİRKET KURULUŞ DOSYASI	AKTA ZAŁOŻENIA FIRMY
+Haberler	Wieści
+Şirketin geliri	Przychód firmy
+Sipariş #{0}	Zamówienie #{0}
+Fatura: {0} gün	Rachunek: {0} dni
+{0:0} dk	{0:0} min

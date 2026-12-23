@@ -6918,3 +6918,8 @@ SAYFA	页码
 EK · KISAYOLLAR	附件 · 快捷键
 KAPAT	关闭
 ŞİRKET KURULUŞ DOSYASI	公司设立档案
+Haberler	新闻
+Şirketin geliri	公司收入
+Sipariş #{0}	订单 #{0}
+Fatura: {0} gün	账单：{0}天
+{0:0} dk	{0:0} 分

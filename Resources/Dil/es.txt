@@ -6918,3 +6918,8 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATAJOS
 KAPAT	CERRAR
 ŞİRKET KURULUŞ DOSYASI	EXPEDIENTE DE CONSTITUCIÓN
+Haberler	Noticias
+Şirketin geliri	Ingreso de la empresa
+Sipariş #{0}	Pedido #{0}
+Fatura: {0} gün	Factura: {0} días
+{0:0} dk	{0:0} min

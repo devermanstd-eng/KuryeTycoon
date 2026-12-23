@@ -6918,3 +6918,8 @@ SAYFA	SEITE
 EK · KISAYOLLAR	ANLAGE · TASTENKÜRZEL
 KAPAT	SCHLIESSEN
 ŞİRKET KURULUŞ DOSYASI	FIRMENGRÜNDUNGSAKTE
+Haberler	Nachrichten
+Şirketin geliri	Einnahmen der Firma
+Sipariş #{0}	Bestellung #{0}
+Fatura: {0} gün	Rechnung: {0} Tage
+{0:0} dk	{0:0} Min.

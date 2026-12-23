@@ -6918,3 +6918,8 @@ SAYFA	ページ
 EK · KISAYOLLAR	別紙 · ショートカット
 KAPAT	閉じる
 ŞİRKET KURULUŞ DOSYASI	会社設立ファイル
+Haberler	ニュース
+Şirketin geliri	会社の収入
+Sipariş #{0}	注文 #{0}
+Fatura: {0} gün	請求: {0}日
+{0:0} dk	{0:0} 分

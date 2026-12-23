@@ -69,7 +69,8 @@ namespace KuryeTycoon
         {
             bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
             // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104)
-            U.Toon = basladi && OyunToon;   // toon turu (deneme): oyun içi arayüz toon paletle (UiOyunToon.cs)
+            U.Krem = basladi && OyunKrem;   // krem görünüm (UiOyunKrem.cs): açık palet, lacivert toon yerine
+            U.Toon = basladi && OyunToon && !U.Krem;   // toon turu (deneme): oyun içi arayüz toon paletle (UiOyunToon.cs)
             U.Acik = HudV2 && !U.Toon;
             if (!uiHazir)
             {

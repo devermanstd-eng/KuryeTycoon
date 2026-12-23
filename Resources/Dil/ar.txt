@@ -6918,3 +6918,8 @@ SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
 ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
+Haberler	الأخبار
+Şirketin geliri	دخل الشركة
+Sipariş #{0}	طلب #{0}
+Fatura: {0} gün	فاتورة: {0} أيام
+{0:0} dk	{0:0} د

@@ -103,7 +103,7 @@ namespace KuryeTycoon
             if (Math.Abs(para - gosterilenKasa) < 40.0) gosterilenKasa = para;
             string yazi = Ft((long)Math.Round(gosterilenKasa));
             U.Metin(v2Kasa, yazi);
-            V2YaziBoyu(v2Kasa, yazi, 44f, 9);
+            V2YaziBoyu(v2Kasa, yazi, U.Krem ? 36f : 44f, U.Krem ? 7 : 9);
             bool kirmizi = para < 0 || now < kasaKirmiziBitis;
             U.Renk(v2Kasa, kirmizi ? V2KirmiziYazi : V2Murekkep);
             // para kasaya düşünce kasa simgesi (para yığını) bir an zıplar. Sayının kendisi büyütülmez: kutusu taşanı kırpıyor

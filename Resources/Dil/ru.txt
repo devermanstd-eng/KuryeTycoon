@@ -6918,3 +6918,8 @@ SAYFA	СТРАНИЦА
 EK · KISAYOLLAR	ПРИЛОЖЕНИЕ · ГОРЯЧИЕ КЛАВИШИ
 KAPAT	ЗАКРЫТЬ
 ŞİRKET KURULUŞ DOSYASI	ДЕЛО О РЕГИСТРАЦИИ КОМПАНИИ
+Haberler	Новости
+Şirketin geliri	Доход компании
+Sipariş #{0}	Заказ #{0}
+Fatura: {0} gün	Счёт: {0} дн.
+{0:0} dk	{0:0} мин

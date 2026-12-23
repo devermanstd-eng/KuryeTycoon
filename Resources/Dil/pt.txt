@@ -6918,3 +6918,8 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATALHOS
 KAPAT	FECHAR
 ŞİRKET KURULUŞ DOSYASI	PROCESSO DE CONSTITUIÇÃO
+Haberler	Notícias
+Şirketin geliri	Receita da empresa
+Sipariş #{0}	Pedido #{0}
+Fatura: {0} gün	Conta: {0} dias
+{0:0} dk	{0:0} min

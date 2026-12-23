@@ -66,7 +66,9 @@ namespace KuryeTycoon
             kok.styleSheets.Add(oyunToonStil);
         }
 
-        bool oyunToonUygulanan;
+        /// <summary>0 = kapalı, 1 = lacivert toon, 2 = krem (UiOyunKrem.cs).</summary>
+        static int OyunStili => !OyunToon ? 0 : OyunKrem ? 2 : 1;
+        int oyunToonUygulanan;
         readonly List<VisualElement> oyunToonKatmanlar = new List<VisualElement>();
 
         /// <summary>
@@ -76,21 +78,30 @@ namespace KuryeTycoon
         void OyunToonUygula(bool yenidenKur)
         {
             if (uiDoc == null || uiKok == null) return;
-            bool toon = OyunToon;
-            oyunToonUygulanan = toon;
+            bool krem = OyunKrem;
+            bool toon = OyunToon && !krem;
+            oyunToonUygulanan = OyunStili;
             U.Toon = toon;
+            U.Krem = krem;
             U.Acik = HudV2 && !toon;
             OyunToonStilleri(uiDoc.rootVisualElement, toon);
+            if (oyunKremStil != null)
+            {
+                var stiller = uiDoc.rootVisualElement.styleSheets;
+                if (stiller.Contains(oyunKremStil)) stiller.Remove(oyunKremStil);
+                if (krem) stiller.Add(oyunKremStil);
+            }
 
             // "toon" sınıfı ve yazı tipi katmanlara: hud, pencere, telefon, üst (bildirim, rehber, kutular), ipucu, efektler, yazı tura
             oyunToonKatmanlar.Clear();
             oyunToonKatmanlar.Add(katHud); oyunToonKatmanlar.Add(katPencere); oyunToonKatmanlar.Add(katTel);
             oyunToonKatmanlar.Add(katUst); oyunToonKatmanlar.Add(katIpucu); oyunToonKatmanlar.Add(efKat); oyunToonKatmanlar.Add(ytPerde);
-            var normal = toon ? AnaMenuGorselleri.ToonYazi : null;   // dil özel yazı tipi istiyorsa null: yazı tipine dokunulmaz
+            var normal = toon || krem ? AnaMenuGorselleri.ToonYazi : null;   // dil özel yazı tipi istiyorsa null: yazı tipine dokunulmaz
             foreach (var k in oyunToonKatmanlar)
             {
                 if (k == null) continue;
                 k.EnableInClassList("toon", toon);
+                k.EnableInClassList("krem", krem);
                 if (normal != null) k.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(normal));
                 else if (k.style.unityFontDefinition.keyword != StyleKeyword.Null) k.style.unityFontDefinition = StyleKeyword.Null;   // kökteki Inter'i devralır
             }
@@ -98,14 +109,14 @@ namespace KuryeTycoon
 
             // Stil oyun sürerken değişti: kurulurken satır içi Inter SemiBold / Comic Relief Bold alan yazılar öbürüne çevrilir,
             // satır içi renkli parçalar (sekmeler, ağaç, telefon, bina kartı, büyük kart) yeni paletle baştan kurulur
-            OyunToonYaziCevir(toon);
+            OyunToonYaziCevir(toon || krem);
             HudV2Uygula(true);
         }
 
         /// <summary>Her karede (UiGuncelle): ayar değiştiyse görünümü yeniden uygular.</summary>
         void OyunToonYenile()
         {
-            if (oyunToonUygulanan != OyunToon) OyunToonUygula(true);
+            if (oyunToonUygulanan != OyunStili) OyunToonUygula(true);
         }
 
         /// <summary>

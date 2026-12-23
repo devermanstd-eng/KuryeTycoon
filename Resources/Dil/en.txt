@@ -6918,3 +6918,8 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEX · SHORTCUTS
 KAPAT	CLOSE
 ŞİRKET KURULUŞ DOSYASI	COMPANY FORMATION FILE
+Haberler	News
+Şirketin geliri	Company income
+Sipariş #{0}	Order #{0}
+Fatura: {0} gün	Bill: {0} days
+{0:0} dk	{0:0} min

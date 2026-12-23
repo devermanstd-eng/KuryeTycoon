@@ -28,6 +28,7 @@ namespace KuryeTycoon
             readonly bool[] saat = new bool[4];   // saat filtresi: Sabah, Öğlen, Akşam, Gece (hiçbiri = filtre yok)
             readonly List<Label> saatOgeler = new List<Label>();
             string ozetImza = "";
+            VisualElement kremSag;   // krem görünüm (UiOyunKrem.cs): yaka kartı ızgarası, seçilinin ayrıntısı sağda
 
             static string[] _SiraAdlari_d; static int _SiraAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
             static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
@@ -45,6 +46,8 @@ namespace KuryeTycoon
                 public VisualElement hedefSatir;
                 public Label meslek, sigorta, ekipman, hedef, saatler, menzil;
                 public int portreRuh = -1;
+                public VisualElement bant, detYuz;
+                public Label detAd, detAlt;
                 public VisualElement ozellikSatir;
                 public readonly List<(Button b, Label durum, KuryeEgitim.Tur t)> egitimler = new List<(Button, Label, KuryeEgitim.Tur)>();
             }
@@ -86,7 +89,22 @@ namespace KuryeTycoon
                 siralama.kok.style.flexGrow = 1;
 
                 bosNot = U.Yazi(kok, "", "kucuk", "soluk");
-                kartKap = U.El(kok, "kolon");
+                if (U.Krem)
+                {
+                    kok.AddToClassList("krem-iki");
+                    var sol = U.El(kok, "krem-sol");
+                    sol.Add(bosNot);
+                    kartKap = U.El(sol, "krem-izgara");
+                    kremSag = U.El(kok, "krem-sag");
+                    ui.pencereKaydir.verticalScroller.valueChanged += v =>
+                    {
+                        // Ayrıntı pencereye sığıyorsa liste kayarken yerinde kalır; uzunsa listeyle kayar
+                        if (kremSag.panel == null) return;
+                        float bos = Mathf.Max(0f, kok.layout.height - kremSag.layout.height);
+                        kremSag.style.translate = new Translate(0f, Mathf.Min(v, bos));
+                    };
+                }
+                else kartKap = U.El(kok, "kolon");
                 kartlar = new U.Liste<Courier, Courier, Kart>(kartKap, c => c, KartKur, k => k.kok, KartYenile);
             }
 
@@ -94,8 +112,20 @@ namespace KuryeTycoon
             {
                 var k = new Kart { c = c };
                 k.kok = U.El(null, "kart");
-                k.ust = U.Tikla(U.El(k.kok, "satir"), () => { if (!acik.Remove(k.c)) acik.Add(k.c); KartYenile(k, k.c); });
+                k.ust = U.Tikla(U.El(k.kok, "satir"), () =>
+                {
+                    if (kremSag != null) { acik.Clear(); acik.Add(k.c); Yenile(); return; }
+                    if (!acik.Remove(k.c)) acik.Add(k.c);
+                    KartYenile(k, k.c);
+                });
                 k.ust.style.alignItems = Align.FlexStart;
+                if (kremSag != null)
+                {
+                    k.ust.style.flexDirection = FlexDirection.Column;
+                    k.ust.style.alignItems = Align.Stretch;
+                    k.bant = U.Gecirgen(k.kok, "krem-bant");   // şirket renginde yaka kartı bandı
+                    U.Gecirgen(k.bant, "krem-delik");
+                }
 
                 k.portre = U.Gecirgen(k.ust, "portre");
                 k.yildiz = U.Kalin(k.portre, "", "yildiz");
@@ -119,6 +149,8 @@ namespace KuryeTycoon
                 k.bugun = U.Yazi(ikinci, "", "minik", "soluk", "tek-satir");
                 k.bugun.style.marginLeft = 4;
 
+                if (kremSag != null) { U.Goster(k.aracAd, false); U.Goster(k.bugun, false); k.aracSimge.style.width = 38; k.aracSimge.style.height = 38; k.aracSimge.style.marginTop = -6; k.aracSimge.style.marginBottom = -8; }
+
                 // Kalıcı özellikler (gece kuşu, güler yüzlü...): üstüne gelince ne yaptığı
                 k.ozellikSatir = U.Gecirgen(ana, "cipler");
                 foreach (int t in c.ozellikler)
@@ -138,8 +170,19 @@ namespace KuryeTycoon
                 k.yorgDeger = U.Yazi(y, "", "olcu-deger");
 
                 // Ayrıntı (sade): sayı kutuları, beceriler, kısa bilgi, eğitim çipleri, işlemler
-                k.ayrinti = U.El(k.kok, "kolon");
-                k.ayrinti.style.marginTop = 8;
+                k.ayrinti = U.El(kremSag ?? k.kok, "kolon");
+                k.ayrinti.style.marginTop = kremSag != null ? 0 : 8;
+                if (kremSag != null)
+                {
+                    k.ayrinti.userData = c;
+                    var kisi = U.Gecirgen(k.ayrinti, "krem-det-kisi");
+                    k.detYuz = U.Gecirgen(kisi, "krem-yuz");
+                    var ky = U.Gecirgen(kisi, "kolon", "esnek");
+                    k.detAd = U.Kalin(ky, "", "krem-det-ad");
+                    k.detAlt = U.Yazi(ky, "", "kucuk", "soluk");
+                    k.detAlt.style.whiteSpace = WhiteSpace.Normal;
+                    k.ayrinti.Add(k.ozellikSatir);
+                }
                 k.eksikler = U.Yazi(k.ayrinti, "", "kucuk", "uyari-renk");
                 k.eksikler.style.marginBottom = 4;
                 var kutular = U.Gecirgen(k.ayrinti, "yz-kutular");
@@ -264,8 +307,8 @@ namespace KuryeTycoon
                     bool sec = saat[i];
                     U.Metin(l, $"{(sec ? "✓ " : "")}{WorkPartNames[i]} {n}");
                     l.EnableInClassList("secili", sec);
-                    U.Zemin(l, sec ? UITheme.Accent : new Color(0, 0, 0, 0));
-                    U.Renk(l, sec ? UITheme.AccentText : U.Soluk);
+                    U.Zemin(l, sec ? U.SeciliZemin : new Color(0, 0, 0, 0));
+                    U.Renk(l, sec ? U.SeciliYazi : U.Soluk);
                 }
             }
 
@@ -314,7 +357,18 @@ namespace KuryeTycoon
 
                 bool ac = acik.Contains(c);
                 U.Goster(k.ayrinti, ac);
+                if (kremSag != null)
+                {
+                    U.Zemin(k.bant, CompanyProfile.Primary);
+                    U.Sinif(k.kok, "secili", ac);
+                }
                 if (!ac) return;
+                if (kremSag != null)
+                {
+                    if (tex != null && k.detYuz.style.backgroundImage.value.texture != tex) k.detYuz.style.backgroundImage = new StyleBackground(tex);
+                    U.Metin(k.detAd, c.courierName);
+                    U.Metin(k.detAlt, c.V.name + "\n" + Dil.F("Bugün {0} teslimat · {1}", c.deliveriesToday, Ft(c.earnedToday)));
+                }
                 var pens = c.ActivePenalties();
                 U.Goster(k.eksikler, pens.Count > 0);
                 if (pens.Count > 0) U.Metin(k.eksikler, string.Join("\n", pens));
@@ -464,6 +518,14 @@ namespace KuryeTycoon
                 if (liste.Count == 0)
                     U.Metin(bosNot, cm.Couriers.Count == 0 ? Dil.L("Henüz kurye yok: Kayıtlar sekmesinden kayıt sürecine bak.")
                                                            : SaatSecili ? Dil.L("Bu araç ve saatlerde çalışan kurye yok.") : Dil.L("Bu araçla çalışan kurye yok."));
+                if (kremSag != null)
+                {
+                    acik.RemoveWhere(c => !liste.Contains(c));
+                    if (acik.Count == 0 && liste.Count > 0) acik.Add(liste[0]);
+                    for (int i = kremSag.childCount - 1; i >= 0; i--)
+                        if (kremSag[i].userData is Courier eski && !liste.Contains(eski)) kremSag.RemoveAt(i);
+                    U.Goster(kremSag, liste.Count > 0);
+                }
                 kartlar.Esitle(liste);
                 acik.RemoveWhere(c => !cm.Couriers.Contains(c));
             }

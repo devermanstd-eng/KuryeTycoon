@@ -430,6 +430,7 @@ namespace KuryeTycoon
             float sag = sagKart > 0f ? sagKart : 12f;
             if (HudV2)
             {
+                if (OyunKrem && kremPara != null) { KremDurumKartlari(); return; }
                 // v2: üstte çubuk yok, sütun en üstten başlar; altta Dikkat kartına ya da durum paneline kadar
                 bool sigarV2 = sw - sag - DurumGenislik > MapLeftGui + 12f;
                 bool gorV2 = durumGoster.Count > 0 && sigarV2;
