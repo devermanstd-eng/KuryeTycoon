@@ -11,6 +11,8 @@ struct Arsa{string tur;int k,yan;f s0,s1,x,y,aci,en,derin,geri,bina;int tx,ty,ko
 struct Kenar{int s;f t0,t1,L;vector<pair<f,f>> kop;Poly p;vector<f> a;/*yay*/};
 struct Cok{int t;Poly p;P2 mn,mx;};struct Isaret{string tur;int k,yan;f s0,s1,d,x,y,aci,en,boy;};struct Kopru{int k;f s0,s1,tabla;int sinif;};
 static vector<Arsa> A;static vector<Kenar> E;static vector<Cok> C;static vector<Isaret> I;static vector<Kopru> B;static vector<Poly> SU,PARK,RAY,MEZAR;
+struct Tarla{int tur;f aci;Poly p;};struct KirYol{int s;Poly p;};struct KirNehir{Poly p;vector<f> g;};struct Nokta{int tur;f aci;P2 p;};
+static vector<Tarla> TR;static vector<KirYol> KY;static vector<KirNehir> KN;static vector<Nokta> KE,CY;static vector<P2> CF;
 static f alan(const Poly&p){f a=0;for(size_t i=0;i<p.size();i++){P2 u=p[i],v=p[(i+1)%p.size()];a+=u.x*v.z-v.x*u.z;}return a/2;}
 static bool icinde(const Poly&p,P2 q){bool r=false;for(size_t i=0,j=p.size()-1;i<p.size();j=i++)if((p[i].z>q.z)!=(p[j].z>q.z)&&q.x<(p[j].x-p[i].x)*(q.z-p[i].z)/(p[j].z-p[i].z)+p[i].x)r=!r;return r;}
 static f sinirUzak(const Poly&p,P2 q){f m=1e9;for(size_t i=0;i<p.size();i++){P2 a=p[i],e=p[(i+1)%p.size()]-a;f t=clampf(dot(q-a,e)/max(dot(e,e),1e-6f),0,1);m=min(m,len(q-a-e*t));}return m;}
@@ -21,6 +23,11 @@ static void oku(const char*yol){ifstream g(yol);string w;int n;auto P=[&](int n)
   if(w=="COKGEN"){Cok c;int m;g>>c.t>>m;c.p=P(m);c.mn={1e9,1e9};c.mx={-1e9,-1e9};for(P2 q:c.p){c.mn={min(c.mn.x,q.x),min(c.mn.z,q.z)};c.mx={max(c.mx.x,q.x),max(c.mx.z,q.z)};}C.push_back(c);}
   if(w=="ISARET"){Isaret s;g>>s.tur>>s.k>>s.yan>>s.s0>>s.s1>>s.d>>s.x>>s.y>>s.aci>>s.en>>s.boy;I.push_back(s);}
   if(w=="KOPRU"){Kopru b;g>>b.k>>b.s0>>b.s1>>b.tabla>>b.sinif;B.push_back(b);}
+  if(w=="TARLA"){Tarla t;int m;g>>t.tur>>t.aci>>m;t.p=P(m);if(alan(t.p)<0)reverse(t.p.begin(),t.p.end());TR.push_back(t);}
+  if(w=="KIRYOL"){KirYol t;int m;g>>t.s>>m;t.p.resize(m);for(auto&q:t.p){g>>q.x>>q.z;q=q*M;}KY.push_back(t);}
+  if(w=="KIRNEHIR"){KirNehir t;int m;g>>m;t.p.resize(m);t.g.resize(m);for(int j=0;j<m;j++){g>>t.p[j].x>>t.p[j].z>>t.g[j];t.p[j]=t.p[j]*M;t.g[j]*=M;}KN.push_back(t);}
+  if(w=="KIREV"||w=="CIFTYAPI"){Nokta t;g>>t.tur>>t.aci>>t.p.x>>t.p.z;t.p=t.p*M;(w=="KIREV"?KE:CY).push_back(t);}
+  if(w=="CIFTLIK"){P2 q;g>>q.x>>q.z;CF.push_back(q*M);}
   if(w=="RAY"||w=="MEZAR"){int m;g>>m;Poly p(m);for(auto&q:p){g>>q.x>>q.z;q=q*M;}(w=="RAY"?RAY:MEZAR).push_back(p);}
   if(w=="SU"||w=="PARK"){int m;g>>m;Poly p=P(m);if(alan(p)<0)reverse(p.begin(),p.end());(w=="SU"?SU:PARK).push_back(p);}}}}
 // ------------------------------------------------------------------ şablonlar
@@ -37,6 +44,14 @@ static void avm(const Fr&F,f w,f d,int k){OBJ++;f h=R(9,12);V3 wl=k%2?hx(0xd9cbb
   for(int i=0;i<n;i++){f u0=l*i/n+.25f,uw=l/n-.5f;quad(X.F.P(u0,-.05f,.3f),X.F.P(u0+uw,-.05f,.3f),X.F.P(u0+uw,-.05f,3.2f),X.F.P(u0,-.05f,3.2f),X.F.v3()*-1,CH(.5f)?hx(0xdcae68):glassC(),EMIT);window(X,u0+.2f,5,uw-.4f,h-6.2f,2);}box(X.F,.1f,l-.1f,-.35f,0,3.3f,4.2f,sc,LINE);if(s==0){V3 ac=AWC[k%6];quad(X.F.P(.3f,-.1f,3.3f),X.F.P(l-.3f,-.1f,3.3f),X.F.P(l-.3f,-2,2.6f),X.F.P(.3f,-2,2.6f),UP,ac,AWN);}}
  f gw=w*.36f;box(F,w/2-gw/2,w/2+gw/2,d*.15f,d*.85f,h,h+.6f,TRIM,LINE);quad(F.P(w/2-gw/2,d*.15f,h+.6f),F.P(w/2-gw/2,d*.85f,h+.6f),F.P(w/2,d*.85f,h+gw*.4f),F.P(w/2,d*.15f,h+gw*.4f),UP-F.u3()*.5f,hx(0x93a8b3),GLASS);quad(F.P(w/2+gw/2,d*.15f,h+.6f),F.P(w/2+gw/2,d*.85f,h+.6f),F.P(w/2,d*.85f,h+gw*.4f),F.P(w/2,d*.15f,h+gw*.4f),UP+F.u3()*.5f,hx(0x93a8b3),GLASS);
  for(int z=0;z<2;z++)tri(F.P(w/2-gw/2,z?d*.85f:d*.15f,h+.6f),F.P(w/2+gw/2,z?d*.85f:d*.15f,h+.6f),F.P(w/2,z?d*.85f:d*.15f,h+gw*.4f),F.v3()*(z?1:-1),TRIM,PLAIN);}
+// kır: ahır / ambar (0 kırmızı ahşap, 1 taş, 2 siyah katranlı ahşap, 3 oluklu sac), açık sundurma
+static void ahir(const Fr&F,f w,f d,int k){OBJ++;V3 wl=k==0?hx(0x8a4a3c):k==1?hx(0xb5a68c):k==2?hx(0x4c4740):hx(0x9aa3a0);Mat wm=k==1?STONE:k==3?STUCCO:WOOD;V3 rf=k==1?TIL[1]:k==3?hx(0x8b9094):SLT[k%7];f h=k==3?4.6f:3.6f,y=h+w*(k==3?.24f:.42f);
+ box(F,0,w,0,d,0,h,wl,wm);for(int z=0;z<2;z++)tri(F.P(0,z?d:0,h),F.P(w,z?d:0,h),F.P(w/2,z?d:0,y),F.v3()*(z?1:-1),wl,wm,{0,h},{w,h},{w/2,y});f sl=(y-h)/(w*.5f);
+ slope(F.P(-.35f,-.35f,h-.35f*sl+.08f),F.P(-.35f,d+.35f,h-.35f*sl+.08f),F.P(w/2,d+.35f,y+.08f),F.P(w/2,-.35f,y+.08f),rf,k==1?TILE:SLATE);slope(F.P(w+.35f,-.35f,h-.35f*sl+.08f),F.P(w+.35f,d+.35f,h-.35f*sl+.08f),F.P(w/2,d+.35f,y+.08f),F.P(w/2,-.35f,y+.08f),rf,k==1?TILE:SLATE);
+ Face A=mkFace(F.p(0,0),F.U,F.V*-1);V3 dc=k==0?hx(0xe0d6c4):k==1?hx(0x4f6a5c):hx(0x7a5b42);box(A.F,w/2-1.9f,w/2+1.9f,-.1f,0,0,3.4f,TRIM*.92f,LINE);for(int s=0;s<2;s++)quad(A.F.P(w/2-1.7f+s*1.75f,-.13f,.05f),A.F.P(w/2-.05f+s*1.75f,-.13f,.05f),A.F.P(w/2-.05f+s*1.75f,-.13f,3.2f),A.F.P(w/2-1.7f+s*1.75f,-.13f,3.2f),A.F.v3()*-1,dc,WOOD);
+ window(A,w/2-.6f,h+.35f,1.2f,1.3f,0);for(int s=0;s<2;s++){Face X=s?mkFace(F.p(w,0),F.V,F.U):mkFace(F.p(0,0),F.V,F.U*-1);int n=max(2,(int)(d/4.5f));for(int i=0;i<n;i++)window(X,d*(i+.5f)/n-.6f,1.5f,1.2f,.9f,2);}}
+static void sundurma(const Fr&F,f w,f d,int k){OBJ++;V3 rf=k?hx(0x8b9094):SLT[2];for(int i=0;i<=3;i++)for(int z=0;z<2;z++)box(F,w*i/3-(i==3?.25f:0),w*i/3+(i==3?0:.25f),z?d-.25f:0,z?d:.25f,0,z?3.2f:4.1f,hx(0x7a5b42),PLAIN);box(F,0,w,d-.12f,d,0,3.2f,hx(0x8a6a4c),WOOD);
+ slope(F.P(-.4f,d+.4f,3.15f),F.P(w+.4f,d+.4f,3.15f),F.P(w+.4f,-.5f,4.3f),F.P(-.4f,-.5f,4.3f),rf,SLATE);for(int i=0;i<5;i++){f u=w*(.12f+i*.17f);box(F,u,u+1.3f,d-2.2f,d-.9f,0,1.2f+(i%2)*1.1f,hx(0xc9ab66),STUCCO);}}
 static void sablonlar(){
  auto sira=[&](string g,int st,vector<f> ws,int aile,uint64_t t0,function<void(Run&)> ayar,bool uclar,bool ext){
   for(size_t wi=0;wi<ws.size();wi++)for(int uc=uclar?0:3;uc<(uclar?3:4);uc++){f w=ws[wi];rs=t0*7919+13;for(int i=0;i<9;i++)R();Run r=mkRun(st);r.rm=t0%4==3&&st!=1?TILE:SLATE;r.roof=r.rm==SLATE?SLT[t0%7]:TIL[t0%3];ayar(r);r.h=r.nf*r.fl+(st==3?.4f:.15f);
@@ -59,6 +74,8 @@ static void sablonlar(){
  for(int a=0;a<8;a++){f w=8+a*2.6f,d=a%3==0?8.f:a%3==1?12.f:17.f;sablon("sanayi",w,d,3,a,700+a,[&](const Fr&F){depo(F,w,d,a);});}
  for(int a=0;a<4;a++){f w=12+a*4.f,d=a%2?9.f:15.f;sablon("avm",w,d,3,a,750+a,[&](const Fr&F){avm(F,w,d,a);});}
  for(int a=0;a<6;a++){f w=6.5f+a*.9f;sablon("tekdukkan",w,7.f,3,a,770+a,[&](const Fr&F){smallShop(F,w,7.f,a);});}
+ for(int a=0;a<8;a++){f w=8.5f+(a%4)*1.2f,d=15+(a%3)*5.f;sablon("ahir",w,d,3,a%4,840+a,[&](const Fr&F){ahir(F,w,d,a%4);});}
+ for(int a=0;a<3;a++){f w=12+a*3.f;sablon("sundurma",w,6,3,a,860+a,[&](const Fr&F){sundurma(F,w,6,a%2);});}
  sablon("kilise",11,24,3,0,790,[&](const Fr&F){church(F);});
  // doğa ve sokak
  for(int a=0;a<10;a++){YAPRAK=0;sablon("agac",5,5,3,a,800+a,[&](const Fr&){tree({0,0},a<4?6.2f+a*.3f:7.5f+a*.35f,a<8?a:a-6);});}
@@ -188,6 +205,58 @@ static void cevre(){LOD=0;T.clear();
   for(int i=0;i<n;i++){P2 a=p[i],b=p[(i+1)%n];f L=len(b-a);if(L<2)continue;P2 d=nrm(b-a);for(f s=R(1,4);s<L;s+=R(5.5f,8.5f)){P2 q=a+d*s+perp(d)*R(1.6f,2.5f);if(icinde(p,q)&&!yolda(q,.7f)&&!asfaltta(q))agac(q,5,false);}}
   int say=ar/95;P2 mn={1e9,1e9},mx={-1e9,-1e9};for(P2 q:p){mn={min(mn.x,q.x),min(mn.z,q.z)};mx={max(mx.x,q.x),max(mx.z,q.z)};}for(int k=0;k<say;k++){P2 q={R(mn.x,mx.x),R(mn.z,mx.z)};if(icinde(p,q)&&sinirUzak(p,q)>6.5f&&!yolda(q,1.2f)&&!asfaltta(q)&&len(q-c)>r0+2.5f&&fb2(q.x*.04f,q.z*.04f,7)>.44f)agac(q,6,false);}}
  acikAlan();CV=T;T.clear();}
+// ------------------------------------------------------------------ kır
+struct Orman{int16_t s;f x,y,aci,olcek;};static vector<Orman> OR;
+static void kirAgac(P2 p,f o,int k=-1){Orman r;static const int YES[]={0,1,2,3,4,8,9,8,5};r.s=GR["agac"][k>=0?k:CH(.07f)?RI(6,7):YES[RI(0,8)]];r.x=p.x/M;r.y=p.z/M;r.aci=R(0,360);r.olcek=o;OR.push_back(r);}
+static vector<Poly> KP;/*kır yolu ve nehir (önizleme)*/static vector<int> KPt;
+static void kirBol(V3 a,V3 b,V3 c,V3 col,Mat m,P2 ua,P2 ub,P2 uc){tri(a,b,c,UP,col,m,ua,ub,uc);}
+static void kir(){LOD=0;T.clear();const f H=4;const int X0=-44*14,Y0=-44*14;const int gx=232*14/4+1,gy=222*14/4+1;vector<f> d((size_t)gx*gy,1e4f);vector<char> tr((size_t)gx*gy,0);auto at=[&](int x,int y)->f&{return d[(size_t)y*gx+x];};
+ auto dol=[&](const Poly&p,bool tarla){P2 mn={1e9,1e9},mx={-1e9,-1e9};for(P2 q:p){mn={min(mn.x,q.x),min(mn.z,q.z)};mx={max(mx.x,q.x),max(mx.z,q.z)};}for(int y=max(0,(int)((mn.z-Y0)/H));y<=min(gy-1,(int)((mx.z-Y0)/H)+1);y++)for(int x=max(0,(int)((mn.x-X0)/H));x<=min(gx-1,(int)((mx.x-X0)/H)+1);x++)if(icinde(p,{X0+x*H,Y0+y*H})){at(x,y)=0;if(tarla)tr[(size_t)y*gx+x]=1;}};
+ auto daire=[&](P2 c,f r){int k=r/H+1,X=(c.x-X0)/H,Y=(c.z-Y0)/H;for(int y=-k;y<=k;y++)for(int x=-k;x<=k;x++)if(x*x+y*y<=r*r/H/H&&X+x>=0&&Y+y>=0&&X+x<gx&&Y+y<gy)at(X+x,Y+y)=0;};
+ auto cizgi=[&](const Poly&p,f r,const vector<f>*g){for(size_t i=0;i+1<p.size();i++){P2 e=p[i+1]-p[i];f L=len(e);for(f s=0;s<=L;s+=H){f k=g?((*g)[i]*(1-s/L)+(*g)[i+1]*s/L)*.5f+3:r;daire(p[i]+e*(s/max(L,.01f)),k);}}};
+ auto seritCok=[&](const Poly&p,const vector<f>&w,int tip){for(size_t i=0;i+1<p.size();i++){auto N=[&](size_t j){P2 e=nrm(p[min(p.size()-1,j+1)]-p[j?j-1:0]);return perp(e);};P2 a=N(i),b=N(i+1);KP.push_back({p[i]+a*(w[i]/2),p[i+1]+b*(w[i+1]/2),p[i+1]-b*(w[i+1]/2),p[i]-a*(w[i]/2)});KPt.push_back(tip);}};
+ for(auto&c:C)dol(c.p,false);for(auto&p:SU)dol(p,false);for(auto&p:PARK)dol(p,false);for(auto&p:MEZAR)if(p.size()>2)dol(p,false);for(auto&a:A)daire(a.on(),16);for(auto&p:RAY)cizgi(p,9,nullptr);
+ for(auto&k:KN){cizgi(k.p,0,&k.g);seritCok(k.p,k.g,WATER);}
+ for(auto&k:KY){f w=(k.s==1?.62f:k.s==2?.48f:.34f)*M;cizgi(k.p,w/2+3,nullptr);seritCok(k.p,vector<f>(k.p.size(),w),k.s<3?ASFALT:PARKET);}
+ auto suYakin=[&](P2 q,f pay){for(auto&k:KN)for(size_t i=0;i<k.p.size();i++)if(len(q-k.p[i])<k.g[i]*.5f+pay)return true;for(auto&p:SU)if(icinde(p,q))return true;return false;};
+ // çiftlik avluları
+ for(P2 c:CF){if(suYakin(c,18))continue;OBJ++;int n=18;V3 col=hx(0xb09b7a);f fz=R(0,9);auto rr=[&](int i){f a=i*2*PI/n;return 21+5*n2(cosf(a)*1.5f+fz,sinf(a)*1.5f+fz,5);};for(int i=0;i<n;i++){f a=i*2*PI/n,b=(i+1)*2*PI/n;tri({c.x,.04f,c.z},{c.x+cosf(a)*rr(i),.04f,c.z+sinf(a)*rr(i)},{c.x+cosf(b)*rr((i+1)%n),.04f,c.z+sinf(b)*rr((i+1)%n)},UP,col,PARKET);}daire(c,26);
+  if(CH(.6f)){P2 q=c+P2{R(-9,9),R(-9,9)};V3 o={q.x,0,q.z};OBJ++;cyl(o,o+V3{0,8.5f,0},1.9f,1.9f,14,hx(0xa9b0ae),PLAIN);cyl(o+V3{0,8.5f,0},o+V3{0,10,0},2.f,.2f,14,hx(0x8b9294),PLAIN);}}
+ auto yapi=[&](const string&g,int k,P2 orta,f aci,f olc){auto&s=SB[GR[g][k%GR[g].size()]];f a=(aci+90)*PI/180;P2 yo={cosf(a),sinf(a)};koy(GR[g][k%GR[g].size()],orta+yo*(s.d*olc/2),yo,olc,-1,-1);Y.back().tx=-1;daire(orta,max(s.w,s.d)*olc*.6f+3);};
+ for(auto&k:CY){if(suYakin(k.p,8))continue;if(k.tur==0)yapi("ev",RI(4,13),k.p,k.aci,1.05f);else if(k.tur==3)yapi("sundurma",RI(0,2),k.p,k.aci,1);else yapi("ahir",k.tur==1?RI(0,7):CH(.6f)?3+4*RI(0,1):RI(0,7),k.p,k.aci,k.tur==1?1.05f:.95f);}
+ for(auto&k:KE){if(suYakin(k.p,7))continue;if(k.tur==2)yapi("kilise",0,k.p,k.aci,.72f);else yapi("ev",k.tur?RI(0,5):RI(3,13),k.p,k.aci,k.tur?R(.86f,.96f):1);
+  if(k.tur==2){for(int i=0;i<5;i++)kirAgac(k.p+P2{R(-17,17),R(-17,17)},R(.8f,1.1f));continue;}
+  // bahçe: çit ve ağaç
+  f a=(k.aci+90)*PI/180;P2 yo={cosf(a),sinf(a)},V=yo*-1,U={V.z,-V.x};Fr F{k.p-U*8.f+yo*8.5f,U,V};OBJ++;V3 fc=CH(.5f)?hx(0x8f6d4f):hx(0xd8cdb8);bool cali=CH(.55f);auto cit=[&](f u0,f u1,f v0,f v1){if(cali)box(F,u0-.4f,u1+.4f,v0-.4f,v1+.4f,0,1.15f,GRN[RI(0,3)],LEAF);else box(F,u0-.05f,u1+.05f,v0-.05f,v1+.05f,0,1.05f,fc,WOOD);};cit(0,6,0,0);cit(9.5f,16,0,0);cit(0,0,0,19);cit(16,16,0,19);cit(0,16,19,19);
+  if(CH(.8f))kirAgac(F.p(CH(.5f)?2.5f:13.5f,R(15,17)),R(.7f,1));if(CH(.4f))kirAgac(F.p(R(3,13),17),R(.6f,.9f));daire(k.p,14);}
+ // tarlalar
+ for(auto&t:TR){OBJ++;P2 c={0,0};f ar=fabsf(alan(t.p));for(P2 q:t.p)c=c+q*(1.f/t.p.size());f a=t.aci*PI/180;P2 u={cosf(a),sinf(a)};bool cak=false;int n=t.p.size();
+  // yolla, evle ya da suyla çakışan tarla küçülür
+  Poly p=t.p;for(int i=0;i<n;i++){P2 y=nrm(c-p[i]);for(int k=0;k<14;k++){int X=(p[i].x-X0)/H,Y=(p[i].z-Y0)/H;if(X<0||Y<0||X>=gx||Y>=gy||at(X,Y)>0)break;p[i]=p[i]+y*3.f;}}if(fabsf(alan(p))<260)continue;ar=fabsf(alan(p));(void)cak;
+  static const V3 REN[6][3]={{hx(0x8a9560),hx(0x7f8c5c),hx(0x939a62)},{hx(0xcbb06c),hx(0xc2a562),hx(0xd2ba7a)},{hx(0x94795c),hx(0x8a7056),hx(0x9d8263)},{hx(0x7b8f4f),hx(0x6f8650),hx(0x879a58)},{hx(0xcdb655),hx(0x8f9c56),hx(0xc6b260)},{hx(0xc0a878),hx(0xb79f70),hx(0xc8b184)}};
+  int tr0=t.tur;if(tr0==4&&CH(.45f))tr0=3;V3 col=REN[tr0][RI(0,2)]*R(.96f,1.04f);
+  bool yuksek=(tr0==1&&CH(.75f))||tr0==4;f y=yuksek?.75f:.05f;Mat m=tr0==0?GRASS:TARLA;P2 ic=perp(u);
+  size_t t0=T.size();cokUcgen(p,y,col,m);if(m==TARLA)for(size_t k=t0;k<T.size();k++)for(int j=0;j<3;j++){P2 q=P2{T[k].p[j].x,T[k].p[j].z}-c;T[k].uv[j][0]=dot(q,ic);T[k].uv[j][1]=dot(q,u);}
+  if(yuksek)for(int i=0;i<n;i++){P2 q=p[i],r=p[(i+1)%n];P2 o=perp(nrm(r-q))*-1;quad({q.x,0,q.z},{r.x,0,r.z},{r.x,y,r.z},{q.x,y,q.z},V3{o.x,0,o.z},col*.82f,PLAIN);}
+  // çit: çalı duvarı, aralıklarla ağaç; bazen ahşap çit
+  for(int i=0;i<n;i++){P2 q=p[i],r=p[(i+1)%n];f L=len(r-q);if(L<6)continue;P2 e=(r-q)*(1/L),o=perp(e)*-1;f z=R();Fr F{q+o*1.4f,e,o};V3 g=GRN[RI(0,3)]*R(.92f,1.02f);if(z<.68f){f s=0;while(s<L-1){f l=min(L-s,R(8,17));if(!CH(.07f)){f hh=R(1.1f,1.9f),w=R(.55f,.85f);OBJ++;frus(F,s,s+l,-w,w,0,s+.25f,s+l-.25f,-w*.6f,w*.6f,hh,g*R(.95f,1.05f),LEAF,g*1.03f,LEAF);}s+=l;}}
+   else if(z<.8f){for(f y0:{.45f,.95f})box(F,0,L,-.04f,.04f,y0,y0+.12f,hx(0x8f6d4f),WOOD);for(f s=0;s<L;s+=4.5f)box(F,s,s+.14f,-.07f,.07f,0,1.2f,hx(0x8f6d4f),WOOD);}
+   if(z<.8f)for(f s=R(4,26);s<L-3;s+=R(13,46))kirAgac(F.p(s,R(-.3f,.6f)),R(.75f,1.2f));}
+  // anızda yuvarlak balyalar, bazı küçük tarlalarda naylon sera
+  if(tr0==5&&CH(.75f)){int k=min(22,(int)(ar/420));for(int i=0;i<k;i++){P2 q=c+u*R(-60,60)+ic*(roundf(R(-5,5))*11);if(!icinde(p,q)||sinirUzak(p,q)<4)continue;V3 b={q.x,.75f,q.z},h={u.x*.65f,0,u.z*.65f};OBJ++;cyl(b-h,b+h,.75f,.75f,10,hx(0xd0b272),STUCCO);}}
+  if(tr0==2&&ar<5200&&CH(.22f)){int k=0;for(f v=-40;v<40;v+=8.5f)for(int z=0;z<1;z++){P2 q=c+ic*v;f l=0;while(l<34&&icinde(p,q+u*(l+5))&&icinde(p,q-u*(l+5)))l+=2;if(l<8||sinirUzak(p,q)<4)continue;Fr F{q-u*l,u,ic};OBJ++;const int S=6;for(int i=0;i<S;i++){f a0=PI*i/S,a1=PI*(i+1)/S;auto Q=[&](f uu,f an){return F.P(uu,-cosf(an)*3,sinf(an)*2.9f);};f am=(a0+a1)/2;quad(Q(0,a0),Q(2*l,a0),Q(2*l,a1),Q(0,a1),F.v3()*-cosf(am)+UP*sinf(am),hx(0xdfe0d8),STUCCO);for(int e=0;e<2;e++)tri(F.P(e*2*l,0,0),Q(e*2*l,a0),Q(e*2*l,a1),F.u3()*(e?1:-1),hx(0xcfd0c8),STUCCO);}k++;}}
+  dol(p,true);}
+ for(int k=0;k<2;k++){for(int y=1;y<gy;y++)for(int x=1;x<gx-1;x++)at(x,y)=min({at(x,y),at(x-1,y)+H,at(x,y-1)+H,at(x-1,y-1)+H*1.414f,at(x+1,y-1)+H*1.414f});for(int y=gy-2;y>=0;y--)for(int x=gx-2;x>0;x--)at(x,y)=min({at(x,y),at(x+1,y)+H,at(x,y+1)+H,at(x+1,y+1)+H*1.414f,at(x-1,y+1)+H*1.414f});}
+ // korular ve tek ağaçlar
+ map<pair<int,int>,vector<P2>> kg;auto bos=[&](P2 p,f r){int a=floorf(p.x/20),b=floorf(p.z/20);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)for(P2 q:kg[{a+i,b+j}])if(len(p-q)<r)return false;kg[{a,b}].push_back(p);return true;};
+ int koru=0;for(int k=0;k<420000;k++){P2 q={R(X0+8,X0+232*14-12),R(Y0+8,Y0+222*14-12)};int X=(q.x-X0)/H,Y=(q.z-Y0)/H;f f0=at(X,Y);if(f0<4.5f)continue;f n=fb2(q.x*.0075f,q.z*.0075f,63);if(n>.555f){if(koru<9500&&bos(q,5.3f)){kirAgac(q,R(.85f,1.35f));koru++;}}else if(CH(.012f)&&bos(q,14))kirAgac(q,R(.8f,1.25f));}
+ // nehir kıyısı: ağaç ve çalı
+ for(auto&k:KN){for(size_t i=1;i+1<k.p.size();i++){P2 e=nrm(k.p[i+1]-k.p[i-1]),o=perp(e);for(int s=-1;s<2;s+=2)if(CH(.33f)){P2 q=k.p[i]+o*(s*(k.g[i]*.5f+R(6,11)));int X=(q.x-X0)/H,Y=(q.z-Y0)/H;if(X<0||Y<0||X>=gx||Y>=gy||q.x>-10&&q.x<144*M&&q.z>-10&&q.z<134*M&&false)continue;bool yk=false;for(auto&r:KY)for(size_t j=0;j+1<r.p.size();j++){P2 z=r.p[j+1]-r.p[j];f t=clampf(dot(q-r.p[j],z)/dot(z,z),0,1);if(len(q-r.p[j]-z*t)<8)yk=true;}if(!yk&&bos(q,6))kirAgac(q,R(.8f,1.2f));}}}
+ // yol kenarı ağaçları
+ for(auto&r:KY)for(size_t j=0;j+1<r.p.size();j++){P2 z=r.p[j+1]-r.p[j];f L=len(z);P2 e=z*(1/L);for(f s=R(5,30);s<L;s+=R(16,40)){P2 q=r.p[j]+e*s+perp(e)*((CH(.5f)?1:-1)*R(7.5f,10));int X=(q.x-X0)/H,Y=(q.z-Y0)/H;if(X<1||Y<1||X>=gx-1||Y>=gy-1||tr[(size_t)Y*gx+X]||suYakin(q,4))continue;if(q.x>0&&q.x<144*M&&q.z>0&&q.z<134*M&&asfaltta(q))continue;if(binada(q,3))continue;if(bos(q,7))kirAgac(q,R(.8f,1.2f));}}
+ // mezarlık: çim, yol, duvar boyu ağaç
+ for(auto&p0:MEZAR){Poly p=p0;while(p.size()>2&&len(p[0]-p.back())<.02f)p.pop_back();if(p.size()<3)continue;if(alan(p)<0)reverse(p.begin(),p.end());OBJ++;cokUcgen(p,.03f,hx(0x76845a),GRASS);int n=p.size();for(int i=0;i<n;i++){P2 a=p[i],b=p[(i+1)%n];f L=len(b-a);if(L<3)continue;P2 e=nrm(b-a);for(f s=R(2,6);s<L;s+=R(8,14))kirAgac(a+e*s+perp(e)*2.4f,R(.8f,1.1f));}}
+ CV.insert(CV.end(),T.begin(),T.end());fprintf(stderr,"kır: çevre üçgen %zu, ağaç %zu (koru %d)\n",T.size(),OR.size(),koru);T.clear();}
 // ------------------------------------------------------------------ yazma
 static const f OL=200;// 5 mm
 struct Yaz{FILE*g;template<class X>void v(X x){fwrite(&x,sizeof x,1,g);}};
@@ -197,24 +266,26 @@ static void meshYaz(Yaz&w,const vector<Tri>&t,V3 mrk){
  unordered_map<K,int,H> mp;vector<K> v;vector<vector<int>> ix(7);
  for(auto&t0:t){Tri q=t0;V3 fn=cross(q.p[1]-q.p[0],q.p[2]-q.p[0]);if(dot(fn,fn)<1e-10f)continue;V3 an=q.n[0]+q.n[1]+q.n[2];int o[3]={0,1,2};if(dot(fn,an)<0)swap(o[1],o[2]);int m=malz(q);
   for(int k=0;k<3;k++){int j=o[k];K z;memset(&z,0,sizeof z);V3 p=(q.p[j]-mrk)*OL;z.p[0]=lrintf(clampf(p.x,-32000,32000));z.p[1]=lrintf(clampf(p.y,-32000,32000));z.p[2]=lrintf(clampf(p.z,-32000,32000));V3 n=norm(q.n[j]);z.n[0]=lrintf(n.x*127);z.n[1]=lrintf(n.y*127);z.n[2]=lrintf(n.z*127);V3 c=q.c;z.c[0]=clampf(c.x*255+.5f,0,255);z.c[1]=clampf(c.y*255+.5f,0,255);z.c[2]=clampf(c.z*255+.5f,0,255);
-   auto uvk=[&](f u){return(int16_t)lrintf(clampf(fmodf(u,300.f)*100,-32000,32000));};if(q.m!=PLAIN&&q.m!=LINE&&q.m!=LEAF&&q.m!=GLASS&&q.m!=EMIT&&q.m!=LAMBA&&q.m!=KALDIRIM&&q.m!=ASFALT&&q.m!=GRASS&&q.m!=PARKET){z.u[0]=uvk(q.uv[j][0]);z.u[1]=uvk(q.uv[j][1]);}z.m=q.m;z.s=q.m==PLAIN||q.m==LINE?0:q.o%251;auto it=mp.emplace(z,(int)v.size());if(it.second)v.push_back(z);ix[m].push_back(it.first->second);}}
+   auto uvk=[&](f u){return(int16_t)lrintf(clampf(fmodf(u,300.f)*100,-32000,32000));};if(q.m!=PLAIN&&q.m!=LINE&&q.m!=LEAF&&q.m!=GLASS&&q.m!=EMIT&&q.m!=LAMBA&&q.m!=KALDIRIM&&q.m!=ASFALT&&q.m!=GRASS&&q.m!=PARKET&&q.m!=WATER){z.u[0]=uvk(q.uv[j][0]);z.u[1]=uvk(q.uv[j][1]);}z.m=q.m;z.s=q.m==PLAIN||q.m==LINE?0:q.o%251;auto it=mp.emplace(z,(int)v.size());if(it.second)v.push_back(z);ix[m].push_back(it.first->second);}}
  w.v((int32_t)v.size());for(int k=0;k<3;k++)for(auto&z:v)w.v(z.p[k]);for(int k=0;k<3;k++)for(auto&z:v)w.v(z.n[k]);for(int k=0;k<3;k++)for(auto&z:v)w.v(z.c[k]);for(int k=0;k<2;k++)for(auto&z:v)w.v(z.u[k]);for(auto&z:v)w.v(z.m);for(auto&z:v)w.v(z.s);
  for(int m=0;m<7;m++){w.v((int32_t)ix[m].size());int son=0;for(int i:ix[m]){w.v((int32_t)(i-son));son=i;}}}
 static void metin(Yaz&w,const string&s){w.v((uint8_t)s.size());fwrite(s.data(),1,s.size(),w.g);}
-static void yaz(const char*yol){Yaz w{fopen(yol,"wb")};fwrite("HDS1",1,4,w.g);w.v((int32_t)A.size());w.v((int32_t)SB.size());for(auto&s:SB){metin(w,s.ad);w.v(s.w);w.v(s.d);w.v(s.h);
+static void yaz(const char*yol){Yaz w{fopen(yol,"wb")};fwrite("HDS2",1,4,w.g);w.v((int32_t)A.size());w.v((int32_t)SB.size());for(auto&s:SB){metin(w,s.ad);w.v(s.w);w.v(s.d);w.v(s.h);
   for(int l=0;l<3;l++){auto t=s.lod[l];/*Unity: ön yüz +Z, yukarı +Y (x,z) → (−x,−z)*/for(auto&q:t)for(int k=0;k<3;k++){q.p[k].x*=-1;q.p[k].z*=-1;q.n[k].x*=-1;q.n[k].z*=-1;}meshYaz(w,t,{0,0,0});}}
  w.v((int32_t)Y.size());for(auto&y:Y){w.v((int16_t)y.s);w.v(y.x);w.v(y.y);w.v(y.aci);w.v(y.olcek);w.v((int16_t)y.tx);w.v((int16_t)y.ty);w.v((int16_t)y.a0);w.v((int16_t)y.a1);}
- const f PB=8*M;map<pair<int,int>,vector<Tri>> pr;for(auto&t:CV){V3 c=(t.p[0]+t.p[1]+t.p[2])*(1/3.f);pr[{(int)floorf(c.x/PB),(int)floorf(c.z/PB)}].push_back(t);}w.v((int32_t)pr.size());for(auto&k:pr){f x=(k.first.first+.5f)*PB,z=(k.first.second+.5f)*PB;w.v(x/M);w.v(z/M);meshYaz(w,k.second,{x,0,z});}fclose(w.g);}
+ const f PB=8*M;map<pair<int,int>,vector<Tri>> pr;for(auto&t:CV){V3 c=(t.p[0]+t.p[1]+t.p[2])*(1/3.f);pr[{(int)floorf(c.x/PB),(int)floorf(c.z/PB)}].push_back(t);}w.v((int32_t)pr.size());for(auto&k:pr){f x=(k.first.first+.5f)*PB,z=(k.first.second+.5f)*PB;w.v(x/M);w.v(z/M);meshYaz(w,k.second,{x,0,z});}w.v((int32_t)OR.size());for(auto&o:OR){w.v(o.s);w.v(o.x);w.v(o.y);w.v(o.aci);w.v(o.olcek);}fclose(w.g);}
 // ------------------------------------------------------------------ önizleme
 void renderAll(const char*);
 static void onizle(const char*yol){f tx=atof(getenv("TX")),tz=atof(getenv("TZ"));f r=getenv("RR")?atof(getenv("RR")):260;int zl=getenv("ZL")?atoi(getenv("ZL")):0;T.clear();OBJ=100000;
  for(auto&t:CV){P2 c={t.p[0].x-tx,t.p[0].z-tz};if(len(c)<r)T.push_back(t);}
  auto kat=[&](Poly p,f y,V3 c,Mat m){OBJ++;if(len(p[0]-P2{tx,tz})<r+120)cokUcgen(p,y,c,m);};for(auto&c:C)kat(c.p,c.t==0?.042f:c.t==1?.048f:c.t==2?.084f:c.t==3?.081f:.09f,c.t<2?hx(0xb0a69a):c.t==3?hx(0x8f8576):hx(0x5d5a63),c.t<2?KALDIRIM:c.t==3?PAVE:ASFALT);
  for(auto&s:SU)cokUcgen(s,.02f,hx(0x5f8086),WATER);
- for(int i=-14;i<14;i++)for(int j=-14;j<14;j++){f x=tx+i*30,z=tz+j*30;quad({x,-.02f,z},{x+30,-.02f,z},{x+30,-.02f,z+30},{x,-.02f,z+30},UP,hx(0x9f9483),PLAIN);}
- int say=0;for(auto&y:Y){P2 o={y.x*M,y.y*M};if(len(o-P2{tx,tz})>r)continue;say++;P2 yo={cosf(y.aci*PI/180),sinf(y.aci*PI/180)},V=yo*-1,U={V.z,-V.x};OBJ+=40;for(auto t:SB[y.s].lod[zl]){for(int k=0;k<3;k++){V3 p=t.p[k]*y.olcek;P2 q=o+U*p.x+V*p.z;t.p[k]={q.x,p.y,q.z};V3 n=t.n[k];P2 m=U*n.x+V*n.z;t.n[k]={m.x,n.y,m.z};}t.o+=OBJ;T.push_back(t);}}
+ for(int i=-60;i<60;i++)for(int j=-60;j<60;j++){f x=tx+i*30,z=tz+j*30;quad({x,-.02f,z},{x+30,-.02f,z},{x+30,-.02f,z+30},{x,-.02f,z+30},UP,hx(0x7f8c5c),GRASS);}
+ for(size_t i=0;i<KP.size();i++)kat(KP[i],KPt[i]==WATER?.018f:.07f,KPt[i]==WATER?hx(0x5f8086):KPt[i]==ASFALT?hx(0x5d5a63):hx(0xb3a384),(Mat)KPt[i]);
+ auto Y2=Y;for(auto&o:OR){Yer y;y.s=o.s;y.x=o.x;y.y=o.y;y.aci=o.aci;y.olcek=o.olcek;Y2.push_back(y);}
+ int say=0;for(auto&y:Y2){P2 o={y.x*M,y.y*M};if(len(o-P2{tx,tz})>r)continue;say++;P2 yo={cosf(y.aci*PI/180),sinf(y.aci*PI/180)},V=yo*-1,U={V.z,-V.x};OBJ+=40;for(auto t:SB[y.s].lod[zl]){for(int k=0;k<3;k++){V3 p=t.p[k]*y.olcek;P2 q=o+U*p.x+V*p.z;t.p[k]={q.x,p.y,q.z};V3 n=t.n[k];P2 m=U*n.x+V*n.z;t.n[k]={m.x,n.y,m.z};}t.o+=OBJ;T.push_back(t);}}
  for(auto&t:T)for(auto&p:t.p){p.x-=tx;p.z-=tz;}fprintf(stderr,"önizleme: %d nesne, %zu üçgen\n",say,T.size());unsetenv("TX");unsetenv("TZ");renderAll(yol);}
-int main(int ac,char**av){oku(av[1]);ico();sablonlar();rs=20261223ull*88172645463325252ull;for(int i=0;i<20;i++)R();binalar();ayaklar();int nb=Y.size();cevre();
+int main(int ac,char**av){oku(av[1]);ico();sablonlar();rs=20261223ull*88172645463325252ull;for(int i=0;i<20;i++)R();binalar();ayaklar();int nb=Y.size();cevre();kir();
  size_t u[3]={0,0,0};for(auto&y:Y)for(int l=0;l<3;l++)u[l]+=SB[y.s].lod[l].size();fprintf(stderr,"şablon %zu, bina %d, toplam yerleşim %zu, çevre üçgen %zu, bütün şehir LOD0/1/2 üçgen %zu %zu %zu\n",SB.size(),nb,Y.size(),CV.size(),u[0],u[1],u[2]);
  for(auto&s:SB){V3 o[3];f y[3];for(int l=0;l<3;l++){V3 c={0,0,0};f a=0;y[l]=0;for(auto&t:s.lod[l]){V3 k=cross(t.p[1]-t.p[0],t.p[2]-t.p[0]);f w=sqrtf(dot(k,k));c=c+t.c*w;a+=w;for(auto&p:t.p)y[l]=max(y[l],p.y);}o[l]=c*(1/a);}for(int l=1;l<3;l++){V3 d=o[l]-o[0];if(sqrtf(dot(d,d))>.09f||fabsf(y[l]-y[0])>2.2f)fprintf(stderr,"  UYARI %s LOD%d renk farkı %.2f boy %.1f/%.1f\n",s.ad.c_str(),l,sqrtf(dot(d,d)),y[l],y[0]);}}
  map<string,array<size_t,4>> gs;for(auto&s:SB){auto&g=gs[s.grup];g[3]++;for(int l=0;l<3;l++)g[l]+=s.lod[l].size();}for(auto&g:gs)fprintf(stderr,"  %s: %zu şablon, ort. %zu / %zu / %zu üçgen\n",g.first.c_str(),g.second[3],g.second[0]/g.second[3],g.second[1]/g.second[3],g.second[2]/g.second[3]);

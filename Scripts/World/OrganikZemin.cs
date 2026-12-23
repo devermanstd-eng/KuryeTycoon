@@ -148,7 +148,7 @@ namespace KuryeTycoon
             nesne.transform.SetParent(parent, false);
             nesne.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = nesne.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = malzeme;
+            mr.sharedMaterial = HedefSehir.Zemin("KirZemin") ?? malzeme;   // u402
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = 0;

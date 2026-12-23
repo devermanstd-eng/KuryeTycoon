@@ -45,11 +45,20 @@ namespace KuryeTycoon
             public GameObject go;
             public Mesh yakin, orta;                    // ilk gerektiğinde yazılır
             public bool dolu;
+            public Mesh uzak;                           // en uzak model
+            public Material[] yakinMat, ortaMat, uzakMat;
         }
 
         public struct Yer
         {
             public short sablon, tx, ty, arsa0, arsa1;
+            public float x, y, aci, olcek;
+        }
+
+        /// <summary>Kır ağacı (koru, çit boyu, nehir kıyısı): nesnesi yok, <see cref="HedefOrman"/> toplu çizer.</summary>
+        public struct Agac
+        {
+            public short sablon;
             public float x, y, aci, olcek;
         }
 
@@ -60,6 +69,7 @@ namespace KuryeTycoon
         static Sablon[] sablonlar;
         static Yer[] yerler;
         static CevreParca[] cevre;
+        static Agac[] kirAgaclari;
         static readonly Dictionary<GameObject, Sablon> sahip = new Dictionary<GameObject, Sablon>();
         static Transform kok;
         static Shader golgelendirici;
@@ -67,6 +77,7 @@ namespace KuryeTycoon
         static readonly Dictionary<string, Material> zeminler = new Dictionary<string, Material>();
 
         public static Yer[] Yerler => yerler;
+        public static Agac[] KirAgaclari => kirAgaclari;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi()
@@ -125,7 +136,7 @@ namespace KuryeTycoon
             }
             Resources.UnloadAsset(ta);
             int p = 0;
-            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '1') throw new Exception("imza");
+            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '2') throw new Exception("imza");
             p = 4;
             arsaSayisi = I32(ref p);
             var s = new Sablon[I32(ref p)];
@@ -153,9 +164,17 @@ namespace KuryeTycoon
                 c[i].x = F32(ref p); c[i].y = F32(ref p); c[i].bas = p;
                 MeshAtla(ref p);
             }
+            var o = new Agac[I32(ref p)];
+            for (int i = 0; i < o.Length; i++)
+            {
+                Agac r;
+                r.sablon = I16(ref p);
+                r.x = F32(ref p); r.y = F32(ref p); r.aci = F32(ref p); r.olcek = F32(ref p);
+                o[i] = r;
+            }
             if (p != veri.Length) throw new Exception("boy");
-            sablonlar = s; yerler = y; cevre = c;
-            Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası");
+            sablonlar = s; yerler = y; cevre = c; kirAgaclari = o;
+            Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası, {o.Length} kır ağacı");
         }
 
         static void MeshAtla(ref int p)
@@ -275,8 +294,22 @@ namespace KuryeTycoon
                 case "OrganikAsfalt": renk = "#5D5A63"; tur = 17; break;
                 case "OrganikKaldirim": renk = "#B0A69A"; tur = 18; break;
                 case "OrganikArnavut": renk = "#8F8576"; tur = 8; break;
+                case "KirZemin":        // kır ve şehir zemini (City3D.KirZeminiKur, OrganikZemin)
                 case "OrganikPark": renk = "#7F8C5C"; tur = 7; break;
                 case "OrganikSuCanli": renk = "#5F8086"; tur = 10; break;
+                case "OrganikYolKenari": renk = "#8C935A"; tur = 7; break;
+                case "OrganikCakil": renk = "#B3A384"; tur = 19; break;
+                case "OrganikKum": renk = "#B5AA8A"; tur = 19; break;
+                case "OrganikBalast": renk = "#8F857A"; tur = 19; break;
+                case "OrganikPeron": renk = "#B0A69A"; tur = 18; break;
+                case "OrganikCizgi": renk = "#E6DFD0"; tur = 0; break;
+                case "OrganikSariCizgi": renk = "#B8984F"; tur = 0; break;
+                case "OrganikKopru": renk = "#BCB09C"; tur = 0; break;
+                case "OrganikGar": renk = "#9F6552"; tur = 0; break;
+                case "OrganikGarCati": renk = "#69707D"; tur = 0; break;
+                case "OrganikMezarTasi": renk = "#B9B2A6"; tur = 0; break;
+                case "OrganikTravers": renk = "#6D5546"; tur = 0; break;
+                case "OrganikRay": renk = "#47454F"; tur = 0; break;
                 default: return null;
             }
             m = Yap(ad);
@@ -320,10 +353,14 @@ namespace KuryeTycoon
             // City3D.TekSurum: parçalı LOD0 (boş) atılır, LOD0Tek onun yerine geçer
             var bos = new GameObject("LOD0");
             bos.transform.SetParent(go.transform, false);
-            var r0 = Parca(go.transform, "LOD0Tek", s.yakin, Malzemeler(Altlar(s.lod[0]), false));
+            s.uzak = uzak;
+            s.yakinMat = Malzemeler(Altlar(s.lod[0]), false);
+            s.ortaMat = Malzemeler(Altlar(s.lod[1]), false);
+            s.uzakMat = Malzemeler(altlar, false);
+            var r0 = Parca(go.transform, "LOD0Tek", s.yakin, s.yakinMat);
             r0.gameObject.SetActive(false);
-            var r1 = Parca(go.transform, "LOD1", s.orta, Malzemeler(Altlar(s.lod[1]), false));
-            var r2 = Parca(go.transform, "LOD2", uzak, Malzemeler(altlar, false));
+            var r1 = Parca(go.transform, "LOD1", s.orta, s.ortaMat);
+            var r2 = Parca(go.transform, "LOD2", uzak, s.uzakMat);
 
             var gm = new Mesh { name = uzak.name + "_Golge" };
             gm.vertices = uzak.vertices;

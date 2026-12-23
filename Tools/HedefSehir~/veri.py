@@ -38,3 +38,25 @@ for ad, L in (('SU', p['su']), ('PARK', p['park']), ('RAY', [r for r in ray if r
     w(ad, len(L))
     for c in L:
         w(len(c['x']), *[v for q in zip(c['x'], c['y']) for v in q])
+T = p['tarlalar']
+w('TARLA', len(T))
+for t in T:
+    w(t['tur'], t['aci'], len(t['x']), *[v for q in zip(t['x'], t['y']) for v in q])
+Y = p['kirYollari']
+w('KIRYOL', len(Y))
+for r in Y:
+    w(r['sinif'], len(r['x']), *[v for q in zip(r['x'], r['y']) for v in q])
+N = p['kirNehir']
+w('KIRNEHIR', len(N))
+for r in N:
+    w(len(r['x']), *[v for q in zip(r['x'], r['y'], r['g']) for v in q])
+K = p['kirEvleri']
+w('KIREV', len(K['x']))
+for q in zip(K['tur'], K['aci'], K['x'], K['y']): w(*q)
+K = p['ciftlikYapilari']
+w('CIFTYAPI', len(K['x']))
+for q in zip(K['tur'], K['aci'], K['x'], K['y']): w(*q)
+K = p['ciftlikler']
+w('CIFTLIK', len(K['x']))
+for q in zip(K['x'], K['y']): w(*q)
+f.close()

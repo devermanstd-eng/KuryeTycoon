@@ -38,7 +38,7 @@ inline f n2(f x,f y,int s=0){int X=floorf(x),Y=floorf(y);f a=x-X,b=y-Y;a=a*a*(3-
 inline f fb2(f x,f y,int s=0){return n2(x,y,s)*.55f+n2(x*2.1f+3,y*2.1f,s+1)*.28f+n2(x*4.3f,y*4.3f+7,s+2)*.17f;}
 inline f n3(V3 p){int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);f a=p.x-X,b=p.y-Y,c=p.z-Z;a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
  auto L=[&](int z){return (h3(X,Y,z)*(1-a)+h3(X+1,Y,z)*a)*(1-b)+(h3(X,Y+1,z)*(1-a)+h3(X+1,Y+1,z)*a)*b;};return L(Z)*(1-c)+L(Z+1)*c;}
-enum Mat:uint8_t{PLAIN,BRICK,STUCCO,SLATE,TILE,FLAT,GLASS,GRASS,PAVE,GROUND,WATER,LEAF,WOOD,AWN,EMIT,STONE,LINE,ASFALT,KALDIRIM,PARKET,LAMBA};
+enum Mat:uint8_t{PLAIN,BRICK,STUCCO,SLATE,TILE,FLAT,GLASS,GRASS,PAVE,GROUND,WATER,LEAF,WOOD,AWN,EMIT,STONE,LINE,ASFALT,KALDIRIM,PARKET,LAMBA,TARLA};
 extern int LOD;extern int YAPRAK; // LOD 0-2; YAPRAK: yaprak kümesi kabalığı (0 en ince)
 struct Tri{V3 p[3],n[3];f uv[3][2];V3 c;uint8_t m;uint8_t ns;int o;};
 extern vector<Tri> T;extern int OBJ;extern bool NS;

@@ -126,6 +126,7 @@ namespace KuryeTycoon
         /// <summary>Tepelerin yüksekliği (kare, artı = yukarı). Kır yollarının çevresi düzlenir.</summary>
         public static float Tepe(float x, float y)
         {
+            if (HedefSehir.Acik) return 0f;   // u402: hedef şehirde kır da düz (tarla ve çitler zemine tam oturur)
             float u = DisUzaklik(x, y);
             if (u <= TepeBas) return 0f;
             float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TepeBas, TepeTam, u));

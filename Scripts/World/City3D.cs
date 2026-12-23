@@ -1578,6 +1578,14 @@ namespace KuryeTycoon
         {
             KirZeminiKur(map);
             Bolum(Dil.L("kır zemini"));
+            if (HedefSehir.Acik)
+            {
+                // u402: tarla, çit, köy, çiftlik, koru hedef şehir verisinden (HedefSehir çevresi ve yerleşimi, HedefOrman)
+                kirParseller.Clear(); koyNoktalari.Clear(); banliyoEvleri.Clear();
+                HedefOrman.Kur(root);
+                Bolum(Dil.L("hedef kır"));
+                return;
+            }
             KirParselleriKur(map);
             Bolum(Dil.L("kır parselleri"));
             KirCimenKur(map);
@@ -2030,7 +2038,7 @@ namespace KuryeTycoon
             }
             m.RecalculateBounds();
             mf.sharedMesh = m;
-            mr.sharedMaterial = kirMalzeme;
+            mr.sharedMaterial = HedefSehir.Zemin("KirZemin") ?? kirMalzeme;   // u402: hedef şehirde aynı çim
             if (!CityMap.Organik) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = -20;

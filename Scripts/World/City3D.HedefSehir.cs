@@ -19,10 +19,11 @@ namespace KuryeTycoon
                 if (dukkan) { atlanan++; continue; }
                 var s = HedefSehir.Al(y.sablon);
                 if (s == null) continue;
-                var kare = new Vector2Int(y.tx, y.ty);
+                // tx −1: kırdaki yapı (köy, çiftlik), merkez ofisin karesine bağlı (kilitli semt gibi solmaz)
+                var kare = y.tx < 0 ? CityMap.I.HQTile : new Vector2Int(y.tx, y.ty);
                 // ön yüzün ortası (x, y); yeniOlcu: ölçek 1 = 14 m kare, yüz açısı aci − 90
                 bool bina = y.arsa0 >= 0;
-                AddPrefab(s, kare, y.olcek, y.aci - 90f, null, new Vector2(y.x - y.tx, y.y - y.ty), 0f, bina, true, true);
+                AddPrefab(s, kare, y.olcek, y.aci - 90f, null, new Vector2(y.x - kare.x, y.y - kare.y), 0f, bina, true, true);
                 konan++;
             }
             Debug.Log($"Kurye Tycoon · hedef şehir: {konan} nesne kondu, {atlanan} bina dükkân / merkez ofis arsasında olduğu için atlandı");

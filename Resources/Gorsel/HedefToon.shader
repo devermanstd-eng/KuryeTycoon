@@ -154,7 +154,7 @@ Shader "KuryeTycoon/HedefToon"
                 if (_Kilitli > 0.5h)
                 {
                     float kg = dot(c, float3(0.3, 0.59, 0.11));
-                    c = lerp(c, float3(kg, kg, kg), 0.5) * 0.84;
+                    c = lerp(c, float3(kg, kg, kg), 0.22) * 0.94;   // u402: hafif solukluk, şehrin rengi kaybolmasın
                 }
 
                 float2 ekranUV = GetNormalizedScreenSpaceUV(i.positionCS);

@@ -24,6 +24,7 @@
 #define HS_KALDIRIM 18
 #define HS_PATIKA 19
 #define HS_LAMBA 20
+#define HS_TARLA 21
 
 float HS_K(int x, int y, int s)
 {
@@ -112,6 +113,9 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float st = HS_F(p.x * 0.4, p.z * 0.4, 9);
         if (st > 0.56) c *= float3(0.9, 0.93, 0.95);
         else if (st < 0.38) c *= float3(1.09, 1.06, 0.96);
+        float genis = HS_F(p.x * 0.012, p.z * 0.012, 33);   // kırda geniş ton değişimi
+        if (genis > 0.57) c *= float3(1.05, 1.02, 0.90);
+        else if (genis < 0.40) c *= float3(0.93, 0.96, 0.97);
         if (HS_K((int)floor(p.x * 5.0), (int)floor(p.z * 3.5), 0) > 0.95) c *= lerp(1.0, 0.88, HS_Sonum(0.2, mpp));
     }
     else if (t == HS_PLAK)
@@ -178,6 +182,17 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         if (b - r < 0.09) m *= 0.92;
         c *= lerp(0.985, m, HS_Sonum(0.5, mpp));
         if (HS_F(p.x * 0.5, p.z * 0.5, 31) > 0.6) c *= float3(0.94, 0.93, 0.95);
+    }
+    else if (t == HS_TARLA)
+    {
+        // ekin / karık sırası, traktör izi, geniş ton şeritleri (u: sıralara dik metre)
+        float uu = u + (HS_N(u * 0.05, v * 0.03, sd) - 0.5) * 1.6;
+        c *= lerp(0.945, frac(uu / 1.9) < 0.42 ? 0.83 : 1.03, HS_Sonum(0.95, mpp));
+        c *= 0.95 + 0.10 * HS_K((int)floor(uu / 9.5), 3, sd);
+        if (frac(uu / 28.5) < 0.05) c *= lerp(1.0, 0.86, HS_Sonum(1.4, mpp));
+        float st = HS_F(p.x * 0.03, p.z * 0.03, 27);
+        if (st > 0.58) c *= float3(0.93, 0.93, 0.95);
+        else if (st < 0.38) c *= float3(1.05, 1.03, 0.98);
     }
     else if (t == HS_PATIKA)
     {
