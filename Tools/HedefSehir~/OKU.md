@@ -40,3 +40,13 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `bahce.h` `bh_garaj` (`g_garaj`, 8 çeşit): müstakil evin garajı; `cevre()` eve göre yer ve araç yolu açar. `YERLER=1` ile `@garaj` satırları.
 - `dolgu.h` `Otopark`: girişli otoparklar; `binaPark` büyük binanın yanına kendi otoparkını koyar (`@bpark`). `otoparkta()` ağaç ve çalıyı otoparktan uzak tutar.
 - `tesis.h`: itfaiye, eczane, banka, ATM, fabrikalar, atölyeler (`ts_*`); yerleri `uret.cpp` `OZ` tablosunda. `fn` boş olan satırlar (`y_konak_blok`, `y_modern_apart`, `y_blok60`) YAPI şablonlarını merkeze apartman olarak koyar.
+
+## Sokak düzeni: sağdan akış, ışıklar, geçitler, duraklar (u411)
+
+- `core.h` `SAG` (−1): sürüş yönü d iken kaldırım yanı `perp(d) * SAG`. Bütün yönler buradan; soldan akışa göre çizilmiş arsalar (`dukkan.h`, `anit.h`, `tesis.h`) `uret.cpp` `AYNA` listesiyle aynada kurulur.
+- `kavsak.h`: çizimden önce plan. `TKISA` / `TREP` çok kısa kenarla bağlı en çok üç kavşağı tek düğüm sayar; `GC` yaya geçitleri, `DR` otobüs durakları, `seritKay` sığınağın yanında şeridi dışa açar.
+- `trafik.h` `evreKur`: ışık evreleri. Yolları kesişen iki kol aynı evreye giremez (karşıdan gelene yol veren sola dönüş dışında); sonda yaya evresi. Süreler `HedefTrafik.cs`'teki sabitlerle aynı olmalı.
+- Lambalar: sinyal şablonları (`sokak.h`) merceklerini `mercek()` ile bildirir; yerleri veriye yazılır, oyunda tek mesh çizilir.
+- Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
+- Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
+- `hedef_sehir.bytes` imzası `HDS4` (trafik bölümü değişti); eski kodla okunmaz.

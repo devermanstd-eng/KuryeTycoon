@@ -22,6 +22,7 @@ inline f dot(P2 a,P2 b){return a.x*b.x+a.z*b.z;}
 inline f len(P2 a){return sqrtf(dot(a,a));}
 inline P2 nrm(P2 a){f l=len(a);return a*(1/l);}
 inline P2 perp(P2 a){return{-a.z,a.x};}
+/*trafik sağdan akar: sürüş yönü d iken kaldırım (sağ) yanı perp(d)*SAG*/static const f SAG=-1;
 inline V3 hx(uint32_t h){return{((h>>16)&255)/255.f,((h>>8)&255)/255.f,(h&255)/255.f};}
 // rng
 static uint64_t rs=88172645463325252ull;

@@ -132,7 +132,7 @@ namespace KuryeTycoon
             yakinVeri = Ac(YakinKaynak);
             if (cevreVeri == null || yakinVeri == null) { veri = null; return; }
             int p = 0;
-            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '3') throw new Exception("imza");
+            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '4') throw new Exception("imza");
             p = 4;
             arsaSayisi = I32(ref p);
             var s = new Sablon[I32(ref p)];
@@ -439,8 +439,8 @@ namespace KuryeTycoon
         static Vector4[] doneller;                // şehirdeki dönel kavşaklar: x, y, ada yarıçapı, dış yarıçap (kare)
 
         /// <summary>
-        /// Dönel kavşak (u404): adanın üstünden geçecek noktayı şeridin halkasına iter; soldan akışta araç adanın solundan, saat
-        /// yönünde dolanır. teget halkanın yönüne döner. Yalnız görüntü.
+        /// Dönel kavşak (u404): adanın üstünden geçecek noktayı şeridin halkasına iter; sağdan akışta araç adanın sağından, saat
+        /// yönünün tersine dolanır (u411). teget halkanın yönüne döner. Yalnız görüntü.
         /// </summary>
         public static void DonelIt(ref Vector2 p, ref Vector2 teget)
         {
@@ -453,7 +453,7 @@ namespace KuryeTycoon
                 float r = Mathf.Sqrt(r2);
                 var n = r > 1e-4f ? new Vector2(dx / r, dy / r) : new Vector2(-teget.y, teget.x);
                 p = new Vector2(d.x, d.y) + n * serit;
-                teget = new Vector2(n.y, -n.x);       // saat yönü
+                teget = new Vector2(-n.y, n.x);       // saat yönünün tersi
                 return;
             }
         }

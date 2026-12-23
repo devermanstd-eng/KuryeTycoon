@@ -33,7 +33,7 @@ Repo kökünden (Assets/KuryeTycoon), Unity gerekmez (numpy + Pillow):
   C4-3); oyun mantığı (CityMap, FindPath, Yumusat) değişmez.
 
 ## YolOturt (C4-3, u362: oyunda, `Scripts/World/YolOturt.cs`)
-- `siniflar[s].ileri`: a → b yönünde sürüş şeritlerinin orta çizgiden sol ofsetleri (kare). Soldan akış: araç yolun solunda;
+- `siniflar[s].ileri`: a → b yönünde sürüş şeritlerinin orta çizgiden sol ofsetleri (kare). Veri soldan akışa göredir; oyun u411'den beri sağdan akar, YolOturt işareti çevirir: araç yolun sağında;
   b → a yönünde ofsetlerin eksisi. İlk değer en soldaki şerit (kurye ve yavaş araç). Ana yol [0,3, 0,1]; cadde [0,1]
   (`park` [0,25]); sokak [0,1]; mews [0] (tek ortak şerit).
 - `oturt.dizin` (CSR): kare (x, y) için yakın kenarlar `k[bas[y*W+x] : bas[y*W+x+1]]` (kare merkezine 1,5 kareden yakın

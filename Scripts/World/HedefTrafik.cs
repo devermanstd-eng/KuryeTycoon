@@ -10,7 +10,13 @@ namespace KuryeTycoon
     ///  • Takip: öndekine göre hızlanma / yavaşlama (IDM). Dönüşe ve durma çizgisine yaklaşırken yavaşlar.
     ///  • Kavşak: araç bağlantıya girmeden onu ayırır; yolu kesişen bir bağlantı doluysa bekler. Tali yol ve karşıdan geleni kesen dönüş
     ///    yol verir. Çıkışta yer yoksa kavşağa girilmez. Dönel kavşakta içerdeki öncelikli, ada dolunca yeni araç giremez.
-    ///  • Işıklar: iki faz; bekleyen yoksa yeşil uzar, karşı fazda bekleyen varsa değişir. Yanan merceği burası çizer.
+    ///  • Yön (u411): sağdan akış (şeritler üreticiden; Tools/HedefSehir~/core.h SAG).
+    ///  • Işıklar (u411): her kavşağın evre düzeni veriden gelir, durum yalnız (kavşak, <see cref="Zaman"/>) ile hesaplanır
+    ///    (<see cref="AracIsigi"/>, <see cref="YayaIsigi"/>): kırmızı+sarı 1 sn → yeşil → sarı 3 sn → hepsi kırmızı 2 sn → sıradaki evre;
+    ///    sonda bütün araçlara kırmızı yaya evresi. Kesişen kollar hiç aynı anda yeşil değil. Araçlar, yayalar ve lambalar aynı yeri okur.
+    ///    Zaman trafiğin kendi saatidir: oyun saatiyle başlar, onunla durur; hızlanması araçlarınki kadardır (en çok 3×), yoksa 32×'te
+    ///    ışıklar araçların yetişemeyeceği hızda dönerdi. Kuryelerin yolculuk süresi (denge) ışıktan etkilenmez: ışıkta beklemezler.
+    ///  • Otobüsler duraklara yanaşır, kısa süre bekler; ışıksız geçitte yaya varsa araçlar durur (<see cref="GecitDolu"/>).
     ///  • Park: bir süre dolaşan otomobil boş cebe girer, bir süre durur, arkası boşken çıkar.
     ///  • Dünya kenarından çıkan araç başka bir yoldan geri girer. 80 sn kımıldamayan araç görüntü dışındaysa oradan alınır (kilit kalmasın).
     /// Birim kare (14 m). Aynı kurallar C++'ta denendi: 460 araç bir saat kilitlenmeden döner.
@@ -28,19 +34,27 @@ namespace KuryeTycoon
             public int dug, isikDug, faz, sinif;
             public bool yolVer, halka;
             public int[] son, cak;
+            public int[] gecNo; public float[] gecS;          // ışıksız yaya geçitleri: numarası, durulacak yer
+            public float[] durS, durKay;                      // otobüs durakları: yeri, bordüre kayma
             public readonly List<int> kardes = new List<int>(), once = new List<int>(), cep = new List<int>();
             public readonly List<int> ar = new List<int>();   // araçlar, önden arkaya
             public readonly List<int> rez = new List<int>();  // bu bağlantıyı ayıran araçlar
         }
 
         struct Cep { public int yol, kim; public float s, aci; public Vector2 p; public bool dolu; }
-        struct Sinyal { public Vector3 p; public float aci, aralik; public int dug, faz; }
+        /// <summary>Bir mercek: direğin tabanı, tabandan kayma (z yukarı), baktığı yön, yarıçap. tur: 0 kırmızı 1 sarı 2 yeşil 3 duran 4 yürüyen adam.</summary>
+        struct Sinyal { public Vector2 taban; public Vector3 kay; public float aci, r; public int tur, dug, grup; }
+
+        /// <summary>Yaya geçidi: yolun ekseninde orta nokta, yolun yönü, taşıt yolunun yarı eni, zebranın boyu; dug: ışıklı düğüm (−1 ışıksız).</summary>
+        public struct Gecit { public Vector2 p, yon; public float yari, boy; public int dug; public bool ada; }
+
+        class Evre { public int[] yesil; public bool yaya; public float kay, cevrim; }
+
+        // evre süreleri (sn); üretici çevrimi aynı sayılarla kaydırır (trafik.h > evreKur)
+        const float KirmiziSari = 1f, SariSure = 3f, HepsiKirmizi = 2f, YayaYesil = 8f, YayaYanip = 4f, YayaBosalt = 5f;
 
         class Dugum
         {
-            public int faz, hal;                              // hal: 0 yeşil, 1 sarı, 2 hepsi kırmızı
-            public float t;
-            public readonly List<int>[] gir = { new List<int>(), new List<int>() };
             public readonly List<int> cember = new List<int>();
             public int sinir;
         }
@@ -53,6 +67,10 @@ namespace KuryeTycoon
             public int yol = -1, onceki = -1, nx = -1, cep = -1;
             public float s, v, boy, kat, sayac, bekle, yolculuk, hedefYol, duran;
             public bool agir, isikta, oturdu;
+            // otobüs: yanaştığı durak (yolun durS sırası), bekleme; kayYol / kayS / kayD: bordüre kayan izi
+            public bool otobus;
+            public int durak = -1, sonDurak = -1, sonDurakYol = -1, kayYol = -1;
+            public float durakSure, kayS, kayD;
             public Durum durum;
             public Vector2 cepYer; public float cepAci;
             public readonly List<int> rez = new List<int>();
@@ -61,6 +79,8 @@ namespace KuryeTycoon
         static Yol[] yollar;
         static Cep[] cepler;
         static Sinyal[] sinyaller;
+        static Gecit[] gecitler;
+        static Evre[] evreler;                                // düğüm → evre düzeni (ışıksız null)
         static int dugumSayisi;
         public static bool Var => yollar != null && yollar.Length > 0;
 
@@ -70,7 +90,47 @@ namespace KuryeTycoon
         System.Random rng;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { yollar = null; cepler = null; sinyaller = null; }
+        static void Sifirla() { yollar = null; cepler = null; sinyaller = null; gecitler = null; evreler = null; GecitDolu = null; zaman = 0.0; }
+
+        // ---------------------------------------------------------------- ışıkların durumu (tek kaynak)
+
+        static double zaman;
+        /// <summary>Trafiğin saati (sn). Yalnız trafik adımı ilerletir; duraklatınca durur.</summary>
+        public static double Zaman => zaman;
+
+        /// <summary>Yaya geçitleri (HedefYaya da okur). GecitDolu[i]: ışıksız geçitte karşıya geçen ya da geçmek üzere olan yaya var.</summary>
+        public static Gecit[] Gecitler => gecitler;
+        public static bool[] GecitDolu;
+
+        static float EvreZamani(Evre e) { double t = (zaman + e.kay) % e.cevrim; return (float)t; }
+
+        /// <summary>Bir evrenin araç ışığı: 0 yeşil, 1 sarı, 2 kırmızı, 3 kırmızı + sarı.</summary>
+        public static int AracIsigi(int dug, int evre)
+        {
+            var e = dug >= 0 && dug < evreler.Length ? evreler[dug] : null;
+            if (e == null) return 0;
+            float t = EvreZamani(e);
+            for (int i = 0; i < e.yesil.Length; i++)
+            {
+                float sure = KirmiziSari + e.yesil[i] + SariSure + HepsiKirmizi;
+                if (t < sure)
+                {
+                    if (i != evre) return 2;
+                    return t < KirmiziSari ? 3 : t < KirmiziSari + e.yesil[i] ? 0 : t < sure - HepsiKirmizi ? 1 : 2;
+                }
+                t -= sure;
+            }
+            return 2;       // yaya evresi
+        }
+
+        /// <summary>Yaya ışığı: 0 kırmızı, 1 yeşil, 2 yeşil yanıp sönüyor (başlama, geçiyorsan bitir).</summary>
+        public static int YayaIsigi(int dug)
+        {
+            var e = dug >= 0 && dug < evreler.Length ? evreler[dug] : null;
+            if (e == null || !e.yaya) return 0;
+            float t = EvreZamani(e) - (e.cevrim - (YayaYesil + YayaYanip + YayaBosalt));
+            return t < 0f ? 0 : t < YayaYesil ? 1 : t < YayaYesil + YayaYanip ? 2 : 0;
+        }
 
         // ---------------------------------------------------------------- veri
 
@@ -95,6 +155,10 @@ namespace KuryeTycoon
                 int bay = b[q++];
                 r.yolVer = (bay & 1) != 0; r.halka = (bay & 2) != 0; r.sinif = bay >> 2;
                 r.son = new int[b[q++]]; for (int k = 0; k < r.son.Length; k++) r.son[k] = I();
+                r.gecNo = new int[b[q++]]; r.gecS = new float[r.gecNo.Length];
+                for (int k = 0; k < r.gecNo.Length; k++) { r.gecNo[k] = S(); r.gecS[k] = F(); }
+                r.durS = new float[b[q++]]; r.durKay = new float[r.durS.Length];
+                for (int k = 0; k < r.durS.Length; k++) { r.durS[k] = F(); r.durKay[k] = F(); }
                 r.cak = new int[b[q++]]; for (int k = 0; k < r.cak.Length; k++) r.cak[k] = I();
             }
             for (int i = 0; i < y.Length; i++)
@@ -109,14 +173,34 @@ namespace KuryeTycoon
                 c[i].yol = I(); c[i].s = F(); float x = F(); c[i].p = new Vector2(x, F()); c[i].aci = F(); c[i].dolu = b[q++] != 0; c[i].kim = -1;
                 y[c[i].yol].cep.Add(i);
             }
+            var ev = new Evre[dugumSayisi];
+            int evSay = I();
+            for (int i = 0; i < evSay; i++)
+            {
+                int d = S();
+                var e = new Evre { yesil = new int[b[q++]] };
+                for (int k = 0; k < e.yesil.Length; k++) { e.yesil[k] = b[q++]; e.cevrim += KirmiziSari + e.yesil[k] + SariSure + HepsiKirmizi; }
+                e.yaya = b[q++] != 0;
+                if (e.yaya) e.cevrim += YayaYesil + YayaYanip + YayaBosalt;
+                e.kay = F();
+                if (d >= 0 && d < ev.Length && e.cevrim > 0f) ev[d] = e;
+            }
             var g = new Sinyal[I()];
             for (int i = 0; i < g.Length; i++)
             {
-                float x = F(), z = F(), h = F();
-                g[i].p = new Vector3(x, z, h); g[i].aci = F(); g[i].dug = S(); g[i].faz = b[q++]; g[i].aralik = F();
+                float x = F(), z = F(), kx = F(), kz = F(), h = F();
+                g[i].taban = new Vector2(x, z); g[i].kay = new Vector3(kx, kz, h); g[i].aci = F(); g[i].r = F();
+                g[i].tur = b[q++]; g[i].dug = S(); g[i].grup = b[q++];
+            }
+            var gc = new Gecit[I()];
+            for (int i = 0; i < gc.Length; i++)
+            {
+                float x = F(), z = F(), aci = F();
+                gc[i].p = new Vector2(x, z); gc[i].yon = new Vector2(Mathf.Cos(aci), Mathf.Sin(aci));
+                gc[i].yari = F(); gc[i].boy = F(); gc[i].dug = S(); gc[i].ada = b[q++] != 0;
             }
             p = q;
-            yollar = y; cepler = c; sinyaller = g;
+            yollar = y; cepler = c; sinyaller = g; evreler = ev; gecitler = gc; GecitDolu = new bool[gc.Length];
         }
 
         // ---------------------------------------------------------------- kurulum
@@ -135,11 +219,11 @@ namespace KuryeTycoon
             foreach (var y in yollar) { y.ar.Clear(); y.rez.Clear(); }
             for (int i = 0; i < cepler.Length; i++) cepler[i].kim = -1;
             dugumler = new Dugum[dugumSayisi];
-            for (int i = 0; i < dugumler.Length; i++) dugumler[i] = new Dugum { t = R() * 14f, faz = rng.Next(2) };
+            for (int i = 0; i < dugumler.Length; i++) dugumler[i] = new Dugum();
+            zaman = GameClock.I != null ? GameClock.I.TotalMinutes * 30.0 % 86400.0 : 0.0;
             for (int i = 0; i < yollar.Length; i++)
             {
                 var y = yollar[i];
-                if (y.faz >= 0) dugumler[y.isikDug].gir[y.faz].Add(i);
                 if (y.halka) dugumler[y.dug].cember.Add(i);
                 if (y.once.Count == 0 && y.hiz * M > 15f) girisler.Add(i);
             }
@@ -162,7 +246,7 @@ namespace KuryeTycoon
             for (int n = 0; n < AracSayisi; n++)
             {
                 float z = R();
-                var a = Yeni(z < 0.83f ? "araba" : z < 0.93f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
+                var a = Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
                 if (a == null) break;
                 a.hedefYol = (200f + R() * 1500f) / M;
                 for (int d = 0; d < 200 && a.yol < 0; d++)
@@ -193,7 +277,7 @@ namespace KuryeTycoon
             }
             for (int i = 0; i < araclar.Count; i++) if (araclar[i].durum != Durum.Disarida) Yerlestir(araclar[i]);
             IsikKur();
-            Debug.Log($"Kurye Tycoon · trafik: {yollar.Length} şerit yolu, {araclar.Count} araç, {cepler.Length} park cebi, {sinyaller.Length} ışık başlığı");
+            Debug.Log($"Kurye Tycoon · trafik: {yollar.Length} şerit yolu, {araclar.Count} araç, {cepler.Length} park cebi, {sinyaller.Length} ışık merceği, {gecitler.Length} yaya geçidi");
         }
 
         readonly Dictionary<string, List<int>> gruplar = new Dictionary<string, List<int>>();
@@ -219,7 +303,7 @@ namespace KuryeTycoon
             go.transform.SetParent(transform, false);
             if (!HedefSehir.TrafikAraci(m, go.transform)) { Destroy(go); return null; }
             float boy = HedefSehir.SablonBilgisi(m).en;
-            var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f };
+            var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f, otobus = grup == "otobus" };
             araclar.Add(a);
             return a;
         }
@@ -245,34 +329,19 @@ namespace KuryeTycoon
             int y = a.yol;
             if (s > yollar[y].L && a.nx >= 0) { s -= yollar[y].L; y = a.nx; }
             else if (s < 0f && a.onceki >= 0) { s += yollar[a.onceki].L; y = a.onceki; }
-            return Nokta(y, s, out yon, out h);
-        }
-
-        int Isik(int dug, int faz) { var d = dugumler[dug]; return d.faz != faz || d.hal == 2 ? 2 : d.hal; }
-
-        int Talep(Dugum d, int faz)
-        {
-            int n = 0;
-            foreach (int y in d.gir[faz]) foreach (int k in yollar[y].ar) if (yollar[y].L - araclar[k].s < 32f / M) n++;
-            return n;
-        }
-
-        void IsikAdim(float dt)
-        {
-            foreach (var d in dugumler)
+            var p = Nokta(y, s, out yon, out h);
+            if (a.kayD > 0f && y == a.kayYol)
             {
-                if (d.gir[0].Count == 0 && d.gir[1].Count == 0) continue;
-                d.t += dt;
-                if (d.hal == 0)
-                {
-                    if (d.t < 7f) continue;
-                    int a = Talep(d, d.faz), b = Talep(d, 1 - d.faz);
-                    if (b > 0 && (a == 0 || d.t > 22f)) { d.hal = 1; d.t = 0f; isikKirli = true; }
-                }
-                else if (d.hal == 1) { if (d.t > 2.6f) { d.hal = 2; d.t = 0f; isikKirli = true; } }
-                else if (d.t > 1.4f) { d.hal = 0; d.t = 0f; d.faz = 1 - d.faz; isikKirli = true; }
+                // durağa yanaşan otobüs: 16 m önceden bordüre kayar, kalkınca 18 m'de şeride döner
+                float u = (s - a.kayS) * M;
+                float k = u < 0f ? Mathf.SmoothStep(0f, 1f, (u + 18f) / 13f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 7f) / 13f);
+                p += new Vector2(yon.y, -yon.x) * (a.kayD * Mathf.Clamp01(k));
             }
+            return p;
         }
+
+        /// <summary>Şeridin sonundaki ışık araç için: 0 geç, 1 sarı, 2 dur (kırmızı + sarı da dur).</summary>
+        static int Isik(Yol y) { int h = AracIsigi(y.isikDug, y.faz); return h == 3 ? 2 : h; }
 
         readonly List<float> agirlik = new List<float>();
 
@@ -317,7 +386,7 @@ namespace KuryeTycoon
             if (!y.halka)
             {
                 int h = y.son.Length == 0 ? -1 : y.son[0];
-                if (h >= 0 && yollar[h].ar.Count > 0 && a.bekle < 40f)
+                if (h >= 0 && yollar[h].ar.Count > 0 && (a.bekle < 40f || yollar[a.yol].faz >= 0))      // ışıklı kavşak hiç tıkanmaz
                 {
                     var o = araclar[yollar[h].ar[yollar[h].ar.Count - 1]];
                     if (o.s - o.boy * 0.5f < a.boy + 2f / M && o.v < 1.5f / M) return false;      // çıkışta yer yok
@@ -348,7 +417,7 @@ namespace KuryeTycoon
                     {
                         if (o == a.yol) continue;
                         var z = yollar[o];
-                        if (z.faz >= 0 && Isik(z.isikDug, z.faz) == 2) continue;
+                        if (z.faz >= 0 && Isik(z) == 2) continue;
                         foreach (int k in z.ar)
                         {
                             var b = araclar[k];
@@ -404,7 +473,7 @@ namespace KuryeTycoon
 
         void Adim(float dt)
         {
-            IsikAdim(dt);
+            zaman += dt;
             for (int i = 0; i < araclar.Count; i++)
             {
                 var a = araclar[i];
@@ -487,13 +556,19 @@ namespace KuryeTycoon
                 }
                 float dur = 1e9f;
                 a.isikta = false;
+                // u411: yeşilde ayırdığı kavşağa daha girmeden kırmızı yandıysa (kuyrukta kaldı) hakkını bırakır
+                if (nx >= 0 && y.faz >= 0 && a.rez.Contains(nx) && Isik(y) != 0 && D > a.v * a.v * M / (2f * 3.5f) + a.boy * 0.5f)
+                {
+                    yollar[nx].rez.Remove(i);
+                    a.rez.Remove(nx);
+                }
                 if (nx >= 0 && yollar[nx].dug >= 0 && !a.rez.Contains(nx))
                 {
                     float fren = a.v * a.v * M / (2f * 2.6f) + 7f / M;
                     bool kirmizi = false;
                     if (y.faz >= 0)
                     {
-                        int q = Isik(y.isikDug, y.faz);
+                        int q = Isik(y);
                         kirmizi = q == 2 || (q == 1 && D > a.v * a.v * M / (2f * 3.5f));
                     }
                     if (kirmizi) { dur = D; a.bekle = 0f; a.isikta = true; }
@@ -503,6 +578,47 @@ namespace KuryeTycoon
                         else { dur = D; if (a.v < 0.4f / M) a.bekle += dt; }
                     }
                     else if (D < fren * 1.6f) dur = D;
+                }
+
+                // u411: ışıksız yaya geçidi: yaya varsa çizgide dur (duramayacak kadar yakınsa geçer)
+                float frenYolu = a.v * a.v * M / (2f * 4f) + a.boy * 0.5f - 0.4f / M;
+                for (int k = 0; k < y.gecNo.Length; k++)
+                {
+                    float u = y.gecS[k] - a.s;
+                    if (u > frenYolu && u < 40f / M && GecitDolu[y.gecNo[k]]) dur = Mathf.Min(dur, u);
+                }
+                if (sira == 0 && nx >= 0 && D < 40f / M)
+                {
+                    var q = yollar[nx];
+                    for (int k = 0; k < q.gecNo.Length; k++)
+                        if (GecitDolu[q.gecNo[k]] && D + q.gecS[k] > frenYolu) dur = Mathf.Min(dur, D + q.gecS[k]);
+                }
+
+                // u411: otobüs durağı
+                if (a.otobus && a.durum == Durum.Suruyor && y.durS.Length > 0)
+                {
+                    if (a.durak < 0)
+                        for (int k = 0; k < y.durS.Length; k++)
+                        {
+                            if (a.sonDurakYol == a.yol && a.sonDurak == k) continue;
+                            float u = y.durS[k] - a.s;
+                            if (u < a.v * a.v * M / (2f * 1.8f) + 2f / M || u > 60f / M) continue;
+                            a.durak = k; a.durakSure = 7f + R() * 7f;
+                            a.kayYol = a.yol; a.kayS = y.durS[k]; a.kayD = y.durKay[k];
+                            break;
+                        }
+                    if (a.durak >= 0)
+                    {
+                        float u = y.durS[a.durak] - a.s;
+                        dur = Mathf.Min(dur, u + a.boy * 0.5f - 0.3f / M);
+                        vm = Mathf.Min(vm, Mathf.Sqrt(2f * 1.3f / M * Mathf.Max(0f, u)) + 1f / M);
+                        if (u < 2.5f / M && a.v < 0.25f / M)
+                        {
+                            a.isikta = true;                  // bekleyiş: "sıkıştı" sayılmaz
+                            a.durakSure -= dt;
+                            if (a.durakSure <= 0f) { a.sonDurak = a.durak; a.sonDurakYol = a.yol; a.durak = -1; }
+                        }
+                    }
                 }
 
                 // park
@@ -565,6 +681,7 @@ namespace KuryeTycoon
                     if (yollar[a.nx].dug >= 0 && !a.rez.Contains(a.nx)) { a.s = yollar[o].L - 0.01f / M; a.v = 0f; break; }
                     yollar[o].ar.Remove(i);
                     a.onceki = o; a.yol = a.nx; a.s = kalan;
+                    a.durak = -1;
                     Gir(i, a.yol);
                     a.nx = Sec(a, a.yol);
                 }
@@ -636,7 +753,7 @@ namespace KuryeTycoon
         {
             if (dugumler == null) return;
             var saat = GameClock.I;
-            if (saat != null && !saat.Paused)
+            if (saat != null && !saat.Paused && !saat.EventPause)
             {
                 float hiz = Mathf.Clamp(Mathf.Sqrt(saat.SpeedMultiplier), 1f, 3f);
                 float dt = Mathf.Min(Time.deltaTime, 0.1f) * hiz;
@@ -654,75 +771,134 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- yanan ışıklar
 
+        // Bütün mercekler tek mesh: mercek başına 8 köşe (göz + hale). Konumlar sabit; durum yalnız köşe renginin a'sı
+        // (0 sönük, 128 yanıp sönen, 255 yanık). Yalnız durumu değişen kavşağın köşeleri yazılır, renk dizisi değiştiği karede yüklenir.
+
         Mesh isikMesh;
         MeshRenderer isikCizer;
-        Vector3[] isikV;
+        Material isikMat;
+        bool isikGolgelendirici;
         Color32[] isikC;
-        bool isikKirli = true;
-        const int Kose = 6;
-        static readonly Color32 Kirmizi = new Color32(255, 84, 62, 255), Sari = new Color32(255, 190, 64, 255), Yesil = new Color32(96, 232, 150, 255);
+        int[][] dugSinyal;                                    // düğüm → mercekleri
+        int[] dugDurum;                                       // düğümün son yazılan durumu
+        static readonly int GeceId = Shader.PropertyToID("_Gece"), ZamanId = Shader.PropertyToID("_Zaman");
+        static readonly Color32[] IsikRenk =
+        {
+            new Color32(255, 62, 44, 0), new Color32(255, 178, 40, 0), new Color32(64, 236, 132, 0), new Color32(255, 62, 44, 0), new Color32(64, 236, 132, 0)
+        };
 
         void IsikKur()
         {
-            if (sinyaller.Length == 0) return;
-            var ornek = SpriteFactory.Create("malzeme", transform, false, Color.white, Vector3.zero, 1f, 0);
-            var mat = ornek.sharedMaterial;
-            Destroy(ornek.gameObject);
-            var go = new GameObject("Trafik ışıkları");
-            go.transform.SetParent(transform, false);
+            int n = sinyaller.Length;
+            if (n == 0) return;
+            var sh = Shader.Find("KuryeTycoon/HedefIsik");
+            isikGolgelendirici = sh != null && sh.isSupported;
+            if (isikGolgelendirici) isikMat = new Material(sh) { name = "Trafik ışıkları" };
+            else
+            {
+                Debug.LogWarning("Kurye Tycoon · trafik: KuryeTycoon/HedefIsik bulunamadı ya da derlenmedi, ışıklar düz karelerle çizilir.");
+                var ornek = SpriteFactory.Create("malzeme", transform, false, Color.white, Vector3.zero, 1f, 0);
+                isikMat = new Material(ornek.sharedMaterial);
+                Destroy(ornek.gameObject);
+            }
+            var v = new Vector3[n * 8];
+            var nr = new Vector3[n * 8];
+            var u0 = new Vector2[n * 8];
+            var u1 = new Vector3[n * 8];
+            isikC = new Color32[n * 8];
+            var t = new int[n * 12];
+            var say = new int[dugumSayisi];
+            foreach (var g in sinyaller) say[g.dug]++;
+            dugSinyal = new int[dugumSayisi][];
+            dugDurum = new int[dugumSayisi];
+            for (int i = 0; i < dugumSayisi; i++) { dugSinyal[i] = new int[say[i]]; dugDurum[i] = -1; say[i] = 0; }
+            for (int i = 0; i < n; i++)
+            {
+                var g = sinyaller[i];
+                dugSinyal[g.dug][say[g.dug]++] = i;
+                float z = Arazi.Z(g.taban.x, g.taban.y) - g.kay.z;      // yükseklik direğin tabanından (kol yokuşta da düz)
+                var yon = new Vector3(Mathf.Cos(g.aci), Mathf.Sin(g.aci), 0f);
+                var orta = new Vector3(g.taban.x + g.kay.x, g.taban.y + g.kay.y, z);
+                var yan = Vector3.Cross(yon, Vector3.back);
+                for (int h = 0; h < 2; h++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int q = i * 8 + h * 4 + k;
+                        var kose = new Vector2(k == 0 || k == 3 ? -1f : 1f, k < 2 ? -1f : 1f);
+                        // gölgelendirici yoksa köşe doğrudan yerinde (hale dörtgeni çizilmez)
+                        v[q] = isikGolgelendirici ? orta : orta + (yan * kose.x + Vector3.back * kose.y) * (h == 0 ? g.r * 0.8f : 0f);
+                        nr[q] = yon;
+                        u0[q] = isikGolgelendirici ? kose : Vector2.one * 0.5f;
+                        u1[q] = new Vector3(g.r, g.tur < 3 ? 0f : g.tur - 2f, h);
+                        isikC[q] = IsikRenk[g.tur];
+                    }
+                for (int h = 0; h < 2; h++)
+                {
+                    int b = i * 8 + h * 4, q = i * 12 + h * 6;
+                    t[q] = b; t[q + 1] = b + 1; t[q + 2] = b + 2; t[q + 3] = b; t[q + 4] = b + 2; t[q + 5] = b + 3;
+                }
+            }
             isikMesh = new Mesh { name = "Trafik ışıkları", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             isikMesh.MarkDynamic();
-            isikV = new Vector3[sinyaller.Length * Kose];
-            isikC = new Color32[isikV.Length];
-            var t = new int[sinyaller.Length * (Kose - 2) * 6];
-            int q = 0;
-            for (int i = 0; i < sinyaller.Length; i++)
-                for (int k = 1; k + 1 < Kose; k++)
-                {
-                    int b = i * Kose;       // iki yüz: sprite malzemesi yön ayırmasa da garanti
-                    t[q++] = b; t[q++] = b + k; t[q++] = b + k + 1;
-                    t[q++] = b; t[q++] = b + k + 1; t[q++] = b + k;
-                }
-            isikMesh.vertices = isikV;
-            isikMesh.uv = new Vector2[isikV.Length];
+            isikMesh.vertices = v;
+            isikMesh.normals = nr;
+            isikMesh.uv = u0;
+            isikMesh.SetUVs(1, u1);
+            isikMesh.colors32 = isikC;
             isikMesh.triangles = t;
             isikMesh.bounds = new Bounds(new Vector3(CityMap.Width * 0.5f, CityMap.Height * 0.5f, 0f), new Vector3(400f, 400f, 40f));
+            var go = new GameObject("Trafik ışıkları");
+            go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = isikMesh;
             isikCizer = go.AddComponent<MeshRenderer>();
-            isikCizer.sharedMaterial = mat;
+            isikCizer.sharedMaterial = isikMat;
             isikCizer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             isikCizer.receiveShadows = false;
-            isikKirli = true;
         }
 
         void IsikCiz()
         {
             if (isikMesh == null) return;
-            bool gorunur = MapCamera.I == null || MapCamera.I.Zoom > 0.3f;
+            bool gorunur = MapCamera.I == null || MapCamera.I.Zoom > 0.22f;
             if (isikCizer.enabled != gorunur) isikCizer.enabled = gorunur;
-            if (!gorunur || !isikKirli) return;
-            isikKirli = false;
-            for (int i = 0; i < sinyaller.Length; i++)
+            if (!gorunur) return;
+            if (isikGolgelendirici)
             {
-                var g = sinyaller[i];
-                var d = dugumler[g.dug];
-                int hal = d.gir[0].Count + d.gir[1].Count == 0 ? 0 : Isik(g.dug, g.faz);      // 0 yeşil (alt), 1 sarı (orta), 2 kırmızı (üst)
-                float h = g.p.z + hal * g.aralik, r = 0.13f / M;
-                var o = new Vector3(g.p.x, g.p.y, Arazi.Z(g.p.x, g.p.y) - h);
-                var yan = new Vector3(-Mathf.Sin(g.aci), Mathf.Cos(g.aci), 0f);
-                o += new Vector3(Mathf.Cos(g.aci), Mathf.Sin(g.aci), 0f) * (0.02f / M);
-                var c = hal == 2 ? Kirmizi : hal == 1 ? Sari : Yesil;
-                for (int k = 0; k < Kose; k++)
+                isikMat.SetFloat(GeceId, DayNight.Night01);
+                isikMat.SetFloat(ZamanId, (float)(zaman % 1000.0));
+            }
+            bool kirli = false;
+            for (int d = 0; d < dugumSayisi; d++)
+            {
+                var liste = dugSinyal[d];
+                var e = evreler[d];
+                if (liste.Length == 0 || e == null) continue;
+                // durum özeti: evre başına 2 bit, yaya 2 bit
+                int yaya = YayaIsigi(d), oz = yaya;
+                for (int k = 0; k < e.yesil.Length; k++) oz = oz << 2 | AracIsigi(d, k);
+                if (oz == dugDurum[d]) continue;
+                dugDurum[d] = oz;
+                kirli = true;
+                foreach (int i in liste)
                 {
-                    float f = k * Mathf.PI * 2f / Kose;
-                    isikV[i * Kose + k] = o + yan * (Mathf.Cos(f) * r) + Vector3.back * (Mathf.Sin(f) * r);
-                    isikC[i * Kose + k] = c;
+                    var g = sinyaller[i];
+                    byte a;
+                    if (g.tur >= 3) a = g.tur == 3 ? (byte)(yaya == 0 ? 255 : 0) : (byte)(yaya == 1 ? 255 : yaya == 2 ? (isikGolgelendirici ? 128 : 255) : 0);
+                    else
+                    {
+                        int h = AracIsigi(d, g.grup);
+                        a = (byte)((g.tur == 0 ? h >= 2 : g.tur == 1 ? h == 1 || h == 3 : h == 0) ? 255 : 0);
+                    }
+                    for (int k = 0; k < 8; k++) isikC[i * 8 + k].a = a;
                 }
             }
-            isikMesh.vertices = isikV;
-            isikMesh.colors32 = isikC;
+            if (kirli) isikMesh.colors32 = isikC;
         }
 
-        void OnDestroy() { if (isikMesh != null) Destroy(isikMesh); }
+        void OnDestroy()
+        {
+            if (isikMesh != null) Destroy(isikMesh);
+            if (isikMat != null) Destroy(isikMat);
+        }
     }
 }

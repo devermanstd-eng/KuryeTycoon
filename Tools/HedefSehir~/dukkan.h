@@ -1,6 +1,6 @@
 // Yeme-içme ve perakende yapıları (arsasıyla): arabaya servis restoranlar, çarşı dükkânları, süpermarket, perakende parkı, pazar, kapalı çarşı, akaryakıt.
 // core.h, yapilar.h ve ozel.h'den sonra include edilir. Her üretici arsanın tamamını (zemini dahil) çizer: u 0..w, v 0..d, sokak v=0.
-// Trafik soldan akar: arabaya servis şeridi binayı saat yönünde dolaşır (soldan girer, arkadan döner, sağdan çıkar); gişeler sürücünün sağında kalır.
+// Burada SOLDAN akışa göre çizilir (arabaya servis binayı saat yönünde dolaşır); uret.cpp AYNA listesindeki arsaları aynada kurar: oyunda akış sağdan, gişe sürücünün solunda (u411).
 // Markalar uydurmadır; tabelalar genel ad (BURGER, COFFEE ...) + özgün simge. Canlı (insan, hayvan) çizilmez. Yardımcılar dk_ ile başlar.
 #pragma once
 #include "ozel.h"
@@ -49,7 +49,7 @@ static const char*dk_harf(char c){switch(c){case'A':return"###" "#.#" "###" "#.#
  case'&':return".#." "#.#" ".#." "#.#" ".##";case'-':return"..." "..." "###" "..." "...";case'.':return"." "." "." "." "#";case'+':return"..." ".#." "###" ".#." "...";}return"..." "..." "..." "..." "...";}
 static f dk_yazEn(const char*s,f h){f x=0;for(;*s;s++)x+=(*s==' '?2:strlen(dk_harf(*s))/5)+.8f;return(x-.8f)*h/5;}
 // blok yazı: h harf boyu. buyuk: orta uzaklıkta da harfler çizilir. hiza 0 orta, -1 sol. Uzakta tek şerit kalır.
-static void dk_yaz(const DkD&D,const char*s,f h,V3 c,bool buyuk=false,f on=0,int hiza=0,Mat m=LINE){f L=dk_yazEn(s,h),x=hiza?0:-L/2,e=h/5;if(LOD==2||(LOD==1&&!buyuk)){if(LOD==1||h>.55f)dk_dik(D,x,x+L,h*.22f,h*.78f,on,c,m);return;}
+static void dk_yaz(const DkD&D0,const char*s,f h,V3 c,bool buyuk=false,f on=0,int hiza=0,Mat m=LINE){DkD D=D0;/*aynada kurulan arsada yerdeki yazı ters çıkmasın*/if(dot(cross(D.U,D.W),D.n)>.1f){if(hiza)D.o=D.o+D.U*dk_yazEn(s,h);D.U=D.U*-1;}f L=dk_yazEn(s,h),x=hiza?0:-L/2,e=h/5;if(LOD==2||(LOD==1&&!buyuk)){if(LOD==1||h>.55f)dk_dik(D,x,x+L,h*.22f,h*.78f,on,c,m);return;}
  for(;*s;s++){if(*s==' '){x+=2.8f*e;continue;}const char*b=dk_harf(*s);int w=strlen(b)/5;bool k[5][5]={};auto dolu=[&](int r,int q){return b[r*w+q]=='#';};
   for(int q=0;q<w;q++)for(int r=0;r<5;r++){if(!dolu(r,q)||k[r][q])continue;int z=r;while(z+1<5&&dolu(z+1,q)&&!k[z+1][q])z++;if(z-r<2)continue;for(int i=r;i<=z;i++)k[i][q]=true;dk_dik(D,x+q*e,x+(q+1)*e,(4-z)*e,(5-r)*e,on,c,m);}
   for(int r=0;r<5;r++)for(int q=0;q<w;q++){if(!dolu(r,q)||k[r][q])continue;int z=q;while(z+1<w&&dolu(r,z+1)&&!k[r][z+1])z++;for(int i=q;i<=z;i++)k[r][i]=true;dk_dik(D,x+q*e,x+(z+1)*e,(4-r)*e,(5-r)*e,on,c,m);}

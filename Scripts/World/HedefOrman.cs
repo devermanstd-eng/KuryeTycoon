@@ -23,6 +23,7 @@ namespace KuryeTycoon
             public readonly List<Matrix4x4> liste = new List<Matrix4x4>();
             public Matrix4x4[][] parca;
             public bool sus;             // bahçe / avlu eşyası: yalnız yakında
+            public bool yatik;           // yoldaki kapak: gölge düşürmez
         }
 
         class Parca
@@ -55,7 +56,9 @@ namespace KuryeTycoon
                 HedefSehir.Doldur(sablonGo);
                 var yer = new Vector3(a.x, a.y, Arazi.Z(a.x, a.y));   // u404: tepelere oturur
                 // şablon metre, yukarı +Y → dünya: 14 m = 1 kare, yukarı −Z
-                var m = Matrix4x4.TRS(yer, Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f), Vector3.one * (a.olcek / 14f));
+                var don = Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f);
+                if (Yatik(a.sablon)) don = HedefSehir.Egim(a.x, a.y) * don;      // u411: yoldaki kapak zemine yatar
+                var m = Matrix4x4.TRS(yer, don, Vector3.one * (a.olcek / 14f));
                 var b = Bul(bolgeDizin, a, BolgeBoyu, yer, out bool yeniBolge);
                 if (yeniBolge) bolgeler.Add(b);
                 var p = Bul(dizin, a, ParcaBoyu, yer, out bool yeniParca);
@@ -80,10 +83,13 @@ namespace KuryeTycoon
 
         static bool Sus(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_", System.StringComparison.Ordinal);
 
+        /// <summary>u411: yolda / kaldırımda düz duran kapak, ızgara, hissedilir taş.</summary>
+        static bool Yatik(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_yer", System.StringComparison.Ordinal);
+
         static void Ekle(Parca p, int sablon, Vector3 yer, Matrix4x4 m)
         {
             p.sinir.Encapsulate(yer);
-            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon), sus = Sus(sablon) };
+            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon), sus = Sus(sablon), yatik = Yatik(sablon) };
             g.liste.Add(m);
         }
 
@@ -145,7 +151,7 @@ namespace KuryeTycoon
                     var rp = new RenderParams(ms[alt])
                     {
                         worldBounds = p.sinir,
-                        shadowCastingMode = oran > (g.sus ? SusOran * 2f : 0.012f) ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                        shadowCastingMode = !g.yatik && oran > (g.sus ? SusOran * 2f : 0.012f) ? ShadowCastingMode.On : ShadowCastingMode.Off,
                         receiveShadows = true,
                         layer = gameObject.layer
                     };

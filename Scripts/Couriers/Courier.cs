@@ -1176,7 +1176,7 @@ namespace KuryeTycoon
                 }
             }
 
-            // u362 (C4-3): yeni şehirde görüntü en yakın sürüş şeridine oturur (soldan akış); mantık konumu (Position) aynı
+            // u362 (C4-3): yeni şehirde görüntü en yakın sürüş şeridine oturur (sağdan akış); mantık konumu (Position) aynı
             if (YeniSehir.Acik) transform.position = YolOturt.Dunya(Position, Position - lastModelPos, ref oturt, Time.deltaTime);
             else transform.position = CityMap.ToWorld(Position);
             ring.color = IsOnline ? CompanyProfile.Secondary : new Color(0.5f, 0.5f, 0.5f, 0.35f);

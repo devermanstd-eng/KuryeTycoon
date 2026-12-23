@@ -74,7 +74,7 @@ namespace KuryeTycoon
             public float angle;
             // u362 (C4-3): yeni şehirde araba ve otobüs sürüş şeridine oturur (YolOturt; yalnız görüntü)
             public YolOturt.Durum oturt;
-            public int serit;           // 0 en sol şerit (ana yolda iki şerit: sıraya göre 0 / 1)
+            public int serit;           // 0 kaldırım yanındaki şerit (ana yolda iki şerit: sıraya göre 0 / 1)
             public Vector2 teget;       // oturtulan şeridin hareket yönü (sıfır: oturtulmadı)
             public Animator anim;
         }
@@ -281,7 +281,7 @@ namespace KuryeTycoon
             dir.Normalize();
             if (YeniSehir.Acik && a.kind != Kind.Walker)
             {
-                // u362 (C4-3): soldan akış, en yakın sürüş şeridi (yaya eskisi gibi kare yolunun yanında)
+                // u362 (C4-3), u411: sağdan akış, en yakın sürüş şeridi (yaya eskisi gibi kare yolunun yanında)
                 var p = Vector2.Lerp(f, t, a.progress);
                 if (YolOturt.Nokta(p, dir, ref a.oturt, a.serit, out var serit, out var teget)) { a.teget = teget; return serit; }
                 a.teget = Vector2.zero;
