@@ -401,7 +401,12 @@ class _Sahne:
                 o = o * olc[:, :, None]
                 # cismi degisen (kapak, ekran, acilan duvar) ve hemen cevresi (ekranin ince koyu cercevesi duvarla 'ayni cisim'
                 # sanilir): oran cevredeki duzeltilmis orandan yumusak, soldurulmus (u259)
-                geo = _genislet(degisen & ~ayni_cisim, max(2, int(round(3 * self.s))))
+                # 23.12: cismi degisen bolgenin icindeki kucuk "ayni cisim" adalari da (ekrandaki, rengi duvara benzeyen bir
+                # simge: kapali dizustunun arkasinda duvarda ucgen bir iz kaliyordu) bolgeye katilir (kapama: genislet + daralt)
+                kp = max(3, int(round(8 * self.s)))
+                cis = degisen & ~ayni_cisim
+                cis = cis | _daralt(_genislet(cis, kp), kp)
+                geo = _genislet(cis, max(2, int(round(3 * self.s))))
                 bolge = geo
             # isik karelerinde bolgenin hepsi iki yandan (ekranin koyu cercevesi duvarla 'ayni cisim' sanilip tabanin
             # parlakligini tasiyordu: kapali ekranin yerinde acik renkli bir cerceve kaliyordu)
@@ -423,6 +428,14 @@ class _Sahne:
                     o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
             V = np.zeros((h, w, 4), np.float32)
             renk = np.clip(F[:, :, :3] * o2, 0.0, 1.0)
+            if ek:
+                # 23.12 (kullanici: "masanin ustundeki golgelendirme yanlis"): cismi AYNI kalan, yalniz ekran isigi degisen
+                # piksellerde (masa ortusu, kagitlar, pano) varyant = yamanin kendisi. Eskiden ekran isigi cikarilip parlaklik
+                # uzaktaki sahneyle sinirlaniyordu; toon kademeleri iki cizimde farkli yere dustugu icin kapali dizustunun
+                # cevresinde masada acik / koyu lekeler kaliyordu (acikken masa temiz, kapaninca lekeli). Yamanin kendi pikseli
+                # acik haldeki masayla birebir ayni golgelendirmeyi verir; ekranin masaya vuran zayif isigi kalir (lekeden iyi).
+                ayni_kal = ayni_cisim & ~bolge & gec
+                renk = np.where(ayni_kal[:, :, None], np.clip(Sr3 * self.O[v][y0:y0 + h, x0:x0 + w], 0.0, 1.0), renk)
             if alt is not None and v in alt:
                 al = F[:, :, 3:4]
                 renk = alt[v] * (1.0 - al) + renk * al
@@ -730,7 +743,222 @@ def duzelt(d, log=print, oku=None, yaz=None, kodlar=None):
     c = sh.canli(kodlar)
     e = sh.statik_kenar() if kodlar is None or any(x in kodlar for x in RENK_KENAR) else 0
     sn = sh.sonuk_kareler() if kodlar is None or "dizustu" in kodlar or "lamba" in kodlar else 0
+    try:   # 23.12: canta karesindeki kopuk ada, sallanan nesnelerin beyaz kenari / arka tonu (hata uretimi durdurmasin)
+        kare_ada_temizle(sh, kodlar, log)
+        sallanan_duzelt(sh, kodlar, log)
+    except Exception as ex:
+        log("garaj_kare_duzelt: 23.12 son duzeltmeler atlandi: %s" % ex)
     log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi; sabit renk katmanı kenarı: %d piksel; lamba sönükken dizüstü: %d" % (d, k, c, e, sn))
+
+
+# ------------------------------------------------------------------ sallanan nesneler: beyaz "hayalet" (23.12)
+# Kullanici: "Monta ne zaman tiklasam mont kendisi oynamakla kalmiyor, orijinal hali de arkasinda beyaz olarak sallaniyor;
+# sanki bir hayaleti var. Marka tabelasi da ayni." Iki ayri neden, ikisi de dosyalarda:
+#  1) KENAR SERIDI: nesnenin (mont, tabela) kenarindaki 2-3 piksellik serit sahnenin kendi rengiyle doldurulur (durusta sahneyle
+#     birebir olsun diye) ve sirket rengi katmani o seritte KESILIR. Sahnedeki nesne beyaz (renksiz) cizildigi icin serit beyazdir:
+#     nesne sallaninca renkli govdenin cevresinde onunla birlikte donen beyaz bir kenar gorunur (tabelada butun cevre; montta
+#     u256'da kismen boyanmisti). Duzeltme: renk katmanlari siluetin kenarina kadar uzatilir (_kenar_boya; koyu parcalar, orn.
+#     tabelanin aski demirleri, boyanmaz).
+#  2) ARKA KATMAN: nesnenin arkasindaki duvar "nesnesiz" cizilir, yani nesnenin KENDI golgesi olmadan, aydinlik. Nesnenin
+#     duvara dusen golgesi ise siluetin disinda, sahnede sabit durur. Nesne yana kayinca arkasindan, golgenin ortasinda, nesne
+#     biciminde aydinlik (gece: lambanin beyaz isigi) bir alan cikar: beyaz bir kopya gibi. Duzeltme: arkanin siluet ici, tonu
+#     siluetin hemen DISINDAKI sahneye uyacak bicimde ayarlanir (_arka_ton): golge tarafinda golge tonuna iner, aydinlik tarafta
+#     ayni kalir; duvarin dokusu (catlak, aski) korunur. Acilan aralik her kenarda yanindaki sahneyle ayni tonda olur.
+# Ikisi de durusta gorunmez (arkanin ici nesnenin altinda; serit nesnenin kendi pikselinde). Bir kez uygulanir (yerlesimde
+# nesnenin "arkaTon" alani); Blender yeniden cizince kayit yenilenir ve canli() sonunda yeniden uygulanir.
+ARKA_TON_SURUM = 1
+
+
+def _ic_doldur(rgb, ic, kaynak):
+    """ic'teki pikselleri kaynak (bool; ic'in disinda) piksellerinden iceri dogru doldurur (komsu ortalamasi, sonra yumusatma)."""
+    h, w = ic.shape
+    out = np.where(kaynak[:, :, None], rgb, 0.0).astype(np.float32)
+    bilinen = kaynak.copy()
+    kalan = ic & ~bilinen
+    komsu = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+    for _ in range(h + w):
+        if not kalan.any():
+            break
+        top = np.zeros((h, w, 3), np.float32)
+        say = np.zeros((h, w), np.float32)
+        for dy, dx in komsu:
+            ys0, ys1 = max(0, dy), min(h, h + dy)
+            xs0, xs1 = max(0, dx), min(w, w + dx)
+            b = bilinen[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
+            top[ys0:ys1, xs0:xs1] += out[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx] * b[:, :, None]
+            say[ys0:ys1, xs0:xs1] += b
+        yeni = kalan & (say > 0)
+        if not yeni.any():
+            break
+        out[yeni] = top[yeni] / say[yeni][:, None]
+        bilinen |= yeni
+        kalan &= ~yeni
+    # ic: komsu ortalamasiyla yumusat (sinir sabit): kenardan kenara yumusak gecis, cizgi kalmaz
+    for _ in range(40):
+        y = _kutu(out, 1)
+        out = np.where((ic & bilinen)[:, :, None], y, out)
+    return out, bilinen
+
+
+def _arka_ton(B, ic, s):
+    """Arka katmanin (h, w, 4) siluet icini, tonu siluetin hemen disindaki sahneye uyacak bicimde ayarlar (yerinde). ic: nesnenin
+    silueti. Dondurur: degisen piksel sayisi."""
+    if not ic.any():
+        return 0
+    halka = _genislet(ic, max(2, int(round(4 * s)))) & ~ic & (B[:, :, 3] > 0.5)
+    if not halka.any():
+        return 0
+    dolgu, bilinen = _ic_doldur(B[:, :, :3], ic, halka)
+    hedef = ic & bilinen
+    r = max(2, int(round(7 * s)))
+    # ton orani: yumusak (dolgu / arka); doku arkadan. Yumusatma yalniz siluetin icinden (disaridaki golge / esya karismasin)
+    m = hedef.astype(np.float32)
+    wm = np.maximum(_gauss(m, r), 1e-3)[:, :, None]
+    yd = _gauss(dolgu * m[:, :, None], r) / wm
+    ya = _gauss(B[:, :, :3] * m[:, :, None], r) / wm
+    oran = np.clip(yd / np.maximum(ya, 1.0 / 255.0), 0.15, 1.6)
+    yeni = np.clip(B[:, :, :3] * oran, 0.0, 1.0)
+    B[:, :, :3] = np.where(hedef[:, :, None], yeni, B[:, :, :3])
+    return int(hedef.sum())
+
+
+def _kenar_boya(katmanlar, sert, Sr, s):
+    """Sirket rengi katmanlarini (liste; (h, w, 4), yerinde) nesnenin siluetinin (sert) kenarina kadar uzatir: kenardaki
+    boyanmamis, ACIK renkli (sahnede boyanan yuzeyin parlakligina yakin) pikseller en yakin boyali komsunun boyasini alir.
+    Koyu parcalar (aski demiri, manset, fermuar) boyanmaz. Dondurur: boyanan piksel sayisi."""
+    boyali = np.zeros(sert.shape, bool)
+    for G in katmanlar:
+        boyali |= G[:, :, 3] > 0.04
+    if not boyali.any():
+        return 0
+    lum = (Sr * LUM).sum(2)
+    acik = lum >= 0.6 * float(np.median(lum[boyali & sert])) if (boyali & sert).any() else np.zeros(sert.shape, bool)
+    serit = sert & ~_daralt(sert, max(2, int(round(6 * s))))
+    return _renk_kenar(katmanlar, serit & acik, Sr, max(3, int(round(8 * s))))
+
+
+def sallanan_duzelt(sh, kodlar=None, log=print):
+    """Diskteki (duzeltilmis) canli nesne katmanlarina yukaridaki iki duzeltmeyi uygular; nesne basina bir kez (arkaTon)."""
+    c = sh.j.get("canli") or {}
+    say = 0
+    for n in c.get("nesneler") or []:
+        kod = n.get("kod")
+        if (kodlar is not None and kod not in kodlar) or not n.get("dosya") or n.get("tur") != "sallanan":
+            continue
+        if not os.path.exists(sh.yol(kod)) or not os.path.exists(sh.yol(kod + "_arka")):
+            continue
+        x0, y0 = int(round(n["x0"] * sh.W)), int(round(n["y0"] * sh.H))
+        N = _oku(sh.yol(kod))
+        h, w = N.shape[:2]
+        Sr = sh.S[y0:y0 + h, x0:x0 + w]
+        sert = N[:, :, 3] > 0.004
+        # 1) renk katmanlari kenara kadar
+        renkler = [(_oku(sh.yol(kod + ek)), sh.yol(kod + ek)) for ek in ("_ana", "_ikincil") if os.path.exists(sh.yol(kod + ek))]
+        kb = _kenar_boya([G for G, _ in renkler], sert, Sr, sh.s) if renkler else 0
+        if kb:
+            for G, y2 in renkler:
+                _yaz(G, y2)
+        # 2) arka katman ve varyantlari: siluet ici cevredeki sahnenin tonuna (bir kez)
+        at = 0
+        if int(n.get("arkaTon") or 0) < ARKA_TON_SURUM:
+            ic = sert.copy()
+            if os.path.exists(sh.yol(kod + "_on")):
+                ic |= _oku(sh.yol(kod + "_on"))[:, :, 3] > 0.004
+            adlar = [kod + "_arka"] + ["%s_arka_v_%s" % (kod, v) for v in (n.get("varyantlar") or [])]
+            for ad in adlar:
+                if not os.path.exists(sh.yol(ad)):
+                    continue
+                B = _oku(sh.yol(ad))
+                if B.shape[:2] != ic.shape:
+                    continue
+                d = _arka_ton(B, ic, sh.s)
+                if d:
+                    _yaz(B, sh.yol(ad))
+                    at += 1
+            n["arkaTon"] = ARKA_TON_SURUM
+            sh.yerlesim_yaz()
+        log("garaj_kare_duzelt: %s: renk kenari %d piksel, arka tonu %d dosya" % (kod, kb, at))
+        say += 1
+    return say
+
+
+# 23.12 (kullanici: "canta acikken cantanin sag ustunde minicik bir leke"): canta karelerinde asil parcadan (acilan kapak ve
+# agiz) KOPUK kucuk adalar. Karenin alani iki cizimin farkindan cikar (FARK_ALAN); toon cizgisinin iki render arasinda oynadigi
+# yerde (cantanin on yuzundeki fermuar ucu, masanin cekmecesi) kucuk bir ada kaliyor, kare orada sahnenin ve sirket rengi
+# katmaninin ustune BOYASIZ (gri) render pikseli koyuyordu. kod -> asil parcanin en az bu orani kadar olmayan adalar silinir.
+KARE_ADA = {"canta": 0.25}
+
+
+def _adalar(m):
+    """Bagli bilesenler (4 komsu): [(piksel sayisi, maske)] buyukten kucuge. Kucuk maskeler icin (yalniz numpy)."""
+    h, w = m.shape
+    kalan = m.copy()
+    out = []
+    while kalan.any():
+        y, x = np.argwhere(kalan)[0]
+        b = np.zeros((h, w), bool)
+        b[y, x] = True
+        while True:
+            g = b.copy()
+            g[1:, :] |= b[:-1, :]
+            g[:-1, :] |= b[1:, :]
+            g[:, 1:] |= b[:, :-1]
+            g[:, :-1] |= b[:, 1:]
+            g &= kalan
+            if g.sum() == b.sum():
+                break
+            b = g
+        out.append((int(b.sum()), b))
+        kalan &= ~b
+    out.sort(key=lambda t: -t[0])
+    return out
+
+
+def kare_ada_temizle(sh, kodlar=None, log=print):
+    """KARE_ADA karelerinde (ve varyant / renk katmanlarinda) kopuk kucuk adalarin alfasini sifirlar. Tekrar calisinca degismez."""
+    say = 0
+    for k in ((sh.j.get("canliKare") or {}).get("kareler") or []):
+        kod = k.get("kod")
+        if kod not in KARE_ADA or (kodlar is not None and kod not in kodlar):
+            continue
+        for i in range(1, int(k["kare"]) + 1):
+            ad = "k_%s_%d" % (kod, i)
+            if not os.path.exists(sh.yol(ad)):
+                continue
+            F = _oku(sh.yol(ad))
+            ad_l = _adalar(F[:, :, 3] > 0.02)
+            if len(ad_l) < 2:
+                continue
+            sil = np.zeros(F.shape[:2], bool)
+            for n, b in ad_l[1:]:
+                if n < KARE_ADA[kod] * ad_l[0][0]:
+                    sil |= b
+            if not sil.any():
+                continue
+            sil = _genislet(sil, 1)
+            sil &= ~ad_l[0][1]
+            yollar = [sh.yol(ad), sh.yol(ad + "_ana"), sh.yol(ad + "_ikincil")] + [sh.yol("%s_v_%s" % (ad, v)) for v in (k.get("varyantlar") or [])]
+            for yol in yollar:
+                if not os.path.exists(yol):
+                    continue
+                G = _oku(yol)
+                if G.shape[:2] != sil.shape:
+                    continue
+                G[:, :, 3] = np.where(sil, 0.0, G[:, :, 3])
+                _yaz(G, yol)
+            say += int(sil.sum())
+            log("garaj_kare_duzelt: %s: kopuk ada silindi (%d piksel)" % (ad, int(sil.sum())))
+    return say
+
+
+def sonra(d, log=print):
+    """Render'dan ve duzelt()'ten SONRA, yeniden render etmeden uygulanabilen 23.12 duzeltmeleri (duzelt() bunlari kendisi de
+    cagirir; eski betikle cizilmis dosyalar icin): python3 garaj_kare_duzelt.py --sonra <Resources/UI/AnaMenuToon>"""
+    global _OKU, _YAZ
+    _OKU, _YAZ = None, None
+    sh = _Sahne(d)
+    kare_ada_temizle(sh, log=log)
+    sallanan_duzelt(sh, log=log)
 
 
 def varyant_yenile(d, kod="dizustu", log=print):
@@ -762,6 +990,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--varyant-yenile":
         for d in sys.argv[2:]:
             varyant_yenile(d)
+    elif len(sys.argv) > 1 and sys.argv[1] == "--sonra":   # render yok: canta karesindeki leke, mont / tabela "hayaleti"
+        for d in sys.argv[2:]:
+            sonra(d)
     else:
         for d in sys.argv[1:]:
             duzelt(d)
