@@ -11,6 +11,6 @@ OP(+)OP(-)OP(*)OP(/)
 inline float3&operator*=(float3&a,float3 b){a=a*b;return a;}inline float3&operator*=(float3&a,float b){a=a*b;return a;}
 inline float saturate(float x){return x<0?0:x>1?1:x;}inline float lerp(float a,float b,float t){return a+(b-a)*t;}inline float3 lerp(float3 a,float3 b,float t){return a+(b-a)*t;}
 inline float smoothstep(float a,float b,float x){x=saturate((x-a)/(b-a));return x*x*(3-2*x);}inline float frac(float x){return x-floorf(x);}inline float max(float a,float b){return a>b?a:b;}inline float min(float a,float b){return a<b?a:b;}inline float abs(float a){return fabsf(a);}
-using std::floor;using std::cos;using std::sin;static float4 _Time={0,0,0,0};
+inline float step(float a,float x){return x>=a?1.f:0.f;}using std::floor;using std::cos;using std::sin;static float4 _Time={0,0,0,0};
 #define inout_float float&
 }

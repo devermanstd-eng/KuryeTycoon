@@ -144,7 +144,7 @@ Shader "KuryeTycoon/HedefToon"
                 // ıslak zemin koyulaşır, kar yukarı bakan yüzeyi örter (yolda az)
                 float yukari = saturate(-N.z);
                 bool zemin = t == HS_ASFALT || t == HS_KALDIRIM || t == HS_PLAK || t == HS_PATIKA;
-                if (zemin) c *= lerp(1.0, 0.80, saturate(_HS_Islak));
+                if (zemin) c *= lerp(1.0, 0.90, saturate(_HS_Islak));
                 if (_KuryeKarOrtu > 0.001 && t != HS_SU && t != HS_CAM && t != HS_ISIK)
                 {
                     float tut = t == HS_ASFALT ? 0.30 : (t == HS_YAPRAK ? 0.75 : 0.95);

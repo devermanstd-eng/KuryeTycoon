@@ -4,6 +4,8 @@ Oyundaki hedef şehir görünümünün (`Scripts/World/HedefSehir.cs`, u401) ver
 Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye girmesin), `.meta` gerekmez.
 
 - `yapilar.h`: bina, ağaç, araç, lamba üreticileri (örnektekiler; bütün yüzler ayrıntılı, üç LOD).
+- `ozel.h`: özel yapılar (benzinlik, hastane, stadyum, okul, belediye, pub, gölet, türbin ...). Kaçar tane ve ne aralıkla: `uret.cpp > OZ`; yerleşim `ozelYapilar()`.
+- `uret.cpp > yerlesimler()`: şehirden uzaktaki köy ve kasabalar; `kir()`: tarla, otlak, koru.
 - `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
 - `render.cpp`: önizleme çizeri. Yüzeyleri **oyunun gölgelendirici koduyla** boyar (`Resources/Gorsel/HedefToon.hlsl`).
 - `veri.py`: `oyun.json`, `yerlesim.json`, `plan.json` → düz metin.

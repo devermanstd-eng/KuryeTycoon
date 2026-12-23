@@ -179,17 +179,21 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float b = p.z * 0.9;
         float r = floor(b);
         float m = 0.95 + 0.09 * HS_K((int)floor(p.x * 0.9 + (float)((int)r & 1) * 0.5), (int)r, 5);
-        if (b - r < 0.09) m *= 0.92;
+        float a = p.x * 0.9 + (float)((int)r & 1) * 0.5;
+        if (b - r < 0.07 || a - floor(a) < 0.07) m *= 0.94;   // iki yönde derz: taş karo, tahta değil
         c *= lerp(0.985, m, HS_Sonum(0.5, mpp));
         if (HS_F(p.x * 0.5, p.z * 0.5, 31) > 0.6) c *= float3(0.94, 0.93, 0.95);
     }
     else if (t == HS_TARLA)
     {
-        // ekin / karık sırası, traktör izi, geniş ton şeritleri (u: sıralara dik metre)
-        float uu = u + (HS_N(u * 0.05, v * 0.03, sd) - 0.5) * 1.6;
-        c *= lerp(0.945, frac(uu / 1.9) < 0.42 ? 0.83 : 1.03, HS_Sonum(0.95, mpp));
-        c *= 0.95 + 0.10 * HS_K((int)floor(uu / 9.5), 3, sd);
-        if (frac(uu / 28.5) < 0.05) c *= lerp(1.0, 0.86, HS_Sonum(1.4, mpp));
+        // ekin / karık sırası, traktör izi, geniş ton şeritleri (u: sıralara dik metre). Sıra aralığı ve belirginlik tarladan tarlaya değişir
+        float aralik = 1.3 + 2.4 * HS_K(sd, 5, 9);
+        float guc = HS_K(sd, 7, 9);
+        guc = guc < 0.25 ? 0.15 : guc;                       // bazı tarlalar düz
+        float uu = u + (HS_N(u * 0.05, v * 0.03, sd) - 0.5) * (1.6 + 5.0 * step(0.7, HS_K(sd, 9, 9)));
+        c *= lerp(1.0 - 0.055 * guc, frac(uu / aralik) < 0.42 ? 1.0 - 0.19 * guc : 1.0 + 0.04 * guc, HS_Sonum(aralik * 0.5, mpp));
+        c *= 0.95 + 0.10 * HS_K((int)floor(uu / (6.0 + 9.0 * HS_K(sd, 2, 9))), 3, sd);
+        if (HS_K(sd, 4, 9) > 0.45 && frac(uu / 28.5) < 0.05) c *= lerp(1.0, 0.86, HS_Sonum(1.4, mpp));
         float st = HS_F(p.x * 0.03, p.z * 0.03, 27);
         if (st > 0.58) c *= float3(0.93, 0.93, 0.95);
         else if (st < 0.38) c *= float3(1.05, 1.03, 0.98);
