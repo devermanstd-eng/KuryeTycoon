@@ -27,9 +27,9 @@ static void ts_rampa(const Fr&F,f u0,f u1,f v0,f v1,f y0,f y1,V3 c,V3 k,bool ark
 // kapı: eşik basamağı kaldırımla aynı düzlemde kalmasın diye 3,5 cm yükseltilir
 static void ts_kapi(KDuvar&D,f a,f w,f h,V3 c,V3 tas,int tip,int bas,V3 cat,Mat cm,f r=.5f){size_t i0=T.size();kn_kapi(D,a,w,h,c,tas,tip,bas,cat,cm,r);for(size_t i=i0;i<T.size();i++)for(auto&q:T[i].p)if(fabsf(q.y-.16f)<.004f)q.y+=.035f;}
 // uzak LOD budaması: i0'dan sonra eklenen, alanı küçük üçgenler atılır (yaprak ve ışıklı yüzey kalır)
-static void ts_buda(size_t i0,f a1,f a2){if(!LOD)return;f m=LOD==1?a1:a2;size_t j=i0;for(size_t i=i0;i<T.size();i++){V3 k=cross(T[i].p[1]-T[i].p[0],T[i].p[2]-T[i].p[0]);if(T[i].m==LEAF||sqrtf(dot(k,k))*.5f>=m)T[j++]=T[i];}T.resize(j);}
+static void ts_buda(size_t i0,f a1,f a2){if(!LOD)return;f m=LOD==1?a1:a2;size_t j=i0;for(size_t i=i0;i<T.size();i++){V3 k=cross(T[i].p[1]-T[i].p[0],T[i].p[2]-T[i].p[0]);if(T[i].m==LEAF||(LOD==2&&T[i].m==WOOD)||sqrtf(dot(k,k))*.5f>=m)T[j++]=T[i];}T.resize(j);}
 // küçük, hafif ağaç ve dibindeki kare
-static void ts_agac(const Fr&F,f u,f v,f h,int tur,f y=0){DkK _k(u,v);OBJ++;int y0=YAPRAK;YAPRAK=1;V3 g=GRN[tur%6]*R(.95f,1.06f);f th=h*.40f,cr=h*.30f;V3 b=F.P(u,v,y);if(LOD==2){R(0,6);kn_b(F,u-h*.03f,u+h*.03f,v-h*.03f,v+h*.03f,y,y+th,hx(0x6d5546),PLAIN,KO|KA);anit_tac(b+UP*(th+cr*.95f),{cr*1.3f,cr*1.12f,cr*1.3f},g);YAPRAK=y0;return;}cyl(b,b+UP*(th+cr*.4f),h*.026f+.04f,h*.016f+.03f,5,hx(0x6d5546),PLAIN,false);BLB=0;f bk=LOD==2?1.25f:1.12f;blob(b+UP*(th+cr*.95f),{cr*bk,cr*bk,cr*bk},g);if(LOD<2){f a=R(0,6);BLB=1;blob(b+V3{cosf(a)*cr*.72f,th+cr*.62f,sinf(a)*cr*.72f},{cr*.62f,cr*.55f,cr*.62f},g*.96f);}YAPRAK=y0;}
+static void ts_agac(const Fr&F,f u,f v,f h,int tur,f y=0){DkK _k(u,v);OBJ++;int y0=YAPRAK;YAPRAK=1;V3 g=GRN[tur%6]*R(.95f,1.06f);f th=h*.40f,cr=h*.30f;V3 b=F.P(u,v,y);if(LOD==2){R(0,6);kn_b(F,u-h*.03f,u+h*.03f,v-h*.03f,v+h*.03f,y,y+th,hx(0x6d5546),WOOD,KO);anit_tac(b+UP*(th+cr*.95f),{cr*1.3f,cr*1.12f,cr*1.3f},g);YAPRAK=y0;return;}cyl(b,b+UP*(th+cr*.4f),h*.026f+.04f,h*.016f+.03f,5,hx(0x6d5546),PLAIN,false);BLB=0;f bk=LOD==2?1.25f:1.12f;blob(b+UP*(th+cr*.95f),{cr*bk,cr*bk,cr*bk},g);if(LOD<2){f a=R(0,6);BLB=1;YAPRAK=2;blob(b+V3{cosf(a)*cr*.72f,th+cr*.62f,sinf(a)*cr*.72f},{cr*.62f,cr*.55f,cr*.62f},g*.96f);}YAPRAK=y0;}
 static void ts_agacKare(const Fr&F,f u,f v,f h,int tur,f y,f a=.8f,V3 c=OZ_KERB){OBJ++;if(LOD<2){V3 t=hx(0x7a6450);kn_b(F,u-a,u+a,v-a,v+a,y-.02f,y+.10f,c,LINE,KHEP);kn_yer(F,u-a+.14f,u+a-.14f,v-a+.14f,v+a-.14f,y+.135f,t,PLAIN);}ts_agac(F,u,v,h,tur,y);}
 // park levhası direği, çöp kutusu vb. küçük eşya için ortak direkli levha
 static void ts_levha(const Fr&F,f u,f v,f y0,f h,f r,V3 c,int ik,V3 z=DK_KREM){if(LOD==2)return;OBJ++;dk_dir(F,u,v,y0,y0+h,.035f,TS_CELIK);Face X=mkFace(F.p(u,v-.05f),F.U,F.V*-1);oz_pano(X,-r,r,y0+h-2*r,y0+h,.0f,c);if(!LOD){oz_pano(mkFace(F.p(u,v+.05f),F.U,F.V),-r,r,y0+h-2*r,y0+h,0,TS_CELIK);dk_ikon(dk_dz(X,0,y0+h-r,.03f),r*1.5f,ik,0,z);}}
@@ -195,7 +195,7 @@ static void ts_atm(const Fr&F,f w,f d,int k){
  if(k<2){f e=k?.76f:.5f,z0=.3f,z1=k?1.1f:1.12f,H=2.2f;
   if(LOD<2)kn_b(F,m-e-.04f,m+e+.04f,z0-.0f,z1+.04f,-.4f,.1f,TS_BET,LINE,KHEP);else kn_b(F,m-e,m+e,z0,z1,-.4f,.1f,TS_BET,LINE,KDIK);
   // gövde: köşeleri kırık kutu
-  {f r=.1f;P2 o[8]={{m-e+r,z0},{m+e-r,z0},{m+e,z0+r},{m+e,z1-r},{m+e-r,z1},{m-e+r,z1},{m-e,z1-r},{m-e,z0+r}};if(LOD==2)kn_b(F,m-e,m+e,z0,z1,.1f,H,a,PLAIN,KHEP);else{for(int i=0;i<8;i++){P2 p=o[i],q=o[(i+1)&7];V3 n=F.u3()*((p.x+q.x)/2-m)+F.v3()*(((p.z+q.z)/2-(z0+z1)/2)*1.6f);if(!LOD||i%2==0||1)quad(F.P(p.x,p.z,.1f),F.P(q.x,q.z,.1f),F.P(q.x,q.z,H),F.P(p.x,p.z,H),n,i==0?kr:a,PLAIN);if(i>1)tri(F.P(o[0].x,o[0].z,H),F.P(p.x,p.z,H),F.P(q.x,q.z,H),UP,a*.9f,PLAIN);}}}
+  {f r=.1f;P2 o[8]={{m-e+r,z0},{m+e-r,z0},{m+e,z0+r},{m+e,z1-r},{m+e-r,z1},{m-e+r,z1},{m-e,z1-r},{m-e,z0+r}};if(LOD==2)kn_b(F,m-e,m+e,z0,z1,.1f,H,mix(a,hx(0xb9b4a8),k?.22f:.34f),PLAIN,KHEP);else{for(int i=0;i<8;i++){P2 p=o[i],q=o[(i+1)&7];V3 n=F.u3()*((p.x+q.x)/2-m)+F.v3()*(((p.z+q.z)/2-(z0+z1)/2)*1.6f);if(!LOD||i%2==0||1)quad(F.P(p.x,p.z,.1f),F.P(q.x,q.z,.1f),F.P(q.x,q.z,H),F.P(p.x,p.z,H),n,i==0?kr:a,PLAIN);if(i>1)tri(F.P(o[0].x,o[0].z,H),F.P(p.x,p.z,H),F.P(q.x,q.z,H),UP,a*.9f,PLAIN);}}}
   Face X=mkFace(F.p(m,z0),F.U,F.V*-1);if(k)for(int i=0;i<2;i++)ts_atmyuz(X,i?.25f*0+.375f:-.375f,.1f,a,b);else ts_atmyuz(X,0,.1f,a,b);
   // başlık: ışıklı kutu
   kn_b(F,m-e-.05f,m+e+.05f,z0-.32f,z1-.1f,H+.02f,H+.44f,a,LINE,KHEP|KT);Face S=mkFace(F.p(m,z0-.32f),F.U,F.V*-1),R=mkFace(F.p(m,z1-.1f),F.U,F.V);if(LOD<2)for(int s=0;s<2;s++)oz_pano(s?R:S,-e+.03f,e-.03f,H+.07f,H+.39f,.02f,b,EMIT);dk_yaz(dk_dz(S,k?0:.12f,H+.11f,.045f),"ATM",.24f,a*.8f,true);
@@ -204,7 +204,7 @@ static void ts_atm(const Fr&F,f w,f d,int k){
   f z1=1.14f,z0=.06f,H=2.35f;kn_b(F,.02f,w-.02f,.02f,d-.02f,-.4f,.1f,TS_BET,LINE,LOD==2?KDIK|KU:KHEP,hx(0xb0a69a),KALDIRIM);
   for(int i=0;i<4;i++)if(LOD<2)dk_dir(F,i&1?w-.08f:.08f,i&2?z1-.03f:z0+.05f,.1f,H,.035f,ko);
   // makine kutusu
-  kn_b(F,m-.5f,m+.5f,.72f,z1-.06f,.1f,2.16f,a,PLAIN,KHEP);ts_atmyuz(mkFace(F.p(m,.72f),F.U,F.V*-1),0,.1f,a,b);
+  kn_b(F,m-.5f,m+.5f,.72f,z1-.06f,.1f,2.16f,LOD==2?mix(a,hx(0xc4c2ba),.4f):a,PLAIN,KHEP);ts_atmyuz(mkFace(F.p(m,.72f),F.U,F.V*-1),0,.1f,a,b);
   if(LOD<2){V3 g=hx(0xa9c3c9);oz_levha(F.P(.08f,z0+.12f,.32f),F.P(.08f,z1-.1f,.32f),F.P(.08f,z1-.1f,2.12f),F.P(.08f,z0+.12f,2.12f),F.u3(),g,GLASS);oz_levha(F.P(w-.08f,z0+.12f,.32f),F.P(w-.08f,z1-.1f,.32f),F.P(w-.08f,z1-.1f,2.12f),F.P(w-.08f,z0+.12f,2.12f),F.u3(),g,GLASS);
    if(!LOD){for(int s=0;s<2;s++)oz_levha(F.P(s?m+.52f:.12f,z1-.03f,.32f),F.P(s?w-.12f:m-.52f,z1-.03f,.32f),F.P(s?w-.12f:m-.52f,z1-.03f,2.12f),F.P(s?m+.52f:.12f,z1-.03f,2.12f),F.v3(),g,GLASS);for(int s=0;s<2;s++){f u=s?w-.08f:.08f;kn_b(F,u-.06f,u+.06f,z0+.12f,z1-.1f,1.1f,1.22f,b,LINE,KL|KR|KU);}}}
   int n=LOD==0?6:LOD==1?3:2;for(int i=0;i<n;i++){f t0=i/(f)n,t1=(i+1)/(f)n;auto Y=[&](f t){return H+.05f+.3f*sinf(t*3.14159f);};V3 p=F.P(w*t0,0,Y(t0)),q=F.P(w*t1,0,Y(t1)),i1=F.v3()*d;V3 nn=norm(cross(q-p,i1));if(nn.y<0)nn=nn*-1;quad(p,q,q+i1,p+i1,nn,a,LINE);if(!LOD)quad(p-UP*.05f,q-UP*.05f,q+i1-UP*.05f,p+i1-UP*.05f,nn*-1,a*.7f,LINE);if(LOD<2)for(int s=0;s<2;s++){V3 e=F.v3()*(s?d:0);quad(F.P(w*t0,0,H-.05f)+e,F.P(w*t1,0,H-.05f)+e,q+e,p+e,F.v3()*(s?1:-1),b,EMIT);}}
@@ -233,7 +233,7 @@ static void ts_itf_ic(const Fr&F,f u0,f u1,f v0,f v1,f h){if(LOD)return;DkK _k(u
 static void ts_konteyner(const Fr&F,f u,f v,f y,f L,V3 c,bool is=false){f W=2.44f,H=2.6f;OBJ++;kn_b(F,u,u+L,v,v+W,y,y+H,c,PLAIN,KHEP,c*.95f,PLAIN);if(LOD==2)return;for(int s=0;s<2;s++){Face X=oz_yuz(F,u,u+L,v,v+W,s);if(!LOD){int n=(int)(L/.55f);for(int i=1;i<n;i++)oz_pano(X,L*i/n-.07f,L*i/n+.07f,y+.18f,y+H-.18f,.025f,c*.84f);}for(int z=0;z<2;z++)oz_pano(X,0,L,z?y+H-.14f:y,z?y+H:y+.14f,.05f,c*.75f);}
  if(LOD)return;for(int s=2;s<4;s++){Face X=oz_yuz(F,u,u+L,v,v+W,s);for(int i=0;i<4;i++)oz_pano(X,.35f+i*.52f+(i>1?.12f:0),.41f+i*.52f+(i>1?.12f:0),y+.15f,y+H-.15f,.03f,hx(0xc9c7c2));oz_pano(X,W/2-.03f,W/2+.03f,y+.1f,y+H-.1f,.03f,c*.6f);}(void)is;}
 static void ts_koni(const Fr&F,f u,f v,f y){if(LOD)return;kn_b(F,u-.18f,u+.18f,v-.18f,v+.18f,y,y+.05f,hx(0xd9632f),LINE,KHEP);kn_sil(F.P(u,v,y+.05f),.5f,.13f,.03f,6,hx(0xe06a32),PLAIN,true);kn_sil(F.P(u,v,y+.24f),.13f,.1f,.075f,6,DK_KREM,PLAIN,false);}
-static void ts_lastik(const Fr&F,f u,f v,f y,int n){if(LOD==2)return;for(int i=0;i<(LOD?1:n);i++)oz_sil(F,u+(i&1)*.05f,v,y+i*.24f,y+(LOD?n*.24f:i*.24f+.21f),.36f,.36f,9,hx(0x33323a)*(1+.1f*(i&1)));}
+static void ts_lastik(const Fr&F,f u,f v,f y,int n){if(LOD==2)return;for(int i=0;i<(LOD?1:n);i++)oz_sil(F,u+(i&1)*.05f,v,y+i*.24f,y+(LOD?n*.24f:i*.24f+.21f),.36f,.36f,8,hx(0x33323a)*(1+.1f*(i&1)));}
 static void ts_itfaiye(const Fr&F0,f w,f d,int k){
  k%=2;Fr F=k?ts_ayna(F0,w):F0;const size_t bi=T.size();OBJ++;KH h=kn_tohum();ts_zemin(F,w,d);
  V3 dv=k?hx(0xe3dccd):hx(0xa85f4b),kr=hx(0xe9e1d0),kz=TS_ITF,ko=hx(0x3f424b),dv2=k?hx(0xb9b4ae):hx(0x9a5443);Mat dm=k?STUCCO:BRICK;
@@ -385,7 +385,7 @@ static void ts_gidafab(const Fr&F0,f w,f d,int k){
   else if(s==0){for(int i=0;i<5;i++)kn_pen(D,25.6f+i*3.2f,k?4.95f:6.3f,2.5f,1.2f,p,h(1,i));kn_garaj(D,28.f,4.2f,4.4f,ana,2);ts_kapi(D,34.5f,1.1f,2.2f,ana,kr,6,0,ko,LINE,.2f);kn_pen(D,37.f,1.2f,3.2f,1.8f,p,h(9));}
   else if(s==1){for(int i=0;i<7;i++)kn_pen(D,2.4f+i*5.6f,6.6f,3.6f,1.2f,p,h(2,i));for(int i=0;i<2;i++)kn_garaj(D,8.f+i*20.f,3.6f,4.f,ana,2);ts_kapi(D,19.f,1.1f,2.2f,ana,kr,6,0,ko,LINE,.2f);}
   else for(int i=0;i<3;i++)kn_pen(D,3.f+i*8.6f,6.6f,3.8f,1.2f,p,h(3,i));
-  if(LOD<2){D.serit(0,.75f,hx(0x8f8a84));f HW=D.h;D.serit(HW-1.05f,HW-.2f,ana);if(!LOD)D.serit(HW-1.35f,HW-1.17f,alt);}ts_dikis(D,.8f,D.h-1.4f,pn*.86f);};
+  if(LOD<2){D.serit(0,.75f,hx(0x8f8a84));f HW=D.h;D.serit(HW-1.05f,HW-.2f,ana);if(!LOD)D.serit(HW-1.35f,HW-1.17f,alt);}else D.pano(0,D.l,D.h-1.3f,D.h-.2f,-.1f,ana,LINE);ts_dikis(D,.8f,D.h-1.4f,pn*.86f);};
  if(k==0){kn_govde(F,a0,a1,b0,b1,0,H,pn,PLAIN,hol);kn_duzcati(F,a0,a1,b0,b1,H-.8f,.8f,pn,ko);}
  else{ // üç beşik çatılı hol: mahyalar V boyunca
   kn_govde(F,a0,a1,b0,b1,0,H-1.2f,pn,PLAIN,hol);for(int i=0;i<3;i++){f x0=a0+14*i,x1=x0+14,y0=H-1.2f;for(int s=0;s<2;s++){f v=s?b1:b0;kn_u(F.P(x0,v,y0),F.P(x1,v,y0),F.P(x0+7,v,y0+2.6f),F.v3()*(s?1:-1),ana,LINE);if(LOD<2){Face X=mkFace(F.p(x0+7,v),F.U,F.V*(s?1:-1));oz_disk(X,0,y0+1.05f,.62f,10,.04f,kr);if(!LOD)for(int j=0;j<3;j++)oz_pano(X,-.45f,.45f,y0+.72f+j*.25f,y0+.82f+j*.25f,.07f,ko);}}
@@ -425,10 +425,10 @@ static void ts_gidafab(const Fr&F0,f w,f d,int k){
  // giriş: kantar, kulübe, bariyer; tır kapısı sağda
  ts_kantar(F,76.6f,8.f,20.f);ts_kulube(F,72.f,5.2f,ana,3.6f,0);if(LOD<2)dk_cizgi(F,74.2f,2.2f,89.f,2.2f,DK_CZG);
  // ön bahçe: künye, bayraklar, ağaçlar, çit çalıları, direkler
- ts_kunye(F,56.f,3.f,k?"BASAK UN":"BEREKET GIDA",ana,kr,8.4f);for(int i=0;i<3;i++)ts_bayrak(F,48.2f+i*1.7f,3.2f,8.6f-(i&1)*.0f,i==1?kr:ana,i==1?ana:alt,DKK-.1f,1.6f);{static const f x[]={26,31.5f,37,42.5f,62.5f};for(int i=0;i<5;i++)ts_agac(F,x[i],3.6f+(i&1)*1.f,5.4f+(i%3)*.6f,i+k);}
+ ts_kunye(F,56.f,3.f,k?"BAsAK UN":"BEREKET GIDA",ana,kr,8.4f);for(int i=0;i<3;i++)ts_bayrak(F,48.2f+i*1.7f,3.2f,8.6f-(i&1)*.0f,i==1?kr:ana,i==1?ana:alt,DKK-.1f,1.6f);{static const f x[]={26,31.5f,37,42.5f,62.5f};for(int i=0;i<5;i++)ts_agac(F,x[i],3.6f+(i&1)*1.f,5.4f+(i%3)*.6f,i+k);}
  for(int i=0;i<3;i++)ts_agac(F,5.f+i*6.2f,18.2f,4.6f+(i&1)*.6f,i+2);for(int i=0;i<6;i++)ts_agac(F,8.f+i*10.2f,d-2.7f,5.2f+(i%3)*.5f,i+1);dk_cit(F,24.f,46.5f,8.4f,9.2f,1.f,k+1);
  anit_direk(F,12.5f,7.6f,7.f,true);anit_direk(F,82.6f,24.f,8.5f,true);anit_direk(F,82.6f,42.f,8.5f,true);anit_direk(F,21.8f,b1+7.f,7.5f,false);if(LOD<2){dk_bisiklet(F,40.4f,10.8f,4);Fr G{F.p(28.f,11.f),F.U*-1,F.V*-1};sk_bank(G,k);dk_kova(F,30.f,11.2f,ana);sk_hidrant(Fr{F.p(48.6f,18.f),F.U,F.V},1);}
- ts_cevre(F,w,d,ko,{P2{23.5f,64.5f},P2{65.4f,69.6f}});ts_buda(bi,.10f,1.35f);}
+ ts_cevre(F,w,d,ko,{P2{23.5f,64.5f},P2{65.4f,69.6f}});ts_buda(bi,.10f,2.7f);}
 // ------------------------------------------------------------------ ÇAĞDAŞ FABRİKA / LOJİSTİK 100 x 66
 static void ts_modernfab(const Fr&F0,f w,f d,int k){
  k%=2;Fr F=k?ts_ayna(F0,w):F0;const size_t bi=T.size();OBJ++;KH h=kn_tohum();ts_zemin(F,w,d);
@@ -449,7 +449,7 @@ static void ts_modernfab(const Fr&F0,f w,f d,int k){
   else if(s==1&&(arka||!k)){for(int i=0;i<3;i++)kn_garaj(D,6.f+i*22.f,4.f,4.4f,ana,2);for(int i=0;i<9;i++)kn_pen(D,2.4f+i*7.1f,8.1f,4.2f,1.1f,p,h(2,i));ts_kapi(D,16.f,1.1f,2.2f,ana,kr,6,0,ko,LINE,.2f);ts_kapi(D,44.f,1.1f,2.2f,ana,kr,6,0,ko,LINE,.2f);}
   else if(s==3){int n=(int)(L/7.4f);for(int i=0;i<n;i++)kn_pen(D,2.f+i*7.3f,8.1f,4.2f,1.1f,p,h(3,i+arka*9));if(!arka)kn_garaj(D,L*.5f-2.f,4.f,4.4f,ana,2);else ts_kapi(D,4.f,1.1f,2.2f,ana,kr,6,1,ko,LINE,.2f);}
   else if(s==2){int n=(int)(L/7.4f);for(int i=0;i<n;i++)kn_pen(D,2.f+i*7.3f,8.1f,4.2f,1.1f,p,h(4,i+arka*9));}
-  if(LOD<2){D.serit(0,.6f,hx(0x8f8a84));D.serit(6.1f,6.9f,ana);if(!LOD)D.serit(HH-.5f,HH-.12f,k?ana:ko);}
+  if(LOD==2)D.pano(0,D.l,6.1f,6.9f,-.1f,ana,LINE);if(LOD<2){D.serit(0,.6f,hx(0x8f8a84));D.serit(6.1f,6.9f,ana);if(!LOD)D.serit(HH-.5f,HH-.12f,k?ana:ko);}
   // renk geçişli düşey panolar (köşe süsü)
   if(LOD<2&&(s==0||s==3)&&!arka)for(int i=0;i<(LOD?2:4);i++){f u=s==0?.6f+i*1.3f+16.5f+.0f:L-1.6f-i*1.3f;if(s==0)continue;for(auto&g:D.bos(u,u+.9f,7.1f,HH-.7f))D.pano(g.first,g.second,7.1f,HH-.7f,-.03f,mix(ana,pn,.2f+i*.2f),LINE);}
   ts_dikis(D,.65f,6.05f,dik,3.55f);ts_dikis(D,6.95f,HH-.6f,dik,3.55f);if(!LOD&&HH>14)for(int i=0;i<3;i++)D.serit(12.2f+i*1.7f,12.5f+i*1.7f,mix(pn,ana,.35f+i*.25f));};
@@ -496,6 +496,7 @@ static void ts_tugbaca(const Fr&F,f u,f v,f H,f r0,f r1,V3 c,V3 tas){OBJ++;int n
 static void ts_sukule(const Fr&F,f u,f v,f H,V3 c,V3 kb,const char*yz){OBJ++;f r=3.1f,t=H-7.2f;for(int i=0;i<4;i++)if(LOD<2)kn_b(F,u+(i&1?2.6f:-2.6f)-.5f,u+(i&1?2.6f:-2.6f)+.5f,v+(i&2?2.6f:-2.6f)-.5f,v+(i&2?2.6f:-2.6f)+.5f,0,.5f,TS_BET,LINE,KHEP);ts_kafes(F,u,v,2.6f,2.f,.4f,t,3,kb,.16f);kn_b(F,u-2.5f,u+2.5f,v-2.5f,v+2.5f,t,t+.3f,kb,LINE,KHEP|KT);
  V3 q=F.P(u,v,t+.3f);int n=LOD==2?12:16;kn_sil(q,4.3f,r,r,n,c,PLAIN,false);kn_sil(q+UP*4.3f,1.7f,r+.25f,.12f,n,kb*1.05f,PLAIN,true);if(LOD==2)return;for(int i=0;i<4;i++)if(!LOD||i==0||i==3)kn_sil(q+UP*(.05f+i*1.36f),.14f,r+.05f,r+.05f,n,c*.8f,PLAIN,false);kn_sil(F.P(u,v,.4f),t-.1f,.28f,.28f,8,kb*1.1f,PLAIN,false);
  if(!LOD)for(int s=0;s<2;s++){V3 nn=F.v3()*(s?1:-1);DkD D=dk_dz(mkFace(F.p(u,v+(s?1:-1)*(r+.06f)),F.U,F.V*(s?1:-1)),0,t+2.f,0);(void)nn;string b=yz;dk_yaz(D,b.c_str(),.95f,DK_KREM);}ts_mrd(F.P(u+2.35f,v-2.0f,.4f),F.u3(),t+.6f,kb*1.1f,false);}
+static void ts_fener(const Fr&F,f u,f v,f y);
 static void ts_tuglafab(const Fr&F0,f w,f d,int k){
  k%=2;Fr F=k?ts_ayna(F0,w):F0;OBJ++;const size_t bi=T.size();KH h=kn_tohum();ts_zemin(F,w,d);
  V3 tg=k?hx(0xc0a076):hx(0xa35c49),ts=k?hx(0xe6dbc4):hx(0xdccfb2),dg=k?hx(0x3d5a55):hx(0x3b4250),kp=k?hx(0x2f5f58):hx(0x7d2f2b),dam=k?hx(0x8a6f66):hx(0x7a7f8a),dm=hx(0x54565e);
@@ -521,9 +522,9 @@ static void ts_tuglafab(const Fr&F0,f w,f d,int k){
   if(!LOD){int m=10;for(int j=0;j<=m;j++){f v=b0+(b1-b0)*j/m;kn_b(F,x1,x1+.1f,clampf(v-.07f,b0,b1-.14f),clampf(v+.07f,b0+.14f,b1),H,y,dg,LINE,KO|KA|KR);}kn_b(F,x1,x1+.13f,b0,b1,H+rh*.5f-.05f,H+rh*.5f+.05f,dg,LINE,KR|KU);}if(LOD<2)kn_b(F,x1-.2f,x1+.18f,b0-.12f,b1+.12f,y-.05f,y+.15f,GUT,LINE,KHEP);
   if(LOD<2)for(int j=0;j<2;j++){f v=b0+8+j*12,t=.55f;V3 q=F.P(x0+tl*t,v,H+rh*t-.2f);if((i+j)%2)continue;kn_sil(q,1.5f,.42f,.42f,8,hx(0xa9adae));kn_sil(q+UP*1.5f,.35f,.68f,.12f,8,hx(0x94989a));}}
  // ------------ büro: üç kat, kemerli giriş, saatli alınlık
- OBJ++;{const f o0=a0,o1=a0+26.f,z0=8.2f,OH=11.2f;KPen q=p;q.st=1;q.kem=0;q.len=4;q.hafif=true;q.den=true;q.perde=true;q.tas=ts;q.dog=ts;KPen q3=q;q3.kem=.35f;q3.len=2;
+ OBJ++;{const f o0=a0,o1=a0+26.f,z0=8.2f,OH=11.2f;KPen q=p;q.st=0;q.kem=0;q.len=1;q.hafif=true;q.den=true;q.perde=true;q.tas=ts;q.dog=ts;KPen q3=q;q3.kem=.35f;q3.len=2;
   kn_govde(F,o0,o1,z0,b0,0,OH,tg*1.03f,BRICK,[&](KDuvar&D,int s){int n=s==0?9:3;f g=D.l/n;for(int j=0;j<3;j++)for(int i=0;i<n;i++){f x=g*(i+.5f);if(s==1&&j<2)continue;if(s==0&&i==4){if(j==0){ts_kapi(D,x-.9f,1.8f,2.6f,kp,ts,4,2,tg,BRICK,.2f);continue;}kn_pen(D,x-1.f,j==1?4.75f:8.05f,2.f,1.95f,q,h(20+j));continue;}f y=j==0?1.15f:j==1?4.75f:8.05f;if(j&&s==1&&y<H+1)continue;kn_pen(D,x-.68f,y,1.36f,j==0?2.0f:1.9f,j==2?q3:q,h(30+j,s*20+i));}
-   D.silme(3.85f,4.15f,.12f,ts,.12f);D.silme(OH-.35f,OH-.02f,.3f,ts,.3f);if(!LOD&&s!=1)for(f u=.4f;u<D.l-.4f;u+=.9f)kn_b(D.F,u,u+.36f,-.22f,0,OH-.75f,OH-.35f,tg*.9f,LINE,KO|KL|KR);if(s!=1)D.kose(.07f,ts,0,OH-.8f);if(LOD<2&&s!=1)D.serit(0,.6f,ts*.8f,STONE);});
+   D.silme(3.85f,4.15f,.12f,ts,.12f);D.silme(OH-.35f,OH-.02f,.3f,ts,.3f);if(!LOD&&s!=1)for(f u=.4f;u<D.l-.5f;u+=1.6f)kn_b(D.F,u,u+.5f,-.22f,0,OH-.75f,OH-.35f,tg*.9f,LINE,KO|KL|KR);if(s==0)D.kose(.07f,ts,0,OH-.8f);if(LOD<2&&s!=1)D.serit(0,.6f,ts*.8f,STONE);});
   kn_duzcati(F,o0,o1,z0,b0,OH-.0f,.7f,tg,ts);f gu=(o0+o1)/2;
   OBJ++;kn_b(F,gu-3.f,gu+3.f,z0-.1f,z0+.6f,OH+.82f,OH+2.9f,tg*1.03f,BRICK,KDIK);kn_b(F,gu-3.25f,gu+3.25f,z0-.3f,z0+.8f,OH+2.9f,OH+3.15f,ts,LINE,KHEP|KT);{V3 A=F.P(gu-3.25f,z0-.1f,OH+3.15f),B=F.P(gu+3.25f,z0-.1f,OH+3.15f),C=F.P(gu,z0-.1f,OH+4.5f),i=F.v3()*.7f;kn_u(A,B,C,F.v3()*-1,ts,LINE);kn_u(A+i,B+i,C+i,F.v3(),ts,LINE);quad(A,C,C+i,A+i,UP,dam,LINE);quad(B,C,C+i,B+i,UP,dam,LINE);}
   oz_saat(mkFace(F.p(gu,z0-.1f),F.U,F.V*-1),0,OH+1.85f,.72f);
@@ -551,10 +552,10 @@ static void ts_tuglafab(const Fr&F0,f w,f d,int k){
  // avlu ve bahçe eşyası
  {OBJ++;ts_agac(F,65.f,16.f,6.6f,k+1);if(LOD<2){for(int i=0;i<2;i++){Fr G{F.p(65.f,i?19.6f:12.7f),i?F.U*-1:F.U,i?F.V*-1:F.V};sk_bank(G,k);}}for(int i=0;i<4;i++)ts_palet(F,60.4f+(i&1)*1.6f,48.2f+(i/2)*1.5f,DKY+.03f,1,i&1?hx(0xc9a26a):hx(0xb98f6a),1.1f+.3f*(i&1));for(int i=0;i<3;i++)ts_varil(F,64.4f+i*.7f,48.6f,DKY+.03f,i==1?kp:hx(0x4f6f80));
   static const f x[]={17,24,34.5f,41,47,53};for(int i=0;i<6;i++)ts_agac(F,x[i],i<4?1.95f:1.95f,4.6f+(i%3)*.4f,i+k);for(int i=0;i<4;i++)ts_agacKare(F,44.f+i*3.6f,9.6f,4.8f,i+k+1,DKK);for(int i=0;i<5;i++)ts_agac(F,18.f+i*9.f,d-3.6f,5.6f+(i%3)*.5f,i+k+2);dk_cit(F,14.6f,26.f,6.9f,7.6f,.8f,1);dk_cit(F,30.2f,40.6f,6.9f,7.6f,.8f,1);
-  ts_kunye(F,29.f,2.f,k?"TARiHi IPLiK":"ESKi DOKUMA",kp,ts,7.6f);if(LOD<2){Fr G{F.p(47.6f,6.4f),F.U,F.V};sk_bank(G,k);dk_kova(F,49.6f,6.4f,TS_KOMUR);dk_bisiklet(F,51.4f,14.6f,5);sk_hidrant(Fr{F.p(43.f,5.f),F.U,F.V},0);}
-  for(int i=0;i<5;i++){static const f u[]={16.5f,42.5f,55.5f,60.5f,71.f},v[]={4.6f,4.6f,4.6f,10.f,32.f};if(LOD<2)sk_fener(Fr{F.p(u[i],v[i]),F.U,F.V},0);}
-  oz_cit(F,.3f,d-.3f,w-.3f,d-.3f,2.f,1,IRON,LOD?9.f:5.f);oz_cit(F,.3f,.5f,.3f,d-.3f,2.f,1,IRON,LOD?9.f:5.f);oz_cit(F,14.2f,.5f,57.8f,.5f,1.05f,1,IRON,5.f);}
- ts_buda(bi,.07f,1.1f);}
+  ts_kunye(F,29.f,2.f,k?"TARiHi IPLiK":"ESKi DOKUMA",kp,ts,7.6f);if(LOD<2){Fr G{F.p(47.6f,6.4f),F.U,F.V};sk_bank(G,k);dk_kova(F,49.6f,6.4f,TS_KOMUR);dk_bisiklet(F,51.4f,14.6f,3);sk_hidrant(Fr{F.p(43.f,5.f),F.U,F.V},0);}
+  for(int i=0;i<2;i++){static const f u[]={42.5f,60.2f},v[]={4.6f,10.f};if(LOD<2)ts_fener(F,u[i],v[i],0);}
+  oz_cit(F,.3f,d-.3f,w-.3f,d-.3f,2.f,0,IRON,LOD?9.f:5.f);oz_cit(F,.3f,.5f,.3f,d-.3f,2.f,0,IRON,LOD?9.f:5.f);oz_cit(F,14.2f,.5f,57.8f,.5f,1.05f,0,IRON,5.f);}
+ ts_buda(bi,.07f,1.5f);}
 // ------------------------------------------------------------------ KÜÇÜK SANAYİ ATÖLYELERİ 44 x 34
 static void ts_atolye_ic(const Fr&F,f u0,f u1,f v0,f v1,f h,int tip,V3 c){if(LOD)return;DkK _k(u0,v0);OBJ++;f y=DKY+.03f,w=u1-u0;V3 du=hx(0xd9cbb0);oz_yer(F,u0,u1,v0,v1,y,hx(0x8f8985),PLAIN);V3 a[4]={F.P(u0,v0,0),F.P(u1,v0,0),F.P(u1,v1,0),F.P(u0,v1,0)},n[4]={F.v3(),F.u3()*-1,F.v3()*-1,F.u3()};for(int i=1;i<4;i++){int j=(i+1)&3;quad(a[i]+UP*y,a[j]+UP*y,a[j]+UP*h,a[i]+UP*h,n[i],i==2?du:du*.92f,EMIT);}
  // arka tezgâh, takım panosu, raf
@@ -565,7 +566,7 @@ static void ts_atolye_ic(const Fr&F,f u0,f u1,f v0,f v1,f h,int tip,V3 c){if(LOD
  quad(F.P(u0+w*.3f,v0+2.f,h-.05f),F.P(u0+w*.7f,v0+2.f,h-.05f),F.P(u0+w*.7f,v0+2.3f,h-.05f),F.P(u0+w*.3f,v0+2.3f,h-.05f),UP*-1,DK_ISIK,EMIT);}
 static void ts_atolye(const Fr&F0,f w,f d,int k){
  k%=2;Fr F=k?ts_ayna(F0,w):F0;OBJ++;const size_t bi=T.size();KH h=kn_tohum();ts_zemin(F,w,d);const int N=5;const f u0=1.2f,g=8.3f,v0=17.6f,v1=31.8f;
- static const char*AD[2][5]={{"OTO TAMiR","LASTiK","KAYNAK","MOBiLYA","ELEKTRiK"},{"TORNA","OTO BOYA","CAM","DOKUM","MARANGOZ"}};static const V3 KC[]={hx(0xb5493c),hx(0x3f6ea6),hx(0xd9943a),hx(0x4f7f5c),hx(0x5a5f8a)},DC[2][5]={{hx(0xb0705a),hx(0xe0d6c0),hx(0xa35f4c),hx(0xd9c39a),hx(0xb97a62)},{hx(0xaab4b8),hx(0xe2dccd),hx(0x8fa2a0),hx(0xc9beaa),hx(0x9fa9b4)}};
+ static const char*AD[2][5]={{"OTO TAMiR","LASTiK","KAYNAK","MOBiLYA","ELEKTRiK"},{"TORNA","OTO BOYA","CAM","DoKuM","MARANGOZ"}};static const V3 KC[]={hx(0xb5493c),hx(0x3f6ea6),hx(0xd9943a),hx(0x4f7f5c),hx(0x5a5f8a)},DC[2][5]={{hx(0xb0705a),hx(0xe0d6c0),hx(0xa35f4c),hx(0xd9c39a),hx(0xb97a62)},{hx(0xaab4b8),hx(0xe2dccd),hx(0x8fa2a0),hx(0xc9beaa),hx(0x9fa9b4)}};
  const f H=6.f;
  // zemin
  if(LOD<2){kn_yer(F,.3f,w-.3f,v0-6.f,v0+.02f,DKY+.03f,TS_BETZ,PLAIN);kn_yer(F,.3f,w-.3f,v1,d-.3f,DKY+.03f,TS_BET,PLAIN);}else kn_yer(F,.2f,w-.2f,v0-6.f,v0,DKY+.03f,TS_BETZ,PLAIN);dk_ada(F,.3f,16.6f,.3f,3.4f,.8f,OZ_CIM,GRASS);dk_ada(F,24.4f,w-.3f,.3f,3.4f,.8f,OZ_CIM,GRASS);
@@ -585,12 +586,12 @@ static void ts_atolye(const Fr&F0,f w,f d,int k){
     if(LOD<2){f v=v0+4.f+s*4.4f;auto P=[&](f t,f vv){return F.P(x+(m-x)*t,vv,y0+1.9f*t+.12f);};quad(P(.35f,v),P(.35f,v+1.9f),P(.8f,v+1.9f),P(.8f,v),UP,hx(0xaebfc6),GLASS);}}}
   else{f m=(a+b)/2,r=g/2;int n=LOD==0?8:LOD==1?5:3;for(int j=0;j<n;j++){f t0=j*3.14159f/n,t1=(j+1)*3.14159f/n;auto P=[&](f t,f v){return F.P(m-cosf(t)*r,v,H+sinf(t)*2.3f+.05f);};V3 o=F.u3()*(-cosf((t0+t1)/2))+UP*sinf((t0+t1)/2)*1.8f;bool cam=j==n/2&&LOD<2;quad(P(t0,v0-.25f),P(t1,v0-.25f),P(t1,v1+.25f),P(t0,v1+.25f),o,cam?hx(0xa9bcc4):hx(0xa7abb0)*(1-.03f*(j&1)),cam?GLASS:LINE);for(int s=0;s<2;s++){f v=s?v1:v0;kn_u(P(t0,v),P(t1,v),F.P(m,v,H),F.v3()*(s?1:-1),mix(dv,kc,.12f),PLAIN);if(!LOD){V3 dn=UP*-.16f;f vv=s?v1+.25f:v0-.25f;quad(P(t0,vv),P(t1,vv),P(t1,vv)+dn,P(t0,vv)+dn,F.v3()*(s?1:-1),kc,LINE);}}}}
   // tabela, lamba, baca, dış ünite
-  Face X=mkFace(F.p(a,v0),F.U,F.V*-1);kn_b(X.F,.5f,g-.5f,-.16f,0,4.35f,5.35f,kc,LINE,KYUZ|KT);string yy=AD[k][i];string by;for(char q:yy)by+=toupper(q);ts_yaz(dk_dz(X,g/2,4.56f,.19f),AD[k][i],min(.58f,(g-1.6f)/dk_yazEn(by.c_str(),1.f)),hx(0xf4ecda),true);if(!LOD)for(int q=0;q<2;q++)dk_aplik(X,1.8f+q*4.7f,5.85f);
+  Face X=mkFace(F.p(a,v0),F.U,F.V*-1);kn_b(X.F,.5f,g-.5f,-.16f,0,4.35f,5.35f,kc,LINE,KYUZ|KT);string yy=AD[k][i];string by;for(char q:yy)by+=toupper(q);ts_yaz(dk_dz(X,g/2,4.56f,.19f),AD[k][i],min(.58f,(g-1.6f)/dk_yazEn(by.c_str(),1.f)),hx(0xf4ecda),true);dk_aplik(X,2.9f,5.85f);
   if(LOD<2){V3 q=F.P(a+(i&1?2.2f:6.2f),v1-3.f,H+.4f);kn_sil(q,2.4f+(i==3?1.6f:0),.3f,.3f,8,hx(0xb3b6b8));kn_sil(q+UP*(2.55f+(i==3?1.6f:0)),.3f,.5f,.1f,8,hx(0x94989a));}ts_dis(oz_yuz(F,a,b,v0,v1,1),i&1?5.f:2.f,2.2f);if(!LOD)kn_boru(X.F,.12f,.2f,H-.1f);}
  // önlerinde iş eşyası
  {f y=DKY+.03f;OBJ++;auto U=[&](int i,f x){return u0+i*g+x;};
   ts_ar(F,U(0,2.9f),v0-3.2f,1,0);ts_ar(F,U(3,2.9f),v0-3.4f,3,1);
-  for(int i=0;i<3;i++)ts_lastik(F,U(1,5.9f)+i*.82f,v0-.8f,y,4-i%2);if(LOD<2){kn_b(F,U(1,5.4f),U(1,7.9f),v0-2.2f,v0-2.1f,y,1.5f,KC[1],LINE,KHEP);if(!LOD)for(int i=0;i<3;i++){oz_disk(mkFace(F.p(U(1,5.8f)+i*.85f,v0-2.2f),F.U,F.V*-1),0,.72f,.38f,9,.06f,hx(0x33323a));oz_disk(mkFace(F.p(U(1,5.8f)+i*.85f,v0-2.2f),F.U,F.V*-1),0,.72f,.2f,7,.09f,TS_CELIK);}}
+  for(int i=0;i<3;i++)ts_lastik(F,U(1,5.9f)+i*.82f,v0-.8f,y,3-i%2);if(LOD<2){kn_b(F,U(1,5.4f),U(1,7.9f),v0-2.2f,v0-2.1f,y,1.5f,KC[1],LINE,KHEP);if(!LOD)for(int i=0;i<3;i++){oz_disk(mkFace(F.p(U(1,5.8f)+i*.85f,v0-2.2f),F.U,F.V*-1),0,.72f,.38f,9,.06f,hx(0x33323a));oz_disk(mkFace(F.p(U(1,5.8f)+i*.85f,v0-2.2f),F.U,F.V*-1),0,.72f,.2f,7,.09f,TS_CELIK);}}
   // kaynak: tüpler ve profil sehpası
   if(LOD<2){for(int i=0;i<3;i++){oz_sil(F,U(2,6.f)+i*.42f,v0-.5f,y,1.5f,.16f,.16f,7,i==1?hx(0xc9503f):hx(0x4f83a6));if(!LOD)oz_sil(F,U(2,6.f)+i*.42f,v0-.5f,1.5f,1.72f,.07f,.05f,5,TS_CELIK);}for(int s=0;s<2;s++)kn_b(F,U(2,.8f)+s*2.8f,U(2,.95f)+s*2.8f,v0-2.6f,v0-1.4f,y,.8f,TS_SARI,LINE,KHEP);for(int i=0;i<4;i++)kn_b(F,U(2,.4f),U(2,4.4f),v0-2.5f+i*.28f,v0-2.4f+i*.28f,.8f,.92f+(i&1)*.08f,i&1?TS_PAS:hx(0x7f858b),LINE,KHEP);}
   ts_palet(F,U(3,5.9f),v0-1.6f,y,1,hx(0xc29a62),1.3f);ts_palet(F,U(4,.4f)-.1f+5.6f,v0-1.7f,y,1,hx(0x8f7356),.9f);for(int i=0;i<4;i++)ts_varil(F,U(4,7.f)+(i&1)*.68f,v0-2.7f+(i/2)*.68f,y,i==2?KC[2]:KC[1]);
@@ -598,7 +599,202 @@ static void ts_atolye(const Fr&F0,f w,f d,int k){
  // sol ön: konteyner deposu ve hurda kasası; vinç kolu
  ts_konteyner(F,1.4f,4.6f,DKY+.03f,6.1f,KC[k?3:1]);if(LOD<2){OBJ++;f u=9.2f,v=4.8f,y=DKY+.03f;frus(F,u,u+3.8f,v+.1f,v+1.9f,y+.15f,u-.4f,u+4.2f,v,v+2.f,y+1.35f,hx(0x4f6b4a),PLAIN,hx(0x55504f),PLAIN);if(!LOD){for(int i=0;i<5;i++)kn_b(F,u+.2f+i*.75f,u+.75f+i*.7f,v+.4f+(i&1)*.5f,v+1.f+(i&1)*.6f,y+1.3f,y+1.5f+(i%3)*.16f,i%3==0?TS_PAS:i%3==1?hx(0x8f9498):hx(0xb5493c),LINE,KHEP);for(int i=0;i<5;i++)kn_b(F,u+.1f+i*.85f,u+.2f+i*.85f,v-.06f,v+.05f,y+.3f,y+1.3f,hx(0x3f563c),LINE,KO|KL|KR);}}
  // giriş totemi: beş renkli levha
- {OBJ++;f u=15.4f,v=2.1f;for(int s=0;s<2;s++)if(LOD<2)dk_dir(F,u+(s?1.25f:-1.25f),v,0,6.f,.1f,TS_KOMUR);if(LOD==2)kn_b(F,u-1.2f,u+1.2f,v-.1f,v+.1f,1.9f,6.f,mix(KC[0],KC[2],.5f),PLAIN,KHEP);else for(int i=0;i<N;i++){f y=5.1f-i*.8f;kn_b(F,u-1.15f,u+1.15f,v-.1f,v+.1f,y,y+.72f,KC[(i+k*2)%5],LINE,KHEP|KT);if(!LOD)for(int s=0;s<2;s++){string by;for(const char*q=AD[k][i];*q;q++)by+=toupper(*q);ts_yaz(dk_dz(mkFace(F.p(u,v+(s?.1f:-.1f)),F.U,F.V*(s?1:-1)),0,y+.2f,.03f),AD[k][i],min(.32f,2.f/dk_yazEn(by.c_str(),1.f)),DK_KREM);}}}
- for(int i=0;i<3;i++)ts_agac(F,3.f+i*4.4f,1.9f,4.2f+(i&1)*.5f,i+k);for(int i=0;i<4;i++)ts_agac(F,27.f+i*4.8f,1.9f,4.2f+(i%3)*.4f,i+1+k);anit_direk(F,23.9f,9.4f,7.f,true);anit_direk(F,8.6f,8.8f,7.f,false);sk_hidrant(Fr{F.p(25.4f,2.6f),F.U,F.V},1);
- {V3 c=hx(0x474a52);oz_cit(F,.3f,d-.2f,w-.3f,d-.2f,2.f,0,c,LOD?9.f:5.5f);oz_cit(F,.3f,.5f,.3f,v0-.2f,2.f,0,c,5.f);oz_cit(F,w-.3f,.5f,w-.3f,v0-.2f,2.f,0,c,5.f);oz_cit(F,.5f,.4f,16.4f,.4f,1.1f,0,c,5.f);oz_cit(F,24.6f,.4f,w-.5f,.4f,1.1f,0,c,5.f);}
+ {OBJ++;f u=15.4f,v=2.1f;for(int s=0;s<2;s++)if(LOD<2)dk_dir(F,u+(s?1.25f:-1.25f),v,0,6.f,.1f,TS_KOMUR);if(LOD==2)kn_b(F,u-1.2f,u+1.2f,v-.1f,v+.1f,1.9f,6.f,mix(KC[0],KC[2],.5f),PLAIN,KHEP);else for(int i=0;i<N;i++){f y=5.1f-i*.8f;kn_b(F,u-1.15f,u+1.15f,v-.1f,v+.1f,y,y+.72f,KC[(i+k*2)%5],LINE,KHEP|KT);if(!LOD)for(int s=0;s<1;s++){string by;for(const char*q=AD[k][i];*q;q++)by+=toupper(*q);ts_yaz(dk_dz(mkFace(F.p(u,v+(s?.1f:-.1f)),F.U,F.V*(s?1:-1)),0,y+.2f,.03f),AD[k][i],min(.32f,2.f/dk_yazEn(by.c_str(),1.f)),DK_KREM);}}}
+ for(int i=0;i<3;i++)ts_agac(F,3.f+i*4.4f,1.9f,4.2f+(i&1)*.5f,i+k);for(int i=0;i<3;i++)ts_agac(F,27.8f+i*6.2f,1.9f,4.2f+(i%3)*.4f,i+1+k);anit_direk(F,23.9f,9.4f,7.f,true);anit_direk(F,8.6f,8.8f,7.f,false);sk_hidrant(Fr{F.p(25.4f,2.6f),F.U,F.V},1);
+ {V3 c=hx(0x474a52);oz_cit(F,.3f,d-.2f,w-.3f,d-.2f,2.f,0,c,9.f);oz_cit(F,.3f,.5f,.3f,v0-.2f,2.f,0,c,13.f);oz_cit(F,w-.3f,.5f,w-.3f,v0-.2f,2.f,0,c,13.f);oz_cit(F,.5f,.4f,16.4f,.4f,1.1f,0,c,8.f);oz_cit(F,24.6f,.4f,w-.5f,.4f,1.1f,0,c,9.f);}
  ts_buda(bi,.05f,.7f);}
+// ------------------------------------------------------------------ MEYDANLAR
+static const V3 TS_MT=hx(0xcbbfac),TS_MK=hx(0xa3968a),TS_MA=hx(0xb98a70),TS_SU=hx(0x6fa9b8);
+// halka döşeme (yatay, u,v merkezli); r0 iç, r1 dış
+static void ts_halka(const Fr&F,f u,f v,f r0,f r1,f y,int n,V3 c,Mat m,V3 c2={-1,0,0}){if(LOD)n=max(8,n/(LOD+1));for(int i=0;i<n;i++){f p=i*6.28318f/n,q=(i+1)*6.28318f/n;auto P=[&](f r,f a){return F.P(u+cosf(a)*r,v+sinf(a)*r,y);};quad(P(r1,p),P(r1,q),P(r0,q),P(r0,p),UP,c2.x>=0&&(i&1)?c2:c,m);}}
+// yuvarlak havuz kenarı: dış yüz, üst, iç yüz
+static void ts_bilezik(const Fr&F,f u,f v,f r0,f r1,f y0,f y1,f yic,int n,V3 c,Mat m=LINE){if(LOD)n=max(8,n/(LOD+1));for(int i=0;i<n;i++){f p=i*6.28318f/n,q=(i+1)*6.28318f/n;auto P=[&](f r,f a,f y){return F.P(u+cosf(a)*r,v+sinf(a)*r,y);};V3 o=F.u3()*cosf((p+q)/2)+F.v3()*sinf((p+q)/2);quad(P(r1,p,y0),P(r1,q,y0),P(r1,q,y1),P(r1,p,y1),o,c*.95f,m);quad(P(r1,p,y1),P(r1,q,y1),P(r0,q,y1),P(r0,p,y1),UP,c,LINE);if(LOD<2)quad(P(r0,p,yic),P(r0,q,yic),P(r0,q,y1),P(r0,p,y1),o*-1,c*.85f,LINE);}}
+// çiçeklik: taş çerçeve, toprak, çalı öbekleri ve çiçek
+static void ts_tarh(const Fr&F,f u0,f u1,f v0,f v1,f y,V3 c,V3 tas,int tur=1){OBJ++;kn_b(F,u0,u1,v0,v1,0,y+.42f,tas,LINE,KDIK|KU,tas,LINE);if(LOD==2){kn_b(F,u0+.2f,u1-.2f,v0+.2f,v1-.2f,y+.42f,y+.8f,mix(GRN[tur],c,.25f),LEAF,KO|KU);return;}kn_yer(F,u0+.2f,u1-.2f,v0+.2f,v1-.2f,y+.45f,hx(0x6d5a48),PLAIN);
+ DkK _k(u0,v0);bool U=u1-u0>v1-v0;f L=(U?u1-u0:v1-v0)-.5f,W=(U?v1-v0:u1-u0)-.5f;int n=max(2,(int)(L/(LOD?1.6f:.8f)));for(int i=0;i<n;i++)for(int j=0;j<(LOD?1:2);j++){f a=(i+.5f)/n*L-L/2+R(-.1f,.1f),b=LOD?0:(j-.5f)*W*.5f,e=(LOD?.7f:.36f)*R(.85f,1.1f),g=LOD?W*.45f:min(W*.24f,.42f),z=R(.35f,.6f);f x=(u0+u1)/2+(U?a:b),q=(v0+v1)/2+(U?b:a);f eu=U?e:g,ev=U?g:e;frus(F,x-eu,x+eu,q-ev,q+ev,y+.45f,x-eu*.7f,x+eu*.7f,q-ev*.7f,q+ev*.7f,y+.45f+z,(i+j)%3?GRN[tur]:GRN[(tur+2)%6],LEAF,(i+j)%3==1?c:(i+j)%3==2?mix(c,DK_KREM,.55f):GRN[tur]*1.08f,LEAF);}}
+// hafif döküm fener (65 üçgen)
+static void ts_fener(const Fr&F,f u,f v,f y=0){if(LOD==2)return;OBJ++;V3 c=hx(0x2e2d36);kn_sil(F.P(u,v,y),.55f,.19f,.1f,6,c,PLAIN,false);kn_cb(F.P(u,v,y+.4f),F.P(u,v,y+3.5f),.05f,c);kn_b(F,u-.2f,u+.2f,v-.2f,v+.2f,y+3.45f,y+3.53f,c,LINE,KHEP|KT);frus(F,u-.14f,u+.14f,v-.14f,v+.14f,y+3.53f,u-.21f,u+.21f,v-.21f,v+.21f,y+4.05f,hx(0xf4dfa6),LAMBA,c,LINE);kn_sil(F.P(u,v,y+4.05f),.32f,.34f,.05f,6,c);kn_cb(F.P(u,v,y+4.35f),F.P(u,v,y+4.6f),.025f,c);if(!LOD)kn_cb(F.P(u-.45f,v,y+3.0f),F.P(u+.45f,v,y+3.0f),.025f,c);}
+// kafe / büfe kulübesi: tezgâhlı, tenteli, ışıklı
+static void ts_bufe(const Fr&F0,f u,f v,int yon,const char*ad,V3 a,V3 b,f w=5.4f,f dd=3.6f){OBJ++;Fr F=yon==0?F0.at(u,v):Fr{F0.p(u,v),F0.V,F0.U*-1};f y=DKY+.03f;f H=3.1f,x0=-w/2,x1=w/2;kn_b(F,x0,x1,0,dd,0,y+1.05f,a,LINE,LOD==2?KDIK:KDIK);if(LOD==2){kn_b(F,x0,x1,0,dd,y+1.05f,H,mix(DK_IC,a,.3f),PLAIN,KDIK);kn_b(F,x0-.4f,x1+.4f,-.9f,dd+.3f,H,H+.35f,a,LINE,KHEP);return;}
+ for(int i=0;i<4;i++)kn_b(F,i&1?x1-.18f:x0,i&1?x1:x0+.18f,i&2?dd-.18f:0,i&2?dd:.18f,y+1.05f,H,b,LINE,KDIK);kn_b(F,x0+.18f,x1-.18f,dd-.12f,dd,y+1.05f,H,a,LINE,KA);{V3 A=F.P(x0+.05f,dd-.2f,y+1.05f),B=F.P(x1-.05f,dd-.2f,y+1.05f);quad(A,B,B+UP*1.95f,A+UP*1.95f,F.v3()*-1,DK_IC,EMIT);}
+ for(int s=0;s<2;s++){f x=s?x1-.03f:x0+.03f;oz_levha(F.P(x,.18f,y+1.05f),F.P(x,dd-.18f,y+1.05f),F.P(x,dd-.18f,H),F.P(x,.18f,H),F.u3(),TS_CAM,GLASS);}kn_b(F,x0-.1f,x1+.1f,-.35f,.25f,y+1.05f,y+1.15f,DK_AHS,WOOD,KHEP);
+ if(!LOD){for(int i=0;i<3;i++)dk_kut(F,x0+.5f+i*1.5f,x0+1.5f+i*1.5f,dd-.6f,dd-.25f,y+1.05f+(i==1?.0f:.0f),y+1.6f+(i&1)*.35f,i==1?hx(0x8f949a):hx(0xb5653f),hx(0xe0b04c));for(int i=0;i<5;i++)dk_kut(F,x0+.6f+i*.9f,x0+.85f+i*.9f,dd-.4f,dd-.22f,2.3f,2.55f,i&1?hx(0xc9503f):hx(0x4f83a6),DK_KREM);for(int i=0;i<4;i++)kn_b(F,x0+.8f+i*1.1f,x0+1.1f+i*1.1f,-.25f,.0f,y+1.15f,y+1.38f,i&1?hx(0xd9943a):hx(0xe9e2d2),LINE,KHEP);}
+ kn_b(F,x0-.4f,x1+.4f,-.3f,dd+.3f,H,H+.3f,b,LINE,KHEP|KT);kn_b(F,x0-.1f,x1+.1f,.0f,dd,H+.3f,H+.5f,a,LINE,KHEP);awning(F,x0-.2f,x1+.2f,.3f,1.6f,H+.02f,2.45f,.2f,a,AWN);kn_b(F,x0+.6f,x1-.6f,-.28f,-.14f,H+.34f,H+1.1f,a,LINE,KHEP);ts_yaz(dk_dz(mkFace(F.p(0,-.28f),F.U,F.V*-1),0,H+.48f,.03f),ad,.46f,DK_KREM,true,0,EMIT);}
+// pazar tezgâhı: iki yana eğik çizgili örtü, sandıklar
+static void ts_tezgah(const Fr&F0,f u,f v,int yon,V3 c,int t,f y){OBJ++;Fr F=yon==0?F0.at(u,v):yon==1?Fr{F0.p(u,v),F0.V,F0.U*-1}:yon==2?Fr{F0.p(u,v),F0.U*-1,F0.V*-1}:Fr{F0.p(u,v),F0.V*-1,F0.U};const f w=1.6f,e=1.2f;
+ for(int s=0;s<2;s++){f q=s?1.f:-1.f;V3 A=F.P(-w-.2f,q*(e+.25f),2.25f),B=F.P(w+.2f,q*(e+.25f),2.25f),C=F.P(w+.2f,0,3.0f),D=F.P(-w-.2f,0,3.0f);V3 n=norm(cross(B-A,D-A));if(n.y<0)n=n*-1;quad(A,B,C,D,n,c,AWN);if(LOD<2){quad(A,B,B-UP*.22f,A-UP*.22f,F.v3()*q,c*.92f,AWN);if(!LOD)quad(A,B,C,D,n*-1,c*.6f,PLAIN);}}if(LOD==2){kn_b(F,-w,w,-e*.7f,e*.5f,y,1.f,mix(DK_AHS,c,.3f),PLAIN,KDIK|KU);return;}
+ for(int s=0;s<2;s++)kn_u(F.P(s?w+.2f:-w-.2f,-e-.25f,2.25f),F.P(s?w+.2f:-w-.2f,e+.25f,2.25f),F.P(s?w+.2f:-w-.2f,0,3.f),F.u3()*(s?1:-1),c*.85f,PLAIN);for(int i=0;i<4;i++)kn_b(F,i&1?w-.04f:-w-.04f,i&1?w+.04f:-w+.04f,i&2?e-.04f:-e-.04f,i&2?e+.04f:-e+.04f,y,2.4f,DK_AHK,LINE,KDIK);
+ kn_b(F,-w+.1f,w-.1f,-e+.25f,.35f,y,.82f,DK_AHK,WOOD,KDIK|KU);static const V3 M[]={hx(0xc8452f),hx(0xe08a35),hx(0x7fa043),hx(0xe4c04a),hx(0x8a4a6a),hx(0x5f8a45),hx(0xe9dcb4),hx(0xb07a4a)};if(LOD){kn_b(F,-w+.15f,w-.15f,-e+.3f,.3f,.82f,1.f,M[t%8],PLAIN,KDIK|KU);return;}
+ for(int j=0;j<2;j++)for(int i=0;i<3;i++){f x=-w+.18f+i*1.f,z=-e+.3f+j*.62f,yy=.82f+j*.14f;kn_b(F,x,x+.92f,z,z+.56f,yy,yy+.2f,DK_AHS,WOOD,KO|KL|KR|KU,M[(t+i*3+j*5)%8],PLAIN);for(int q=0;q<2;q++)kn_b(F,x+.12f+q*.4f,x+.42f+q*.4f,z+.1f+q*.1f,z+.36f+q*.1f,yy+.2f,yy+.32f,M[(t+i*3+j*5)%8]*1.08f,PLAIN,KO|KU);}}
+// Meydanlar kendi ölçülerine (46x40, 44x38, 48x40) ya da daha büyük alana kurulur: w,d büyük verilirse içerik ortalanır, zemin bütün alanı kaplar.
+// Büyük alanda köşeler TS_MR yarıçapıyla yuvarlanır (merkezdeki 50 x 50 meydan); çevresi her yandan sokaksa babalar dört kenara dizilir.
+static f TS_MR=8.f;
+static Fr ts_orta(const Fr&F,f w,f d,f W0,f D0){return F.at((w-W0)/2,(d-D0)/2);}
+static vector<P2> ts_yuvar(f w,f d,f r,f e){vector<P2> p;int n=r<.1f?0:LOD==0?4:LOD==1?3:2;for(int q=0;q<4;q++){f cx=(q==0||q==3)?w-r:r,cz=q<2?d-r:r;for(int j=0;j<=n;j++){f a=(q+(n?j/(f)n:.5f))*1.5708f;f s=n?1.f:1.41421f;p.push_back({cx+cosf(a)*(r-e)*(n?1:0)+(n?0:(cosf(a)>0?-e:e)),cz+sinf(a)*(r-e)*(n?1:0)+(n?0:(sinf(a)>0?-e:e))});(void)s;}}return p;}
+static void ts_meydan(const Fr&F,f w,f d,V3 c,V3 k,f ara,f W0,f D0){f y=DKY+.03f,r=(w>W0+1&&d>D0+1)?TS_MR:0;auto o=ts_yuvar(w,d,r,.02f),i=ts_yuvar(w,d,r,.7f);int n=o.size();P2 m={w/2,d/2};for(int q=0;q<n;q++){int j=(q+1)%n;P2 a=o[q],b=o[j];V3 z=F.u3()*((a.x+b.x)/2-m.x)+F.v3()*((a.z+b.z)/2-m.z);quad(F.P(a.x,a.z,TS_ALT),F.P(b.x,b.z,TS_ALT),F.P(b.x,b.z,DKY),F.P(a.x,a.z,DKY),z,OZ_KERB*.94f,LINE);tri(F.P(m.x,m.z,DKY),F.P(a.x,a.z,DKY),F.P(b.x,b.z,DKY),UP,c,PAVE,m,a,b);if(LOD<2)quad(F.P(a.x,a.z,y),F.P(b.x,b.z,y),F.P(i[j].x,i[j].z,y),F.P(i[q].x,i[q].z,y),UP,k,LINE);}
+ if(LOD)return;for(f u=ara;u<w-1;u+=ara){f t=min(u,w-u),e=t<r?r-sqrtf(max(0.f,(r-.7f)*(r-.7f)-(r-t)*(r-t))):.72f;kn_yer(F,u-.13f,u+.13f,e+.05f,d-e-.05f,y,mix(c,k,.6f),LINE);}
+ // babalar: küçük meydanda yalnız sokak kenarı
+ auto baba=[&](f u,f v){kn_sil(F.P(u,v,DKY),.95f,.1f,.085f,6,DK_KOMUR,PLAIN,r<.1f);};if(r<.1f)for(f u=1.4f;u<w-1;u+=3.3f)baba(u,.35f);else for(int q=0;q<4;q++){f L=q<2?w:d;int m=(int)((L-2*r)/9.f);for(int j=0;j<=m;j++){f t=r+(L-2*r)*j/m;if(q<2)baba(t,q?d-.35f:.35f);else baba(q==2?.35f:w-.35f,t);}}}
+// ---- 46 x 40: üç katlı çeşme, kafe, çiçeklikler
+static void ts_meydan_cesme(const Fr&F0,f w,f d,int k){
+ const Fr F=ts_orta(F0,w,d,46,40);
+ OBJ++;const size_t bi=T.size();const f y=DKY+.03f,cu=23,cv=20.5f;V3 tas=hx(0xd9cfbb),su=TS_SU;ts_meydan(F0,w,d,TS_MT,TS_MK,7.66f,46,40);w=46;d=40;(void)k;
+ // halka desen
+ OBJ++;ts_halka(F,cu,cv,6.6f,11.f,DKC,32,TS_MA,PAVE);if(LOD<2){ts_halka(F,cu,cv,8.6f,8.95f,DKC+.03f,32,TS_MK,LINE);ts_halka(F,cu,cv,11.f,11.4f,DKC+.03f,32,TS_MK,LINE);ts_halka(F,cu,cv,6.2f,6.6f,DKC+.03f,32,TS_MK,LINE);}
+ if(!LOD)for(int i=0;i<16;i++){f a=(i+.5f)*.3927f;V3 t=F.u3()*cosf(a)+F.v3()*sinf(a),s=cross(UP,t)*.12f,o=F.P(cu,cv,DKC+.03f);quad(o+t*8.97f-s,o+t*10.98f-s,o+t*10.98f+s,o+t*8.97f+s,UP,TS_MK,LINE);}
+ // çeşme: basamak, büyük havuz, iki tekne, tepe
+ OBJ++;ts_bilezik(F,cu,cv,5.2f,6.1f,0,.26f,.2f,24,tas*.92f);ts_bilezik(F,cu,cv,4.75f,5.25f,.2f,.86f,.5f,24,tas,LOD==2?PLAIN:STONE);oz_daire(F,cu,cv,4.8f,.62f,24,su,WATER);if(!LOD)ts_halka(F,cu,cv,2.7f,2.95f,.65f,20,hx(0xbfe0e4),LINE);
+ {V3 q=F.P(cu,cv,0);kn_sil(q+UP*.3f,.75f,1.25f,1.05f,12,tas*.95f,PLAIN,true);kn_sil(q+UP*1.05f,1.05f,.5f,.42f,10,tas,PLAIN,false);kn_sil(q+UP*2.05f,.55f,.55f,2.25f,16,tas,PLAIN,false);ts_bilezik(F,cu,cv,2.0f,2.3f,2.58f,2.82f,2.6f,16,tas);oz_daire(F,cu,cv,2.05f,2.7f,16,su*1.05f,WATER);kn_sil(q+UP*2.7f,1.0f,.36f,.3f,10,tas,PLAIN,false);kn_sil(q+UP*3.65f,.4f,.35f,1.2f,12,tas,PLAIN,false);ts_bilezik(F,cu,cv,1.f,1.22f,4.04f,4.22f,4.06f,12,tas);oz_daire(F,cu,cv,1.05f,4.13f,12,su*1.08f,WATER);kn_sil(q+UP*4.13f,.6f,.24f,.16f,8,tas,PLAIN,false);kn_sil(q+UP*4.7f,.5f,.34f,.05f,8,tas*1.02f,PLAIN,false);
+  V3 kp=hx(0xc9e6ea);if(LOD<2){kn_sil(q+UP*5.1f,.9f,.09f,.03f,6,kp,LINE);// dökülen su perdeleri ve kenar fıskiyeleri
+   int n=LOD?6:12;for(int i=0;i<n;i++){f a=i*6.28318f/n;V3 t=F.u3()*cosf(a)+F.v3()*sinf(a),s=cross(UP,t);auto per=[&](f r0,f y0,f r1,f y1,f e){V3 A=q+t*r0+UP*y0,B=q+t*(r0+(r1-r0)*.6f)+UP*(y0-(y0-y1)*.3f),C=q+t*r1+UP*y1;V3 z=s*e;V3 m=norm(t+UP*.6f);quad(A-z,A+z,B+z,B-z,m,kp,LINE);quad(B-z,B+z,C+z*1.2f,C-z*1.2f,t,kp,LINE);};per(2.28f,2.84f,2.75f,.64f,.16f);if(i%2==0)per(1.2f,4.24f,1.55f,2.72f,.12f);}
+   if(!LOD)for(int i=0;i<6;i++){f a=(i+.5f)*1.0472f;V3 t=F.u3()*cosf(a)+F.v3()*sinf(a),s=cross(UP,t)*.05f;V3 A=q+t*4.55f+UP*.64f,B=q+t*4.0f+UP*1.6f,C=q+t*3.4f+UP*1.75f,D=q+t*2.9f+UP*.66f;V3 p[4]={A,B,C,D};for(int j=0;j<3;j++)for(int z=0;z<2;z++)quad(p[j]-s,p[j+1]-s,p[j+1]+s,p[j]+s,(z?-1.f:1.f)*1.f>0?UP+t*.2f:UP*-1,kp,LINE);kn_sil(q+t*4.55f+UP*.6f,.12f,.1f,.07f,6,hx(0xb58a4a));}}}
+ // dört köşe: yeşil adalar ve ağaçlar
+ for(int i=0;i<4;i++){f u=i&1?w-7.6f:7.6f,v=i&2?d-5.6f:5.f;if(i==0||i==1){dk_ada(F,u-5.f,u+5.f,v-2.6f,v+2.6f,1.6f,OZ_CIM,GRASS,DKC+.1f);for(int j=0;j<2;j++)ts_agac(F,u-2.6f+j*5.2f,v,5.4f+(i+j)%3*.5f,i+j*2,DKC+.05f);if(LOD<2){Fr G{F.p(u,v+3.3f),F.U*-1,F.V*-1};sk_bank(G,k);}}}
+ ts_tarh(F,6.4f,8.2f,13.6f,18.4f,y-.03f,hx(0xc9503f),tas*.94f,1);ts_tarh(F,37.8f,39.6f,13.6f,18.4f,y-.03f,hx(0xe0b04c),tas*.94f,3);ts_tarh(F,18.f,28.f,34.4f,36.2f,y-.03f,hx(0xb98aa6),tas*.94f,4);
+ // kafe: büfe, teras, şemsiyeler, saksı çiti
+ V3 ka=hx(0x7d2f2b),kb=hx(0xeadfc8);ts_bufe(F,6.2f,34.4f,0,"KAFE",ka,hx(0x4a3b34));{OBJ++;if(LOD<2)kn_yer(F,2.2f,11.7f,23.f,32.4f,DKC,mix(TS_MT,DK_AHS,.55f),WOOD);for(int j=0;j<2;j++)for(int i=0;i<3;i++){f u=3.7f+i*3.2f,v=25.4f+j*4.2f;dk_masa(F,u,v,DKC,4,DK_AHS,j+i&1?ka:DK_KOMUR);if((i+j)%2==0)dk_semsiye(F,u,v,DKC,1.45f,ka,kb);else if(LOD==2)kn_b(F,u-.5f,u+.5f,v-.5f,v+.5f,y,.8f,DK_AHS,PLAIN,KO|KU);}for(int i=0;i<4;i++)dk_saksi(mkFace(F.p(0,22.95f),F.U,F.V*-1),2.3f+i*2.35f,4.5f+i*2.35f,.35f,ka);dk_apano(F,10.4f,33.2f,ka,DKI_FINCAN);}
+ // sağ arka: dondurma büfesi, satranç masaları, kitaplık
+ ts_bufe(F,39.4f,34.6f,0,"DONDURMA",hx(0x3f8f8a),hx(0xe9e2d2),5.f,3.2f);{OBJ++;for(int i=0;i<2;i++){f u=36.4f+i*4.6f,v=28.f;dk_masa(F,u,v,y,4,DK_AHS,hx(0x3f8f8a),false);dk_semsiye(F,u,v,y,1.5f,hx(0x3f8f8a),kb);}}
+ // oturma halkası, fenerler
+ for(int i=0;i<4;i++){f a=.7854f+i*1.5708f;P2 o={cosf(a),sinf(a)};Fr G;G.o=F.p(cu+o.x*9.9f,cv+o.z*9.9f);G.V=F.U*o.x+F.V*o.z;G.U=perp(G.V)*-1;if(LOD<2)sk_bank(G,k);}
+ for(int i=0;i<4;i++)if(LOD<2)ts_fener(F,i&1?33.4f:12.6f,i&2?31.4f:8.8f);for(int i=0;i<2;i++)ts_agacKare(F,16.f+i*14.f,32.f,5.f,i+3,y);for(int i=0;i<2;i++)ts_agacKare(F,i?43.f:3.f,20.4f,5.f,i+1,y);
+ if(LOD<2){dk_bisiklet(F,19.4f,3.f,4);dk_kova(F,14.f,3.f,TS_KOMUR);dk_kova(F,32.4f,33.f,TS_KOMUR);}ts_buda(bi,.03f,.35f);}
+// ---- 44 x 38: saat kulesi, basamaklı kaide, bayraklar
+static void ts_meydan_saat(const Fr&F0,f w,f d,int k){
+ const Fr F=ts_orta(F0,w,d,44,38);
+ OBJ++;const size_t bi=T.size();const f y=DKY+.03f,cu=22,cv=20;V3 tas=hx(0xdccfb4),tk=hx(0xb5a58c),koy=hx(0x8a7a68);ts_meydan(F0,w,d,hx(0xc7baa8),koy,7.33f,44,38);w=44;d=38;(void)k;
+ // kare içinde kare döşeme
+ OBJ++;{auto cer=[&](f r,f e,f yy,V3 c){for(int s=0;s<2;s++){kn_yer(F,cu-r,cu+r,cv+(s?r-e:-r),cv+(s?r:-r+e),yy,c,LINE);kn_yer(F,cu+(s?r-e:-r),cu+(s?r:-r+e),cv-r+e,cv+r-e,yy,c,LINE);}};kn_yer(F,cu-10,cu+10,cv-10,cv+10,DKC,TS_MA,PAVE);if(LOD<2){cer(10.f,.4f,DKC+.03f,koy);cer(7.2f,.3f,DKC+.03f,koy);}if(!LOD)for(int i=0;i<4;i++)for(int j=0;j<3;j++){f a=-5.f+j*5.f;P2 o=i<2?P2{a,i?8.6f:-8.6f}:P2{i==3?8.6f:-8.6f,a};DkD D{F.P(cu+o.x,cv+o.z,DKC+.03f),norm(F.u3()+F.v3()),norm(F.v3()-F.u3()),UP};dk_dik(D,-.7f,.7f,-.7f,.7f,0,hx(0xe3d8c2));}}
+ // basamaklar (üç sıra)
+ OBJ++;for(int i=0;i<3;i++){f r=5.6f-i*.75f;if(LOD==2&&i==1)continue;kn_b(F,cu-r,cu+r,cv-r,cv+r,i?.1f+i*.2f-.02f:0,.1f+(i+1)*.2f,tas*(.9f+.03f*i),LINE,KHEP,tas*(.93f+.03f*i),PLAIN);}
+ // kule: kaide, gövde (köşe pilastır, kemerli kapı/pencere), saat katı, çan katı, külah
+ const f z0=.7f;auto kat=[&](f r,f a,f b,V3 c,Mat m,const KAc&ac){OBJ++;kn_govde(F,cu-r,cu+r,cv-r,cv+r,a,b,c,m,ac);};KPen p;p.st=2;p.dog=hx(0x3f4f4a);p.tas=tas*1.05f;p.len=1;p.kem=.4f;p.perde=false;KH h=kn_tohum();
+ kat(2.4f,z0,z0+1.1f,tk,STONE,nullptr);if(LOD<2)kn_b(F,cu-2.55f,cu+2.55f,cv-2.55f,cv+2.55f,z0+1.1f,z0+1.32f,tas*1.04f,LINE,KHEP|KT);
+ kat(2.1f,z0+1.1f,9.6f,tas,STONE,[&](KDuvar&D,int s){if(s==0){D.del(1.35f,2.85f,z0+1.32f,4.2f);D.pano(1.35f,2.85f,z0+1.32f,4.2f,LOD?0:.25f,hx(0x5b4034),WOOD);if(LOD==2)D.pano(1.35f,2.85f,z0+1.32f,4.2f,-.12f,hx(0x5b4034),PLAIN);if(!LOD){for(int q=0;q<2;q++){f x=q?2.85f:1.35f;quad(D.P(x,0,z0+1.3f),D.P(x,.25f,z0+1.3f),D.P(x,.25f,4.2f),D.P(x,0,4.2f),D.F.u3()*(q?-1:1),tas*.8f,LINE);}D.pano(2.07f,2.13f,z0+1.32f,4.2f,.21f,hx(0x3a2a24),LINE);for(int q=0;q<4;q++)D.pano(1.5f+(q&1)*.68f,1.5f+(q&1)*.68f+.5f,2.3f+(q/2)*.95f,3.05f+(q/2)*.95f,.21f,hx(0x70503f),LINE);}if(LOD<2)kn_b(D.F,1.15f,3.05f,-.16f,0,4.2f,4.45f,tas*1.05f);}else kn_pen(D,1.6f,2.6f,1.f,1.4f,p,h(1,s));kn_pen(D,1.6f,5.7f,1.f,2.f,p,h(2,s));if(LOD<2)for(int q=0;q<2;q++)kn_b(D.F,q?D.l-.55f:0.f,q?D.l:.55f,-.12f,0,z0+1.32f,9.1f,tas*.96f,STONE,KO|KL|KR);});
+ if(LOD<2)kn_b(F,cu-2.4f,cu+2.4f,cv-2.4f,cv+2.4f,9.1f,9.6f,tas*1.05f,LINE,KDIK|KT);kn_b(F,cu-2.65f,cu+2.65f,cv-2.65f,cv+2.65f,9.6f,9.9f,tas*1.08f,LINE,KHEP|KT);
+ kat(2.15f,9.9f,13.5f,tas*1.02f,STONE,nullptr);for(int s=0;s<4;s++)oz_saat(oz_yuz(F,cu-2.15f,cu+2.15f,cv-2.15f,cv+2.15f,s),2.15f,11.7f,1.25f);kn_b(F,cu-2.6f,cu+2.6f,cv-2.6f,cv+2.6f,13.5f,13.85f,tas*1.08f,LINE,KHEP|KT);
+ OBJ++;for(int i=0;i<4;i++){f a=i&1?1.35f:-1.95f,b=i&2?1.35f:-1.95f;kn_b(F,cu+a,cu+a+.6f,cv+b,cv+b+.6f,13.85f,16.2f,tas,LINE,KDIK);}if(LOD<2){kn_yer(F,cu-2.f,cu+2.f,cv-2.f,cv+2.f,13.9f,tk,PLAIN);V3 q=F.P(cu,cv,14.5f);kn_sil(q,1.05f,.72f,.34f,10,hx(0xb98f3f),PLAIN,true);kn_cb(q+UP*1.f,q+UP*1.7f,.05f,IRON);if(!LOD)for(int s=0;s<4;s++){Face X=oz_yuz(F,cu-1.95f,cu+1.95f,cv-1.95f,cv+1.95f,s);kn_korkuluk(X.F.P(.6f,.1f,13.85f),X.F.P(3.3f,.1f,13.85f),.8f,IRON,.45f);}}else kn_b(F,cu-1.3f,cu+1.3f,cv-1.3f,cv+1.3f,13.85f,16.2f,hx(0x57505a),PLAIN,KDIK);
+ OBJ++;for(int s=0;s<4;s++){Fr G=kn_yuz(F,cu-1.95f,cu+1.95f,cv-1.95f,cv+1.95f,s);int n=LOD==0?6:LOD==1?3:2;for(int i=0;i<n;i++){f a=i*3.14159f/n,b=(i+1)*3.14159f/n;f x0=1.95f-cosf(a)*1.35f,x1=1.95f-cosf(b)*1.35f,q0=16.2f+sinf(a)*1.1f,q1=16.2f+sinf(b)*1.1f;quad(G.P(x0,0,q0),G.P(x1,0,q1),G.P(x1,0,17.5f),G.P(x0,0,17.5f),G.v3()*-1,tas,LINE);if(LOD<2)quad(G.P(x0,0,q0),G.P(x1,0,q1),G.P(x1,.55f,q1),G.P(x0,.55f,q0),UP*-1,tas*.75f,LINE);}for(int z=0;z<2;z++)quad(G.P(z?3.3f:0,0,16.2f),G.P(z?3.9f:.6f,0,16.2f),G.P(z?3.9f:.6f,0,17.5f),G.P(z?3.3f:0,0,17.5f),G.v3()*-1,tas,LINE);}
+ kn_b(F,cu-2.35f,cu+2.35f,cv-2.35f,cv+2.35f,17.5f,17.85f,tas*1.08f,LINE,KHEP|KT);kn_kirma(F,cu-2.1f,cu+2.1f,cv-2.1f,cv+2.1f,17.85f,3.6f,hx(0x5f8276),SLATE,.15f);if(LOD<2){V3 q=F.P(cu,cv,21.4f);kn_sil(q,.35f,.22f,.12f,6,hx(0xc79a3e));kn_cb(q+UP*.3f,q+UP*1.6f,.035f,hx(0xc79a3e));if(!LOD){kn_sil(q+UP*.95f,.2f,.05f,.17f,6,hx(0xc79a3e));kn_sil(q+UP*1.15f,.2f,.17f,.04f,6,hx(0xc79a3e));for(int i=0;i<4;i++){f a=i&1?2.f:-2.f,b=i&2?2.f:-2.f;kn_sil(F.P(cu+a,cv+b,17.85f),1.1f,.2f,.03f,5,tas*1.05f);}}}
+ // yeşil kanatlar, ağaç sıraları
+ for(int i=0;i<4;i++){f u0=i&1?34.2f:1.6f,u1=i&1?w-1.6f:9.8f,v0=i&2?21.8f:7.f,v1=i&2?33.4f:18.2f;dk_ada(F,u0,u1,v0,v1,1.2f,OZ_CIM,GRASS,DKC+.12f);for(int j=0;j<2;j++)ts_agac(F,(u0+u1)/2+(j?1.6f:-1.4f),v0+3.f+j*5.6f,5.6f+(i+j)%3*.6f,i+j,DKC+.1f);OBJ++;f e0=i&1?u0+.5f:u1-1.1f;dk_cit(F,e0,e0+.6f,v0+1.4f,v1-1.4f,.95f,i%3);if(LOD<2){Fr G;G.o=F.p(i&1?u0-.8f:u1+.8f,(v0+v1)/2);G.V=i&1?F.U:F.U*-1;G.U=perp(G.V)*-1;sk_bank(G,0);}}
+ // bayrak dizisi (arka), kürsü, tarhlar
+ {static const V3 B[]={TS_KIRMIZI,hx(0x3f6ea6),hx(0xe0b04c),hx(0x3f7f5a),TS_KIRMIZI};for(int i=0;i<5;i++)ts_bayrak(F,14.f+i*4.f,34.8f,i==2?10.f:8.8f,B[i],i==2?DK_KREM:hx(0xe9e2d2),y,1.9f);kn_b(F,12.6f,31.4f,34.1f,35.6f,0,.24f,tk,LINE,KDIK|KU,tas*.95f,PLAIN);}
+ ts_tarh(F,12.f,18.4f,2.6f,4.2f,y-.03f,hx(0xc9503f),tas*.94f,1);ts_tarh(F,25.6f,32.f,2.6f,4.2f,y-.03f,hx(0xe0b04c),tas*.94f,3);
+ for(int i=0;i<4;i++)if(LOD<2)ts_fener(F,cu+(i&1?9.f:-9.f),cv+(i&2?9.f:-9.f));ts_bufe(F,5.6f,3.0f-.4f,0,"GAZETE",hx(0x35506e),hx(0xe9e2d2),4.6f,3.f);if(LOD<2){dk_kova(F,19.8f,3.2f,TS_KOMUR);dk_bisiklet(F,36.f,3.6f,4);dk_kova(F,33.6f,3.f,TS_KOMUR);}
+ if(!LOD)for(int i=0;i<4;i++){f a=i*1.5708f;P2 o={cosf(a)*4.9f,sinf(a)*4.9f};(void)o;}
+ ts_buda(bi,.03f,.35f);}
+// ---- 48 x 40: kameriye, pazar tezgâhları, oyun köşesi
+static void ts_meydan_pazar(const Fr&F0,f w,f d,int k){
+ const Fr F=ts_orta(F0,w,d,48,40);
+ OBJ++;const size_t bi=T.size();const f y=DKY+.03f,cu=17.5f,cv=26.f;V3 tas=hx(0xd6c9b2),koy=hx(0x94867a);ts_meydan(F0,w,d,hx(0xcabda9),koy,8.f,48,40);w=48;d=40;(void)k;
+ OBJ++;ts_halka(F,cu,cv,4.8f,7.6f,DKC,24,TS_MA,PAVE);if(LOD<2){ts_halka(F,cu,cv,7.6f,7.95f,DKC+.03f,24,koy,LINE);ts_halka(F,cu,cv,4.45f,4.8f,DKC+.03f,24,koy,LINE);}
+ // sekizgen kameriye
+ OBJ++;{const int n=8;f r=3.9f;auto P=[&](int i,f q,f yy){f a=(i+.5f)*.7854f;return F.P(cu+cosf(a)*q,cv+sinf(a)*q,yy);};V3 bz=hx(0xece4d2),ye=hx(0x3f6f62);for(int i=0;i<n;i++){V3 o=P(i,1,0)+P(i+1,1,0)-F.P(cu,cv,0)*2;quad(P(i,r,0),P(i+1,r,0),P(i+1,r,.85f),P(i,r,.85f),o,tas*.92f,LOD?LINE:STONE);tri(F.P(cu,cv,.85f),P(i,r,.85f),P(i+1,r,.85f),UP,DK_AHS,WOOD,{0,0},{1.5f,3},{-1.5f,3});if(LOD<2)quad(P(i,r+.12f,.78f),P(i+1,r+.12f,.78f),P(i+1,r+.12f,.92f),P(i,r+.12f,.92f),o,tas,LINE);if(!LOD)quad(P(i,r+.12f,.92f),P(i+1,r+.12f,.92f),P(i+1,r-.25f,.92f),P(i,r-.25f,.92f),UP,tas,LINE);
+   if(LOD<2||i%2==0)kn_cb(P(i,r-.25f,.85f),P(i,r-.25f,3.75f),LOD==2?.14f:.085f,bz);if(i!=5&&LOD<2)kn_korkuluk(P(i,r-.25f,.88f),P(i+1,r-.25f,.88f),.95f,ye,1.2f);
+   if(LOD<2){V3 A=P(i,r-.25f,3.35f),B=P(i+1,r-.25f,3.35f);quad(A,B,B+UP*.4f,A+UP*.4f,o,bz,LINE);quad(A,B,B+UP*.4f,A+UP*.4f,o*-1,bz*.8f,LINE);if(!LOD)for(int s=0;s<2;s++){V3 C=s?B:A,D=s?B+(A-B)*.28f:A+(B-A)*.28f;V3 nn=norm(o);for(int z=0;z<2;z++)kn_u(C,D,C-UP*.75f,nn*(z?-1:1),bz,LINE);}}
+   // çatı: iki kırımlı külah, küçük fener
+   quad(P(i,r+.55f,3.6f),P(i+1,r+.55f,3.6f),P(i+1,1.7f,5.0f),P(i,1.7f,5.0f),norm(o)+UP,ye,SLATE);quad(P(i,1.7f,5.0f),P(i+1,1.7f,5.0f),P(i+1,.62f,5.75f),P(i,.62f,5.75f),norm(o)+UP,ye*1.04f,SLATE);if(LOD<2){quad(P(i,r+.55f,3.6f),P(i+1,r+.55f,3.6f),P(i+1,r+.55f,3.42f),P(i,r+.55f,3.42f),o,bz,LINE);quad(P(i,r+.55f,3.42f),P(i+1,r+.55f,3.42f),P(i+1,r-.2f,3.7f),P(i,r-.2f,3.7f),UP*-1,bz*.75f,LINE);}}
+  kn_sil(F.P(cu,cv,5.7f),.7f,.5f,.5f,8,bz,PLAIN,false);kn_sil(F.P(cu,cv,6.4f),.9f,.78f,.04f,8,ye);if(LOD<2)kn_sil(F.P(cu,cv,7.2f),.8f,.07f,.02f,5,hx(0xc79a3e));if(LOD<2)for(int i=0;i<4;i++){f v0=cv-r-.02f*0-.35f*(4-i)+.28f;kn_b(F,cu-1.2f,cu+1.2f,v0,v0+.36f,0,.17f*(i+1)+.05f,tas*(.93f+.02f*i),LINE,KHEP);}
+  if(!LOD)for(int i=0;i<4;i++){f a=i*1.5708f+.4f;(void)a;}}
+ // pazar tezgâhları: önde iki sıra, karşılıklı
+ {static const V3 C[]={hx(0xb5493c),hx(0x3f766b),hx(0xd09a3e),hx(0x46618c),hx(0x5f7f4e),hx(0xc0694a)};for(int i=0;i<5;i++)ts_tezgah(F,4.8f+i*4.6f,5.2f,0,C[i],i,y);for(int i=0;i<5;i++)ts_tezgah(F,4.8f+i*4.6f,12.2f,2,C[(i+3)%6],i+3,y);for(int i=0;i<3;i++)ts_tezgah(F,27.8f+.6f,20.f+i*4.8f,3,C[(i+1)%6],i+1,y);
+  if(LOD<2){OBJ++;kn_yer(F,2.6f,25.6f,7.6f,9.8f,DKC,TS_MA,PAVE);for(int i=0;i<2;i++)dk_kasa(F,7.f+i*9.2f,3.0f-.3f,y,i&1?hx(0xc8452f):hx(0x7fa043),.6f,.4f,.3f);}
+  // tezgâhların üstünde ışık dizileri
+  if(!LOD){OBJ++;for(int j=0;j<1;j++){f v=8.7f;for(int s=0;s<3;s++)dk_dir(F,2.4f+s*11.7f,v,y,4.6f,.06f,DK_AHK);for(int s=0;s<2;s++)dk_isikdizi(F.P(2.4f+s*11.7f,v,4.5f),F.P(14.1f+s*11.7f,v,4.5f),5,.25f);}}}
+ // oyun köşesi: sağda; kaydırak, salıncak, tırmanma kubbesi, kum havuzu
+ {V3 a=hx(0xc9503f),b=hx(0x3f83a6);dk_oyun(F,33.6f,45.6f,26.f,37.6f,a,b);if(LOD<2){OBJ++;f z=DKK+.07f;f u=40.6f,v=33.8f;for(int s=0;s<2;s++)for(int q=0;q<2;q++)kn_cb(F.P(u+(s?2.1f:-2.1f),v+(q?.9f:-.9f),z),F.P(u+(s?2.1f:-2.1f),v,2.5f),.06f,b);kn_cb(F.P(u-2.2f,v,2.5f),F.P(u+2.2f,v,2.5f),.06f,b);for(int i=0;i<2;i++){f x=u-.95f+i*1.9f;if(!LOD)for(int q=0;q<2;q++)kn_cb(F.P(x+(q?.24f:-.24f),v,2.5f),F.P(x+(q?.24f:-.24f),v+(i?.35f:-.2f),.75f),.018f,IRON);kn_b(F,x-.32f,x+.32f,v+(i?.2f:-.35f),v+(i?.5f:-.05f),.7f,.78f,a,LINE,KHEP|KT);}
+   ts_bilezik(F,42.8f,28.9f,1.5f,1.75f,DKK,.55f,.3f,LOD?10:12,DK_AHS);oz_daire(F,42.8f,28.9f,1.55f,.4f,12,hx(0xe0c88f),PLAIN);
+   if(!LOD){f cx=36.9f,cz=29.6f,r=1.35f;auto P=[&](int i,int j){f t=i*1.0472f,e=j*.6f;return F.P(cx+cosf(t)*cosf(e)*r,cz+sinf(t)*cosf(e)*r,z+sinf(e)*r);};for(int i=0;i<6;i++){for(int j=0;j<2;j++)kn_cb(P(i,j),P(i,j+1),.03f,j?a:DK_SARI);kn_cb(P(i,1),P(i+1,1),.03f,b);}}}
+  if(LOD<2)for(int i=0;i<1;i++){Fr G{F.p(36.8f+i*5.6f,25.f),F.U,F.V};sk_bank(G,i);}}
+ // sağ ön: yeşil ada, büfe; ağaçlar, fenerler
+ dk_ada(F,32.6f,w-1.4f,8.4f,22.4f,1.6f,OZ_CIM,GRASS,DKC+.12f);for(int i=0;i<4;i++)ts_agac(F,35.4f+(i&1)*7.4f,11.6f+(i/2)*7.f,5.4f+(i%3)*.6f,i+1,DKC+.1f);ts_tarh(F,37.6f,41.4f,14.6f,16.2f,DKC+.1f,hx(0xb98aa6),tas,4);ts_bufe(F,39.6f,2.8f,0,"cAY",hx(0x8a4a34),hx(0x4a3b34),5.f,3.2f);{OBJ++;for(int i=0;i<2;i++){dk_masa(F,33.2f+i*0.f,2.6f+i*2.8f,y,2,DK_AHS,hx(0x8a4a34));dk_semsiye(F,33.2f,2.6f+i*2.8f,y,1.3f,hx(0x8a4a34),DK_KREM);}}
+ for(int i=0;i<4;i++)ts_agacKare(F,3.4f,18.f+i*5.6f,5.f+(i%3)*.4f,i,y);ts_agacKare(F,28.6f,36.4f,5.2f,4,y);for(int i=0;i<2;i++)ts_agacKare(F,11.f+i*9.f,36.8f,5.2f,i+2,y);
+ for(int i=0;i<4;i++)if(LOD<2){f a=i*1.5708f+.7854f;P2 o={cosf(a),sinf(a)};if(i<2){ts_fener(F,cu+o.x*8.8f,cv+o.z*8.8f);}Fr G;G.o=F.p(cu+o.x*6.4f,cv+o.z*6.4f);G.V=F.U*o.x+F.V*o.z;G.U=perp(G.V)*-1;if(i&1)sk_bank(G,k);}if(LOD<2)ts_fener(F,30.6f,7.6f);
+ if(LOD<2){dk_kova(F,30.6f,3.f,TS_KOMUR);dk_kova(F,25.6f,33.f,TS_KOMUR);}ts_buda(bi,.06f,.35f);}
+// ------------------------------------------------------------------ ŞEHİR İÇİ ALIŞVERİŞ MERKEZİ 72 x 48 (dört kat, köşe atriyumu)
+// reklam panosu: çerçeve, ışıklı zemin, iri simge ve uydurma ad
+static void ts_reklam(const Face&X,f u,f y,f w,f h,int tip){static const V3 Z[]={hx(0xd8694f),hx(0x2f6f86),hx(0xe0ae48),hx(0x7a4f78)},Y[]={hx(0xf6ead0),hx(0xf3d27a),hx(0x5a2f2a),hx(0xf2c9b8)};static const char*A[]={"LUNA GiYiM","NORA SPOR","KUMRU KAHVE","PERA OPTiK"};static const int I[]={DKI_YILDIZ,DKI_AYAKKABI,DKI_FINCAN,DKI_DAMLA};tip&=3;
+ if(LOD==2){oz_pano(X,u-w/2,u+w/2,y,y+h,.16f,Z[tip],EMIT);return;}kn_b(X.F,u-w/2-.15f,u+w/2+.15f,-.22f,0,y-.15f,y+h+.15f,TS_KOMUR,LINE,LOD?KO|KU:KYUZ|KT);Face P=mkFace(X.F.p(0,-.22f),X.F.U,X.F.V*-1);oz_pano(P,u-w/2,u+w/2,y,y+h,.025f,Z[tip],EMIT);oz_pano(P,u-w/2,u+w/2,y,y+h*.2f,.05f,Z[tip]*.72f,EMIT);if(LOD){oz_disk(P,u,y+h*.6f,h*.26f,12,.05f,Y[tip],EMIT);return;}
+ oz_disk(P,u,y+h*.6f,h*.31f,16,.05f,Y[tip],EMIT);dk_ikon(dk_dz(P,u,y+h*.6f,.08f),h*.42f,I[tip],0,Z[tip]*.8f);string b;for(const char*q=A[tip];*q;q++)b+=toupper(*q);ts_yaz(dk_dz(P,u,y+h*.055f,.08f),A[tip],min(h*.1f,(w-.6f)/dk_yazEn(b.c_str(),1.f)),DK_KREM,false,0,EMIT);}
+static void ts_sehiravm(const Fr&F0,f w,f d,int k){
+ k%=2;Fr F=k?ts_ayna(F0,w):F0;OBJ++;const size_t bi=T.size();KH h=kn_tohum();ts_zemin(F,w,d);
+ V3 tas=k?hx(0xb9705a):hx(0xe4dac6),dik=tas*.87f,ana=k?hx(0x1f6a70):hx(0xa83a3a),alt=k?hx(0xe2a94a):hx(0xd9a94a),kr=hx(0xefe7d6),ko=hx(0x3b3f48),cam=hx(0x6d93a3);Mat tm=k?PLAIN:PLAIN;
+ const f a0=10.5f,a1=58,s0=2.5f,v0=8.5f,v1=45,vs=16.5f,vt=19.f,K1=5.f,H3=13.8f,H=18.4f,RP=.9f; // vs: sol kolun önü, vt: teras gerisi
+ const f cu=10.5f,cv=16.5f,cr=9.5f,TH=k?24.f:23.f;
+ // ------------ zemin: meydancık, yan rampa ve servis yolu
+ dk_ada(F,.2f,58.2f,.2f,v0+.6f,1.2f,hx(0xc3b8a7),PAVE);dk_ada(F,.2f,s0+.3f,v0+.65f,d-.2f,.4f,OZ_KAL,KALDIRIM);dk_ada(F,s0+.35f,58.2f,v1-.05f,d-.2f,.4f,OZ_KAL,KALDIRIM);
+ if(LOD<2){kn_yer(F,58.4f,w-.2f,27.6f,d-.2f,DKY+.03f,TS_BETZ,PLAIN);kn_yer(F,16.f,57.6f,2.9f,3.2f,DKK+.03f,mix(ana,hx(0xc3b8a7),.55f),LINE);}if(!LOD)for(int i=0;i<7;i++)kn_yer(F,17.f+i*6.6f,17.2f+i*6.6f,3.25f,v0+.4f,DKK+.03f,hx(0x9b8f82),LINE);
+ dk_cizgi(F,67.6f,1.f,67.6f,26.f,DK_CZG,2.4f,2.f);dk_ok(F,65.6f,5.f,1,2.8f);dk_ok(F,69.6f,9.f,3,2.8f);dk_ok(F,60.6f,2.6f,1,2.4f,TS_SARI);
+ // ------------ alt gövde (üç kat): dükkân dizisi, cam yüzeyler, seramik levha, panolar
+ KPen p;p.st=3;p.dog=ko;p.tas=kr;p.len=0;p.den=false;p.hafif=true;p.perde=false;
+ static const V3 SC[]={hx(0x35605a),hx(0x8d3b33),hx(0x33486a),hx(0x3b3a44),hx(0x7a4f78),hx(0x6a4038),hx(0x4e6b4a)};static const char*AD[2][9]={{"KiTAP","MODA","OYUNCAK","SAAT","KOZMETiK","MUTFAK","PASTANE","CANTA","OPTiK"},{"AYAKKABI","MUZiK","EV TEKSTiL","SPOR","PARFUM","KAHVE","ciCEK","TERZi","BEBEK"}};
+ auto dukkan=[&](KDuvar&D,f a,f b,int i){V3 sc=SC[(i*3+k*2)%7];kn_vitrin(D,a,b,3.55f,i%3==1?0:i%3==2?2:1,sc,kr,h.alt(60+i),false,false);kn_b(D.F,a,b,-.26f,0,3.55f,4.35f,sc,LINE,KYUZ|KT);string y;for(const char*q=AD[k][i%9];*q;q++)y+=toupper(*q);ts_yaz(dk_dz(mkFace(D.F.p(0,-.26f),D.F.U,D.F.V*-1),(a+b)/2,3.7f,.03f),AD[k][i%9],min(.46f,(b-a-1.2f)/dk_yazEn(y.c_str(),1.f)),hx(0xf5eedc),true,0,EMIT);if(i%2==0)awning(D.F,a+.2f,b-.2f,.28f,1.75f,3.5f,2.85f,.26f,i%4?hx(0xe6dfce):sc,AWN);};
+ OBJ++;kn_govde(F,a0,a1,v0,v1,0,H3,tas,tm,[&](KDuvar&D,int s){D.ark=false;
+  if(s==0){for(int i=0;i<6;i++)dukkan(D,5.9f+i*6.9f,5.9f+i*6.9f+6.4f,i);
+   kn_giydirme(D,6.2f,16.8f,K1+.55f,3.78f,2,1.3f,.12f,ana,kr,.12f,h.alt(1),0,.3f);kn_giydirme(D,34.2f,46.4f,K1+.55f,3.78f,2,1.3f,.12f,ana,kr,.12f,h.alt(2),1,.3f);
+   Face X{D.F,true};ts_reklam(X,21.7f,6.3f,6.6f,6.f,k?2:0);ts_reklam(X,29.6f,6.3f,6.6f,6.f,k?3:1);}
+  else if(s==1){for(int i=0;i<8;i++){f c=D.l*(i+.5f)/8;if(i==5||i==6){if(i==5)ts_reklam(Face{D.F,true},c+D.l/16,6.2f,8.4f,6.2f,k?2:1);}else{kn_pen(D,c-1.6f,6.4f,3.2f,1.3f,p,h(3,i));kn_pen(D,c-1.6f,10.6f,3.2f,1.3f,p,h(4,i));}if(!LOD&&(i==0||i==4||i==7))kn_b(D.F,c+2.3f,c+2.48f,-.18f,0,.2f,H-.6f,ko,LINE,KO|KL|KR);if(i==1||i==5)ts_kapi(D,c-.9f,1.8f,2.3f,ko,kr,6,0,ko,LINE,.2f);else if(i==3)kn_garaj(D,c-1.5f,3.f,3.2f,hx(0x8f949a),2);}}
+  else if(s==3){ // sağ: otopark ağzı üst katta, mal kabul kapıları arkada
+   f o0=19.2f,o1=23.8f;D.del(o0,o1,K1,K1+3.3f);D.pano(o0,o1,K1,K1+3.3f,LOD?0:.8f,hx(0x4a444a),PLAIN);if(LOD==2)D.pano(o0,o1,K1,K1+3.3f,-.12f,hx(0x4a444a),PLAIN);else{kn_b(D.F,o0-.3f,o1+.3f,-.5f,0,K1+3.3f,K1+3.95f,DK_MAVI,LINE,KYUZ|KT);Face X=mkFace(D.F.p(0,-.5f),D.F.U,D.F.V*-1);ts_yaz(dk_dz(X,(o0+o1)/2,K1+3.42f,.03f),"OTOPARK",.4f,DK_KREM,true,0,EMIT);if(!LOD){for(int q=0;q<2;q++){f x=q?o1:o0;quad(D.P(x,0,K1),D.P(x,.8f,K1),D.P(x,.8f,K1+3.3f),D.P(x,0,K1+3.3f),D.F.u3()*(q?-1:1),dik,LINE);}for(int q=0;q<3;q++)D.pano(o0+.5f+q*1.4f,o0+1.3f+q*1.4f,K1+2.6f,K1+2.75f,.77f,DK_ISIK,EMIT);}}
+   ts_dok(D,28.3f,1,ana,1);ts_dok(D,33.4f,2,ana,0);for(int i=0;i<3;i++)kn_pen(D,2.f+i*5.6f,10.4f,3.6f,1.5f,p,h(5,i));Face X{D.F,true};ts_reklam(X,30.8f,7.0f,8.f,5.6f,k?0:2);}
+  if(LOD<2&&s!=2){D.serit(K1-.32f,K1,kr);D.serit(H3-.5f,H3-.05f,ana);if(s==1||s==3)D.serit(0,.7f,hx(0x9a8f84));}if(s!=2)ts_dikis(D,K1+.05f,H3-.55f,dik,2.3f);if(!LOD&&s!=2)D.serit(9.35f,9.45f,dik);},0,0,11);
+ OBJ++;kn_govde(F,s0,a0,vs,v1,0,H,tas,tm,[&](KDuvar&D,int s){D.ark=false;
+  if(s==2){for(int i=0;i<3;i++)dukkan(D,.6f+i*6.9f,.6f+i*6.9f+6.4f,6+i);kn_giydirme(D,8.6f,20.4f,K1+.55f,4.f,3,1.35f,.12f,ana,kr,.12f,h.alt(3),2,.3f);Face X{D.F,true};ts_reklam(X,4.3f,6.6f,5.6f,9.6f,k?1:3);}
+  else if(s==1){kn_pen(D,1.6f,6.4f,4.4f,1.3f,p,h(6));kn_pen(D,1.6f,10.6f,4.4f,1.3f,p,h(7));kn_pen(D,1.6f,14.6f,4.4f,1.3f,p,h(8));}
+  if(LOD<2&&s!=0){D.serit(K1-.32f,K1,kr);D.serit(H-.5f,H-.05f,ana);}if(s!=0)ts_dikis(D,K1+.05f,H-.55f,dik,2.3f);},0,0,6);
+ // ------------ dördüncü kat: terasın gerisinde cam cephe
+ OBJ++;kn_govde(F,a0,a1,vt,v1,H3,H,tas,tm,[&](KDuvar&D,int s){D.ark=false;if(s==0)kn_giydirme(D,10.f,D.l-.5f,H3+.15f,3.7f,1,1.45f,.05f,ana,ko,.08f,h.alt(4),3,.75f);else if(s==1)for(int i=0;i<8;i++)kn_pen(D,D.l*(i+.5f)/8-1.6f,15.2f,3.2f,1.3f,p,h(9,i));else if(s==3)for(int i=0;i<4;i++)kn_pen(D,2.f+i*6.2f,15.2f,3.6f,1.3f,p,h(10,i));if(LOD<2&&s!=2)D.serit(H-.5f,H-.05f,ana);if(s==1||s==3)ts_dikis(D,H3+.05f,H-.55f,dik,2.3f);},0,0,11);
+ // çatılar (L biçimli: iki düz parça, ortak harpuşta)
+ OBJ++;{f y=H-RP;kn_yer(F,s0+.3f,a1-.3f,vt+.3f,v1-.3f,LOD==2?H:y,OZ_CATI,FLAT);kn_yer(F,s0+.3f,a0,vs+.3f,vt+.3f,LOD==2?H:y,OZ_CATI,FLAT);
+  struct S{P2 a,b;P2 in;};const S q[]={{{s0,vs},{a0,vs},{0,1}},{{a0,vt},{a1,vt},{0,1}},{{a1,vt},{a1,v1},{-1,0}},{{s0,v1},{a1,v1},{0,-1}},{{s0,vs},{s0,v1},{1,0}}};if(LOD<2)for(auto&e:q){P2 A=e.a,B=e.b,i=e.in*.3f;V3 n=F.u3()*e.in.x+F.v3()*e.in.z;quad(F.P(A.x,A.z,H+.1f),F.P(B.x,B.z,H+.1f),F.P(B.x+i.x,B.z+i.z,H+.1f),F.P(A.x+i.x,A.z+i.z,H+.1f),UP,kr,LINE);quad(F.P(A.x+i.x,A.z+i.z,y),F.P(B.x+i.x,B.z+i.z,y),F.P(B.x+i.x,B.z+i.z,H+.1f),F.P(A.x+i.x,A.z+i.z,H+.1f),n,tas*.95f,PLAIN);P2 o=e.in*-.06f;quad(F.P(A.x+o.x,A.z+o.z,H-.05f),F.P(B.x+o.x,B.z+o.z,H-.05f),F.P(B.x+o.x,B.z+o.z,H+.1f),F.P(A.x+o.x,A.z+o.z,H+.1f),n*-1,kr,LINE);}
+  // büyük ışıklık: beşik camlı
+  f g0=26.f,g1=50.f,m=30.f,g=3.6f,gy=y+.9f,gt=y+3.2f;kn_b(F,g0,g1,m-g,m+g,y,gy,kr,LINE,KDIK);for(int s=0;s<2;s++){f z=s?m+g:m-g;int n=LOD==0?12:LOD==1?4:1;for(int i=0;i<n;i++){f u=g0+(g1-g0)*i/n,u2=g0+(g1-g0)*(i+1)/n;quad(F.P(u,z,gy),F.P(u2,z,gy),F.P(u2,m,gt),F.P(u,m,gt),UP+F.v3()*(s?1:-1),mix(cam,hx(0xb9d2d8),(i&1)?.45f:.25f),GLASS);if(!LOD&&i)kn_cb(F.P(u,z,gy+.05f),F.P(u,m,gt+.05f),.06f,kr);}}for(int s=0;s<2;s++)kn_u(F.P(s?g1:g0,m-g,gy),F.P(s?g1:g0,m+g,gy),F.P(s?g1:g0,m,gt),F.u3()*(s?1:-1),cam,GLASS);if(LOD<2)kn_b(F,g0-.1f,g1+.1f,m-.12f,m+.12f,gt-.08f,gt+.12f,kr,LINE,KHEP);
+  anit_gunes(F,27.f,55.f,35.6f,43.6f,y);for(int i=0;i<3;i++)anit_fan(F,11.6f+i*4.6f,37.f,y,3.8f,2.f,1.7f);anit_fan(F,4.f,38.f,y,4.2f,2.2f,1.8f);kn_b(F,14.f,19.5f,28.f,33.f,y,y+3.1f,tas*.96f,PLAIN,KDIK|KU,OZ_CATI,FLAT);if(LOD<2){kn_b(F,20.4f,21.4f,27.f,36.4f,y+.3f,y+1.1f,hx(0xb9b7ba),LINE,KHEP);dk_mantar(F,53.f,24.f,y);dk_mantar(F,23.f,24.f,y);dk_baca(F,4.4f,30.f,y+.12f,2.2f);kn_canak(F,16.f,29.f,y+3.6f);}}
+ // ------------ teras: yemek katı
+ OBJ++;{f y=H3-.02f;kn_yer(F,a0+.2f,a1-.2f,v0+.25f,vt,y+.03f,LOD==2?mix(DK_AHS,kr,.35f):hx(0xb98f66),WOOD);kn_b(F,a0+4.6f,a1,v0,v0+.24f,H3,H3+.24f,kr,LINE,KDIK|KU);kn_b(F,a1-.24f,a1,v0+.24f,vt,H3,H3+.24f,kr,LINE,KDIK|KU);
+  if(LOD<2){V3 g=hx(0xb5cfd4);auto cm=[&](f u,f v,f u2,f v2,V3 n){int m=LOD?1:max(1,(int)(max(fabsf(u2-u),fabsf(v2-v))/2.9f));for(int i=0;i<m;i++){f a=(i+.03f)/m,b=(i+.97f)/m;V3 A=F.P(u+(u2-u)*a,v+(v2-v)*a,H3+.24f),B=F.P(u+(u2-u)*b,v+(v2-v)*b,H3+.24f);oz_levha(A,B,B+UP*.95f,A+UP*.95f,n,g,GLASS);}kn_cb(F.P(u,v,H3+1.23f),F.P(u2,v2,H3+1.23f),.04f,ko);};cm(a0+5.2f,v0+.12f,a1-.1f,v0+.12f,F.v3());cm(a1-.12f,v0+.3f,a1-.12f,vt-.1f,F.u3());}
+  static const f mu[]={23.5f,28.5f,33.5f,38.5f,43.5f,48.5f};for(int i=0;i<6;i++){f v=i&1?14.8f:11.4f;dk_masa(F,mu[i],v,y+.04f,i%3==2?2:4,DK_AHS,i&1?ana:ko);dk_semsiye(F,mu[i],v,y+.04f,1.65f,i&1?hx(0xefe4cb):ana,i&1?ana:hx(0xefe4cb));}
+  if(LOD<2){for(int i=0;i<4;i++){f u=26.f+i*7.6f;kn_b(F,u-1.3f,u+1.3f,9.1f,9.7f,y+.03f,y+.6f,ko,LINE,KDIK|KU);if(LOD==1)kn_b(F,u-1.2f,u+1.2f,9.15f,9.65f,y+.6f,y+1.05f,GRN[i%3],LEAF,KDIK|KU);else for(int j=0;j<3;j++)frus(F,u-1.2f+j*.8f,u-.45f+j*.8f,9.15f,9.65f,y+.6f,u-1.1f+j*.8f,u-.55f+j*.8f,9.25f,9.55f,y+1.05f+(j&1)*.2f,GRN[(i+j)%4],LEAF,j==1?hx(0xd98a7a):GRN[(i+j)%4]*1.08f,LEAF);}
+   // gölgelik altında mutfak tezgâhları
+   dk_pergola(Fr{F.p(0,0),F.U,F.V},a1-6.6f,a1-1.f,11.2f,17.6f,H3+3.f,DK_AHS,1);}
+  }
+ // ------------ köşe atriyumu: silindir (k0) ya da çok yüzlü (k1), kat kat cam
+ OBJ++;{int n=LOD==0?(k?12:24):LOD==1?12:(k?8:10);auto P=[&](f a,f r,f y){return F.P(cu+cosf(a)*r,cv+sinf(a)*r,y);};f fz=k?.2618f:0;const int nk=5;f yk[nk+1]={0,4.6f,9.3f,13.9f,18.5f,TH-1.7f};
+  for(int i=0;i<n;i++){f a=fz+i*6.28318f/n,b=fz+(i+1)*6.28318f/n,m=(a+b)/2;V3 o=F.u3()*cosf(m)+F.v3()*sinf(m);f dg=fmodf(m*57.29578f+720.f,360.f);bool gizli=dg>318||dg<132;
+   for(int j=0;j<nk;j++){if(gizli&&yk[j+1]<H3+1)continue;if(LOD==2&&j%2==1&&j<4)continue;f y0=yk[j],y1=LOD==2&&j<4?yk[min(nk,j+2)]:yk[j+1];f e=j?.75f:.0f;if(LOD==2){quad(P(a,cr,y0),P(b,cr,y0),P(b,cr,y1),P(a,cr,y1),o,mix(cam,kr,.2f),GLASS);continue;}
+    if(e>0)quad(P(a,cr,y0),P(b,cr,y0),P(b,cr,y0+e),P(a,cr,y0+e),o,j==1||k?ana:kr,LINE);f r=h(70+j,LOD?i*2:i);V3 c=j==0?hx(0xe6bf82):r<.2f?hx(0xe2b873):mix(cam,KN_CAM[(int)(kn_kes(r*9)*4.99f)],.35f);quad(P(a,cr,y0+e),P(b,cr,y0+e),P(b,cr,y1),P(a,cr,y1),o,c,j==0||r<.2f?EMIT:GLASS);}
+   if(LOD==0){f ya=gizli?H3:.0f;V3 s=cross(UP,F.u3()*cosf(a)+F.v3()*sinf(a))*.07f,dd=(F.u3()*cosf(a)+F.v3()*sinf(a));V3 q=P(a,cr-.02f,ya),z=q+dd*(k?.45f:.22f),t=UP*(TH-1.7f-ya);quad(z-s,z+s,z+s+t,z-s+t,dd,kr,LINE);quad(q-s,z-s,z-s+t,q-s+t,s*-1,kr*.95f,LINE);quad(q+s,z+s,z+s+t,q+s+t,s,kr*.95f,LINE);}
+   // taç bandı ve çatı
+   quad(P(a,cr+.35f,TH-1.7f),P(b,cr+.35f,TH-1.7f),P(b,cr+.35f,TH),P(a,cr+.35f,TH),o,ana,LINE);if(LOD<2)quad(P(a,cr+.35f,TH-1.7f),P(b,cr+.35f,TH-1.7f),P(b,cr-.05f,TH-1.7f),P(a,cr-.05f,TH-1.7f),UP*-1,ana*.7f,LINE);
+   if(LOD<2){quad(P(a,cr+.37f,TH-1.5f),P(b,cr+.37f,TH-1.5f),P(b,cr+.37f,TH-1.4f),P(a,cr+.37f,TH-1.4f),o,alt,EMIT);quad(P(a,cr+.35f,TH),P(b,cr+.35f,TH),P(b,cr-.05f,TH),P(a,cr-.05f,TH),UP,kr,LINE);}
+   // kubbe: cam dilimler (k0) / piramit cam külah (k1)
+   if(k)kn_u(P(a,cr-.05f,TH-.02f),P(b,cr-.05f,TH-.02f),F.P(cu,cv,TH+5.2f),o+UP,mix(cam,hx(0xb9d2d8),i&1?.45f:.2f),GLASS);else{f r1=6.4f,r2=2.6f,h1=2.2f,h2=3.6f;quad(P(a,cr-.05f,TH-.02f),P(b,cr-.05f,TH-.02f),P(b,r1,TH+h1),P(a,r1,TH+h1),o+UP*.6f,mix(cam,hx(0xb9d2d8),i&1?.4f:.2f),GLASS);quad(P(a,r1,TH+h1),P(b,r1,TH+h1),P(b,r2,TH+h2),P(a,r2,TH+h2),o*.5f+UP,mix(cam,hx(0xb9d2d8),i&1?.5f:.3f),GLASS);kn_u(P(a,r2,TH+h2),P(b,r2,TH+h2),F.P(cu,cv,TH+4.f),UP,kr,LINE);if(!LOD&&i%2==0){kn_cb(P(a,cr-.05f,TH+.04f),P(a,r1,TH+h1+.05f),.06f,kr);kn_cb(P(a,r1,TH+h1+.05f),P(a,r2,TH+h2+.05f),.06f,kr);}}}
+  if(LOD<2){f y=TH+(k?5.1f:3.95f);kn_sil(F.P(cu,cv,y),2.6f,.09f,.04f,6,alt);}
+  // çapraz giriş: portal, döner kapı, saçak, ad levhası
+  V3 D1=norm(F.u3()*-1-F.v3());Fr G;G.V=(F.U+F.V)*.70711f;G.U=perp(G.V)*(dot(F.V,perp(F.U))>0?-1.f:1.f);G.o=F.p(cu,cv)-G.V*(cr+.0f);(void)D1;
+  kn_b(G,-4.3f,4.3f,-1.6f,1.6f,4.1f,4.65f,ana,LINE,KO|KL|KR|KU|KT);for(int s=0;s<2;s++)kn_b(G,s?3.7f:-4.2f,s?4.2f:-3.7f,-1.2f,1.6f,DKK,4.1f,kr,LINE,KO|KL|KR);if(LOD<2){Face X=mkFace(G.p(0,-1.6f),G.U,G.V*-1);oz_pano(X,-4.1f,4.1f,4.18f,4.26f,.025f,alt,EMIT);kn_b(G,-3.7f,3.7f,-.22f,.3f,DKK,.42f,ko,LINE,KO|KU);
+   if(!LOD){kn_sil(G.P(0,-.35f,DKK),2.9f,1.35f,1.35f,12,hx(0xe9c88c),EMIT,true);for(int i=0;i<6;i++){f a=i*1.0472f;V3 q=G.P(cosf(a)*1.4f,-.35f+sinf(a)*1.4f,DKK);kn_cb(q,q+UP*2.9f,.05f,ko);}kn_sil(G.P(0,-.35f,DKK+2.9f),.35f,1.5f,1.5f,12,ko,PLAIN,false);for(int s=0;s<2;s++)for(int j=0;j<2;j++)kn_b(G,(s?2.0f:-3.4f)+j*.72f,(s?2.65f:-2.75f)+j*.72f,-.26f,-.22f,.5f,3.f,hx(0xf3d9a4),EMIT,KO);}}
+  Fr S=G;S.o=G.p(0,-.45f);kn_b(S,-5.2f,5.2f,-.3f,.3f,TH+.12f,TH+2.5f,k?alt:ana,LINE,KHEP|KT);if(!LOD)for(int s=0;s<2;s++)for(int z=0;z<2;z++)kn_b(S,s?3.9f:-4.1f,s?4.1f:-3.9f,.3f,1.3f,TH+.1f,TH+.3f+z*.0f,ko,LINE,z?0:KDIK|KU);ts_yaz(dk_dz(mkFace(S.p(0,-.3f),S.U,S.V*-1),0,TH+.62f,.04f),k?"NAR cARsI":"LUNA AVM",1.35f,k?ana*.8f:hx(0xf8efd6),true,0,EMIT);}
+ // cephe üstünde ad: teras gerisindeki dördüncü katın damında
+ OBJ++;kn_b(F,33.f,47.f,vt+.1f,vt+.32f,H+.12f,H+2.2f,k?alt:ana,LINE,KHEP);ts_yaz(dk_dz(mkFace(F.p(40.f,vt+.1f),F.U,F.V*-1),0,H+.5f,.04f),k?"NAR cARsI":"LUNA AVM",1.2f,k?ana*.8f:hx(0xf8efd6),true,0,EMIT);
+ // ------------ otopark rampası (yola dik, birinci kata çıkar) ve altı
+ OBJ++;{f u0=58.2f,u1=62.6f,r0=4.f,r1=27.f;V3 bt=hx(0xb9b2a8);auto y=[&](f v){return DKY+.03f+(K1-DKY-.03f)*clampf((v-r0)/(r1-r0),0,1);};int n=LOD==0?2:1;(void)n;quad(F.P(u0,r0,y(r0)),F.P(u1,r0,y(r0)),F.P(u1,r1,K1),F.P(u0,r1,K1),UP,hx(0x77737a),ASFALT);kn_yer(F,u0,u1,r1,32.9f,K1,hx(0x77737a),ASFALT);
+  // dış duvar + korkuluk
+  kn_u(F.P(u1,r0,0),F.P(u1,r1,0),F.P(u1,r1,K1),F.u3(),bt,PLAIN);kn_u(F.P(u1,r0,0),F.P(u1,r1,K1),F.P(u1,r0,y(r0)),F.u3(),bt,PLAIN);kn_b(F,u0,u1,r1,32.9f,0,K1-.02f,bt,PLAIN,KR|KA);
+  {V3 A=F.P(u1,r0,y(r0)),B=F.P(u1,r1,K1),C=F.P(u1,32.9f,K1),up=UP*.95f,in=F.u3()*-.25f;V3 q[3]={A,B,C};for(int i=0;i<2;i++){quad(q[i],q[i+1],q[i+1]+up,q[i]+up,F.u3(),i?bt:bt,PLAIN);if(LOD<2){quad(q[i]+in,q[i+1]+in,q[i+1]+in+up,q[i]+in+up,F.u3()*-1,bt*.92f,PLAIN);quad(q[i]+up,q[i+1]+up,q[i+1]+up+in,q[i]+up+in,UP,ana,LINE);}}kn_b(F,u0,u1,32.65f,32.9f,K1,K1+.95f,bt,PLAIN,KO|KA|KU,ana,LINE);if(LOD<2)quad(A,A+in,A+in+up,A+up,F.v3()*-1,bt,PLAIN);}
+  if(!LOD)for(int i=0;i<9;i++){f v=r0+1.6f+i*2.4f;V3 a=F.P(u0+.5f,v,y(v)+.04f),b=F.P(u1-.7f,v,y(v)+.04f),e=F.v3()*.35f+UP*(.35f*(K1/(r1-r0)));quad(a,b,b+e,a+e,UP,i<8?hx(0x8b878d):TS_SARI,LINE);}
+  // giriş: yükseklik çubuğu, bilet makinesi, bariyer, P totemi
+  if(LOD<2){OBJ++;for(int s=0;s<2;s++)dk_dir(F,s?u1+.1f:u0+.15f,3.2f,0,3.4f,.1f,ko);kn_b(F,u0,u1+.25f,3.05f,3.35f,3.f,3.75f,DK_MAVI,LINE,KHEP|KT);ts_yaz(dk_dz(mkFace(F.p((u0+u1)/2,3.05f),F.U,F.V*-1),0,3.17f,.03f),"OTOPARK",.4f,DK_KREM,true,0,EMIT);kn_b(F,u1-.6f,u1-.2f,2.f,2.5f,DKY,1.35f,TS_SARI,LINE,KHEP);}
+  kn_b(F,63.6f,64.4f,1.2f,1.5f,0,5.6f,DK_MAVI,LINE,KHEP);if(!LOD)for(int s=0;s<2;s++)dk_ikon(dk_dz(mkFace(F.p(64.f,s?1.5f:1.2f),F.U,F.V*(s?1:-1)),0,4.8f,.03f),1.1f,DKI_P);}
+ // ------------ mal kabul avlusu
+ {Fr G=kn_yuz(F,a0,a1,v0,v1,3);for(int i=0;i<2;i++)ts_dokcizgi(G,28.3f+i*5.1f,9.6f);ts_kamyon(F,a1+.8f+4.3f,v0+28.3f,0);OBJ++;dk_copluk(F,59.f,64.6f,44.8f,47.4f,0,TS_KOMUR);for(int i=0;i<2;i++)ts_palet(F,66.4f+i*1.6f,45.6f,DKY+.03f,1,i?hx(0xc9a26a):hx(0xb98f6a),1.2f);ts_palet(F,69.8f,45.6f,DKY+.03f,4,TS_PALET,0);if(LOD<2)oz_cit(F,w-.25f,27.5f,w-.25f,d-.3f,2.f,0,ko,6.f);}
+ // ------------ meydancık: ağaçlar, banklar, bisikletlik, saksı, bayrak, baba, büfe masaları
+ for(int i=0;i<5;i++)ts_agacKare(F,21.f+i*8.4f,2.4f,5.f+(i%3)*.4f,i+k,DKK);if(LOD<2){for(int i=0;i<4;i++){Fr G{F.p(25.2f+i*8.4f,2.f),F.U*-1,F.V*-1};sk_bank(G,k);}sk_bisikletlik(Fr{F.p(55.2f,1.9f),F.U,F.V},0);dk_kova(F,17.8f,1.6f,ko);dk_kova(F,56.6f,4.6f,ko);for(int i=0;i<3;i++)ts_fener(F,25.2f+i*12.8f,3.9f,DKK);}
+ for(int i=0;i<3;i++)ts_bayrak(F,11.4f+i*2.f,1.6f,9.4f,i==1?kr:ana,i==1?ana:alt,DKK-.1f,1.7f);ts_tarh(F,2.f,7.6f,1.4f,3.f,DKK-.05f,hx(0xd9705a),TS_TAS,1);if(!LOD)for(int i=0;i<6;i++){f u=3.f+i*9.6f;kn_sil(F.P(u,.6f,DKK),.95f,.1f,.085f,6,ko);}
+ ts_buda(bi,.09f,1.6f);}
+// ------------------------------------------------------------------ uret.cpp > OZ satırları (ad, en, derinlik, çeşit, üretici, say, ara, sok). say / ara / sok öneridir.
+// {"eczane",16,14,3,ts_eczane,8,300,3},{"eczane_sira",8,12,2,ts_eczane_sira,6,260,1},{"banka",18,15,2,ts_banka,6,360,3},{"atm",1.6f,1.2f,3,ts_atm,0,0,0},
+// {"itfaiye2",48,38,2,ts_itfaiye,3,700,10},{"gidafab",90,62,2,ts_gidafab,2,800,24},{"modernfab",100,66,2,ts_modernfab,2,800,28},{"tuglafab",84,58,2,ts_tuglafab,2,800,22},{"atolye",44,34,2,ts_atolye,4,400,8},
+// {"sehiravm",72,48,2,ts_sehiravm,1,0,18},{"meydan_cesme",46,40,1,ts_meydan_cesme,1,0,10},{"meydan_saat",44,38,1,ts_meydan_saat,1,0,10},{"meydan_pazar",48,40,1,ts_meydan_pazar,1,0,10},
+// Merkezdeki 50 x 50 meydan için: ts_meydan_cesme(F,50,50,0) (ya da _saat / _pazar); köşe yarıçapı TS_MR.
