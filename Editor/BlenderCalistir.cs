@@ -691,6 +691,25 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü sahnesinin modellerini üret (scooter, cepheler, yol)")]
         static void MenuKosuModelleri() => Calistir("menu_kosu_modeller.py", null);
 
+        // u401: Blender çoktan kapandığı hâlde Mono'nun HasExited'i false dönerse ilerleme çubuğu sonsuza dek kalıyordu
+        // (23.12: render 06:01'de bitti, çubuk 13:30'da hâlâ açıktı). İşlem kimliği artık yoksa bitmiş say.
+        static bool SurecKayip()
+        {
+            try { var p = Process.GetProcessById(surec.Id); return p == null || p.HasExited; }
+            catch (Exception) { return true; }
+        }
+
+        [MenuItem("Kurye Tycoon/Blender/Takılı ilerleme çubuğunu kapat")]
+        static void CubuguKapat()
+        {
+            EditorApplication.update -= Izle;
+            try { if (surec != null && !surec.HasExited) Debug.LogWarning("Kurye Tycoon: Blender hâlâ çalışıyor görünüyordu; izleme bırakıldı (işlem kapatılmadı)."); }
+            catch (Exception) { }
+            surec = null;
+            EditorUtility.ClearProgressBar();
+            Debug.Log("Kurye Tycoon: Blender ilerleme çubuğu kapatıldı.");
+        }
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {
@@ -798,7 +817,7 @@ namespace KuryeTycoon.EditorTools
         static void Izle()
         {
             if (surec == null) { EditorApplication.update -= Izle; return; }
-            if (!surec.HasExited)
+            if (!surec.HasExited && !SurecKayip())
             {
                 EditorUtility.DisplayProgressBar("Blender", betikAdi + " çalışıyor... (bu birkaç dakika sürebilir)", 0.5f);
                 return;
