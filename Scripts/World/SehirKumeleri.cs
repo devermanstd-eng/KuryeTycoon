@@ -53,6 +53,7 @@ namespace KuryeTycoon
             public bool kirli = true;
             public GameObject go;
             public MeshRenderer mr;
+            public Mesh golge;          // u404: hedef şehirde tek alt mesh'li gölge kopyası
             public Mesh mesh;
             public Bounds sinir;
             public float oran;              // üyelerin en büyük boy / geçiş oranı
@@ -162,7 +163,7 @@ namespace KuryeTycoon
         /// <summary>Kümeleri sıfırlar (şehir yeniden kurulurken; kökle birlikte birleşik modeller de silinir).</summary>
         void KumeleriSifirla()
         {
-            foreach (var k in kumeListe) if (k.mesh != null) Destroy(k.mesh);
+            foreach (var k in kumeListe) { if (k.mesh != null) Destroy(k.mesh); if (k.golge != null) Destroy(k.golge); }
             kumeler.Clear();
             kumeListe.Clear();
             kumeKoku = null;
@@ -412,6 +413,31 @@ namespace KuryeTycoon
                 if (go != null && go.activeSelf == uzak) go.SetActive(!uzak);
         }
 
+        /// <summary>
+        /// u404: hedef şehirde küme ~11 malzemeli; gölge geçişi her katmanda malzeme başına bir çağrı yapıyordu.
+        /// Gölgeyi bütün üçgenleri tek alt mesh'te toplayan kopya düşürür, görüntü aynı kalır.
+        /// </summary>
+        static void KumeGolgesi(Kume k, Transform ust)
+        {
+            var hepsi = new List<int>();
+            foreach (var m in kMalzeme) hepsi.AddRange(kAlt[m]);
+            var g = new Mesh { name = k.mesh.name + "_Golge" };
+            if (kV.Count > 65000) g.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            g.SetVertices(kV);
+            g.SetNormals(kN);
+            g.SetTriangles(hepsi, 0, false);
+            g.RecalculateBounds();
+            var go = new GameObject("Golge");
+            go.transform.SetParent(ust, false);
+            go.AddComponent<MeshFilter>().sharedMesh = g;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = kMalzeme[0];
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            r.enabled = false;
+            k.mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            k.golge = g;
+        }
+
         /// <summary>Kümenin üyelerinin en uzak modellerini tek mesh'te birleştirir (aynı malzeme tek alt mesh).</summary>
         void KumeKur(Kume k, float g)
         {
@@ -419,7 +445,8 @@ namespace KuryeTycoon
             k.uyeler.RemoveAll(u => u.holder == null);
             if (k.go != null) Destroy(k.go);
             if (k.mesh != null) Destroy(k.mesh);
-            k.go = null; k.mr = null; k.mesh = null;
+            if (k.golge != null) Destroy(k.golge);
+            k.go = null; k.mr = null; k.mesh = null; k.golge = null;
             if (k.uyeler.Count == 0) { if (k.uzakta) KumeDurum(k, false); return; }
 
             var merkez = new Vector3((k.anahtar.x + 0.5f) * KumeBoyu, (k.anahtar.y + 0.5f) * KumeBoyu, 0f);
@@ -529,6 +556,7 @@ namespace KuryeTycoon
             mr.receiveShadows = true;
             mr.enabled = false;
             k.go = go; k.mr = mr; k.mesh = mesh;
+            if (HedefSehir.Acik) KumeGolgesi(k, go.transform);
             float zt = 0f; bool ilk = true;
             foreach (var u in k.uyeler)
                 if (u.holder != null) { float z = u.holder.position.z; if (ilk || z < zt) { zt = z; ilk = false; } }

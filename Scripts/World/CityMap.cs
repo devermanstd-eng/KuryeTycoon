@@ -1318,6 +1318,7 @@ namespace KuryeTycoon
                         float len = Vector2.Distance(pa, pb) + 0.3f;
                         float ang = Mathf.Atan2(pb.y - pa.y, pb.x - pa.x) * Mathf.Rad2Deg;
                         var bank = Deco("Swan River kıyısı", countryRoot, false, RiverBankColor, mid, new Vector2(len, kol.G[k] + 0.9f), -9, false);
+                        kirSprite.Add(bank);   // u404: 3D zeminde gizlenir; yeşil şerit rıhtımın dışından taşıyordu
                         bank.transform.rotation = Quaternion.Euler(0f, 0f, ang);
                         var water = Deco("Swan River", countryRoot, false, WaterColor, mid, new Vector2(len, kol.G[k]), -8, false);
                         water.transform.rotation = Quaternion.Euler(0f, 0f, ang);

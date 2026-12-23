@@ -1996,7 +1996,9 @@ namespace KuryeTycoon
             if (CityMap.Organik)
             {
                 // Tepeli kır: kare başına bir köşe; şehirden uzaklaştıkça yükselen tepeler (Arazi.Tepe), yollar vadide
-                int nx = Mathf.CeilToInt(w), ny = Mathf.CeilToInt(h);
+                // u404: hedef şehirde hücreler yükseklik ızgarasıyla aynı (yarım kare): tarla ve yollar gömülmez
+                int kat = HedefSehir.Acik ? 2 : 1;
+                int nx = Mathf.CeilToInt(w) * kat, ny = Mathf.CeilToInt(h) * kat;
                 var v = new Vector3[(nx + 1) * (ny + 1)];
                 var uv = new Vector2[v.Length];
                 for (int j = 0; j <= ny; j++)
@@ -3031,6 +3033,7 @@ namespace KuryeTycoon
             // Kendi binalarımızın önü hep +Z (Blender'da −Y): paket için olan cephe düzeltmesi uygulanmaz
             float duzeltme = ownModel ? 0f : FrontOffset;
             var yerelRot = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
+            if (HedefSehir.AracMi(prefab)) yerelRot = HedefSehir.Egim(tile.x + offset.x, tile.y + offset.y) * yerelRot;   // u404: park etmiş araç yokuşa yatar
             // u150: dükkân olmayan atölye binası sanal kurulur: nesnesi yok, uzaktan şehir kümesinde şablonun en uzak modeliyle
             // çizilir; küme kameraya yaklaşınca asıl nesne kurulur (SanalBinalar.cs). Ölçüler şablondan, nesneyle aynı hesapla.
             // u156: ölçüler tek parça sürümü kurulmadan şablondan (SablonBilgisiTek); tek parça sürüm bina kurulunca yapılır.
@@ -3099,7 +3102,9 @@ namespace KuryeTycoon
                     : prefab.name.StartsWith("Blok_") ? footprint * 0.1f : bolge ? footprint / (!yeniOlcu && AtolyeSehirOlcegi(prefab.name) ? 12.5f : 14f) : footprint / Mathf.Max(0.001f, horiz);
             if (sanal) sanalOlcek = s; else inst.transform.localScale = Vector3.one * s;
             b = Sinir();
-            var kay = bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
+            // u404: hedef şehir modelinin kökü zemindir (duvarların altı yokuş için aşağı uzar), kaydırılmaz
+            bool hedefModel = HedefSehir.SablonMu(prefab);
+            var kay = hedefModel ? Vector3.zero : bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
             // Kendi binalarımızın arsa levhasının üstü, yol kaldırımıyla aynı seviyede olsun (bina ne gömük ne havada)
             if (ownModel && !bolge) kay += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
             if (sanal) yerelPoz += holder.InverseTransformVector(kay); else inst.transform.position += kay;
@@ -3108,7 +3113,8 @@ namespace KuryeTycoon
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
             if (CityMap.Organik)
             {
-                if (ownModel)
+                if (hedefModel) holder.position += new Vector3(0f, 0f, Arazi.Z(holder.position.x, holder.position.y));
+                else if (ownModel)
                 {
                     // u124: yokuşta bina arsanın EN YÜKSEK noktasına oturur (eskiden en alçak köşeye iniyordu: yokuş yukarı tarafta
                     // giriş katı, kapılar, bahçe toprağın altında kalıyordu). Yokuş aşağı açılan boşluğu taş istinat temeli doldurur:

@@ -7,11 +7,13 @@ namespace KuryeTycoon
     /// <summary>
     /// Hedef şehrin kır ağaçları (u402; <see cref="HedefSehir.KirAgaclari"/>): korular, çit boyu, yol ve nehir kenarı. Binlerce ağaca
     /// nesne kurulmaz: 16 karelik parçalara ayrılır, görünen parçalar Graphics.RenderMeshInstanced ile çizilir. Parça kameraya yakınsa
-    /// ayrıntılı, uzaksa en basit model. Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
+    /// ayrıntılı, uzaksa en basit model. u404: bütünü uzakta olan 64 karelik bölge tek seferde çizilir (en uzak görünümde ~15.700 çağrı
+    /// yerine ~1.000). Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
     /// </summary>
     public class HedefOrman : MonoBehaviour
     {
         const float ParcaBoyu = 16f;     // kare
+        const float BolgeBoyu = 64f;     // kare; ParcaBoyu'nun katı
         const int EnCok = 500;           // tek çizimde kopya sınırı
 
         class Grup
@@ -25,9 +27,10 @@ namespace KuryeTycoon
         {
             public Bounds sinir;
             public readonly Dictionary<int, Grup> gruplar = new Dictionary<int, Grup>();
+            public readonly List<Parca> alt = new List<Parca>();   // yalnız bölgede: içindeki küçük parçalar
         }
 
-        readonly List<Parca> parcalar = new List<Parca>();
+        readonly List<Parca> bolgeler = new List<Parca>();
         readonly Plane[] duzlemler = new Plane[6];
 
         public static void Kur(Transform ust)
@@ -42,68 +45,102 @@ namespace KuryeTycoon
         void Hazirla(HedefSehir.Agac[] agaclar)
         {
             var dizin = new Dictionary<Vector2Int, Parca>();
+            var bolgeDizin = new Dictionary<Vector2Int, Parca>();
             foreach (var a in agaclar)
             {
                 var sablonGo = HedefSehir.Al(a.sablon);
                 if (sablonGo == null) continue;
                 HedefSehir.Doldur(sablonGo);
-                var k = new Vector2Int(Mathf.FloorToInt(a.x / ParcaBoyu), Mathf.FloorToInt(a.y / ParcaBoyu));
-                var yer = new Vector3(a.x, a.y, 0f);
-                if (!dizin.TryGetValue(k, out var p))
-                {
-                    dizin[k] = p = new Parca { sinir = new Bounds(yer, Vector3.zero) };
-                    parcalar.Add(p);
-                }
-                p.sinir.Encapsulate(yer);
-                if (!p.gruplar.TryGetValue(a.sablon, out var g)) p.gruplar[a.sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(a.sablon) };
+                var yer = new Vector3(a.x, a.y, Arazi.Z(a.x, a.y));   // u404: tepelere oturur
                 // şablon metre, yukarı +Y → dünya: 14 m = 1 kare, yukarı −Z
-                g.liste.Add(Matrix4x4.TRS(yer, Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f), Vector3.one * (a.olcek / 14f)));
+                var m = Matrix4x4.TRS(yer, Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f), Vector3.one * (a.olcek / 14f));
+                var b = Bul(bolgeDizin, a, BolgeBoyu, yer, out bool yeniBolge);
+                if (yeniBolge) bolgeler.Add(b);
+                var p = Bul(dizin, a, ParcaBoyu, yer, out bool yeniParca);
+                if (yeniParca) b.alt.Add(p);
+                Ekle(b, a.sablon, yer, m);
+                Ekle(p, a.sablon, yer, m);
             }
-            foreach (var p in parcalar)
+            foreach (var b in bolgeler)
             {
-                p.sinir.Expand(2f);      // taç ve boy payı
-                foreach (var g in p.gruplar.Values)
-                {
-                    int n = (g.liste.Count + EnCok - 1) / EnCok;
-                    g.parca = new Matrix4x4[n][];
-                    for (int i = 0; i < n; i++) g.parca[i] = g.liste.GetRange(i * EnCok, Mathf.Min(EnCok, g.liste.Count - i * EnCok)).ToArray();
-                    g.liste.Clear();
-                    g.liste.TrimExcess();
-                }
+                Bitir(b);
+                foreach (var p in b.alt) Bitir(p);
+            }
+        }
+
+        static Parca Bul(Dictionary<Vector2Int, Parca> dizin, HedefSehir.Agac a, float boy, Vector3 yer, out bool yeni)
+        {
+            var k = new Vector2Int(Mathf.FloorToInt(a.x / boy), Mathf.FloorToInt(a.y / boy));
+            yeni = !dizin.TryGetValue(k, out var p);
+            if (yeni) dizin[k] = p = new Parca { sinir = new Bounds(yer, Vector3.zero) };
+            return p;
+        }
+
+        static void Ekle(Parca p, int sablon, Vector3 yer, Matrix4x4 m)
+        {
+            p.sinir.Encapsulate(yer);
+            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon) };
+            g.liste.Add(m);
+        }
+
+        static void Bitir(Parca p)
+        {
+            p.sinir.Expand(2f);      // taç ve boy payı
+            foreach (var g in p.gruplar.Values)
+            {
+                int n = (g.liste.Count + EnCok - 1) / EnCok;
+                g.parca = new Matrix4x4[n][];
+                for (int i = 0; i < n; i++) g.parca[i] = g.liste.GetRange(i * EnCok, Mathf.Min(EnCok, g.liste.Count - i * EnCok)).ToArray();
+                g.liste.Clear();
+                g.liste.TrimExcess();
             }
         }
 
         void LateUpdate()
         {
             var cam = Camera.main;
-            if (cam == null || parcalar.Count == 0) return;
+            if (cam == null || bolgeler.Count == 0) return;
             GeometryUtility.CalculateFrustumPlanes(cam, duzlemler);
             var kam = cam.transform.position;
             float tan = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            foreach (var p in parcalar)
+            foreach (var b in bolgeler)
             {
-                if (!GeometryUtility.TestPlanesAABB(duzlemler, p.sinir)) continue;
-                // ağacın (~8 m) ekran boyuna oranı
-                float gorus = cam.orthographic ? cam.orthographicSize * 2f : Mathf.Max(0.05f, Mathf.Sqrt(p.sinir.SqrDistance(kam)) * tan);
-                float oran = 0.6f / gorus;
-                int lod = oran > 0.16f ? 0 : oran > 0.035f ? 1 : 2;
-                foreach (var g in p.gruplar.Values)
+                if (!GeometryUtility.TestPlanesAABB(duzlemler, b.sinir)) continue;
+                float bo = Oran(cam, kam, tan, b.sinir);
+                if (bo <= UzakOran) { Ciz(b, 2, bo); continue; }      // en yakın ucu bile uzak: hepsi tek seferde
+                foreach (var p in b.alt)
                 {
-                    var s = g.sablon;
-                    var mesh = lod == 0 ? s.yakin : lod == 1 ? s.orta : s.uzak;
-                    var ms = lod == 0 ? s.yakinMat : lod == 1 ? s.ortaMat : s.uzakMat;
-                    if (mesh == null) continue;
-                    for (int alt = 0; alt < ms.Length && alt < mesh.subMeshCount; alt++)
+                    if (!GeometryUtility.TestPlanesAABB(duzlemler, p.sinir)) continue;
+                    float oran = Oran(cam, kam, tan, p.sinir);
+                    Ciz(p, oran > 0.16f ? 0 : oran > UzakOran ? 1 : 2, oran);
+                }
+            }
+        }
+
+        const float UzakOran = 0.035f;
+
+        /// <summary>Ağacın (~8 m) ekran boyuna oranı.</summary>
+        static float Oran(Camera cam, Vector3 kam, float tan, Bounds s) =>
+            0.6f / (cam.orthographic ? cam.orthographicSize * 2f : Mathf.Max(0.05f, Mathf.Sqrt(s.SqrDistance(kam)) * tan));
+
+        void Ciz(Parca p, int lod, float oran)
+        {
+            foreach (var g in p.gruplar.Values)
+            {
+                var s = g.sablon;
+                var mesh = lod == 0 ? s.yakin : lod == 1 ? s.orta : s.uzak;
+                var ms = lod == 0 ? s.yakinMat : lod == 1 ? s.ortaMat : s.uzakMat;
+                if (mesh == null) continue;
+                for (int alt = 0; alt < ms.Length && alt < mesh.subMeshCount; alt++)
+                {
+                    var rp = new RenderParams(ms[alt])
                     {
-                        var rp = new RenderParams(ms[alt])
-                        {
-                            worldBounds = p.sinir,
-                            shadowCastingMode = oran > 0.012f ? ShadowCastingMode.On : ShadowCastingMode.Off,
-                            receiveShadows = true,
-                            layer = gameObject.layer
-                        };
-                        foreach (var dizi in g.parca) Graphics.RenderMeshInstanced(rp, mesh, alt, dizi);
-                    }
+                        worldBounds = p.sinir,
+                        shadowCastingMode = oran > 0.012f ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                        receiveShadows = true,
+                        layer = gameObject.layer
+                    };
+                    foreach (var dizi in g.parca) Graphics.RenderMeshInstanced(rp, mesh, alt, dizi);
                 }
             }
         }

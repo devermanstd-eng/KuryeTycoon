@@ -74,6 +74,7 @@ namespace KuryeTycoon
             d.kenar = enK; d.kenarVar = true; d.isaret = isaret;
             nokta = lane;
             teget = enU * isaret;
+            HedefSehir.DonelIt(ref nokta, ref teget);   // u404: dönel kavşakta adanın çevresinden
             return true;
         }
 

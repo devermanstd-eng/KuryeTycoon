@@ -5,13 +5,16 @@ Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye gir
 
 - `yapilar.h`: bina, ağaç, araç, lamba üreticileri (örnektekiler; bütün yüzler ayrıntılı, üç LOD).
 - `ozel.h`: özel yapılar (benzinlik, hastane, stadyum, okul, belediye, pub, gölet, türbin ...). Kaçar tane ve ne aralıkla: `uret.cpp > OZ`; yerleşim `ozelYapilar()`.
+- `arazi.h`: tepeler ve zemin bölme; `yol.h`: kavşak, şerit, ok, ışık, kaldırım eşyası; `donel.h`: dönel kavşaklar; `buyuk.h`: havalimanı, çevre yolu, bölünmüş yollar.
+- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: 57 araç modeli.
+- `dukkan.h`, `anit.h`, `sokak.h`: restoran / market, büyük yapılar, sokak eşyası.
 - `uret.cpp > yerlesimler()`: şehirden uzaktaki köy ve kasabalar; `kir()`: tarla, otlak, koru.
 - `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
 - `render.cpp`: önizleme çizeri. Yüzeyleri **oyunun gölgelendirici koduyla** boyar (`Resources/Gorsel/HedefToon.hlsl`).
 - `veri.py`: `oyun.json`, `yerlesim.json`, `plan.json` → düz metin.
 
 ```
-./uret.sh                        # Resources/YeniSehir/hedef_sehir.bytes
+./uret.sh                        # Resources/YeniSehir/hedef_sehir + hedef_cevre + hedef_yakin (.bytes, her biri 10 MB altında kalmalı)
 ./uret.sh resim 835 700 300 47   # önizleme: merkez x, y (metre = kare × 14), uzaklık, eğim
 ```
 

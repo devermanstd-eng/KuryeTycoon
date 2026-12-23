@@ -122,7 +122,7 @@ Shader "KuryeTycoon/HedefToon"
                 float3 c = LinearToSRGB((float3)_BaseColor.rgb) * kose;
 
                 // mevsim: yaprak ve çim
-                if (t == HS_YAPRAK || t == HS_CIM)
+                if ((t == HS_YAPRAK && sd != 250) || t == HS_CIM)   // 250: herdem yeşil (çam, ladin, çit)
                 {
                     float top = _KuryeMevsimW.x + _KuryeMevsimW.y + _KuryeMevsimW.z + _KuryeMevsimW.w + _KuryeMevsimKis;
                     if (top > 0.01)

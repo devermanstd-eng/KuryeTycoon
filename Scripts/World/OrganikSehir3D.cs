@@ -424,7 +424,7 @@ namespace KuryeTycoon
             var n = new Vector2(-yon.y, yon.x);
             Vector2 p0 = merkez - yon * yariBoy - n * yariEn, p1 = merkez + yon * yariBoy - n * yariEn;
             Vector2 p2 = merkez + yon * yariBoy + n * yariEn, p3 = merkez - yon * yariBoy + n * yariEn;
-            float zc = Arazi.Z(merkez.x, merkez.y);
+            float zc = HedefSehir.Acik ? 0f : Arazi.Z(merkez.x, merkez.y);   // u404: hedef şehirde yükseklik Nesne() içinde eklenir
             float zu = zc - ustY;                                  // −Z yukarı
             float za = alt > 0f ? zc - alt : zc + 0.02f;
             ust.Dortgen(new Vector3(p0.x, p0.y, zu), new Vector3(p1.x, p1.y, zu), new Vector3(p2.x, p2.y, zu), new Vector3(p3.x, p3.y, zu));
@@ -900,7 +900,7 @@ namespace KuryeTycoon
         static void UcgenBol(MeshKurucu m, Vector2 a, Vector2 b, Vector2 c, float z, int derinlik = 0)
         {
             float enUzun = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
-            if (duz || enUzun < 0.64f || derinlik > 6) { m.Ucgen(V(a, z), V(b, z), V(c, z)); return; }
+            if (duz || HedefSehir.Acik || enUzun < 0.64f || derinlik > 6) { m.Ucgen(V(a, z), V(b, z), V(c, z)); return; }
             Vector2 ab = (a + b) * 0.5f, bc = (b + c) * 0.5f, ca = (c + a) * 0.5f;
             UcgenBol(m, a, ab, ca, z, derinlik + 1);
             UcgenBol(m, ab, b, bc, z, derinlik + 1);
@@ -921,12 +921,13 @@ namespace KuryeTycoon
         static bool duz;
         // u401: hedef şehrin yolları (köprü tablası) nehir yatağına çökmez
         static bool yatakYok;
-        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz ? 0f : yatakYok ? Mathf.Min(0f, Arazi.Z(p.x, p.y)) : Arazi.Z(p.x, p.y)));
+        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz || HedefSehir.Acik ? 0f : yatakYok ? Mathf.Min(0f, Arazi.Z(p.x, p.y)) : Arazi.Z(p.x, p.y)));
 
         static GameObject Nesne(string ad, Transform parent, MeshKurucu k, Material mat, bool golgeAl = true)
         {
             var go = new GameObject(ad);
             go.transform.SetParent(parent, false);
+            if (HedefSehir.Acik) HedefSehir.AraziyeOturt(k.v, k.t);   // u404
             var mesh = new Mesh { name = ad };
             if (k.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(k.v);
