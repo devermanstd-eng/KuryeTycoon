@@ -282,20 +282,26 @@ namespace KuryeTycoon
 
             var su = new MeshKurucu();
             duz = true;                // su yüzeyi düz
-            foreach (var c in SehirPlani.Su)
+            // u406: hedef şehirde su, zeminin kesildiği maskeden (planın çokgeni uçlarında delik bırakıyordu; eskiden zemin örtüyordu)
+            if (HedefSehir.Acik) HedefSehir.SuKur((x0, y0, x1, y1) =>
+            {
+                float z = ZSu + HedefSehir.SuInis;
+                su.Dortgen(new Vector3(x0, y0, z), new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z));
+            });
+            else foreach (var c in SehirPlani.Su)
             {
                 if (c.Sayi < 3) continue;
                 var pts = new List<Vector2>(c.Sayi);
                 for (int i = 0; i < c.Sayi; i++) pts.Add(c[i]);
                 if ((pts[0] - pts[pts.Count - 1]).sqrMagnitude < 1e-4f) pts.RemoveAt(pts.Count - 1);
-                Poligon(su, pts, ZSu + HedefSehir.SuInis);      // u406: hedef şehirde su rıhtımın dibinde
+                Poligon(su, pts, ZSu);
             }
             if (su.v.Count > 0)
             {
                 var suMat = SuMalzemesi();
                 sonuc.Add(Nesne(Dil.L("Swan River (organik)"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
             }
-            KirNehirKur(parent, sonuc);
+            if (!HedefSehir.Acik) KirNehirKur(parent, sonuc);      // u406: hedef şehirde su maskeden, rıhtım ve köprüler hedef veride
             duz = false;
             IslakUygula();          // şehir yeniden kurulunca yağmurdaki ıslaklık kaybolmasın
             return sonuc;
@@ -583,9 +589,8 @@ namespace KuryeTycoon
                 {
                     Vector2 a = kol.P[i], b = kol.P[i + 1], na = Yan(i), nb = Yan(i + 1);
                     float ga = kol.G[i] * 0.5f, gb = kol.G[i + 1] * 0.5f;
-                    float zs = ZSu + HedefSehir.SuInis;
-                    su.Dortgen(V(a + na * ga, zs), V(b + nb * gb, zs), V(b - nb * gb, zs), V(a - na * ga, zs));
-                    if (HedefSehir.Acik || (!Disarida(a) && !Disarida(b))) continue;          // şehrin içinde kıyıyı plan çizer; u406: rıhtım hedef veride
+                    su.Dortgen(V(a + na * ga, ZSu), V(b + nb * gb, ZSu), V(b - nb * gb, ZSu), V(a - na * ga, ZSu));
+                    if (!Disarida(a) && !Disarida(b)) continue;          // şehrin içinde kıyıyı plan çizer
                     for (int k = -1; k <= 1; k += 2)
                     {
                         float ia = ga - 0.05f, ib = gb - 0.05f, da = ga + 0.3f, db = gb + 0.3f;
@@ -599,7 +604,6 @@ namespace KuryeTycoon
             sonuc.Add(Nesne(Dil.L("Swan River · şehir dışı"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
             if (kum.v.Count > 0) sonuc.Add(Nesne(Dil.L("Swan River kıyısı · şehir dışı"), parent, kum, Malzeme("OrganikKum", KumRenk)));
 
-            if (HedefSehir.Acik) return;      // u406: köprüler hedef veride (Tools/HedefSehir~/kopru.h)
             // Köprüler: kır yolu × nehir kolu kesişimleri
             var kopruler = new GameObject("Kır köprüleri").transform;
             kopruler.SetParent(parent, false);
@@ -929,7 +933,7 @@ namespace KuryeTycoon
         {
             var go = new GameObject(ad);
             go.transform.SetParent(parent, false);
-            if (HedefSehir.Acik) HedefSehir.AraziyeOturt(k.v, k.t);   // u404
+            if (HedefSehir.Acik && !duz) HedefSehir.AraziyeOturt(k.v, k.t);   // u404 (duz: su yüzeyi)
             var mesh = new Mesh { name = ad };
             if (k.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(k.v);

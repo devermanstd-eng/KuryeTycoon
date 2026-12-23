@@ -369,6 +369,22 @@ namespace KuryeTycoon
             return (Mathf.Lerp(u, v, b) - 128f) / 18f / KareMetre;
         }
 
+        /// <summary>Su yüzeyi: maskede suya değen her 2 karelik hücre bir dörtgen (taşan yanı kıyı duvarının arkasında, toprağın altında).</summary>
+        public static void SuKur(Action<float, float, float, float> dortgen)
+        {
+            if (nehir == null) return;
+            const int H = 8;                    // maske adımı 1/4 kare
+            for (int j = 0; j + 1 < nBoy; j += H)
+                for (int i = 0; i + 1 < nEn; i += H)
+                {
+                    int i1 = Mathf.Min(i + H, nEn - 1), j1 = Mathf.Min(j + H, nBoy - 1);
+                    bool su = false;
+                    for (int y = j; y <= j1 && !su; y++)
+                        for (int x = i; x <= i1 && !su; x++) su = nehir[y * nEn + x] > 118;
+                    if (su) dortgen(nX0 + i * nAdim, nY0 + j * nAdim, nX0 + i1 * nAdim, nY0 + j1 * nAdim);
+                }
+        }
+
         /// <summary>
         /// Zemin mesh'inden nehri keser (su artık rıhtım duvarının dibinde): suyun içindeki üçgenler atılır, kıyıdakiler küçük parçalara
         /// bölünüp kıyı çizgisinde kesilir.
