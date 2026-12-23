@@ -34,3 +34,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `bahce.h`: bahçe / avlu eşyası (`BAHCE` listesi, ad `b_` ile başlar). `bahce()` ile `OR` listesine girer; oyunda `HedefOrman` çizer, `SusOran`'dan uzakta gizler.
 - Ev bahçesi düzeni `cevre()` 1. bölümde (`esy`), bina dipleri aynı bölümün sonunda, boş taş yüzeyler `acikAlan()`'da.
 - `turSec`: semtin ağaç türleri; `agac()` binaya ve asfalta yakın yere büyük ağaç koymaz.
+
+## Garaj, otopark, yeni yapılar (u410)
+
+- `bahce.h` `bh_garaj` (`g_garaj`, 8 çeşit): müstakil evin garajı; `cevre()` eve göre yer ve araç yolu açar. `YERLER=1` ile `@garaj` satırları.
+- `dolgu.h` `Otopark`: girişli otoparklar; `binaPark` büyük binanın yanına kendi otoparkını koyar (`@bpark`). `otoparkta()` ağaç ve çalıyı otoparktan uzak tutar.
+- `tesis.h`: itfaiye, eczane, banka, ATM, fabrikalar, atölyeler (`ts_*`); yerleri `uret.cpp` `OZ` tablosunda. `fn` boş olan satırlar (`y_konak_blok`, `y_modern_apart`, `y_blok60`) YAPI şablonlarını merkeze apartman olarak koyar.
