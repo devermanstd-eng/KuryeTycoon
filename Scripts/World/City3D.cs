@@ -611,6 +611,7 @@ namespace KuryeTycoon
             Bolum("paket");   // u142
             // u362 (C4-3): yeni şehir görüntüsü (ayar + oyun.json); arka plan yol hesabı (OnHesapBaslat) bayrağı buradan okur
             YeniSehir.Yenile();
+            HedefSehir.Yenile();   // u401: yeni şehrin hedef görünümü (Arazi'den önce: şehrin içi düz)
             bool yeni = YeniSehir.Acik;
             if (yeni) Bolum(Dil.L("yeni şehir verisi"));
             DenemeAyariUyarisi(yeni);   // u363
@@ -710,7 +711,8 @@ namespace KuryeTycoon
                     if (zone == Zone.River) continue;
                     // u362 (C4-3): yeni şehirde binalar, dükkânlar ve merkez ofis arsalara kurulur (YeniSehirBinalari); bu döngüde
                     // yalnız park ve meydan kalır (C4-6 yeniden yapacak)
-                    if (yeni && ((zone != Zone.Park && zone != Zone.Plaza) || tile == map.HQTile || shopTiles.ContainsKey(tile))) continue;
+                    // u401: hedef şehirde parklar ve meydan da sabit çevreden (HedefSehir.CevreKur)
+                    if (yeni && (HedefSehir.Acik || (zone != Zone.Park && zone != Zone.Plaza) || tile == map.HQTile || shopTiles.ContainsKey(tile))) continue;
 
                     if (simgeBlok != null && simgeBlok.Count > 0 && !frontageRoadOnly(map, x, y))
                     {
@@ -1019,6 +1021,7 @@ namespace KuryeTycoon
             Bolum(Dil.L("zemin 3D"));
             OrganikSehir3D.Kur(root, ornek);
             Bolum(Dil.L("yol ağı"));
+            if (HedefSehir.Acik) { HedefSehir.CevreKur(root); Bolum(Dil.L("hedef şehir çevresi")); }   // u401
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
@@ -2648,7 +2651,8 @@ namespace KuryeTycoon
         {
             if (m == null) return true;
             string n = m.name;
-            return n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
+            return n.StartsWith("Pastel_Hedef") ||   // u401: hedef şehirde kar gölgelendiricide
+                   n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
                    n.StartsWith("Simsek") || n.StartsWith("Bulut") || n.StartsWith("Yazi") || n.StartsWith("Su_") || n.StartsWith("PSu") ||
                    n.StartsWith("KirSu") || n.StartsWith("OfisCam") || n.StartsWith("Kar_") || n.StartsWith("Reklam") || n.StartsWith("Pano") ||
                    // Yollar: trafik karı eritir, kuryeler yolu görebilsin (yol yalnızca hafif beyazlar)

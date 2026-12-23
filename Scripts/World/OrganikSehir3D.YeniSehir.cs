@@ -23,6 +23,7 @@ namespace KuryeTycoon
             var ara = new MeshKurucu();
             var p = new List<Vector2>(64);
             int n = v.cokgen_tur.Length;
+            yatakYok = HedefSehir.Acik;   // u401
             for (int c = 0; c < n; c++)
             {
                 p.Clear();
@@ -36,6 +37,7 @@ namespace KuryeTycoon
                     case YeniSehir.KatKavsak: Poligon(asf, p, ZYeniKavsak); break;
                 }
             }
+            yatakYok = false;
             if (kal.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kaldırımlar (yeni şehir)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
             if (asf.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yollar (yeni şehir)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
             if (ara.v.Count > 0) sonuc.Add(Nesne(Dil.L("Ara sokaklar (yeni şehir)"), parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));

@@ -105,13 +105,61 @@ namespace KuryeTycoon
             }
         }
 
+        // u401: hedef şehirde ince kontur (Resources/Gorsel/HedefCizgi.shader): derinlikten, son işlemden ve fırçadan önce
+        Material cizgiMat;
+        CizgiGecisi cizgi;
+
+        sealed class CizgiGecisi : ScriptableRenderPass
+        {
+            readonly Material mat;
+            public CizgiGecisi(Material m)
+            {
+                mat = m;
+                renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing;
+                requiresIntermediateTexture = true;
+                ConfigureInput(ScriptableRenderPassInput.Depth);
+            }
+
+            public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
+            {
+                var res = frameData.Get<UniversalResourceData>();
+                if (res.isActiveTargetBackBuffer) return;
+                var kaynak = res.activeColorTexture;
+                var tanim = rg.GetTextureDesc(kaynak);
+                tanim.name = "HedefSehir_Cizgi";
+                tanim.clearBuffer = false;
+                tanim.msaaSamples = MSAASamples.None;
+                var hedef = rg.CreateTexture(tanim);
+                rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(kaynak, hedef, mat, 0), "Hedef şehir çizgi");
+                res.cameraColor = hedef;
+            }
+        }
+
+        void CizgiEkle(Camera cam)
+        {
+            if (!HedefSehir.Acik) return;
+            if (cizgi == null)
+            {
+                if (cizgiDenendi) return;
+                cizgiDenendi = true;
+                var sh = Shader.Find("KuryeTycoon/HedefCizgi");
+                if (sh == null || !sh.isSupported) { Debug.LogWarning("GarajStil: KuryeTycoon/HedefCizgi bulunamadı; hedef şehirde kontur yok."); return; }
+                cizgiMat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+                cizgi = new CizgiGecisi(cizgiMat);
+            }
+            var veri = cam.GetUniversalAdditionalCameraData();
+            if (veri?.scriptableRenderer != null) veri.scriptableRenderer.EnqueuePass(cizgi);
+        }
+        bool cizgiDenendi;
+
         void KameraBasliyor(ScriptableRenderContext ctx, Camera cam)
         {
             // u364: ölçü yazımı ölçüm kamerasının kendi çiziminde açılır (istek ertelenip başka kamerayla karışmasın)
             if (cam != null && cam == olcumKam) { Shader.SetGlobalFloat(GtIsikGoster, 1f); return; }
-            if (firca == null || cam == null || cam.cameraType != CameraType.Game) return;
+            if (cam == null || cam.cameraType != CameraType.Game) return;
             if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
-            if (!FircaFiltre.Acik) return;
+            CizgiEkle(cam);   // u401
+            if (firca == null || !FircaFiltre.Acik) return;
             int s = FircaFiltre.Siddet;
             fircaMat.SetFloat("_Guc", FircaGuc[s]);
             fircaMat.SetFloat("_Gren", FircaGren[s]);

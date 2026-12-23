@@ -215,7 +215,8 @@ namespace KuryeTycoon
                 Debug.LogWarning("Kurye Tycoon · yeni şehir: Bina Atölyesi binaları kapalı (ayar): arsalara bina kurulmadı, yalnız yollar.");
                 return;
             }
-            YeniHavuzKur();
+            bool hedef = HedefSehir.Acik;      // u401: arsa binaları hazır yerleşimden, Atölye havuzları gerekmez
+            if (!hedef) YeniHavuzKur();
             Bolum(Dil.L("yeni şehir havuzları"));
             var rng = new System.Random(20261221);
             int nA = v.arsalar.Length;
@@ -226,6 +227,13 @@ namespace KuryeTycoon
             if (map.HQTile.x >= 0 && YeniMerkezOfisKoy(map, dolu)) dukkan++;
             foreach (var s in map.Shops)
                 if (s != null && s.def != null && YeniDukkanKoy(map, s, dolu)) dukkan++;
+
+            if (hedef)
+            {
+                HedefYerlestir(dolu);
+                Bolum(Dil.L("hedef şehir binaları"));
+                return;
+            }
 
             // 2) arsalar
             var secim = new YeniAday[nA];

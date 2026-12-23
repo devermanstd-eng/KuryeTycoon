@@ -1,0 +1,394 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Hedef şehir (u401): Erman'ın onayladığı örnek şehir görünümü oyunun kendi sokak ve arsa verisiyle. Yeni şehrin (C4-3) arsalarına
+    /// Atölye binaları yerine bu görünümün binaları kurulur; sokak ağaçları, park etmiş araçlar, lambalar, bahçeler, bordür, yol
+    /// çizgileri, rıhtım, köprü korkulukları, parklar ve meydan da buradan gelir.
+    ///
+    /// Veri: Resources/YeniSehir/hedef_sehir.bytes (gzip). Üretici: Tools/HedefSehir~ (C++; OKU.md). İçinde
+    ///  1) şablonlar: bina / ağaç / araç / lamba, her biri üç ayrıntı düzeyiyle (LOD0 yakın, LOD1 orta, LOD2 uzak), metre;
+    ///  2) yerleşim: şablon, konum (kare), ön yön (derece), ölçek, kaydolduğu kare, kapladığı arsalar;
+    ///  3) sabit çevre: 8 × 8 karelik parçalar.
+    /// Şablonların yapısı Atölye şablonlarıyla aynıdır (LOD0, LOD0Tek, LOD1, LOD2 "_UzakBina", Golge): sanal binalar, şehir kümeleri,
+    /// kilitli semt tonu ve gece ışıkları değişmeden çalışır. Yakın modeller (LOD0Tek, LOD1) ilk gerektiğinde yazılır (Doldur).
+    /// Yalnız görüntü: CityMap, yol bulma, denge ve kayıt aynıdır. Dükkânlar ve merkez ofis yine kendi Atölye binalarıyla kurulur.
+    /// Unity'de derlenmeden yazıldı (u401).
+    /// </summary>
+    public static class HedefSehir
+    {
+        public const string Anahtar = "KuryeTycoon.HedefSehir";
+        const string Kaynak = "YeniSehir/hedef_sehir";
+        const string GolgelendiriciAdi = "KuryeTycoon/HedefToon";
+        const float Cozunurluk = 0.005f;      // konum birimi: 5 mm
+        const float KareMetre = 14f;
+        const int AltSayi = 7;                // malzeme grubu: yapı, cam ×3, vitrin, yaprak, lamba
+
+        /// <summary>Ayar (kayıt değil), varsayılan açık. Kapalıyken yeni şehir eski haline (Atölye binaları) döner.</summary>
+        public static bool AyarAcik => PlayerPrefs.GetInt(Anahtar, 1) == 1;
+
+        static bool acik;
+        /// <summary>Hedef şehir kuruluyor mu: ayar açık, yeni şehir açık, veri ve gölgelendirici var. <see cref="Yenile"/> yazar.</summary>
+        public static bool Acik => acik;
+
+        public class Sablon
+        {
+            public string ad;
+            public float en, derin, boy;
+            public readonly int[] lod = new int[3];     // verideki başlangıç
+            public GameObject go;
+            public Mesh yakin, orta;                    // ilk gerektiğinde yazılır
+            public bool dolu;
+        }
+
+        public struct Yer
+        {
+            public short sablon, tx, ty, arsa0, arsa1;
+            public float x, y, aci, olcek;
+        }
+
+        struct CevreParca { public float x, y; public int bas; }
+
+        static byte[] veri;
+        static int arsaSayisi;
+        static Sablon[] sablonlar;
+        static Yer[] yerler;
+        static CevreParca[] cevre;
+        static readonly Dictionary<GameObject, Sablon> sahip = new Dictionary<GameObject, Sablon>();
+        static Transform kok;
+        static Shader golgelendirici;
+        static Material[] malzemeler, cevreMalzemeler;
+        static readonly Dictionary<string, Material> zeminler = new Dictionary<string, Material>();
+
+        public static Yer[] Yerler => yerler;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OyunBasi()
+        {
+            acik = false; veri = null; sablonlar = null; yerler = null; cevre = null; kok = null; golgelendirici = null;
+            malzemeler = null; cevreMalzemeler = null;
+            sahip.Clear(); zeminler.Clear();
+        }
+
+        /// <summary>Ayarı okur, açıksa veriyi yükler (YeniSehir.Yenile'den hemen sonra, City3D.Build başında). Sorun varsa kapalı kalır.</summary>
+        public static void Yenile()
+        {
+            acik = false;
+            if (!AyarAcik || !YeniSehir.Acik) return;
+            if (golgelendirici == null) golgelendirici = Shader.Find(GolgelendiriciAdi);
+            if (golgelendirici == null || !golgelendirici.isSupported)
+            {
+                Debug.LogWarning("Kurye Tycoon · hedef şehir: " + GolgelendiriciAdi + " bulunamadı ya da derlenmedi. Yeni şehir Atölye binalarıyla kurulur.");
+                return;
+            }
+            if (sablonlar == null)
+            {
+                try { Yukle(); }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("Kurye Tycoon · hedef şehir: veri okunamadı (" + e.Message + "). Yeni şehir Atölye binalarıyla kurulur.");
+                    veri = null; sablonlar = null;
+                    return;
+                }
+            }
+            if (sablonlar == null) return;
+            if (YeniSehir.V == null || YeniSehir.V.arsalar.Length != arsaSayisi)
+            {
+                Debug.LogWarning("Kurye Tycoon · hedef şehir: veri başka arsa düzeni için üretilmiş (Tools/HedefSehir~/OKU.md ile yeniden üret). Yeni şehir Atölye binalarıyla kurulur.");
+                return;
+            }
+            acik = true;
+        }
+
+        // ---------------------------------------------------------------- okuma
+
+        static int I32(ref int p) { int v = BitConverter.ToInt32(veri, p); p += 4; return v; }
+        static float F32(ref int p) { float v = BitConverter.ToSingle(veri, p); p += 4; return v; }
+        static short I16(ref int p) { short v = BitConverter.ToInt16(veri, p); p += 2; return v; }
+
+        static void Yukle()
+        {
+            var ta = Resources.Load<TextAsset>(Kaynak);
+            if (ta == null) { Debug.LogWarning("Kurye Tycoon · hedef şehir: Resources/" + Kaynak + ".bytes yok."); return; }
+            using (var giris = new MemoryStream(ta.bytes))
+            using (var ac = new GZipStream(giris, CompressionMode.Decompress))
+            using (var cikis = new MemoryStream(48 * 1024 * 1024))
+            {
+                ac.CopyTo(cikis);
+                veri = cikis.ToArray();
+            }
+            Resources.UnloadAsset(ta);
+            int p = 0;
+            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '1') throw new Exception("imza");
+            p = 4;
+            arsaSayisi = I32(ref p);
+            var s = new Sablon[I32(ref p)];
+            for (int i = 0; i < s.Length; i++)
+            {
+                int n = veri[p++];
+                var t = new Sablon { ad = System.Text.Encoding.ASCII.GetString(veri, p, n) };
+                p += n;
+                t.en = F32(ref p); t.derin = F32(ref p); t.boy = F32(ref p);
+                for (int l = 0; l < 3; l++) { t.lod[l] = p; MeshAtla(ref p); }
+                s[i] = t;
+            }
+            var y = new Yer[I32(ref p)];
+            for (int i = 0; i < y.Length; i++)
+            {
+                Yer r;
+                r.sablon = I16(ref p);
+                r.x = F32(ref p); r.y = F32(ref p); r.aci = F32(ref p); r.olcek = F32(ref p);
+                r.tx = I16(ref p); r.ty = I16(ref p); r.arsa0 = I16(ref p); r.arsa1 = I16(ref p);
+                y[i] = r;
+            }
+            var c = new CevreParca[I32(ref p)];
+            for (int i = 0; i < c.Length; i++)
+            {
+                c[i].x = F32(ref p); c[i].y = F32(ref p); c[i].bas = p;
+                MeshAtla(ref p);
+            }
+            if (p != veri.Length) throw new Exception("boy");
+            sablonlar = s; yerler = y; cevre = c;
+            Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası");
+        }
+
+        static void MeshAtla(ref int p)
+        {
+            int n = I32(ref p);
+            p += n * 18;
+            for (int m = 0; m < AltSayi; m++) { int k = I32(ref p); p += k * 4; }
+        }
+
+        /// <summary>
+        /// Mesh'i okur. Şablonda (cevreMi false) köşeler olduğu gibi (metre, yukarı +Y, ön +Z). Çevrede dünya düzenine çevrilir:
+        /// (x, yükseklik, z) metre → (x, z, −yükseklik) / 14 kare, araziye oturur; mesh parçanın ortasına göredir.
+        /// Var olan mesh verilirse o doldurulur. altlar: dolu malzeme gruplarının numaraları.
+        /// </summary>
+        static Mesh MeshOku(int p, string ad, Mesh m, List<int> altlar, bool cevreMi, float ox, float oy)
+        {
+            int n = I32(ref p);
+            var v = new Vector3[n];
+            var nr = new Vector3[n];
+            var c = new Color32[n];
+            var u0 = new Vector2[n];
+            var u1 = new Vector2[n];
+            int px = p, py = p + n * 2, pz = p + n * 4, nx = p + n * 6, ny = nx + n, nz = ny + n, cr = nz + n, cg = cr + n, cb = cg + n;
+            int uu = cb + n, uv = uu + n * 2, tur = uv + n * 2, toh = tur + n;
+            for (int i = 0; i < n; i++)
+            {
+                float x = BitConverter.ToInt16(veri, px + i * 2) * Cozunurluk;
+                float y = BitConverter.ToInt16(veri, py + i * 2) * Cozunurluk;
+                float z = BitConverter.ToInt16(veri, pz + i * 2) * Cozunurluk;
+                float a = (sbyte)veri[nx + i] / 127f, b = (sbyte)veri[ny + i] / 127f, d = (sbyte)veri[nz + i] / 127f;
+                if (cevreMi)
+                {
+                    float wx = x / KareMetre, wy = z / KareMetre;
+                    // nehir yatağına çökmez (köprü, rıhtım)
+                    v[i] = new Vector3(wx, wy, Mathf.Min(0f, Arazi.Z(ox + wx, oy + wy)) - y / KareMetre);
+                    nr[i] = new Vector3(a, d, -b);
+                }
+                else { v[i] = new Vector3(x, y, z); nr[i] = new Vector3(a, b, d); }
+                c[i] = new Color32(veri[cr + i], veri[cg + i], veri[cb + i], 255);
+                u0[i] = new Vector2(BitConverter.ToInt16(veri, uu + i * 2) * 0.01f, BitConverter.ToInt16(veri, uv + i * 2) * 0.01f);
+                u1[i] = new Vector2(veri[tur + i], veri[toh + i]);
+            }
+            p = toh + n;
+            if (m == null) m = new Mesh();
+            m.name = ad;
+            if (n > 65000) m.indexFormat = IndexFormat.UInt32;
+            m.vertices = v;
+            m.normals = nr;
+            m.colors32 = c;
+            m.uv = u0;
+            m.uv2 = u1;
+            var ucgen = new List<int[]>(AltSayi);
+            for (int g = 0; g < AltSayi; g++)
+            {
+                int k = I32(ref p);
+                if (k == 0) continue;
+                var t = new int[k];
+                int son = 0;
+                for (int i = 0; i < k; i++) { son += BitConverter.ToInt32(veri, p); p += 4; t[i] = son; }
+                ucgen.Add(t);
+                altlar?.Add(g);
+            }
+            m.subMeshCount = ucgen.Count;
+            for (int i = 0; i < ucgen.Count; i++) m.SetTriangles(ucgen[i], i, false);
+            m.RecalculateBounds();
+            return m;
+        }
+
+        static List<int> Altlar(int p)
+        {
+            var l = new List<int>();
+            int n = I32(ref p);
+            p += n * 18;
+            for (int g = 0; g < AltSayi; g++) { int k = I32(ref p); if (k > 0) l.Add(g); p += k * 4; }
+            return l;
+        }
+
+        // ---------------------------------------------------------------- malzemeler
+
+        // Adlar gece ışıkları (Cam / Cam2 / Cam3 pencere, Vitrin dükkân, Isik lamba) ve kilitli semt tonu ("_Kose_") için.
+        // "Isik_Sokak": sokak lambası, gerçek ışık kaynağı nesnenin yerinde (GeceIsiklari); çevre parçasındaki fenerler yalnız ışır.
+        static readonly string[] MalzemeAd =
+        {
+            "Pastel_HedefYapi_Kose_ffffff", "Pastel_Cam_Kose_Hedef", "Pastel_Cam2_Kose_Hedef", "Pastel_Cam3_Kose_Hedef",
+            "Pastel_Vitrin_Kose_Hedef", "Pastel_HedefYaprak_Kose_ffffff", "Pastel_Isik_Sokak_Kose_Hedef"
+        };
+
+        static Material Yap(string ad)
+        {
+            var m = new Material(golgelendirici) { name = ad, enableInstancing = true };
+            m.SetColor("_EmissionColor", Color.black);
+            return m;
+        }
+
+        static Material[] Malzemeler(List<int> altlar, bool cevreMi)
+        {
+            ref var hepsi = ref (cevreMi ? ref cevreMalzemeler : ref malzemeler);
+            if (hepsi == null || hepsi[0] == null)
+            {
+                hepsi = new Material[AltSayi];
+                for (int i = 0; i < AltSayi; i++) hepsi[i] = Yap(cevreMi && i == 6 ? "Pastel_Isik_Kose_Hedef" : MalzemeAd[i]);
+            }
+            var r = new Material[altlar.Count];
+            for (int i = 0; i < r.Length; i++) r[i] = hepsi[altlar[i]];
+            return r;
+        }
+
+        /// <summary>Yol ağının tek parça yüzeylerine (OrganikSehir3D) hedef boyama: asfalt, kaldırım, küp taş, park, su. Başka adda null.</summary>
+        public static Material Zemin(string ad)
+        {
+            if (!acik) return null;
+            if (zeminler.TryGetValue(ad, out var m) && m != null) return m;
+            string renk;
+            int tur;
+            switch (ad)
+            {
+                case "OrganikAsfalt": renk = "#5D5A63"; tur = 17; break;
+                case "OrganikKaldirim": renk = "#B0A69A"; tur = 18; break;
+                case "OrganikArnavut": renk = "#8F8576"; tur = 8; break;
+                case "OrganikPark": renk = "#7F8C5C"; tur = 7; break;
+                case "OrganikSuCanli": renk = "#5F8086"; tur = 10; break;
+                default: return null;
+            }
+            m = Yap(ad);
+            ColorUtility.TryParseHtmlString(renk, out var c);
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_KoseRenk", 0f);
+            m.SetFloat("_Tur", tur);
+            zeminler[ad] = m;
+            return m;
+        }
+
+        // ---------------------------------------------------------------- şablonlar
+
+        public static Sablon SablonBilgisi(int i) => sablonlar != null && i >= 0 && i < sablonlar.Length ? sablonlar[i] : null;
+
+        /// <summary>Şablon nesnesi: kapalı bir kökte durur; uzak model ve gölge hemen, yakın modeller ilk kopyada (<see cref="Doldur"/>).</summary>
+        public static GameObject Al(int i)
+        {
+            var s = SablonBilgisi(i);
+            if (s == null) return null;
+            if (s.go != null) return s.go;
+            if (kok == null)
+            {
+                var g = new GameObject("Hedef şehir şablonları");
+                g.SetActive(false);
+                UnityEngine.Object.DontDestroyOnLoad(g);
+                kok = g.transform;
+            }
+            var go = new GameObject("Hedef" + AtolyeAyari.Isaret + s.ad);
+            go.transform.SetParent(kok, false);
+            var altlar = new List<int>();
+            var uzak = MeshOku(s.lod[2], s.ad + "_UzakBina", null, altlar, false, 0f, 0f);
+            var sinir = uzak.bounds;
+            sinir.Encapsulate(new Vector3(0f, 0f, 0f));
+            sinir.Encapsulate(new Vector3(0f, s.boy, 0f));
+
+            s.yakin = new Mesh { name = s.ad + "_Tek", bounds = sinir };
+            s.orta = new Mesh { name = s.ad + "_Hafif", bounds = sinir };
+            s.dolu = false;
+
+            // City3D.TekSurum: parçalı LOD0 (boş) atılır, LOD0Tek onun yerine geçer
+            var bos = new GameObject("LOD0");
+            bos.transform.SetParent(go.transform, false);
+            var r0 = Parca(go.transform, "LOD0Tek", s.yakin, Malzemeler(Altlar(s.lod[0]), false));
+            r0.gameObject.SetActive(false);
+            var r1 = Parca(go.transform, "LOD1", s.orta, Malzemeler(Altlar(s.lod[1]), false));
+            var r2 = Parca(go.transform, "LOD2", uzak, Malzemeler(altlar, false));
+
+            var gm = new Mesh { name = uzak.name + "_Golge" };
+            gm.vertices = uzak.vertices;
+            gm.normals = uzak.normals;
+            var hepsi = new List<int>();
+            for (int k = 0; k < uzak.subMeshCount; k++) hepsi.AddRange(uzak.GetTriangles(k));
+            gm.SetTriangles(hepsi, 0);
+            gm.RecalculateBounds();
+            var rg = Parca(go.transform, "Golge", gm, Malzemeler(new List<int> { 0 }, false));
+
+            var lg = go.AddComponent<LODGroup>();
+            lg.SetLODs(new[]
+            {
+                new LOD(0.12f, new Renderer[] { rg }),
+                new LOD(AtolyeUretici.UzakBinaGecis, new Renderer[] { r1, rg }),
+                new LOD(0.0005f, new Renderer[] { r2 })
+            });
+            lg.localReferencePoint = sinir.center;
+            lg.size = Mathf.Max(0.5f, Mathf.Max(sinir.size.x, Mathf.Max(sinir.size.y, sinir.size.z)));
+            s.go = go;
+            sahip[go] = s;
+            return go;
+        }
+
+        static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] ms)
+        {
+            var go = new GameObject(ad);
+            go.transform.SetParent(ust, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = ms;
+            return mr;
+        }
+
+        /// <summary>Şablonun yakın modellerini yazar (AtolyeUretici.MeshleriDoldur çağırır). Bu şehrin şablonu değilse false.</summary>
+        public static bool Doldur(GameObject sablon)
+        {
+            if (sablon == null || !sahip.TryGetValue(sablon, out var s)) return false;
+            if (s.dolu || veri == null) return true;
+            s.dolu = true;
+            MeshOku(s.lod[0], s.yakin.name, s.yakin, null, false, 0f, 0f);
+            MeshOku(s.lod[1], s.orta.name, s.orta, null, false, 0f, 0f);
+            return true;
+        }
+
+        // ---------------------------------------------------------------- sabit çevre
+
+        /// <summary>Sabit çevreyi (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan) verilen kökün altına kurar.</summary>
+        public static void CevreKur(Transform ust)
+        {
+            if (!acik || cevre == null) return;
+            var g = new GameObject("Hedef şehir çevresi").transform;
+            g.SetParent(ust, false);
+            var altlar = new List<int>();
+            foreach (var c in cevre)
+            {
+                altlar.Clear();
+                var m = MeshOku(c.bas, "HedefCevre", null, altlar, true, c.x, c.y);
+                var ms = Malzemeler(altlar, true);
+                var r = Parca(g, $"Çevre {c.x:0},{c.y:0}", m, ms);
+                r.transform.localPosition = new Vector3(c.x, c.y, 0f);
+                r.shadowCastingMode = ShadowCastingMode.On;
+                r.receiveShadows = true;
+                m.UploadMeshData(true);     // işlemcideki kopya bırakılır (kar kabuğu da eklenmez: kar gölgelendiricide)
+            }
+        }
+    }
+}

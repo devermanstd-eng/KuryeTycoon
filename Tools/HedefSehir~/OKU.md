@@ -1,0 +1,17 @@
+# Hedef şehir üreticisi
+
+Oyundaki hedef şehir görünümünün (`Scripts/World/HedefSehir.cs`, u401) verisini üretir. Kaynağı Erman'ın 23.12'de onayladığı örnek şehir.
+Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye girmesin), `.meta` gerekmez.
+
+- `yapilar.h`: bina, ağaç, araç, lamba üreticileri (örnektekiler; bütün yüzler ayrıntılı, üç LOD).
+- `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
+- `render.cpp`: önizleme çizeri. Yüzeyleri **oyunun gölgelendirici koduyla** boyar (`Resources/Gorsel/HedefToon.hlsl`).
+- `veri.py`: `oyun.json`, `yerlesim.json`, `plan.json` → düz metin.
+
+```
+./uret.sh                        # Resources/YeniSehir/hedef_sehir.bytes
+./uret.sh resim 835 700 300 47   # önizleme: merkez x, y (metre = kare × 14), uzaklık, eğim
+```
+
+`oyun.json` değişirse (arsa sayısı / sırası) yeniden üretilmeli; oyun arsa sayısı tutmazsa Console'a yazar ve Atölye binalarına döner.
+Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cpp > sablonlar()`; hangi arsaya ne konacağı `binalar()`.

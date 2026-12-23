@@ -790,6 +790,7 @@ namespace KuryeTycoon
         /// <summary>u151: şablonun ertelenmiş yakın modellerini hemen yazar (kopyası kurulmadan önce çağrılır).</summary>
         public static void MeshleriDoldur(GameObject sablon)
         {
+            if (HedefSehir.Doldur(sablon)) return;   // u401
             if (sablon == null || ertelenen.Count == 0 || !ertelenen.TryGetValue(sablon, out var l)) return;
             ertelenen.Remove(sablon);
             var sw = System.Diagnostics.Stopwatch.StartNew();

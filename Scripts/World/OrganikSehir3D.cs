@@ -523,6 +523,7 @@ namespace KuryeTycoon
         public static void Islat(float deger, float parlaklik, float koyuluk)
         {
             islak = Mathf.Clamp01(deger);
+            Shader.SetGlobalFloat("_HS_Islak", islak);   // u401
             islakParlak = parlaklik;
             islakKoyu = koyuluk;
             IslakUygula();
@@ -849,6 +850,8 @@ namespace KuryeTycoon
         /// <summary>Canlı su: KuryeTycoon/Su (dalga, parıltı, akıntı). Bulunamazsa null (düz renk malzeme kullanılır).</summary>
         static Material SuMalzemesi()
         {
+            var hedefSu = HedefSehir.Zemin("OrganikSuCanli");   // u401
+            if (hedefSu != null) return hedefSu;
             if (malzemeler.TryGetValue("OrganikSuCanli", out var m) && m != null) return m;
             var sh = Shader.Find("KuryeTycoon/Su");
             if (sh == null) return null;
@@ -916,7 +919,9 @@ namespace KuryeTycoon
 
         // Kara üstündeki her köşe arazinin yüksekliğine oturur (yollar tepeye çıkar, vadiye iner); su yüzeyi düz kalır (duz = true)
         static bool duz;
-        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz ? 0f : Arazi.Z(p.x, p.y)));
+        // u401: hedef şehrin yolları (köprü tablası) nehir yatağına çökmez
+        static bool yatakYok;
+        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz ? 0f : yatakYok ? Mathf.Min(0f, Arazi.Z(p.x, p.y)) : Arazi.Z(p.x, p.y)));
 
         static GameObject Nesne(string ad, Transform parent, MeshKurucu k, Material mat, bool golgeAl = true)
         {
@@ -944,6 +949,8 @@ namespace KuryeTycoon
 
         static Material Malzeme(string ad, Color c)
         {
+            var hedef = HedefSehir.Zemin(ad);   // u401: hedef şehirde yol, kaldırım, küp taş, park
+            if (hedef != null) return hedef;
             var sh = ornekShader;
             if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
             if (sh == null) sh = Shader.Find("Standard");
