@@ -28,3 +28,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `kopru.h`: `SUD` suyun zeminden aşağısı (m); `gecisBul` yol × nehir geçişlerini, `kopruCiz` köprü türlerini, `kiyiKur` rıhtım duvarlarını kurar; `nehirYaz` oyunun zemini kestiği maskeyi yazar.
 - `uret.cpp` `arsaDuzle` çok eğimli arsayı düzler, `oturt` yapının tabanını ayak izinin en yüksek noktasına çıkarır (`Yer.dz`). `YERLER=1` ile `@dik` satırları 2,6 m'den çok fark kalan yapıları verir (şu an yok).
 - `citler` / `engel`: bahçe parçaları yol, kaldırım, su ve komşu yapıda kesilir.
+
+## Bahçe ve ağaç düzeni (u408)
+
+- `bahce.h`: bahçe / avlu eşyası (`BAHCE` listesi, ad `b_` ile başlar). `bahce()` ile `OR` listesine girer; oyunda `HedefOrman` çizer, `SusOran`'dan uzakta gizler.
+- Ev bahçesi düzeni `cevre()` 1. bölümde (`esy`), bina dipleri aynı bölümün sonunda, boş taş yüzeyler `acikAlan()`'da.
+- `turSec`: semtin ağaç türleri; `agac()` binaya ve asfalta yakın yere büyük ağaç koymaz.

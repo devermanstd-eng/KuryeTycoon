@@ -8,7 +8,8 @@ namespace KuryeTycoon
     /// Hedef şehrin kır ağaçları (u402; <see cref="HedefSehir.KirAgaclari"/>): korular, çit boyu, yol ve nehir kenarı. Binlerce ağaca
     /// nesne kurulmaz: 16 karelik parçalara ayrılır, görünen parçalar Graphics.RenderMeshInstanced ile çizilir. Parça kameraya yakınsa
     /// ayrıntılı, uzaksa en basit model. u404: bütünü uzakta olan 64 karelik bölge tek seferde çizilir (en uzak görünümde ~15.700 çağrı
-    /// yerine ~1.000). Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
+    /// yerine ~1.000). u408: bahçe ve avlu eşyası (şablon adı "b_" ile başlar: tarh, masa, kulübe, çöp kutusu, çayır öbeği) de bu listededir;
+    /// yalnız yakında çizilir. Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
     /// </summary>
     public class HedefOrman : MonoBehaviour
     {
@@ -21,6 +22,7 @@ namespace KuryeTycoon
             public HedefSehir.Sablon sablon;
             public readonly List<Matrix4x4> liste = new List<Matrix4x4>();
             public Matrix4x4[][] parca;
+            public bool sus;             // bahçe / avlu eşyası: yalnız yakında
         }
 
         class Parca
@@ -58,7 +60,7 @@ namespace KuryeTycoon
                 if (yeniBolge) bolgeler.Add(b);
                 var p = Bul(dizin, a, ParcaBoyu, yer, out bool yeniParca);
                 if (yeniParca) b.alt.Add(p);
-                Ekle(b, a.sablon, yer, m);
+                if (Sus(a.sablon)) b.sinir.Encapsulate(yer); else Ekle(b, a.sablon, yer, m);
                 Ekle(p, a.sablon, yer, m);
             }
             foreach (var b in bolgeler)
@@ -76,10 +78,12 @@ namespace KuryeTycoon
             return p;
         }
 
+        static bool Sus(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_", System.StringComparison.Ordinal);
+
         static void Ekle(Parca p, int sablon, Vector3 yer, Matrix4x4 m)
         {
             p.sinir.Encapsulate(yer);
-            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon) };
+            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon), sus = Sus(sablon) };
             g.liste.Add(m);
         }
 
@@ -121,6 +125,7 @@ namespace KuryeTycoon
         }
 
         const float UzakOran = 0.035f;
+        const float SusOran = 0.045f;    // u408: bahçe eşyası bundan uzakta birkaç piksel
 
         /// <summary>Ağacın (~8 m) ekran boyuna oranı.</summary>
         static float Oran(Camera cam, Vector3 kam, float tan, Bounds s) =>
@@ -130,6 +135,7 @@ namespace KuryeTycoon
         {
             foreach (var g in p.gruplar.Values)
             {
+                if (g.sus && oran < SusOran) continue;
                 var s = g.sablon;
                 var mesh = lod == 0 ? s.yakin : lod == 1 ? s.orta : s.uzak;
                 var ms = lod == 0 ? s.yakinMat : lod == 1 ? s.ortaMat : s.uzakMat;
@@ -139,7 +145,7 @@ namespace KuryeTycoon
                     var rp = new RenderParams(ms[alt])
                     {
                         worldBounds = p.sinir,
-                        shadowCastingMode = oran > 0.012f ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                        shadowCastingMode = oran > (g.sus ? SusOran * 2f : 0.012f) ? ShadowCastingMode.On : ShadowCastingMode.Off,
                         receiveShadows = true,
                         layer = gameObject.layer
                     };
