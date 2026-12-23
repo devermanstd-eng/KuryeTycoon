@@ -699,6 +699,10 @@ namespace KuryeTycoon.EditorTools
             catch (Exception) { return true; }
         }
 
+        // u401: kod yeniden yüklenince izleme (surec, Izle) sıfırlanır ama açık kalan ilerleme çubuğunu kimse kapatmazdı.
+        [InitializeOnLoadMethod]
+        static void Yuklenince() { if (surec == null) EditorUtility.ClearProgressBar(); }
+
         [MenuItem("Kurye Tycoon/Blender/Takılı ilerleme çubuğunu kapat")]
         static void CubuguKapat()
         {
