@@ -3,7 +3,7 @@
 static const f SOL=1;/*soldan akış: ileri yönün solu perp(d)*/static set<int> BISIKLET;static vector<P2> IS;
 static f HSH(int a,int b){uint32_t k=(uint32_t)a*374761393u+(uint32_t)b*668265263u+77u;k=(k^(k>>13))*1274126177u;k^=k>>16;return(k&0xffffff)/16777216.f;}
 static const f YA2=.094f,YB2=.105f;static const V3 BOYA=hx(0xefe9dc),SARI=hx(0xd9a83e),KIRMIZI_YOL=hx(0x8d4a43),YESIL_YOL=hx(0x567a62);
-struct Bacak{int e;bool bas;/*kenarın başı mı*/P2 p;P2 d;/*kavşaktan dışarı*/f t;/*kavşak payı*/f h;/*taşıt yarı eni*/int s;};struct Kavsak{P2 p;vector<Bacak> b;bool isik=false;};static vector<Kavsak> KV;static vector<array<int,2>> KVE;/*kenar → baş/son kavşak*/
+struct Bacak{int e;bool bas;/*kenarın başı mı*/P2 p;P2 d;/*kavşaktan dışarı*/f t;/*kavşak payı*/f h;/*taşıt yarı eni*/int s;f dur=0;/*dur çizgisinin düğüme uzaklığı*/int faz=0;};struct Kavsak{P2 p;vector<Bacak> b;bool isik=false;};static vector<Kavsak> KV;static vector<array<int,2>> KVE;/*kenar → baş/son kavşak*/
 static f yariEn(int s){return(s==1?.4f:s==2?.3f:s==3?.2f:.1f)*M;}
 static f kaldirimEn(int s){return(s==1?.1f:s==4?.05f:.2f)*M;}
 static void kavsaklar(){KVE.assign(E.size(),{-1,-1});for(size_t i=0;i<E.size();i++)for(int u=0;u<2;u++){Kenar&e=E[i];P2 q=u?e.p.back():e.p[0];int k=-1;for(size_t j=0;j<KV.size();j++)if(len(KV[j].p-q)<1.5f){k=j;break;}if(k<0){k=KV.size();Kavsak z;z.p=q;KV.push_back(z);}P2 d;f t=u?e.t1:e.t0;P2 r=kenarda(e,u?max(0.f,e.L-t-3):min(e.L,t+3),d);(void)r;KV[k].b.push_back({(int)i,!u,q,u?d*-1:d,t,yariEn(e.s),e.s});KVE[i][u]=k;}
@@ -12,6 +12,8 @@ static void ok(P2 p,P2 d,int yon/*1 düz 2 sol 4 sağ*/,V3 c=BOYA){P2 n=perp(d);
  for(int s=0;s<2;s++)if(yon&(s?4:2)){f z=s?-1.f:1.f;P2 q=B(yon&1?-.2f:.3f,0);P2 r=q+d*.3f+n*(z*.62f);serit(q+n*(z*.08f),r,.17f,YB2,c);P2 y=nrm(d*.25f+n*z);uc(r,y,.36f,.75f);}}
 // kesikli / düz çizgi, kenar eğrisini izler
 static void kenarSerit(const Kenar&e,f a,f b,f o,f en,V3 c,f dolu=0,f bos=0,f y=YB2){if(b-a<.4f)return;if(dolu<=0){f ad=4;for(f s=a;s<b-.05f;s+=ad){f r=min(s+ad,b);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);serit(p+perp(d)*o,q+perp(d2)*o,en,y,c);}}else for(f s=a;s+dolu<=b;s+=dolu+bos){P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,s+dolu,d2);serit(p+perp(d)*o,q+perp(d2)*o,en,y,c);}}
+struct CepYer{int e,y;f s;P2 p,d;bool dolu;};static vector<CepYer> CEP;
+static void sinyalYaz(P2 q,P2 yon,bool kol,int dug,int faz);
 static void sehirYollari(){vector<vector<pair<f,f>>> kes(E.size());for(auto&s:I)if(s.k>=0&&s.tur=="zebra")kes[s.k].push_back({s.s0*M-3.6f,s.s0*M+3.6f});
  for(size_t i=0;i<E.size();i++){Kenar&e=E[i];if(e.s>3)continue;f a=e.t0+1.2f,b=e.L-e.t1-1.2f;vector<pair<f,f>> par;sort(kes[i].begin(),kes[i].end());f s=a;for(auto&z:kes[i]){if(z.first>s)par.push_back({s,z.first});s=max(s,z.second);}if(b>s)par.push_back({s,b});Kavsak*kb[2]={KVE[i][0]>=0?&KV[KVE[i][0]]:nullptr,KVE[i][1]>=0?&KV[KVE[i][1]]:nullptr};f L=b-a;f h=yariEn(e.s);
   // dur bölgesi: kavşağa yaklaşırken orta çizgi düz
@@ -35,12 +37,12 @@ static void sehirYollari(){vector<vector<pair<f,f>>> kes(E.size());for(auto&s:I)
   }}
  // kavşaklar: dur çizgisi, oklar, ışıklar, sarı kutu
  for(auto&k:KV){if(k.b.size()<3)continue;f a0=atan2f(k.b[0].d.z,k.b[0].d.x);int en=0;for(size_t i=1;i<k.b.size();i++)if(k.b[i].s<k.b[en].s)en=i;a0=atan2f(k.b[en].d.z,k.b[en].d.x);
-  for(auto&b:k.b){Kenar&e=E[b.e];if(e.s>3)continue;f L=e.L-e.t0-e.t1;if(L<14)continue;f z=b.t+1.0f;for(auto&q:kes[b.e]){f s0=b.bas?q.first:e.L-q.second,s1=b.bas?q.second:e.L-q.first;if(s0<b.t+7)z=max(z,s1+.6f);}f s=b.bas?z:e.L-z;P2 d;P2 p=kenarda(e,s,d);P2 dis=b.bas?d:d*-1;/*kavşaktan uzağa*/P2 gel=dis*-1;/*yaklaşan araç yönü*/P2 sol=perp(gel)*SOL;
+  for(auto&b:k.b){Kenar&e=E[b.e];if(e.s>3)continue;f L=e.L-e.t0-e.t1;if(L<14)continue;f z=b.t+1.0f;for(auto&q:kes[b.e]){f s0=b.bas?q.first:e.L-q.second,s1=b.bas?q.second:e.L-q.first;if(s0<b.t+7)z=max(z,s1+.6f);}b.dur=z;f s=b.bas?z:e.L-z;P2 d;P2 p=kenarda(e,s,d);P2 dis=b.bas?d:d*-1;/*kavşaktan uzağa*/P2 gel=dis*-1;/*yaklaşan araç yönü*/P2 sol=perp(gel)*SOL;
    if(!k.isik)continue;f h=b.h;serit(p+sol*.15f,p+sol*(h-.3f),.38f,YB2,BOYA);
    // oklar: şerit başına
    if(L>30)for(int g=0;g<(b.s==1?2:1);g++){f s2=b.bas?z+6+g*13:e.L-z-6-g*13;if(s2<4||s2>e.L-4)continue;P2 d2;P2 q=kenarda(e,s2,d2);P2 ge=b.bas?d2*-1:d2,so=perp(ge)*SOL;if(b.s==1){ok(q+so*(h*.75f),ge,3);ok(q+so*(h*.25f),ge,5);}else if(b.s==2&&h>3.5f)ok(q+so*(h*.5f),ge,7);}
    // trafik ışığı: dur çizgisinin solunda; geniş yolda karşı kolda konsollu ikinci
-   f fa=fabsf(remainderf(atan2f(dis.z,dis.x)-a0,PI));int faz=fa<PI/4?0:1;auto koyI=[&](const char*g,P2 q){if(!GR.count(g))return;auto&v=GR[g];int t=v[faz%v.size()];/*u sürüş yönü, v yoldan dışarı: lamba yaklaşan araca bakar*/koy(t,q,sol*-1,1,-1,-1);IS.push_back(q);};
+   f fa=fabsf(remainderf(atan2f(dis.z,dis.x)-a0,PI));int faz=fa<PI/4?0:1;b.faz=faz;int dugNo=&k-&KV[0];auto koyI=[&](const char*g,P2 q){if(!GR.count(g))return;auto&v=GR[g];int t=v[0];sinyalYaz(q,sol*-1,g[4]=='k',dugNo,faz);/*u sürüş yönü, v yoldan dışarı: lamba yaklaşan araca bakar*/koy(t,q,sol*-1,1,-1,-1);IS.push_back(q);};
    if(kopruUstu(e,s,1))continue;f kw=kaldirimEn(b.s);koyI("isik",p+sol*(h+min(.7f,kw*.5f)));if(b.s==1){P2 q=k.p-dis*(b.t+.5f);(void)q;koyI("isik",p-sol*(h+min(.7f,kw*.5f)));}
    if(b.s==1&&h>4)koyI("isikkol",p+sol*(h+min(.9f,kw*.5f))-dis*.9f);}
  }

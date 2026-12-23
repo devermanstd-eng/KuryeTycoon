@@ -76,7 +76,6 @@ namespace KuryeTycoon
             public YolOturt.Durum oturt;
             public int serit;           // 0 en sol şerit (ana yolda iki şerit: sıraya göre 0 / 1)
             public Vector2 teget;       // oturtulan şeridin hareket yönü (sıfır: oturtulmadı)
-            public bool egim;           // u404: yokuşa yatar (hedef şehir aracı)
             public Animator anim;
         }
 
@@ -137,22 +136,18 @@ namespace KuryeTycoon
             int otobusSayisi = Mathf.RoundToInt(busCount * olcek);
             int yayaSayisi = Mathf.RoundToInt(pedestrianCount * olcek);
 
-            // u404: hedef şehirde gerçek ölçülü araçlar (hedef_sehir.bytes): otomobil, hafif ticari, kamyon, otobüs
-            var hAraba = HedefSehir.Grup("araba"); var hTicari = HedefSehir.Grup("ticari"); var hKamyon = HedefSehir.Grup("kamyon"); var hOtobus = HedefSehir.Grup("otobus");
-            bool HedefArac(Agent a, List<int> l) => l.Count > 0 && HedefSehir.TrafikAraci(l[rng.Next(l.Count)], a.t) && (a.prefab = a.egim = true);
+            // u405: hedef şehirde araçları HedefTrafik sürer (gerçek şerit ağı, ışık, takip, park); burada yalnız yayalar kalır
+            if (HedefSehir.Acik && HedefTrafik.Var) { HedefTrafik.Kur(root); arabaSayisi = otobusSayisi = 0; }
 
             for (int i = 0; i < arabaSayisi; i++)
             {
                 var a = NewAgent(Kind.Car, roads[rng.Next(roads.Count)], 0.55f + (float)rng.NextDouble() * 0.35f, 0.17f);
-                double z = rng.NextDouble();
-                if (HedefArac(a, z < 0.80 || hTicari.Count == 0 ? hAraba : z < 0.93 || hKamyon.Count == 0 ? hTicari : hKamyon)) continue;
                 if (usePack && packCars.Length > 0) AttachPrefab(a, packCars[rng.Next(packCars.Length)], 0.34f, false);
                 else AttachBox(a, new Vector3(0.3f, 0.15f, 0.1f), CarColors[rng.Next(CarColors.Length)]);
             }
             for (int i = 0; i < otobusSayisi; i++)
             {
                 var a = NewAgent(Kind.Bus, roads[rng.Next(roads.Count)], 0.4f, 0.17f);
-                if (HedefArac(a, hOtobus)) continue;
                 if (usePack && packBuses.Length > 0) AttachPrefab(a, packBuses[rng.Next(packBuses.Length)], 0.58f, false);
                 else if (usePack && packCars.Length > 0) AttachPrefab(a, packCars[rng.Next(packCars.Length)], 0.34f, false);
                 else AttachBox(a, new Vector3(0.56f, 0.19f, 0.17f), i % 2 == 0 ? new Color(0.95f, 0.78f, 0.20f) : new Color(0.20f, 0.45f, 0.80f));
@@ -339,7 +334,7 @@ namespace KuryeTycoon
                 {
                     float want = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                     a.angle = Mathf.LerpAngle(a.angle, want, paused ? 0f : Mathf.Clamp01(Time.deltaTime * 8f));
-                    a.t.localRotation = a.egim ? HedefSehir.Egim(a.visual.x, a.visual.y) * Quaternion.Euler(0f, 0f, a.angle) : Quaternion.Euler(0f, 0f, a.angle);
+                    a.t.localRotation = Quaternion.Euler(0f, 0f, a.angle);
                 }
                 if (a.anim != null) a.anim.speed = paused ? 0f : gs;
 

@@ -175,6 +175,7 @@ namespace KuryeTycoon
             p += yz.Length * 2;
             var dn = new Vector4[I32(ref p)];
             for (int i = 0; i < dn.Length; i++) dn[i] = new Vector4(F32(ref p), F32(ref p), F32(ref p), F32(ref p));
+            HedefTrafik.Oku(veri, ref p);      // u405
             if (p != veri.Length) throw new Exception("boy");
 
             // yakın modeller
@@ -587,7 +588,7 @@ namespace KuryeTycoon
             {
                 new LOD(0.12f, new Renderer[] { rg }),
                 new LOD(AtolyeUretici.UzakBinaGecis, new Renderer[] { r1, rg }),
-                new LOD(kucuk ? 0.0075f : 0.0005f, new Renderer[] { r2 })
+                new LOD(kucuk ? 0.011f : 0.0005f, new Renderer[] { r2 })
             });
             lg.localReferencePoint = sinir.center;
             lg.size = Mathf.Max(0.5f, Mathf.Max(sinir.size.x, Mathf.Max(sinir.size.y, sinir.size.z)));

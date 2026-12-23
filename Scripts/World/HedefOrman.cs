@@ -86,8 +86,11 @@ namespace KuryeTycoon
         static void Bitir(Parca p)
         {
             p.sinir.Expand(2f);      // taç ve boy payı
+            var rng = new System.Random(7);
             foreach (var g in p.gruplar.Values)
             {
+                // u405: karışık sıra: en uzak görünümde dizinin ilk yarısı çizilince seyrelme eşit dağılır
+                for (int i = g.liste.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (g.liste[i], g.liste[j]) = (g.liste[j], g.liste[i]); }
                 int n = (g.liste.Count + EnCok - 1) / EnCok;
                 g.parca = new Matrix4x4[n][];
                 for (int i = 0; i < n; i++) g.parca[i] = g.liste.GetRange(i * EnCok, Mathf.Min(EnCok, g.liste.Count - i * EnCok)).ToArray();
@@ -140,7 +143,7 @@ namespace KuryeTycoon
                         receiveShadows = true,
                         layer = gameObject.layer
                     };
-                    foreach (var dizi in g.parca) Graphics.RenderMeshInstanced(rp, mesh, alt, dizi);
+                    foreach (var dizi in g.parca) Graphics.RenderMeshInstanced(rp, mesh, alt, dizi, oran < 0.0065f ? (dizi.Length + 1) / 2 : dizi.Length);
                 }
             }
         }

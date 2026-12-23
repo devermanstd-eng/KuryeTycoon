@@ -167,7 +167,9 @@ Shader "KuryeTycoon/HedefToon"
                 float2 tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0);
                 float3 kay = float3(tr.x, tr.y, 0.0);
                 kay -= N * dot(kay, N);
-                float3 pg = i.positionWS + (kay + N * (t == HS_YAPRAK ? 0.25 : 0.07)) / 14.0;
+                // u405: uzaktan ve alçak güneşte gölge haritasının gözü büyür; yatay yüzeyler kendine benek benek gölge düşürmesin
+                float kaldir = (t == HS_YAPRAK ? 0.25 : 0.07) + min(mpp * 2.2, 0.7) * smoothstep(0.55, 0.85, yukari);
+                float3 pg = i.positionWS + (kay + N * kaldir) / 14.0;
                 Light gunes = GetMainLight(TransformWorldToShadowCoord(pg));
                 float lit = gunes.shadowAttenuation * gunes.distanceAttenuation;
                 float ndl = dot(N, (float3)gunes.direction);

@@ -6,7 +6,9 @@ Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye gir
 - `yapilar.h`: bina, ağaç, araç, lamba üreticileri (örnektekiler; bütün yüzler ayrıntılı, üç LOD).
 - `ozel.h`: özel yapılar (benzinlik, hastane, stadyum, okul, belediye, pub, gölet, türbin ...). Kaçar tane ve ne aralıkla: `uret.cpp > OZ`; yerleşim `ozelYapilar()`.
 - `arazi.h`: tepeler ve zemin bölme; `yol.h`: kavşak, şerit, ok, ışık, kaldırım eşyası; `donel.h`: dönel kavşaklar; `buyuk.h`: havalimanı, çevre yolu, bölünmüş yollar.
-- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: 57 araç modeli.
+- `trafik.h`: canlı trafiğin şerit ağı (yollar, kavşak bağlantıları, çatışmalar, ışıklar, park cepleri); oyunda `Scripts/World/HedefTrafik.cs`.
+- `uret.cpp > tasmaDuzelt()`: yola taşan binayı geri çeker / küçültür; `tasmaDenet()` sonunda kaç yapının taştığını yazar (0 olmalı).
+- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: 96 araç modeli (kurgusal markalar).
 - `dukkan.h`, `anit.h`, `sokak.h`: restoran / market, büyük yapılar, sokak eşyası.
 - `uret.cpp > yerlesimler()`: şehirden uzaktaki köy ve kasabalar; `kir()`: tarla, otlak, koru.
 - `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
