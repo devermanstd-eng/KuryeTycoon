@@ -217,7 +217,7 @@ namespace KuryeTycoon
                     if (f.GelecekFatura(out int gg, out long gt))
                         odemeler.Add(new Odeme
                         {
-                            anahtar = "gelecek", tur = Tur.Gelecek, simge = "fis", ad = f.Ozgur ? Dil.L("İşletme faturası") : Dil.L("Gelecek fatura"), gun = Mathf.Max(0, gg) + Faturalar.Vade, tutar = gt,
+                            anahtar = "gelecek", tur = Tur.Gelecek, simge = "fis", ad = f.Ozgur ? Dil.L("İşletme faturası") : Dil.L("Gelecek fatura"), gun = Mathf.Max(0, gg) + (f.Ozgur ? Faturalar.Aralik : Faturalar.Vade), tutar = gt,
                             alt = f.Ozgur ? Dil.L("birikiyor") : Dil.F("{0} gün sonra gelir", Mathf.Max(0, gg)),
                             ipucu = f.Ozgur ? Dil.L("Kira, abonelikler, sigorta ve işletme kalemleri her gece gidere yazılır (kâr ve vergi aynı) ama kasadan haftalık faturayla çıkar.") : null,
                         });
