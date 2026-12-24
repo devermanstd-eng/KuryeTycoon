@@ -99,3 +99,11 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Tablodaki yeni satırların park sıklığı 0: `arabaSec` zarı ve şehrin geri kalanı değişmez. Park yerleri: `ts_ar(..., 2)` taksi, `pkKayit` türü 52 (otomobil zarı çekip taksi koyar), 12 ambulans, 13 polis.
 - `gorev.h` `gorevKoy` (parkSon'dan hemen önce): sokaktaki polis sivile döner, belediye / meydan / gar / otogar önündeki en yakın araç polis olur. `YERLER=1`: `@polis`. `hizmetYaz` üç listeyi trafik verisine ekler.
 - Polis çubuğunun yeri `HZ_CAKAR`; `HedefTrafik.LambaCiz` aynı sayıyı kullanır.
+
+## Yakın plan bina ayrıntısı (LOD0)
+
+- `detay.h`: yuvarlak kenarlı çıta, çerçeve, tabla, silme profili (`kn_profil`: (v, y) noktaları aşağıdan yukarı), mahya, fener. `pencere.h`: `kn_pen` / `kn_kapi` / `kn_garaj` ile eski `window` / `door` / `chimney` / `skylight` yardımcılarının LOD0 hâli. LOD1 ve LOD2 `yapilar.h`'de, değişmedi.
+- `kn_b` LOD0'da kutunun görünen kenarlarını kendisi yuvarlar (kısa kenarı 3,2 cm'den büyükse); `kn_cb` yuvarlak çubuktur. Koyu demir rengi `kn_tur` ile `METAL` olur, doğrama ve kapı `BOYALI`.
+- Tuğla derzi, kiremit, perde ve cam yansıması geometriyle yapılmaz: `HedefDetay.hlsl` çizer. Cam saydam değildir; iç denizlikteki eşya (`kn_iceri`) için cam 20 cm geri alınır, ışığı yanan odanın içi `kn_isikli`.
+- Bir pencerenin bütün camları aynı gece grubundadır (`Tri.cg`, `CamG`). `cg = -2`: dar ama eteği uzayan duvar köşesi (`etek`).
+- `SADE`: arka cephede ucuz doğrama. Üst üste iki yüz arasında en az 2 cm bırak.
