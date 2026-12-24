@@ -95,6 +95,24 @@ float HS_Sonum(float birim, float piksel)
     return saturate((birim / max(piksel, 1e-5) - 1.6) / 2.4);
 }
 
+// Asfalt: geniş ton değişimi ve onarım yaması
+float3 HS_Asfalt(float3 c, float3 p)
+{
+    float s = HS_FEsik(p.x * 0.11, p.z * 0.11, 17, 0.38, 0.57);
+    if (s > 0.57) c *= 0.93;
+    else if (s < 0.38) c *= 1.06;
+    int gx = (int)floor(p.x / 7.0);
+    int gz = (int)floor(p.z / 9.0);
+    if (HS_K(gx, gz, 8) > 0.86)   // onarım yaması
+    {
+        float a = p.x - (float)gx * 7.0 - 3.5;
+        float b = p.z - (float)gz * 9.0 - 4.5;
+        float th = HS_K(gx, gz, 9) * 0.8;
+        if (abs(a * cos(th) + b * sin(th)) < 1.3 && abs(b * cos(th) - a * sin(th)) < 2.2) c *= 0.87;
+    }
+    return c;
+}
+
 // Yüzeyin boyası (sRGB). uv: duvar / çatı metresi, sd: nesne tohumu, mpp: pikselin metresi, durt: yaprakta ışık oynaması
 float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout float durt)
 {
@@ -191,18 +209,7 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
     }
     else if (t == HS_ASFALT)
     {
-        float s = HS_FEsik(p.x * 0.11, p.z * 0.11, 17, 0.38, 0.57);
-        if (s > 0.57) c *= 0.93;
-        else if (s < 0.38) c *= 1.06;
-        int gx = (int)floor(p.x / 7.0);
-        int gz = (int)floor(p.z / 9.0);
-        if (HS_K(gx, gz, 8) > 0.86)   // onarım yaması
-        {
-            float a = p.x - (float)gx * 7.0 - 3.5;
-            float b = p.z - (float)gz * 9.0 - 4.5;
-            float th = HS_K(gx, gz, 9) * 0.8;
-            if (abs(a * cos(th) + b * sin(th)) < 1.3 && abs(b * cos(th) - a * sin(th)) < 2.2) c *= 0.87;
-        }
+        c = HS_Asfalt(c, p);
     }
     else if (t == HS_KALDIRIM)
     {

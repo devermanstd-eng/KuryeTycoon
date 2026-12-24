@@ -1,6 +1,7 @@
 // Hedef şehir konturu (Scripts/World/GarajStil.cs, HedefSehir açıkken): derinlik sıçramasında ince mor-lacivert kalem çizgisi
 // (Tools/HedefSehir~/render.cpp > outline). 1 / derinlik düz bir yüzeyde ekranda doğrusaldır: ikinci fark yalnız gerçek kenarda büyür,
 // eğik zemin ve çatılar çizilmez. Çizgi yalnız öndeki nesnenin kenarına düşer (bir piksel); uzakta söner.
+// Aynı geçişte temas gölgesi ve dışbükey kenarların açık pahı (HedefDetay.hlsl > HD_Temas; URP'nin SSAO'su yerine): gürültüsüz, mor-lacivert.
 // Aynı geçişte havanın ekran etkisi (HedefHava.hlsl > HH_Ekran): saatin ve havanın ışık tonu, sis, tipi, güneş hüzmesi, şimşek, sıcak titremesi.
 // Noktanın dünyadaki yeri derinlikten ve HedefHava.KameraYaz'ın verdiği ışınlardan bulunur (yalnız şehir kamerasında).
 Shader "KuryeTycoon/HedefCizgi"
@@ -25,16 +26,12 @@ Shader "KuryeTycoon/HedefCizgi"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
-            #include "HedefToon.hlsl"
-            #include "HedefHava.hlsl"
-
             float _Guc;
-            float4 _HH_Isin0, _HH_IsinX, _HH_IsinY;     // sol alt köşenin ışını, ekran boyunca sağa ve yukarı (HedefHava.KameraYaz)
+            float _HD_Temas;                            // GrafikKalitesi: temas gölgesi 1 açık, 0 kapalı
 
             // Metre cinsinden göz derinliği (1 birim = 14 m)
-            float Derin(float2 uv)
+            float DerinHam(float h)
             {
-                float h = SampleSceneDepth(uv);
                 float d;
                 if (unity_OrthoParams.w > 0.5)
                 {
@@ -47,6 +44,20 @@ Shader "KuryeTycoon/HedefCizgi"
                 else d = LinearEyeDepth(h, _ZBufferParams);
                 return d * 14.0;
             }
+
+            float Derin(float2 uv) { return DerinHam(SampleSceneDepth(uv)); }
+
+            // HD_Temas'ın okuduğu komşu: piksel numarasıyla (türev istemez, dal ve döngü içinde okunabilir)
+            static int2 dPiksel, dSon;
+            float DerinKomsu(float x, float y)
+            {
+                return DerinHam(LoadSceneDepth((uint2)clamp(dPiksel + int2((int)x, (int)y), int2(0, 0), dSon)));
+            }
+            #define HD_DERIN(x, y) DerinKomsu(x, y)
+            #include "HedefToon.hlsl"
+            #include "HedefDetay.hlsl"
+            #include "HedefHava.hlsl"
+            float4 _HH_Isin0, _HH_IsinX, _HH_IsinY;     // sol alt köşenin ışını, ekran boyunca sağa ve yukarı (HedefHava.KameraYaz)
 
             // Öndeki pikselin arkasındaki boşluk (metre): iki komşunun ortalamasından ne kadar önde
             float Bosluk(float c, float a, float b)
@@ -75,21 +86,29 @@ Shader "KuryeTycoon/HedefCizgi"
                 if (hava && _HH_Ruzgar.w > 0.01 && _HH_Zaman.w > 0.5)
                     okuma.x = clamp(uv.x + HH_Titreme(uv.x / t.x, uv.y / t.y, HH_IzOku(dn.x, dn.z).g) * t.x, 0.5 * t.x, 1.0 - 0.5 * t.x);
                 half4 renk = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, okuma);
-                float g = max(Bosluk(c, Derin(uv + float2(t.x, 0.0)), Derin(uv - float2(t.x, 0.0))),
-                              Bosluk(c, Derin(uv + float2(0.0, t.y)), Derin(uv - float2(0.0, t.y))));
-                float ol = g > 0.40 ? 0.50 : (g > 0.12 ? 0.30 : 0.0);
+                float dSag = Derin(uv + float2(t.x, 0.0));
+                float dSol = Derin(uv - float2(t.x, 0.0));
+                float dUst = Derin(uv + float2(0.0, t.y));
+                float dAlt = Derin(uv - float2(0.0, t.y));
                 // pikselin metresi büyüdükçe söner
                 float mpp = unity_OrthoParams.w > 0.5 ? unity_OrthoParams.y * 2.0 * 14.0 * t.y : c * 2.0 * t.y / max(abs(UNITY_MATRIX_P._m11), 1e-4);
+                float ol = HD_Kontur(max(Bosluk(c, dSag, dSol), Bosluk(c, dUst, dAlt)), mpp);
                 ol *= saturate((0.60 - mpp) / 0.35) * _Guc;
                 float3 s = LinearToSRGB(saturate(renk.rgb));
+                float3 fazla = max((float3)renk.rgb - 1.0, 0.0);           // lamba ve pencere parlaklığı (ışıma) korunur
+                if (_HD_Temas > 0.5 && unity_OrthoParams.w < 0.5)
+                {
+                    dSon = (int2)_ScaledScreenParams.xy - 1;
+                    dPiksel = (int2)(uv * _ScaledScreenParams.xy);
+                    s = HD_TemasRenk(s, HD_Temas(c, dSol, dSag, dAlt, dUst, mpp));
+                }
                 s = lerp(s, s * float3(0.32, 0.28, 0.42), saturate(ol));
                 if (hava)
                 {
-                    float3 fazla = max((float3)renk.rgb - 1.0, 0.0);           // lamba ve pencere parlaklığı (ışıma) korunur
                     s = HH_Ekran(s, dn, c / _HH_Kam.w, uv.x, uv.y);
                     return half4(SRGBToLinear(max(s, 0.0)) + fazla * (1.0 - 0.6 * _HH_Hava.z), renk.a);
                 }
-                return half4(ol > 0.001 ? SRGBToLinear(s) : (float3)renk.rgb, renk.a);
+                return half4(SRGBToLinear(max(s, 0.0)) + fazla, renk.a);
             }
             ENDHLSL
         }

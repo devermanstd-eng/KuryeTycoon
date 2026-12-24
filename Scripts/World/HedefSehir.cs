@@ -982,7 +982,9 @@ namespace KuryeTycoon
                 {
                     float y0 = m.v[t[i]].y, y1 = m.v[t[i + 1]].y, y2 = m.v[t[i + 2]].y;
                     float alt = Mathf.Min(y0, Mathf.Min(y1, y2)), ust = Mathf.Max(y0, Mathf.Max(y1, y2));
-                    bool catiMi = ust > GolgeCatiAlt && m.nr[t[i]].y > GolgeCatiEgim, orta = i >= say0[g];
+                    // üçgenin kendi eğimi: köşe normali yumuşatılmış pahta duvarı da çatı gösterebilir
+                    Vector3 yuz = Vector3.Cross(m.v[t[i + 1]] - m.v[t[i]], m.v[t[i + 2]] - m.v[t[i]]);
+                    bool catiMi = ust > GolgeCatiAlt && yuz.y > GolgeCatiEgim * yuz.magnitude, orta = i >= say0[g];
                     if (orta != catiMi || (!orta && alt > GolgeCatiAlt && ust - alt < GolgeKutuBoy)) continue;
                     if (orta) cati++;
                     for (int k = 0; k < 3; k++)
