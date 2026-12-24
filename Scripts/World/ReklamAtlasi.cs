@@ -231,6 +231,7 @@ namespace KuryeTycoon
                 simge = ad.Contains("burger") ? "burger" : ad.Contains("pizza") ? "pizza" : "catal_bicak";
                 soz = Dil.L("Sıcak sıcak, tam vaktinde");
             }
+            else if (s.Name.ToLowerInvariant().Contains("sushi")) { simge = "catal_bicak"; soz = Dil.L("Bir mola hepimize iyi gelir"); }
             else { simge = "kupa"; soz = Dil.L("Bir mola hepimize iyi gelir"); }
             return new Afis { ad = s.Name, soz = soz, simge = simge, vurgu = Yumusat(s.def.color), duzen = i % 3 };
         }
@@ -306,15 +307,15 @@ namespace KuryeTycoon
             Rect simge, ad, soz, blok, bant;
             if (b == Bicim.Yatay)
             {
-                blok = new Rect(0f, 0f, 104f, 128f); bant = new Rect(0f, 117f, 256f, 11f);
-                simge = new Rect(12f, 22f, 80f, 80f);
-                ad = new Rect(112f, 16f, 134f, 46f); soz = new Rect(112f, 64f, 134f, 44f);
+                blok = new Rect(0f, 0f, 84f, 128f); bant = new Rect(0f, 117f, 256f, 11f);
+                simge = new Rect(8f, 26f, 68f, 68f);
+                ad = new Rect(90f, 6f, 160f, 62f); soz = new Rect(90f, 68f, 160f, 48f);
             }
             else if (b == Bicim.Dikey)
             {
-                blok = new Rect(0f, 0f, 170f, 138f); bant = new Rect(0f, 243f, 170f, 13f);
-                simge = new Rect(35f, 20f, 100f, 100f);
-                ad = new Rect(9f, 144f, 152f, 44f); soz = new Rect(9f, 188f, 152f, 50f);
+                blok = new Rect(0f, 0f, 170f, 118f); bant = new Rect(0f, 243f, 170f, 13f);
+                simge = new Rect(40f, 14f, 90f, 90f);
+                ad = new Rect(6f, 120f, 158f, 64f); soz = new Rect(6f, 185f, 158f, 56f);
             }
             else
             {
@@ -354,8 +355,8 @@ namespace KuryeTycoon
             }
             var renk = Okunur(zemin);
             var hiza = b == Bicim.Dikey ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
-            YaziEkle(k, a.ad, ad, renk, hiza, true, 9f, b == Bicim.Serit ? 34f : 26f, b == Bicim.Serit ? 1 : 2);
-            YaziEkle(k, a.soz, soz, renk, hiza, false, 8f, b == Bicim.Serit ? 18f : 16f, b == Bicim.Serit ? 2 : 3);
+            YaziEkle(k, a.ad, ad, renk, hiza, true, 9f, b == Bicim.Serit ? 38f : 40f, b == Bicim.Serit ? 1 : 2);
+            YaziEkle(k, a.soz, soz, renk, hiza, false, 8f, b == Bicim.Serit ? 20f : 21f, b == Bicim.Serit ? 2 : 3);
         }
 
         void YaziEkle(VisualElement ust, string metin, Rect r, Color renk, TextAnchor hiza, bool kalin, float enKucuk, float enBuyuk, int satir)
