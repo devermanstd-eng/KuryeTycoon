@@ -111,8 +111,11 @@ Shader "KuryeTycoon/HedefToon"
                 o.color = v.color;
                 o.tur = v.uv1.xy;
                 o.aracYer = float4(v.positionOS.x, v.positionOS.y - v.uv3.z, v.positionOS.z, v.normalOS.x);
-                o.arac = v.uv2;
-                o.aracB = v.uv3.xy;
+                // Araç olmayan mesh'te uv2 / uv3 yok: Metal yerlerine uv1'i (yüzey türü, çeşit) verir; o zaman ikisi aynıdır. Araçta ön dingil
+                // ile boy hiç eşit olmaz. Ayrılmazsa çeşidi 4 olan ağaç ve çim gece taksi tabelası gibi yanar, camda perde çizilmez.
+                bool aracVar = any(abs(v.uv2.xy - v.uv3.xy) > 1e-4);
+                o.arac = aracVar ? v.uv2 : float4(0.0, 0.0, 0.0, 0.0);
+                o.aracB = aracVar ? v.uv3.xy : float2(0.0, 0.0);
                 return o;
             }
 
