@@ -220,19 +220,35 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası, {o.Length} kır ağacı");
         }
 
+        /// <summary>
+        /// Veri dosyasını açar. u413: depo sınırı (10 MB) için sıkıştırılmış veri parçalara bölünür: ad.bytes, ad_2.bytes, ad_3.bytes …
+        /// (uret.sh böler); parçalar sırayla birleştirilip tek gzip gibi açılır.
+        /// </summary>
         static byte[] Ac(string ad)
         {
             var ta = Resources.Load<TextAsset>(ad);
             if (ta == null) { Debug.LogWarning("Kurye Tycoon · hedef şehir: Resources/" + ad + ".bytes yok."); return null; }
+            byte[] sikisik = ta.bytes;
+            Resources.UnloadAsset(ta);
+            for (int k = 2; ; k++)
+            {
+                var ek = Resources.Load<TextAsset>(ad + "_" + k);
+                if (ek == null) break;
+                byte[] e = ek.bytes;
+                Resources.UnloadAsset(ek);
+                var yeni = new byte[sikisik.Length + e.Length];
+                Buffer.BlockCopy(sikisik, 0, yeni, 0, sikisik.Length);
+                Buffer.BlockCopy(e, 0, yeni, sikisik.Length, e.Length);
+                sikisik = yeni;
+            }
             byte[] r;
-            using (var giris = new MemoryStream(ta.bytes))
+            using (var giris = new MemoryStream(sikisik))
             using (var ac = new GZipStream(giris, CompressionMode.Decompress))
             using (var cikis = new MemoryStream(64 * 1024 * 1024))
             {
                 ac.CopyTo(cikis);
                 r = cikis.ToArray();
             }
-            Resources.UnloadAsset(ta);
             return r;
         }
 
