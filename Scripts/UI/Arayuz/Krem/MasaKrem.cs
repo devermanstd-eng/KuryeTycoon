@@ -18,12 +18,12 @@ namespace KuryeTycoon
         /// <summary>ev null: elle açılan fatura.</summary>
         void MasaKremKur(GameEvent ev)
         {
-            if (ev == null) { FaturaKagidiKur(null, SeciliFatura()); return; }
+            if (ev == null) { FaturaKremKur(null, SeciliFatura()); return; }
             switch (ev.gorunum)
             {
                 case "gunsonu": GunSonuKremKur(ev); break;
                 case "kartsec": KartSecKur(ev); break;
-                case "fatura": FaturaKagidiKur(ev, ev.veri as Fatura); break;
+                case "fatura": FaturaKremKur(ev, ev.veri as Fatura); break;
                 case "donusum": DonusumKur(ev); break;
                 case "iflas": IflasKur(ev); break;
                 default: throw new InvalidOperationException("bilinmeyen görünüm: " + ev.gorunum);   // dil:yok
@@ -152,6 +152,126 @@ namespace KuryeTycoon
                         Dil.L("At"), () => f.CiftYaDaHic(bahis)), "k-ara", "km-yan");
             }
             K.Dugme(alt, Dil.L("Devam"), () => MasaSec(0), "k-ana", "k-byk", "k-esnek", "k-ara");
+        }
+
+        // ------------------------------------------------------------------ fatura kâğıdı
+
+        void FaturaKremKur(GameEvent ev, Fatura x)
+        {
+            var f = Faturalar.I;
+            if (x == null || f == null) throw new InvalidOperationException("fatura yok");   // dil:yok
+            bool elle = ev == null;
+            var eco = EconomyManager.I;
+            int kalan = f.KalanGun(x);
+            string durum = x.kapandi ? Dil.L("Ödendi") : kalan < 0 ? Dil.L("Gecikti") : x.son ? Dil.L("Son fatura") : x.buyuk ? Dil.L("Büyük fatura") : null;
+            string kurum = Faturalar.Kurum(x), baslik = elle || string.IsNullOrEmpty(ev.title) ? x.ad : ev.title;
+            var ic = KremMasaKart("fatura", baslik, (baslik == x.ad ? kurum : x.ad + " · " + kurum) + (durum != null ? " · " + durum : ""), true, 720f);
+
+            var s = KremMasaSayilar(ic);
+            KremMasaSayi(s, x.kapandi ? Dil.L("Ödendi") : Dil.L("Tutar"), Ft(x.kapandi ? x.tutar : x.Kalan), x.kapandi ? "k-iyi" : null);
+            if (!x.kapandi)
+            {
+                KremMasaSayi(s, kalan < 0 ? Dil.L("Gecikti") : Dil.L("Son ödeme"), kalan == 0 ? Dil.L("Bugün") : Dil.F("{0} gün", Mathf.Abs(kalan)),
+                             kalan < 0 ? "k-kotu" : kalan <= 1 ? "k-vur" : null);
+                KremMasaSayi(s, Dil.L("Harcanabilir"), Ft(eco.FreeCash), eco.FreeCash >= x.Kalan ? "k-iyi" : "k-kotu");
+            }
+            if (!x.kapandi && x.odenen > 0)
+            {
+                var h = K.HedefCubugu(ic, "tik");
+                h.kok.AddToClassList("km-fatura-serit");
+                h.Ayarla(Dil.L("Ödendi"), x.tutar > 0 ? x.odenen / (float)x.tutar : 0f, Ft(x.odenen) + " / " + Ft(x.tutar), K.Yesil);
+            }
+
+            if (elle) FaturaKremYolu(ic, f, x);
+
+            string metin = ((elle ? x.aciklama : ev.body) ?? "").Trim(), kisa = OlayKisa(metin, 118);
+            if (kremMasaAcik)
+            {
+                var d = KremMasaDokum(ic);
+                KremMasaMetin(d, metin);
+                if (!elle && !string.IsNullOrEmpty(x.aciklama) && !metin.Contains(x.aciklama)) KremMasaMetin(d, x.aciklama);
+                if (!x.kapandi)
+                {
+                    KremMasaMetin(d, Dil.L("Son gününü geçirme: tahsilatçı her gece kazancından keser, ardından haciz gelir."));
+                    K.KV(d, Dil.L("Ödeyince"), Dil.L("1 kart seç"), "k-iyi");
+                }
+                K.KV(d, Dil.L("Tecrübe"), Dil.F("+{0} bu döngü", f.BekleyenTecrube));
+                if (f.TahsilatciKesilen > 0)
+                    KremMasaMetin(d, Dil.F("Tahsilatçı bu gece dünkü kârının %{0:0}'ini alacak · bu döngüde aldığı {1}", f.TahsilatciBuGece * 100f, Ft(f.TahsilatciKesilen)));
+            }
+            else if (kisa.Length > 0) K.Yazi(ic, kisa, "k-sar", "ko-metin");
+
+            if (!elle) { KremSecenekler(ic, ev, idx => MasaSec(idx)); return; }
+
+            // en çok iki uyarı: eksik para (varsa Vinnie), tahsilatçı
+            long eksik = x.kapandi ? 0L : x.Kalan - Math.Max(0L, eco.FreeCash);
+            var uyarilarKok = K.Kolon(ic, "km-uyarilar");
+            if (eksik > 0)
+            {
+                bool tefeci = f.TefeciAcik(eksik);
+                var u = K.UyariSeridi(uyarilarKok);
+                if (tefeci)
+                {
+                    long t = f.TefeciTeklif(eksik);
+                    u.Ayarla(Dil.F("{0} eksik", Ft(eksik)), Dil.F("{0}'yi ara", Faturalar.Tefeci), () => AskConfirm(Dil.L("Tefeciden borç"),
+                        Dil.F("{0} {1} verir; geri ödemen {2}. Ödeyene kadar her gece dünkü kârının ", Faturalar.Tefeci, Ft(t), Ft(f.TefeciGeriOdeme(t))) +
+                        Dil.L("%5–10'unu payı olarak alır (borçtan düşmez); iki haftayı geçerse payı ikiye katlanır."),
+                        Dil.L("Al"), () => f.TefecidenAl(t)));
+                }
+                else u.Ayarla(Dil.F("{0} eksik", Ft(eksik)));
+                if (!tefeci && kremMasaAcik)
+                    K.Yazi(uyarilarKok, f.TefeciBorc > 0 ? Dil.F("{0}'ye zaten {1} borcun var.", Faturalar.Tefeci, Ft(f.TefeciBorc)) :
+                                        !f.TefeciMusait ? Dil.F("{0} şimdilik borç vermiyor.", Faturalar.Tefeci) : Dil.F("{0} bu kadar büyük borç vermiyor.", Faturalar.Tefeci),
+                           "k-soluk", "k-sar", "km-dokum-yazi");
+            }
+            if (f.Gecikmis != null)
+                K.UyariSeridi(uyarilarKok).Ayarla(Dil.F("Tahsilatçı bu gece kârının %{0:0}'ini alacak", f.TahsilatciBuGece * 100f));
+            if (masaIflasOnay)
+                K.UyariSeridi(uyarilarKok).Ayarla(Dil.L("İflas et") + ": " + Dil.F("+{0} puan · kayıt silinir", f.BekleyenTecrube));
+
+            var alt = K.Sira(ic, "km-alt");
+            // İflas et: ilk zorunlu iflastan sonra, iki basışta
+            if (Tecrube.Veri.elleIflas && !f.Ozgur)
+                K.Dugme(alt, masaIflasOnay ? Dil.L("Emin misin?") : Dil.L("İflas et"), () =>
+                {
+                    if (!MasaTikSerbest()) return;
+                    if (!masaIflasOnay) { masaIflasOnay = true; return; }
+                    masaIflasOnay = false;
+                    faturaKagidiAcik = false;
+                    deferred = () => f.IflasEt(false);
+                }, "km-yan", "km-tehlike");
+            bool odenir = !x.kapandi;
+            var kapat = K.Dugme(alt, Dil.L("Kapat"), () => faturaKagidiAcik = false, "k-ara", odenir ? "km-yan" : "k-byk");
+            if (!odenir) { kapat.AddToClassList("k-ana"); kapat.AddToClassList("k-esnek"); return; }
+            var ode = K.Al(alt, () => { f.Ode(x); masaIflasOnay = false; }, true);
+            ode.kok.AddToClassList("k-esnek");
+            ode.kok.AddToClassList("k-ara");
+            ode.Ayarla(x.Kalan, eco.FreeCash, null, Dil.L("Öde"));
+        }
+
+        /// <summary>Kuruluş faturaları küçük duraklar olarak: ödenen yeşil, geciken kırmızı, gelmeyen soluk; oklar bütün faturalarda gezer.</summary>
+        void FaturaKremYolu(VisualElement ic, Faturalar f, Fatura secili)
+        {
+            int n = f.Liste.Count, i = f.Liste.IndexOf(secili);
+            if (n == 0) return;
+            void Git(int k) { if (k < 0 || k >= n) return; faturaSeciliNo = f.Liste[k].no; masaIflasOnay = false; }
+            var s = K.Sira(ic, "km-yol");
+            var sol = K.SimgeliDugme(s, "ok", null, () => Git(i - 1), "km-ok", "sol").kok;
+            sol.SetEnabled(i > 0);
+            K.Bosluk(s);
+            if (f.Ozgur) K.Yazi(s, (i + 1) + " / " + n, "k-orta");
+            else
+                for (int no = 1; no <= Faturalar.SonFatura; no++)
+                {
+                    int k = f.Liste.FindIndex(z => z.no == no);
+                    var z0 = k >= 0 ? f.Liste[k] : null;
+                    var d = U.El(s, "km-durak", z0 == null ? "yok" : z0.kapandi ? "odendi" : f.KalanGun(z0) < 0 ? "gecikti" : "acik");
+                    U.Sinif(d, "secili", z0 == secili && z0 != null);
+                    if (z0 != null && z0.kapandi) K.Simge(d, "tik", 24f); else K.Yazi(d, no.ToString());
+                    if (z0 != null) U.Tikla(d, () => Git(k));
+                }
+            K.Bosluk(s);
+            K.SimgeliDugme(s, "ok", null, () => Git(i + 1), "km-ok").kok.SetEnabled(i < n - 1);
         }
     }
 }
