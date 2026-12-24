@@ -13,6 +13,7 @@ namespace KuryeTycoon
     ///    gibi) ve kamera göze geçer. Bu bileşen öteki LateUpdate'lerden önce çalışır: şehir kümeleri aynı karede doğru kamerayı görür.
     ///    Model, çim, yaya ve maket bulanıklığı MapCamera.Zoom'a bağlı olduğundan göze geçmeden en yakına inilir (FocusOn):
     ///    harita kamerası en yakın seviyede kalır (modeller görünür, bulanıklık kapanır); çıkınca harita kuryenin üstünde kalır.
+    ///  • Kurye duruyorsa (sipariş bekliyor) kamera yukarıdan izler; yola çıktığı an gözüne geçer (u397).
     ///  • Kuryenin kendi modeli (ve halkası, çantası) gizlenir; çıkışta eski görünürlük geri verilir.
     ///  • Oyun hızı en çok 4× olur (daha hızlısı baş döndürür); çıkışta eski hıza dönülür (oyuncu o sırada değiştirmediyse).
     ///  • Kurye çevrimdışı olur, hesabı kapanır ya da oyun menüye dönerse mod kendiliğinden biter.
@@ -109,7 +110,9 @@ namespace KuryeTycoon
             yenilemeSayaci = 0f;
             hizDegisti = false;
             if (EventManager.I != null)
-                EventManager.I.Notify(Dil.F("Kurye gözü: {0}. Oyun hızı en çok 4× olur; Esc ile haritaya dönersin.", c.courierName));
+                EventManager.I.Notify(c.State == CourierState.Bosta && c.OrderCount == 0
+                    ? Dil.F("{0} şu an sipariş bekliyor. Siparişler'den ona iş ver: yola çıkınca gözünden görürsün. Esc: harita.", c.courierName)
+                    : Dil.F("Kurye gözü: {0}. Oyun hızı en çok 4× olur; Esc ile haritaya dönersin.", c.courierName));
         }
 
         void Bitir(bool haritayaDon)
@@ -178,6 +181,7 @@ namespace KuryeTycoon
                 mc.FocusOn(hedef.Position, 1f);
                 girisSuresi += Time.unscaledDeltaTime;
                 if (mc.Zoom < 0.97f && girisSuresi < 1.5f) return;
+                if (!yonVar) return;   // u397: kurye duruyor: yukarıdan izle, yola çıkınca göze geç (yoksa duvara bakılıyordu)
                 gozde = true;
                 mc.enabled = false;
             }
