@@ -245,7 +245,9 @@ float3 HD_Yuzey(int t, float3 c, float3 p, float3 N, float2 uv, int sd, float mp
 
 // Pencere camı: arkasında sahte derinlikli oda (perde, eşya, lamba), önünde gök yansıması ve eğik parlaklık bandı.
 // N, V: metre düzeninde (y yukarı) normal ve göze yön. isik: ışığı yanan camda ışımanın çarpanı (ortalaması ~1).
-float3 HD_Cam(float3 c, float3 p, float3 N, float3 V, float mpp, float3 gok, float3 ufuk, inout float isik)
+// uv: pencerenin içindeki yer (Tools/HedefSehir~/pencere.h kn_camyer): x = 2·(en / 10 cm) + 0..1, y = 2·(4·(boy / 20 cm) + perde türü) + 0..1.
+// 0 ise yer yok (uzak model, kapı camı, vitrin): perde çizilmez. sd: yapının tohumu
+float3 HD_Cam(float3 c, float3 p, float2 uv, int sd, float3 N, float3 V, float mpp, float3 gok, float3 ufuk, inout float isik)
 {
     isik = 1.0;
     float pay = HD_Pay(mpp);
@@ -263,35 +265,46 @@ float3 HD_Cam(float3 c, float3 p, float3 N, float3 V, float mpp, float3 gok, flo
     {
         // arkada eşya: ışın odaya 1,4 m girer
         float g = min(1.4 / vn, 2.6);
-        float sb = s - vs * g;
+        float yer = step(1.5, uv.x);
+        float kw = floor(uv.x * 0.5);
+        float kh = floor(uv.y * 0.5);
+        float tur = kh - floor(kh * 0.25) * 4.0;
+        float en = max(kw * 0.1, 0.3);                          // pencerenin eni ve boyu (m)
+        float boy = max(floor(kh * 0.25) * 0.2, 0.3);
+        float px = (uv.x - kw * 2.0 - 0.5) * en;                // pencerenin ortasından
+        float py = (uv.y - kh * 2.0) * boy;                     // denizlikten yukarı
+        float sb = lerp(s, px, yer) - vs * g;
         float hb = p.y - V.y * g;
-        float kx = floor(sb / 0.95);
-        float ky = floor(hb / 1.15);
-        float h = HS_K((int)kx, (int)ky, 301);
-        float h2 = HS_K((int)kx, (int)ky, 302);
+        float eb = lerp(hb, py - V.y * g + 0.55, yer);          // eşya denizliğin 55 cm altındaki zeminde durur
+        int tk = (int)yer * (sd * 13 + (int)kw * 5 + (int)kh);
+        float kx = floor(sb / 0.95 + 0.5 * yer);
+        float ky = floor(eb / 1.15) * (1.0 - yer);
+        float h = HS_K((int)kx, (int)ky + tk, 301);
+        float h2 = HS_K((int)kx, (int)ky + tk, 302);
         float yumusak = mpp + 0.05;
-        float es = HD_Bant(sb - kx * 0.95, 0.10 + 0.2 * h2, 0.55 + 0.35 * h2, yumusak) * HD_Bant(hb - ky * 1.15, -0.1, 0.35 + 0.6 * h2, yumusak) * step(0.42, h);
-        // lamba: oda başına bir ışık havuzu
+        float es = HD_Bant(sb + 0.475 * yer - kx * 0.95, 0.10 + 0.2 * h2, 0.55 + 0.35 * h2, yumusak) * HD_Bant(eb - ky * 1.15, -0.1, 0.35 + 0.6 * h2 + 0.45 * yer, yumusak) * step(0.42, h);
+        // lamba: pencerenin ortasında (yeri yoksa 2,3 metrede bir) bir ışık havuzu
         float lx = sb / 2.3;
-        float l = lx - floor(lx) - 0.5;
-        float ly = HS_N(floor(lx) * 3.7, hb * 0.55, 303) - 0.5;
+        float l = lerp(lx - floor(lx) - 0.5, 1.2 * saturate(sb / max(en * 1.92, 2.4) + 0.5) - 0.6, yer);
+        float ly = lerp(HS_N(floor(lx) * 3.7, hb * 0.55, 303) - 0.5, (py - V.y * g) / boy - 0.75, yer);
         float havuz = 1.0 - smoothstep(0.02, 0.32, l * l + ly * ly * 0.9);
         float parlak = 0.74 + 0.50 * havuz;
         isik = parlak * (1.0 - 0.34 * es);
         ic = lerp(c * (0.70 - 0.14 * es + 0.06 * havuz), c * isik * lerp(float3(1.0, 0.90, 0.78), float3(1.06, 1.05, 1.02), havuz), sicak);
-        // perde: camın 12 cm arkasında, iki yanda kıvrımlı kumaş
-        float sc = s - vs / vn * 0.12;
-        float pk = floor(sc / 1.35);
-        float pf = sc - pk * 1.35;
-        float ph = HS_K((int)pk, (int)floor(p.y / 2.9), 304);
         // iş yeri: katta bir tavan armatürü sırası, dipte koyulaşan salon
         float kt = hb / 3.6;
         kt = kt - floor(kt);
         float am = HD_Bant(kt * 3.6, 3.02, 3.14, mpp + 0.02) * HD_Bant(sb / 1.5 - floor(sb / 1.5), 0.14, 0.80, mpp + 0.02);
         ic = lerp(ic, c * (0.66 + 0.26 * kt - 0.10 * es) + float3(0.20, 0.20, 0.17) * am, isyeri);
-        float en = 0.20 + 0.16 * ph;
-        float perde = saturate(HD_Bant(pf, -1.0, en, mpp + 0.01) + HD_Bant(pf, 1.35 - en, 3.0, mpp + 0.01)) * step(0.42, ph) * (1.0 - isyeri);
-        float kiv = 1.0 + 0.13 * sin(sc * 52.0 + 2.0 * sin(p.y * 1.3)) * HS_Sonum(0.10, mpp);
+        // perde: camın 12 cm arkasında, pencerenin iki yanında simetrik; ortadan hafif toplanmış. Tül bütün pencereyi örter
+        float sc = px - vs / vn * 0.12;
+        float ke = tur > 1.5 ? 0.13 : 0.20;
+        float bel = (py / boy - 0.40) * 2.6;
+        float pe = en * ke * (1.0 - 0.30 * saturate(1.0 - bel * bel)) + 0.02;
+        float yan2 = 1.0 - HD_Bant(sc, pe - en * 0.5, en * 0.5 - pe, mpp + 0.01);
+        float tul = step(2.5, tur);
+        float perde = lerp(yan2, 0.62, tul) * step(0.5, tur) * yer * (1.0 - isyeri);
+        float kiv = 1.0 + 0.13 * sin(abs(sc) * 52.0) * HS_Sonum(0.10, mpp);
         ic = lerp(ic, lerp(float3(0.60, 0.58, 0.62), c * float3(1.05, 1.0, 0.92), sicak) * kiv, perde * 0.85);
         isik = lerp(isik, 0.86 * kiv, perde);
     }

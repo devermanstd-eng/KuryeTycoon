@@ -106,6 +106,7 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `kn_b` LOD0'da kutunun görünen kenarlarını kendisi yuvarlar (kısa kenarı 3,2 cm'den büyükse); `kn_cb` yuvarlak çubuktur. Koyu demir rengi `kn_tur` ile `METAL` olur, doğrama ve kapı `BOYALI`.
 - Tuğla derzi, kiremit, perde ve cam yansıması geometriyle yapılmaz: `HedefDetay.hlsl` çizer. Cam saydam değildir; iç denizlikteki eşya (`kn_iceri`) için cam 20 cm geri alınır, ışığı yanan odanın içi `kn_isikli`.
 - Bir pencerenin bütün camları aynı gece grubundadır (`Tri.cg`, `CamG`). `cg = -2`: dar ama eteği uzayan duvar köşesi (`etek`).
+- Perde pencereye bağlıdır: `kn_camyer` camın uv'sine pencere içindeki yeri, ölçüyü ve perde türünü yazar (`Tri.cy`, yalnız LOD0; veri biçimi aynı), `HD_Cam` oradan okur. uv'si 0 olan camda perde çizilmez.
 - `SADE`: arka cephede ucuz doğrama. Üst üste iki yüz arasında en az 2 cm bırak.
 
 ## Otobüs, ambulans, yumuşak gövde (u424–u425)
