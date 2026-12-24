@@ -153,6 +153,9 @@ namespace KuryeTycoon
         }
         bool cizgiDenendi;
 
+        /// <summary>Yalnız ölçüm (Editor/HizOlcum.cs): geçişi geçici olarak atlar, GPU süresindeki farkı görmek için. Kayda girmez.</summary>
+        public static bool OlcumCizgisiz, OlcumFircasiz;
+
         void KameraBasliyor(ScriptableRenderContext ctx, Camera cam)
         {
             // u364: ölçü yazımı ölçüm kamerasının kendi çiziminde açılır (istek ertelenip başka kamerayla karışmasın)
@@ -160,8 +163,8 @@ namespace KuryeTycoon
             if (cam == null || cam.cameraType != CameraType.Game) return;
             if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
             HedefHava.KameraYaz(cam);
-            CizgiEkle(cam);   // u401
-            if (firca == null || !FircaFiltre.Acik) return;
+            if (!OlcumCizgisiz) CizgiEkle(cam);   // u401
+            if (firca == null || !FircaFiltre.Acik || OlcumFircasiz) return;
             int s = FircaFiltre.Siddet;
             fircaMat.SetFloat("_Guc", FircaGuc[s]);
             fircaMat.SetFloat("_Gren", FircaGren[s]);
