@@ -292,7 +292,7 @@ namespace KuryeTycoon
         class DurumKart
         {
             public VisualElement kok, serit, simgeKutu, simge, simge3d, kenar;
-            public Label baslik, alt;
+            public Label baslik, alt, git;
             public Action tik;
         }
 
@@ -315,6 +315,7 @@ namespace KuryeTycoon
             var yazi = U.Gecirgen(k.kok, "durum-yazi");
             k.baslik = U.Kalin(yazi, "", "durum-baslik");
             k.alt = U.Yazi(yazi, "", "durum-alt");
+            if (U.Krem) k.git = K.Yazi(k.kok, Dil.L("Bak"), "krem-git");   // krem: kartın çözüm düğmesi (basınca kartın kendisi çalışır)
             return k;
         }
 
@@ -332,6 +333,9 @@ namespace KuryeTycoon
             U.Metin(k.baslik, o.baslik);
             U.Metin(k.alt, o.alt ?? "");
             U.Goster(k.alt, !string.IsNullOrEmpty(o.alt));
+            if (k.git == null) return;
+            U.Goster(k.git, o.tik != null);
+            U.Sinif(k.kok, "acil", DurumOnemi(o) < 2);
         }
 
         int durumKullanilan;
