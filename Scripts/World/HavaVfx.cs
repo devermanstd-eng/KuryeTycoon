@@ -684,8 +684,10 @@ namespace KuryeTycoon
             var duz = new Vector2(ileri.x, ileri.y);
             duz = duz.sqrMagnitude > 1e-4f ? duz.normalized : Vector2.up;
             // görüşün uzak yanında durur, kamerayla ağır ağır gelir (gerçek gökkuşağı gibi bakana göredir)
-            var yer = new Vector2(odak.x, odak.y) + duz * (yaricap * 0.12f);
-            float boy = Mathf.Clamp(yaricap * 0.44f, 2.5f, 50f);
+            // şehir ölçeğinde ve uzakta: ayakları görüşün kenarında, sokak yakınlığında görünmez (bir meydanı çevreleyen halka gibi durmasın)
+            var yer = new Vector2(odak.x, odak.y) + duz * (yaricap * 0.30f);
+            float boy = Mathf.Clamp(yaricap * 0.80f, 12f, 90f);
+            hedef *= Yumusak(8f, 18f, yaricap);
             float k = kusakGuc < 0.02f ? 1f : 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f);
             kusakYer = Vector2.Lerp(kusakYer, yer, k);
             kusakBoy = Mathf.Lerp(kusakBoy, boy, k);
@@ -693,7 +695,7 @@ namespace KuryeTycoon
             if (kusakGuc <= 0.02f) return;
             var m = Matrix4x4.TRS(new Vector3(kusakYer.x, kusakYer.y, -HedefSehir.Yukseklik(kusakYer.x, kusakYer.y) + 0.1f),
                                   Quaternion.Euler(0f, 0f, Mathf.Atan2(duz.y, duz.x) * Mathf.Rad2Deg - 90f), Vector3.one * kusakBoy);
-            kusakMat.SetFloat(SaydamId, kusakGuc * 0.5f);
+            kusakMat.SetFloat(SaydamId, kusakGuc * 0.26f);
             tekDizi[0] = m;
             Graphics.RenderMeshInstanced(Ayar(kusakMat), kusakMesh, 0, tekDizi, 1);
         }

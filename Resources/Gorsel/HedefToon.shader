@@ -208,13 +208,16 @@ Shader "KuryeTycoon/HedefToon"
                     InputData inputData = (InputData)0;
                     inputData.positionWS = i.positionWS;
                     inputData.normalizedScreenSpaceUV = ekranUV;
+                    float3 havuz = float3(0.0, 0.0, 0.0);
+                    float3 izi = float3(0.0, 0.0, 0.0);
                     uint ekSay = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(ekSay)
                         Light ek = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                         float e = saturate(dot(N, (float3)ek.direction)) * ek.distanceAttenuation * ek.shadowAttenuation;
-                        dogru += al * (float3)ek.color * HH_LambaPay(e, p);
-                        dogru += (float3)ek.color * (HH_IslakIsik(islakPay, p, (float3)ek.direction, goz) * smoothstep(0.0, 0.6, ek.distanceAttenuation) * 2.4);
+                        havuz = max(havuz, (float3)ek.color * HH_LambaPay(e, p));      // toplanmaz: en yakın lambanın havuzu
+                        izi = max(izi, (float3)ek.color * (HH_IslakIsik(islakPay, p, (float3)ek.direction, goz) * smoothstep(0.0, 0.6, ek.distanceAttenuation) * 2.4));
                     LIGHT_LOOP_END
+                    dogru += al * havuz + izi;
                 #endif
 
                 dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);

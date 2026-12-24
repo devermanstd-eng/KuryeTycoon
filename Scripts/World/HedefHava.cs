@@ -237,7 +237,7 @@ namespace KuryeTycoon
             // ---- bulut
             Bulut = Mathf.Clamp01(gunes * 0.18f * (1f - sicak * 0.6f) + bulut * 0.75f + yagmur * 0.35f + firtina * 0.25f + kar * 0.25f);
             KoyuBulut = Mathf.Clamp01(Yagmur * 0.55f + firtina * 0.55f + kar * 0.20f);
-            Golgesiz = Mathf.Clamp01(bulut * 0.92f + yagmur * 0.2f + firtina * 0.1f + kar * 0.2f);
+            Golgesiz = Mathf.Clamp01(bulut * 0.92f + yagmur * 0.2f + firtina * 0.1f - kar * 0.08f);     // karda yumuşak ama görünen gölge: beyaz yüzey düz kalmasın
             // soğuk havada (bulut 0,4) güneş süzülür: gölge yumuşar ama kaybolmaz
 
             // ---- dolu: fırtınanın içinde bir kez, kısa
@@ -256,7 +256,7 @@ namespace KuryeTycoon
             float ortu01 = Mathf.Clamp01(ortu / 0.5f);
             KarOrtusu = ortu01;
             bool eriyor = kar < 0.1f && ortu01 > 0.01f;
-            float isinma = eriyor ? Mathf.Lerp(0.35f, 1f, gunes * gunduz) * (1f - soguk * 0.6f) : 0f;
+            float isinma = eriyor ? Mathf.Max(Mathf.Clamp01(yagmur * 1.6f), Mathf.Lerp(0.35f, 1f, gunes * gunduz) * (1f - soguk * 0.6f)) : 0f;
             Erime = Mathf.MoveTowards(Erime, isinma, dk / 25f);
             float erimeSuyu = Erime * Mathf.Clamp01(ortu01 * 2.5f);
             Islaklik = Mathf.Clamp01(Mathf.Max(islak, erimeSuyu * 0.75f));

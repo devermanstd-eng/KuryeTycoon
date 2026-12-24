@@ -121,6 +121,8 @@ namespace KuryeTycoon
             float gm = paused || GameClock.I == null ? 0f : GameClock.I.DeltaMinutes;
             float target = snowAmt > 0.3f ? 0.55f : 0f;
             float rate = target > snowCover ? 0.55f / 120f : (sunAmt > 0.5f ? 0.55f / 180f : 0.55f / 600f);
+            // hedef şehir: yağmur karı hızla eritir (tam örtü sağanakta ~50, fırtınada ~30 oyun dakikası)
+            if (HedefSehir.Acik && target < snowCover && rainAmt > 0.1f) rate = Mathf.Max(rate, 0.55f / Mathf.Lerp(90f, 30f, rainAmt));
             snowCover = Mathf.MoveTowards(snowCover, target, rate * gm);
             if (CityMap.I != null && Mathf.Abs(snowCover - lastCoverApplied) > 0.015f)
             {

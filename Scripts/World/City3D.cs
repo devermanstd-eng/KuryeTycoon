@@ -2647,6 +2647,9 @@ namespace KuryeTycoon
         static bool KarTutmaz(Material m)
         {
             if (m == null) return true;
+            // Hedef şehrin yolu, kaldırımı, çimi ve nehri de (adları "Organik...", "KirZemin"): karı kendi gölgelendiricisinde. Kabuk
+            // takılınca hepsi tek düz beyaza boyanıyor, nehir ve tekerlek izi altında kalıyordu.
+            if (m.shader != null && m.shader.name == "KuryeTycoon/HedefToon") return true;
             string n = m.name;
             return n.StartsWith("Pastel_Hedef") ||   // u401: hedef şehirde kar gölgelendiricide
                    n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||

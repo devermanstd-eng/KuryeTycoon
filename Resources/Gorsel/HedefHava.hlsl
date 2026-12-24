@@ -138,7 +138,8 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
             float kop = smoothstep(0.80, 0.83, s) * smoothstep(0.50, 0.56, HS_N(a * 1.7, b * 1.1, 53)) * dl * g;
             c = lerp(c, float3(0.86, 0.90, 0.91), kop * 0.85);
         }
-        float gk = 0.10 + 0.12 * _HH_Hava.w;
+        c *= lerp(float3(1.0, 1.0, 1.0), float3(0.66, 0.72, 0.80), saturate(_HH_Kar.x * 1.5));       // karlı kıyılar arasında koyu, akan su
+        float gk = (0.10 + 0.12 * _HH_Hava.w) * (1.0 - 0.6 * _HH_Kar.x);
         if (_HH_Su.z > 0.02 && kalite > 0.5)
         {
             float hk = HH_Halka(p.x, p.z, 1.9, 0.8, 61, mpp);
@@ -326,7 +327,7 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         {
             // sürülen şerit: tekerlek izi asfalta iner, izlerin arası sulu kar, bordür dibi kürünmüş yığın
             tut = lerp(tut, 0.52, surul);
-            tut -= iz.x * (1.30 - 0.35 * _HH_Yaprak.z);
+            tut -= iz.x * (1.30 - 0.20 * _HH_Yaprak.z);
             ek = dip * 0.45;
         }
         float a = _HH_Kar.x * 1.70 - (1.0 - tut) * 0.95 - (n - 0.20) * 1.70 + ek * _HH_Kar.x;     // az karda benek benek, tam karda bütün
@@ -341,10 +342,11 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         if (a < 0.10 && yakin > 0.5) kr = float3(0.865, 0.892, 0.955);                       // örtünün ince kenarı
         if (yol)
         {
-            float sulu = surul * (1.0 - 0.5 * _HH_Yaprak.z);
-            kr = lerp(kr, float3(0.760, 0.775, 0.835), sulu * 0.75);
-            // kavşak içi: ezilmiş, lekeli sulu kar
-            if (iz.x < 0.5) kr *= lerp(1.0, 0.90, sulu * smoothstep(0.52, 0.56, HS_N(p.x * 0.5, p.z * 0.5, 155)));
+            // sürülen yol: gri-kahve sulu kar, iki kademe lekeli; yoğun yağışta biraz açılır ama yol hep seçilir
+            float lk = smoothstep(0.50, 0.55, lerp(0.50, HS_N(p.x * 0.55, p.z * 0.55, 155), HS_Sonum(0.9, mpp)));
+            float3 cvk = lerp(float3(0.550, 0.515, 0.500), float3(0.665, 0.635, 0.625), lk);
+            cvk = lerp(cvk, float3(0.740, 0.735, 0.765), _HH_Yaprak.z * 0.45);
+            kr = lerp(kr, cvk, surul);
             if (dip > 0.15)
             {
                 // kürünmüş yığın: iri topaklar, altı mor gölgeli, yer yer yol çamuru
@@ -356,6 +358,8 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
                 kr = lerp(kr, yg, smoothstep(0.20, 0.24, sinir) * HS_Sonum(0.6, mpp));
             }
         }
+        else if (tas)                                    // kaldırım: yürünen yer basılmış, bahçe ve çatıdan bir kademe koyu
+            kr = lerp(kr * float3(0.945, 0.945, 0.955), float3(0.795, 0.790, 0.810), smoothstep(0.56, 0.60, HS_N(p.x * 0.42, p.z * 0.42, 159)) * 0.75);
         kr = lerp(kr, float3(0.80, 0.83, 0.89), _HH_Kar.y * 0.40 * (1.0 - smoothstep(0.05, 0.30, a)));     // erirken kenarı cıvık
         kr *= lerp(float3(1.0, 1.0, 1.0), float3(0.895, 0.935, 1.02), saturate(lit) * (1.0 - _HH_Hava.w));       // güneşte sararıp yanmasın
         c = lerp(c, c * float3(0.72, 0.72, 0.86), cz * 0.65);
@@ -438,11 +442,12 @@ float3 HH_BulutGolge(float3 p)
     return lerp(float3(1.0, 1.0, 1.0), float3(0.80, 0.775, 0.87), smoothstep(_HH_Bulut.z, _HH_Bulut.z + 0.012, n) * _HH_Bulut.w);
 }
 
-// Sokak lambasının havuzu: dışta soluk, içte sıcak iki kademe (kenarı el çizimi). e: ışığın geliş açısı × uzaklık payı
+// Sokak lambasının havuzu: dipte sıcak, dışarı doğru yumuşakça söner (kenar çizgisi yok). e: ışığın geliş açısı × uzaklık payı.
+// Çağıran, lambaların payını toplamaz, en büyüğünü alır: iki havuz üst üste binince leke olmaz.
 float HH_LambaPay(float e, float3 p)
 {
-    float k = e * (1.0 + (HS_N(p.x * 0.8, p.z * 0.8, 177) - 0.5) * 0.18);
-    return smoothstep(0.112, 0.135, k) * 1.1 + smoothstep(0.95, 1.10, k) * 1.2 + smoothstep(2.6, 2.9, k) * 1.4;
+    float k = e * (1.0 + (HS_N(p.x * 0.8, p.z * 0.8, 177) - 0.5) * 0.10);
+    return smoothstep(0.0, 1.9, k) * 1.9 + smoothstep(1.6, 4.5, k) * 1.2;
 }
 
 // Islak yerde lambanın yansıması: kameraya uzayan, kademeli, kırık ışık. L, V: ışığa ve kameraya yön (dünya, −Z yukarı)

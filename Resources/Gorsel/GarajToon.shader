@@ -538,7 +538,7 @@ Shader "KuryeTycoon/GarajToon"
                     LIGHT_LOOP_BEGIN(ekSay)
                         Light ek = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                         half e = saturate(dot(N, ek.direction)) * ek.distanceAttenuation * ek.shadowAttenuation;
-                        s += a * ek.color * GT_Adim(e, 0.12h);
+                        s += a * ek.color * (_HH_Gece.w > 0.5 ? smoothstep(0.0h, 1.9h, e) * 1.9h : GT_Adim(e, 0.12h));     // hedef şehirde yumuşak
                     LIGHT_LOOP_END
                 #endif
 
