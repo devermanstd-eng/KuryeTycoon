@@ -154,6 +154,7 @@ namespace KuryeTycoon
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = 0;
+            MeshBol.Bol(nesne, kv, mesh.normals, ku, t);
             sonKilit = sonKar = sonIslak = -1;
             if (CityMap.I != null) Renkle(CityMap.I);
             return nesne;

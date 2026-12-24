@@ -2031,6 +2031,7 @@ namespace KuryeTycoon
             if (!CityMap.Organik) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = -20;
+            if (CityMap.Organik) MeshBol.Bol(go, m.vertices, m.normals, m.uv, m.triangles);
             map.Kir3DZemin();   // 2D çayır ve tarlalar gizlenir (sadece kar yağınca beyaz örtü olarak görünür)
         }
 

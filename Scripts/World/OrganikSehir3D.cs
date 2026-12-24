@@ -922,6 +922,7 @@ namespace KuryeTycoon
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = golgeAl;
             mr.sortingOrder = 1;
+            MeshBol.Bol(go, k.v, nr, null, k.t);
             return go;
         }
 
