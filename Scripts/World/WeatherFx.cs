@@ -139,7 +139,10 @@ namespace KuryeTycoon
                 CityMap.I.SetWetness(Enabled ? wetness : 0f);
             }
 
-            if (!Enabled) return;
+            // Hedef şehir (HedefHava): bütün görünüm bu yoğunluklardan türetilir; ekran parçacıkları (Simulate) orada çizilmez
+            HedefHava.Guncelle(rainAmt, snowAmt, windAmt, sunAmt, cloudAmt, coldAmt, stormAmt, heatAmt, snowCover, wetness, flash, rdt, gm, paused);
+
+            if (!Enabled || HedefHava.Acik) return;
             Simulate(dt);
         }
 
@@ -257,7 +260,7 @@ namespace KuryeTycoon
 
             // Gece ve gündüz: akşam turuncu, gece karanlık; pencere ışıkları ve sokak lambaları (hava efektleri kapalıyken de)
             DayNight.Draw(ciz, sw, sh);
-            if (!Enabled) return;
+            if (!Enabled || HedefHava.Acik) return;     // hedef şehirde hava 3D ve gölgelendiricide (HedefHava, HavaVfx, HedefCizgi)
             float sunV = sunAmt * DayNight.Daylight01;
 
             // Işık tonu: güneşte sıcak, bulutluda gri, yağmurda koyu mavi-gri, soğukta mavi (hepsi hafif: harita canlı kalsın).
