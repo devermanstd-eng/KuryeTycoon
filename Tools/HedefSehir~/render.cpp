@@ -106,7 +106,7 @@ static V3 oyunBoya(int id,f x,f y,bool cok){Tri&t=T[id];V3 r=ray(x,y),e0=t.p[1]-
  f d00=dot(e0,e0),d01=dot(e0,e1),d11=dot(e1,e1),d20=dot(e2,e0),d21=dot(e2,e1),dn=d00*d11-d01*d01;f b1=0,b2=0;if(fabsf(dn)>1e-12){b1=(d11*d20-d01*d21)/dn;b2=(d00*d21-d01*d20)/dn;}f b0=1-b1-b2;
  V3 n=norm(t.n[0]*b0+t.n[1]*b1+t.n[2]*b2),v=norm(cam-p);f u=t.uv[0][0]*b0+t.uv[1][0]*b1+t.uv[2][0]*b2,q=t.uv[0][1]*b0+t.uv[1][1]*b1+t.uv[2][1]*b2;int m=t.m,sd=(m==PLAIN||m==LINE)?0:t.o%251;
  f mpp=w/FL*S*.7f*min(4.f,1/max(.05f,fabsf(dot(norm(fn),v))));hl::float3 P(p.x,p.y,p.z),C(t.c.x,t.c.y,t.c.z),N(n.x,n.y,n.z),G(v.x,v.y,v.z),gok(.62f,.74f,.90f),ufuk(.80f,.83f,.86f);float dy=0,isik=1;
- C=hl::HD_Yuzey(m,C,P,N,hl::float2(u,q),sd,mpp,dy);if(m==GLASS)C=hl::HD_Cam(C,P,N,G,mpp,gok,ufuk,isik);else C=hl::HD_Parla(m,C,N,G,mpp,gok);
+ C=hl::HD_Yuzey(m,C,P,N,hl::float2(u,q),sd,mpp,dy);if(m==GLASS)C=hl::HD_Cam(C,P,t.cy?hl::float2(u,q):hl::float2(0,0),t.o%251,N,G,mpp,gok,ufuk,isik);else C=hl::HD_Parla(m,C,N,G,mpp,gok);
  hl::float2 tr=hl::HS_Titre(P);V3 ky=(lx*tr.x+ly*tr.y)*(1-.65f*hl::HD_Pay(mpp));ky=ky-n*dot(ky,n);f li=yumGolge(p+n*(m==LEAF?.25f:.07f)+ky,dot(n,SUN),m==LEAF);C=C*hl::HS_TonYakin(m,dot(n,SUN)+dy,li,0,P,n.y,mpp);return{C.x,C.y,C.z};}
 static void oyunCiz(const char*out){bool sade=getenv("SADE");hl::_HD_Ayrinti=sade?0:1;prepass();vector<V3> im(W*H);dz1.resize((size_t)W*H);
 #pragma omp parallel for schedule(dynamic,8) num_threads(4)

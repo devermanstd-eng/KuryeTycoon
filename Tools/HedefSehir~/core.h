@@ -41,10 +41,10 @@ inline f n3(V3 p){int X=floorf(p.x),Y=floorf(p.y),Z=floorf(p.z);f a=p.x-X,b=p.y-
  auto L=[&](int z){return (h3(X,Y,z)*(1-a)+h3(X+1,Y,z)*a)*(1-b)+(h3(X,Y+1,z)*(1-a)+h3(X+1,Y+1,z)*a)*b;};return L(Z)*(1-c)+L(Z+1)*c;}
 enum Mat:uint8_t{PLAIN,BRICK,STUCCO,SLATE,TILE,FLAT,GLASS,GRASS,PAVE,GROUND,WATER,LEAF,WOOD,AWN,EMIT,STONE,LINE,ASFALT,KALDIRIM,PARKET,LAMBA,TARLA,/*yakında ayrıca işlenir (HedefDetay.hlsl), uzakta düz renk*/METAL,PLASTIK,BOYALI,TOPRAK,KUMAS};
 extern int LOD;extern int YAPRAK; // LOD 0-2; YAPRAK: yaprak kümesi kabalığı (0 en ince)
-struct Tri{V3 p[3],n[3];f uv[3][2];V3 c;uint8_t m;uint8_t ns;int o;};
-extern vector<Tri> T;extern int OBJ;extern bool NS;
+struct Tri{V3 p[3],n[3];f uv[3][2];V3 c;uint8_t m;uint8_t ns;int o;int8_t cg=-1;/*0-2: camın gece ışık grubu; -2: dar ama eteği olan duvar köşesi*/bool cy=false;/*cam: uv pencere içindeki yer (kn_camyer)*/};
+static int CG=-1;extern vector<Tri> T;extern int OBJ;extern bool NS;
 inline void tri(V3 a,V3 b,V3 c,V3 n,V3 col,Mat m,P2 ua={0,0},P2 ub={0,0},P2 uc={0,0}){Tri t;t.p[0]=a;t.p[1]=b;t.p[2]=c;t.n[0]=t.n[1]=t.n[2]=n;
- t.uv[0][0]=ua.x;t.uv[0][1]=ua.z;t.uv[1][0]=ub.x;t.uv[1][1]=ub.z;t.uv[2][0]=uc.x;t.uv[2][1]=uc.z;t.c=col;t.m=m;t.o=OBJ;t.ns=NS;T.push_back(t);}
+ t.uv[0][0]=ua.x;t.uv[0][1]=ua.z;t.uv[1][0]=ub.x;t.uv[1][1]=ub.z;t.uv[2][0]=uc.x;t.uv[2][1]=uc.z;t.c=col;t.m=m;t.o=OBJ;t.ns=NS;t.cg=CG;T.push_back(t);}
 // quad with auto normal oriented along hint; uv in metres along ab & ad
 inline void quad(V3 a,V3 b,V3 c,V3 d,V3 hint,V3 col,Mat m,P2 uv0={0,0}){V3 n=norm(cross(b-a,c-a));if(dot(n,n)<.5f)n=norm(cross(c-a,d-a));if(dot(n,hint)<0)n=n*-1;
  V3 U=norm(b-a);V3 W=d-a-U*dot(d-a,U);W=norm(W);auto q=[&](V3 p){V3 e=p-a;return P2{uv0.x+dot(e,U),uv0.z+dot(e,W)};};
@@ -53,9 +53,10 @@ struct Fr{P2 o,U,V;V3 P(f u,f v,f y)const{return{o.x+U.x*u+V.x*v,y,o.z+U.z*u+V.z
  P2 p(f u,f v)const{return o+U*u+V*v;}Fr at(f u,f v)const{return{p(u,v),U,V};}
  V3 u3()const{return{U.x,0,U.z};}V3 v3()const{return{V.x,0,V.z};}};
 const V3 UP={0,1,0};
+/*araçlarda (arac.h ar_son) yakındaki kutuların kenarı yuvarlanır; başka yerde boş*/static bool(*YUVF)(const Fr&,f,f,f,f,f,f,f,f,f,f,V3,Mat,V3)=nullptr;
 // frustum between rect at y0 and rect at y1
 inline bool atla(f a,f b,f c){if(!LOD)return false;f s[3]={fabsf(a),fabsf(b),fabsf(c)};sort(s,s+3);return LOD==1?s[1]<.13f:s[1]<.36f||s[0]<.05f;}
-inline void frus(const Fr&F,f u0,f u1,f v0,f v1,f y0,f a0,f a1,f b0,f b1,f y1,V3 c,Mat m,V3 ct,Mat mt,bool top=true){if(atla(u1-u0,v1-v0,y1-y0))return;
+inline void frus(const Fr&F,f u0,f u1,f v0,f v1,f y0,f a0,f a1,f b0,f b1,f y1,V3 c,Mat m,V3 ct,Mat mt,bool top=true){if(atla(u1-u0,v1-v0,y1-y0))return;if(YUVF&&!LOD&&top&&YUVF(F,u0,u1,v0,v1,y0,a0,a1,b0,b1,y1,c,m,ct))return;
  V3 A=F.P(u0,v0,y0),B=F.P(u1,v0,y0),C=F.P(u1,v1,y0),D=F.P(u0,v1,y0),E=F.P(a0,b0,y1),G=F.P(a1,b0,y1),H=F.P(a1,b1,y1),I=F.P(a0,b1,y1);
  V3 u=F.u3(),v=F.v3();quad(A,B,G,E,v*-1,c,m,{u0,y0});quad(D,C,H,I,v,c,m,{u0,y0});quad(A,D,I,E,u*-1,c,m,{v0,y0});quad(B,C,H,G,u,c,m,{v0,y0});
  if(top)quad(E,G,H,I,UP,ct,mt,{a0,b0});}

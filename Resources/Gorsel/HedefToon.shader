@@ -160,7 +160,7 @@ Shader "KuryeTycoon/HedefToon"
                     float3 Vm = float3(goz.x, -goz.z, goz.y);
                     float3 gok = _HH_Yaprak.w > 0.5 ? float3(_HH_Gok.x, _HH_Gok.y, _HH_Gok.z) : float3(0.62, 0.74, 0.90);
                     float3 ufuk = _HH_Yaprak.w > 0.5 ? float3(_HH_Ufuk.x, _HH_Ufuk.y, _HH_Ufuk.z) : float3(0.80, 0.83, 0.86);
-                    if (t == HS_CAM && parca == 0) c = HD_Cam(c, p, Nm, Vm, mpp, gok, ufuk, camIsik);
+                    if (t == HS_CAM && parca == 0) c = HD_Cam(c, p, uv, sd, Nm, Vm, mpp, gok, ufuk, camIsik);
                     else c = HD_Parla(t, c, Nm, Vm, mpp, gok);
                 }
                 if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
@@ -237,8 +237,11 @@ Shader "KuryeTycoon/HedefToon"
                 dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);
                 if (t == HS_CAM && max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)) > 0.02h) dogru *= camIsik;      // yanan pencerede perde ve lamba havuzu
                 if (parca == 4) dogru = lerp(dogru, SRGBToLinear((float3)i.color.rgb) * 1.35, saturate(_GT_Gece));      // taksi tabelası gece yanar (u423)
-                if (parca == 5)      // şehir otobüsünün içi gece ılık ışıklı: tavana doğru biraz daha parlak (u424)
-                    dogru += float3(1.00, 0.70, 0.38) * (0.16 + 0.12 * saturate((i.aracYer.y - 1.0) / 1.4)) * saturate(_GT_Gece);
+                if (parca == 5)      // şehir otobüsünün içi gece: altta karanlık, tavan ışığına doğru yumuşakça ılınır (u424)
+                {
+                    float ic = saturate((i.aracYer.y - 0.45) / 1.95);
+                    dogru += float3(1.00, 0.64, 0.32) * (0.018 + 0.105 * ic * ic + 0.055 * smoothstep(0.78, 1.0, ic)) * saturate(_GT_Gece);
+                }
                 if (_CamIsik > 0.001h && parca > 0 && parca < 4)
                 {
                     float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);

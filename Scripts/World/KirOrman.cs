@@ -16,7 +16,7 @@ namespace KuryeTycoon
     public static class KirOrman
     {
         // Dünya: 1 kare = 10 m, −Z yukarı. Kır zemini z = +0,012 − Tepe.
-        const float ZeminZ = 0.012f;
+        static float ZeminZ => City3D.KirZeminZ;
 
         static readonly Color[] YaprakRenk =
         {

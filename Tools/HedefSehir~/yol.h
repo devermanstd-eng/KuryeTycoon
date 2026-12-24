@@ -13,6 +13,7 @@ static void ok(P2 p,P2 d,int yon/*1 düz 2 sol 4 sağ*/,V3 c=BOYA){P2 n=perp(d);
 // kesikli / düz çizgi, kenar eğrisini izler
 static void kenarSerit(const Kenar&e,f a,f b,f o,f en,V3 c,f dolu=0,f bos=0,f y=YB2){if(b-a<.4f)return;if(dolu<=0){f ad=4;for(f s=a;s<b-.05f;s+=ad){f r=min(s+ad,b);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);serit(p+perp(d)*o,q+perp(d2)*o,en,y,c);}}else for(f s=a;s+dolu<=b;s+=dolu+bos){P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,s+dolu,d2);serit(p+perp(d)*o,q+perp(d2)*o,en,y,c);}}
 struct CepYer{int e,y;f s;P2 p,d;bool dolu;};static vector<CepYer> CEP;
+static bool arsaAgziYakin(P2 q,f r);/*arsason.h*/
 #include "kavsak.h"
 // sinyal direği: q direk, disa yoldan dışarı (V). kol: kenar*2+uç (yaklaşan araçların kolu); -1: yaya başlığı
 static void sinyalYaz(int s,P2 q,P2 disa,int dug,int kol);
