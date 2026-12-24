@@ -237,6 +237,9 @@ namespace KuryeTycoon
         void Hazirla()
         {
             rng = new System.Random(9001);
+            var modeller = new List<int>();
+            foreach (var g in new[] { "araba", "ticari", "otobus", "kamyon" }) modeller.AddRange(HedefSehir.Grup(g));
+            HedefSehir.TopluDoldur(modeller);        // yakın modeller birlikte, iş parçacıklarında
             foreach (var y in yollar) { y.ar.Clear(); y.rez.Clear(); }
             for (int i = 0; i < cepler.Length; i++) cepler[i].kim = -1;
             dugumler = new Dugum[dugumSayisi];
