@@ -6,6 +6,7 @@
 #include "yumusak.h"
 typedef vector<P2> Poly;
 struct RsKoru{uint64_t s;RsKoru():s(rs){}~RsKoru(){rs=s;R();}}; // LOD'lar aynı binayı versin: ayrıntının çektiği rastgele sayılar dışarı sızmaz
+#include "bitki.h"
 // ---------- collision
 struct Ob{P2 c,a,b;f ha,hb;};static vector<Ob> obs;
 static Ob mk(const Fr&F,f u0,f u1,f v0,f v1){return{F.p((u0+u1)/2,(v0+v1)/2),F.U,F.V,(u1-u0)/2,(v1-v0)/2};}
@@ -90,7 +91,7 @@ static void kn_by(const Fr&F,f u0,f u1,f v0,f v1,f y0,f y1,V3 c,Mat m,int mk,V3 
  for(int s=0;s<2;s++)for(int t=0;t<2;t++){if(!(s?R:L)||!(t?A:O))continue;f x=s?a1:a0,X=s?u1:u0,z=t?b1:b0,Z=t?v1:v0;V3 nu=u*(s?1.f:-1.f),nv=v*(t?1.f:-1.f);q(F.P(x,Z,y0),F.P(x,Z,h),F.P(X,z,h),F.P(X,z,y0),nv,nu,{x,y0},{x,h},{X,h},{X,y0});if(U)ys_t(F.P(x,Z,h),F.P(X,z,h),F.P(x,z,y1),nv,nu,UP,c,m,{x,h},{X,h},{x,y1});}
  if(U){CG=cg;for(int t=0;t<2;t++)if(t?A:O){f Z=t?v1:v0,z=t?b1:b0;q(F.P(a0,Z,h),F.P(a1,Z,h),F.P(a1,z,y1),F.P(a0,z,y1),v*(t?1.f:-1.f),UP,{a0,h},{a1,h},{a1,y1},{a0,y1});}for(int s=0;s<2;s++)if(s?R:L){f X=s?u1:u0,x=s?a1:a0;q(F.P(X,b0,h),F.P(X,b1,h),F.P(x,b1,y1),F.P(x,b0,y1),u*(s?1.f:-1.f),UP,{b0,h},{b1,h},{b1,y1},{b0,y1});}}CG=cg;}
 // yüz seçmeli kutu: duvara yapışan parçada arka yüz çizilmez
-static void kn_b(const Fr&F,f u0,f u1,f v0,f v1,f y0,f y1,V3 c,Mat m=LINE,int mk=KYUZ,V3 ct={-1,0,0},Mat mt=LINE){if(u1-u0<.005f||v1-v0<.005f||y1-y0<.005f)return;if(ct.x<0){ct=c;mt=m;}if(!LOD&&m!=GLASS&&m!=EMIT&&m!=LEAF&&m!=LAMBA&&mt!=LEAF){f e=min(u1-u0,min(v1-v0,y1-y0));m=kn_tur(c,m);mt=kn_tur(ct,mt);if(e>.032f){kn_by(F,u0,u1,v0,v1,y0,y1,c,m,mk,ct,mt,clampf(e*.24f,.01f,.05f));return;}}V3 A=F.P(u0,v0,y0),B=F.P(u1,v0,y0),C=F.P(u1,v1,y0),D=F.P(u0,v1,y0),h={0,y1-y0,0},u=F.u3(),v=F.v3();
+static void kn_b(const Fr&F,f u0,f u1,f v0,f v1,f y0,f y1,V3 c,Mat m=LINE,int mk=KYUZ,V3 ct={-1,0,0},Mat mt=LINE){if(u1-u0<.005f||v1-v0<.005f||y1-y0<.005f)return;if(ct.x<0){ct=c;mt=m;}if(m==LEAF&&mt==LEAF&&bt_kutu(F,u0,u1,v0,v1,y0,u0,u1,v0,v1,y1,c,ct))return;if(!LOD&&m!=GLASS&&m!=EMIT&&m!=LEAF&&m!=LAMBA&&mt!=LEAF){f e=min(u1-u0,min(v1-v0,y1-y0));m=kn_tur(c,m);mt=kn_tur(ct,mt);if(e>.032f){kn_by(F,u0,u1,v0,v1,y0,y1,c,m,mk,ct,mt,clampf(e*.24f,.01f,.05f));return;}}V3 A=F.P(u0,v0,y0),B=F.P(u1,v0,y0),C=F.P(u1,v1,y0),D=F.P(u0,v1,y0),h={0,y1-y0,0},u=F.u3(),v=F.v3();
  if(mk&KO)quad(A,B,B+h,A+h,v*-1,c,m,{u0,y0});if(mk&KA)quad(D,C,C+h,D+h,v,c,m,{u0,y0});if(mk&KL)quad(A,D,D+h,A+h,u*-1,c,m,{v0,y0});if(mk&KR)quad(B,C,C+h,B+h,u,c,m,{v0,y0});if(mk&KU)quad(A+h,B+h,C+h,D+h,UP,ct,mt,{u0,v0});if(mk&KT)quad(A,B,C,D,UP*-1,c*.8f,m,{u0,v0});}
 static void kn_yer(const Fr&F,f u0,f u1,f v0,f v1,f y,V3 c,Mat m){quad(F.P(u0,v0,y),F.P(u1,v0,y),F.P(u1,v1,y),F.P(u0,v1,y),UP,c,m,{u0,v0});}
 // iki nokta arası kare çubuk (4 yüz)
@@ -150,7 +151,7 @@ static void kn_pen(KDuvar&D,f a,f y,f w,f h,const KPen&p,f r){if(w<.25f||h<.25f)
 // pencere önü çiçekliği ve kepenk (yalnız LOD0)
 static void kn_ciceklik(KDuvar&D,f a,f y,f w,KH h){if(LOD)return;V3 kc=h.sans(.5f,5)?hx(0x6d5546):h.sans(.5f,6)?hx(0xa8604a):hx(0x4a5a52);Ys_B B=ys_b(D.F);f b=a+w;ys_govde(B,{{y-.17f,a+.025f,b-.025f,-.325f,-.125f,.03f},{y+.0f,a,b,-.345f,-.105f,.035f},{y+.012f,a-.012f,b+.012f,-.357f,-.1f,.04f},{y+.045f,a-.012f,b+.012f,-.357f,-.1f,.04f},{y+.055f,a,b,-.345f,-.11f,.035f}},2,kc);
  for(int i=0;i<2;i++){f u=i?b-w*.18f:a+w*.18f;ys_boru(ys_egri({D.P(u,-.02f,y-.36f),D.P(u,-.1f,y-.34f),D.P(u,-.2f,y-.24f),D.P(u,-.31f,y-.185f)},2),.012f,5,IRON,-1,false);kn_dcita(D.F,u,.03f,y-.4f,y-.16f,-.03f,.03f,IRON);}
- kn_b(D.F,a+.03f,a+w-.03f,-.38f,-.08f,y+.05f,y+.22f,h.renk(KN_YAP,3),LEAF,KHEP);for(f u=a+.1f;u<a+w-.15f;u+=.28f)kn_b(D.F,u,u+.12f,-.42f,-.3f,y+.1f,y+.26f,h.renk(KN_CIC,4,(int)(u*3)),LINE,KO|KU);}
+ bt_ciceklik(ys_b(D.F),a+.03f,a+w-.03f,-.38f,-.08f,y+.03f,y+.20f,h.renk(KN_YAP,3),KN_CIC,4,[&](int i){return h(700+i);});}
 static void kn_kepenk(KDuvar&D,f a,f y,f w,f hh,V3 c){f k=w*.42f;for(int s=0;s<2;s++){f x=s?a+w+.04f:a-k-.04f;if(x<0||x+k>D.l)continue;if(LOD){D.ic(x,x+k,y,y+hh,c);continue;}kn_b(D.F,x,x+k,-.04f,0,y,y+hh,c*.72f,LINE,KO|KL|KR|KU);for(int i=0;i<2;i++){f z0=y+(i?hh*.5f:0),z1=y+(i?hh:hh*.5f);kn_cerceve(D.F,x,x+k,z0,z1,.055f,-.085f,.04f,c);int n=max(3,(int)((z1-z0-.12f)/.095f));f q=(z1-z0-.12f)/n;for(int j=0;j<n;j++){f z=z0+.06f+q*j;ys_q(D.P(x+.055f,-.078f,z),D.P(x+k-.055f,-.078f,z),D.P(x+k-.055f,-.05f,z+q*.96f),D.P(x+.055f,-.05f,z+q*.96f),D.dis(),D.dis(),norm(D.dis()+UP),norm(D.dis()+UP),c*.94f,LINE);}
    kn_dcita(D.F,s?x-.01f:x+k+.01f,.05f,z0+(z1-z0)*.4f,z0+(z1-z0)*.4f+.06f,-.1f,.09f,IRON);}for(int q=0;q<2;q++)quad(D.P(q?x+k:x,-.085f,y),D.P(q?x+k:x,-.03f,y),D.P(q?x+k:x,-.03f,y+hh),D.P(q?x+k:x,-.085f,y+hh),D.F.u3()*(q?1.f:-1.f),c,LINE);kn_yer(D.F,x,x+k,-.085f,-.03f,y+hh,c,LINE);}}
 // basamaklar + korkuluk; v<0 dışarı
@@ -534,10 +535,8 @@ static void ico(){f t=1.618f;IV={{-1,t,0},{1,t,0},{-1,-t,0},{1,-t,0},{0,-1,t},{0
 static void blob(V3 c,V3 r,V3 col,f am=.34f){V3 sd={R(0,50),R(0,50),R(0,50)};int L=min(LOD+YAPRAK,2);if(LOD==2&&(BLB++%2))return;if(LOD==2)r=r*1.16f;vector<V3> q(IV.size());for(size_t i=0;i<IV.size();i++){f k=1+(n3(IV[i]*1.9f+sd)-.5f)*am*1.6f+(n3(IV[i]*5.f+sd)-.5f)*am*1.0f;q[i]=c+IV[i]*r*k;}
  for(auto&t:IL[2-L]){tri(q[t[0]],q[t[1]],q[t[2]],{0,1,0},col,LEAF);Tri&k=T.back();for(int i=0;i<3;i++)k.n[i]=norm(IV[t[i]]*V3{1/r.x,1/r.y,1/r.z});}}
 static const V3 GRN[]={hx(0x71804f),hx(0x647b48),hx(0x5b7450),hx(0x7f8850),hx(0x6c8052),hx(0x587060),hx(0x9a9048),hx(0xa88650)};
-static void tree(P2 p,f h,int kind=-1){OBJ++;V3 g=GRN[kind>=0?kind:CH(.86f)?RI(0,5):RI(6,7)]*R(.94f,1.06f);V3 b={p.x,0,p.z};f th=h*.38f;cyl(b,b+V3{R(-.2f,.2f),th+h*.15f,R(-.2f,.2f)},h*.032f+.05f,h*.02f+.03f,6,hx(0x6d5546),PLAIN,false);
- f cr=h*.30f;blob(b+V3{0,th+cr*.95f,0},{cr*1.05f,cr*.95f,cr*1.05f},g);int n=RI(5,7);f a0=R(0,6);for(int i=0;i<n;i++){f a=a0+i*6.283f/n+R(-.3f,.3f);f q=cr*R(.6f,.85f);f s=cr*R(.45f,.66f);blob(b+V3{cosf(a)*q,th+cr*R(.45f,1.15f),sinf(a)*q},{s,s*.85f,s},g*R(.95f,1.05f));}
- for(int i=0;i<3;i++){f a=R(0,6.28f);f s=cr*R(.4f,.55f);blob(b+V3{cosf(a)*cr*.35f,th+cr*R(1.45f,1.75f),sinf(a)*cr*.35f},{s,s*.85f,s},g*1.03f);}}
-static void bush(P2 p,f r){OBJ++;V3 g=GRN[RI(0,5)];for(int i=0;i<3;i++)blob({p.x+R(-r,r)*.6f,r*.55f,p.z+R(-r,r)*.6f},{r*.8f,r*.7f,r*.8f},g*R(.93f,1.05f));}
+static void tree(P2 p,f h,int kind=-1){OBJ++;int t=kind>=0?kind:CH(.86f)?RI(0,5):RI(6,7);f kk=R(.94f,1.06f);int sd=bt_tohum();bt_zar(5);int n=RI(5,7);bt_zar(19+8*n);bt_agacG({p.x,0,p.z},h,GRN[t]*kk,sd);}
+static void bush(P2 p,f r){OBJ++;V3 g=GRN[RI(0,5)];int sd=bt_tohum();bt_zar(18);bt_yigin({p.x,0,p.z},r*1.2f,r*1.2f,12,g*.9f,g*1.16f,sd);}
 static void wheel(const Fr&F,f u,f v,f r,f w){if(LOD==2)return;V3 a=F.P(u,v-w/2,r),b=F.P(u,v+w/2,r);cyl(a,b,r,r,10,hx(0x2f2e37),PLAIN);cyl(a-F.v3()*.01f,b+F.v3()*.01f,r*.52f,r*.52f,8,hx(0xb5b3b8),PLAIN);}
 static const V3 CARC[]={hx(0x7d4a44),hx(0x58708a),hx(0x7a8468),hx(0xb9b6b6),hx(0x8f9296),hx(0x3e414d),hx(0xd9d3c6),hx(0x8e3b34),hx(0x3f5f7c),hx(0x4f6f66),hx(0x5b5a66),hx(0xc9a04e),hx(0x72808c),hx(0xe0dacd)};
 static void car(P2 p,P2 dir,int kind){if(pkKayit(p,dir,kind))return;OBJ++;Fr F{p,dir,perp(dir)};V3 c=pick(CARC);V3 g=hx(0x3e4757);

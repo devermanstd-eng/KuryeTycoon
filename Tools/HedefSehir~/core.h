@@ -56,7 +56,8 @@ const V3 UP={0,1,0};
 /*araçlarda (arac.h ar_son) yakındaki kutuların kenarı yuvarlanır; başka yerde boş*/static bool(*YUVF)(const Fr&,f,f,f,f,f,f,f,f,f,f,V3,Mat,V3)=nullptr;
 // frustum between rect at y0 and rect at y1
 inline bool atla(f a,f b,f c){if(!LOD)return false;f s[3]={fabsf(a),fabsf(b),fabsf(c)};sort(s,s+3);return LOD==1?s[1]<.13f:s[1]<.36f||s[0]<.05f;}
-inline void frus(const Fr&F,f u0,f u1,f v0,f v1,f y0,f a0,f a1,f b0,f b1,f y1,V3 c,Mat m,V3 ct,Mat mt,bool top=true){if(atla(u1-u0,v1-v0,y1-y0))return;if(YUVF&&!LOD&&top&&YUVF(F,u0,u1,v0,v1,y0,a0,a1,b0,b1,y1,c,m,ct))return;
+/*yaprak yüzeyli kutu (çalı, çit, saksı bitkisi) yumuşak hacme döner: bitki.h bt_kutu*/static bool(*YPRF)(const Fr&,f,f,f,f,f,f,f,f,f,f,V3,V3)=nullptr;
+inline void frus(const Fr&F,f u0,f u1,f v0,f v1,f y0,f a0,f a1,f b0,f b1,f y1,V3 c,Mat m,V3 ct,Mat mt,bool top=true){if(atla(u1-u0,v1-v0,y1-y0))return;if(YPRF&&top&&m==LEAF&&mt==LEAF&&YPRF(F,u0,u1,v0,v1,y0,a0,a1,b0,b1,y1,c,ct))return;if(YUVF&&!LOD&&top&&YUVF(F,u0,u1,v0,v1,y0,a0,a1,b0,b1,y1,c,m,ct))return;
  V3 A=F.P(u0,v0,y0),B=F.P(u1,v0,y0),C=F.P(u1,v1,y0),D=F.P(u0,v1,y0),E=F.P(a0,b0,y1),G=F.P(a1,b0,y1),H=F.P(a1,b1,y1),I=F.P(a0,b1,y1);
  V3 u=F.u3(),v=F.v3();quad(A,B,G,E,v*-1,c,m,{u0,y0});quad(D,C,H,I,v,c,m,{u0,y0});quad(A,D,I,E,u*-1,c,m,{v0,y0});quad(B,C,H,G,u,c,m,{v0,y0});
  if(top)quad(E,G,H,I,UP,ct,mt,{a0,b0});}
