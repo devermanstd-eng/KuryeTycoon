@@ -276,7 +276,7 @@ namespace KuryeTycoon
             }
 
             // 3D hava açıkken (yakın görünüm) bulut, yağmur, kar ve yapraklar 3D modellerle çizilir: ekrandakiler atlanır
-            bool hava3D = Hava3D.Showing;
+            bool hava3D = Hava3D.Showing || HavaVfx.Ciziyor;
 
             // Bulut gölgeleri: haritanın üstünden rüzgârla kayan koyu lekeler
             if (!hava3D)
@@ -309,6 +309,7 @@ namespace KuryeTycoon
             }
 
             // Rüzgâr çizgileri
+            if (!HavaVfx.Ciziyor)
             foreach (var g in gusts)
             {
                 float fade = Mathf.Sin(Mathf.Clamp01(g.phase) * Mathf.PI);

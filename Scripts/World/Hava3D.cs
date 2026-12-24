@@ -300,6 +300,7 @@ namespace KuryeTycoon
             }
             // Neden çizilmiyor: Console'a bir kez yazılır (sorun ararken işe yarar)
             string reason = !initDone ? "Resources/" + Folder + Dil.L(" içinde Hava_ prefabı yok (prefab aracını çalıştırın)")
+                : HavaVfx.Ciziyor ? Dil.L("hedef şehrin havasını HavaVfx çiziyor")
                 : !Gorsel3D.Active ? Dil.L("3D ışık kapalı (Kurye Tycoon > 3D Işık ve Gölge Kurulumu)")
                 : HedefHava.Acik ? "hedef şehrin kendi havası var (HedefHava, HavaVfx)"
                 : !WeatherFx.Enabled ? Dil.L("hava efektleri ayarlardan kapalı")
