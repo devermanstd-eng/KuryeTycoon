@@ -163,3 +163,10 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Renk: türlerin yeşilleri ilkbahara göre ayrı ayrı seçildi (`bt_tur`); yapı şablonlarının ortak zeytin yeşili (`GRN`) bitkide `bt_canli` ile canlı yeşile çekilir.
 - Çiçek: `bt_tacyaprak` (yuvarlak uçlu, çanak), `bt_cicekbasi`, `bt_tarh` (öbek öbek: alçak yeşil tümsek + kısa saplı çiçekler), `bt_ciceklik` (pencere çiçekliği). Geniş yaprak `bt_genisyaprak`, ot / sap `bt_serit`.
 - `HedefDetay.hlsl` yaprak dokusu: hücre 17 cm, ikinci kat 37° dönük (küçük yapraklı taçta örgü gibi yinelenmiyordu).
+
+## Ağaç tacı, boş çim, tarla kenarı (24.12)
+
+- `tac.h` (`main`: `evOnuSon` → `dogaDolgu` → `tacSon`). `tacSon`: ağacın uzaklığı gövdeye değil **taç yarıçapına** göre (`kTac` × ölçek): tacı yapıya giren, asfaltın üstüne 1,45 m'den çok sarkan, raya 2,5 m'den yakın gelen ağaç küçülür; %75'ten çok küçülmesi gerekiyorsa dar taçlı türe (kavak, huş, fidan) döner, o da sığmazsa kalkar; gövdesi çitin üstündeyse 1,6 m yana çekilir. Günlükte `TAÇ DENETİMİ: ... önce → sonra`.
+- `dogaDolgu`: sabit çevre 2 m ızgaraya dökülür (tarla, dik şey, eşya, çim dışı zemin). 13 m yarıçapı tamamen boş 30 m gözlerine koru öbeği, çalı ve kır çiçekli çayır tutamı konur (hepsi `OR` listesinde: kopyalı çizim, uzakta çizilmez); bazı açıklıklar çayır kalır. Tarlanın çitsiz kenarına ot / çalı bordürü. Günlükte `DOĞA DOLGUSU`.
+- Sarkan sürgünler (söğüt, huş) LOD1'de iki ucu dar yumuşak şerit, LOD2'de yok (sivri levhalara kırılıyordu).
+- Çim (`HS_CIM`, `HedefToon.hlsl` + `HedefDetay.hlsl`): leke deseninin kontrastı yarıya indi, ölçeği iki katına çıktı, ton taze yeşile çekildi.

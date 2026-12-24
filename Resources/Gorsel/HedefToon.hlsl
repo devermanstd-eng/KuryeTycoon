@@ -166,12 +166,14 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
     }
     else if (t == HS_CIM)
     {
-        float st = HS_FEsik(p.x * 0.4, p.z * 0.4, 9, 0.38, 0.56);
-        if (st > 0.56) c *= float3(0.9, 0.93, 0.95);
-        else if (st < 0.38) c *= float3(1.09, 1.06, 0.96);
+        // leke deseni kamuflaj gibi duruyordu: kontrast yarıya indi, ölçek iki katına çıktı; ton zeytinden taze yeşile çekildi
+        c *= float3(0.93, 1.04, 0.88);
+        float st = HS_FEsik(p.x * 0.2, p.z * 0.2, 9, 0.38, 0.56);
+        if (st > 0.56) c *= float3(0.95, 0.965, 0.975);
+        else if (st < 0.38) c *= float3(1.045, 1.03, 0.98);
         float genis = HS_FEsik(p.x * 0.012, p.z * 0.012, 33, 0.40, 0.57);   // kırda geniş ton değişimi
-        if (genis > 0.57) c *= float3(1.05, 1.02, 0.90);
-        else if (genis < 0.40) c *= float3(0.93, 0.96, 0.97);
+        if (genis > 0.57) c *= float3(1.025, 1.01, 0.95);
+        else if (genis < 0.40) c *= float3(0.965, 0.98, 0.985);
         if (HS_K((int)floor(p.x * 5.0), (int)floor(p.z * 3.5), 0) > 0.95) c *= lerp(1.0, 0.88, HS_Sonum(0.2, mpp));
     }
     else if (t == HS_PLAK)
