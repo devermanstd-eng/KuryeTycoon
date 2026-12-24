@@ -1,1 +1,67 @@
-/* Krem arayüz: Şirket › Geliştirme (Ornek 4, 5). Ortak sınıflar: KremOrtak.uss */
+/* Krem arayüz: Şirket › Geliştirme (Ornek 4, 5). Ortak sınıflar: KremOrtak.uss.
+   Başta İşletme ve Şirket pencerelerinin ortak küçük parçaları (Scripts/UI/Arayuz/Krem/UiKremParcaB.cs, "kb-"). */
+
+/* ---------------------------------------------------------------- ortak: bilgi satırı, kutucuk, başlık */
+.krem .kb-bilgi { min-height: 32px; margin-bottom: 5px; flex-shrink: 0; }
+.krem .kb-bilgi > .kb-bilgi-simge { margin-right: 9px; }
+.krem .kb-bilgi > .k-yazi.kb-bilgi-ad { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.krem .kb-bilgi > .k-yazi.kb-bilgi-deger { font-size: 18.5px; margin-left: 8px; flex-shrink: 0; -unity-text-align: middle-right; }
+.krem .kb-bilgi > .k-yazi.kb-ayar-deger { font-size: 16.7px; margin-right: 9px; }
+.krem .kb-kutucuk { flex-direction: row; align-items: center; min-height: 52px; padding: 3px 8px 3px 10px; margin-bottom: 7px; border-radius: 13px; flex-shrink: 0; }
+.krem .kb-kutucuk-yazi { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 9px 0 10px; }
+.krem .kb-kutucuk-yazi > .k-yazi { margin: -1px 0 -1px 0; }
+.krem .kb-kutucuk > .k-dg { height: 37px; padding: 0 11px 1px 11px; }
+.krem .k-dg.k-pasif { color: rgb(102, 89, 120); }
+.krem .k-dg.k-pasif:disabled { opacity: 1; }
+.krem .kb-baslik { flex-shrink: 0; min-height: 50px; }
+.krem .kb-baslik-sag { flex-shrink: 0; }
+.krem .kb-baslik-sag > * { margin-left: 7px; }
+.krem .k-ss-kutu > .k-yazi.kb-ss-yazi { font-size: 18px; white-space: normal; -unity-text-align: middle-center; }
+.krem .k-yazi.kb-al-alt { margin-top: 9px; -unity-text-align: middle-center; flex-shrink: 0; }
+.krem .kb-dugmeler { flex-direction: row; flex-shrink: 0; margin-top: 9px; }
+.krem .kb-son { margin-right: 0; }
+
+/* ---------------------------------------------------------------- ağaç */
+.krem .gk-agac { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; background-color: rgb(240, 229, 202); overflow: hidden; }
+.krem .gk-tuval { position: absolute; left: 0; top: 0; width: 3200px; height: 3200px; }
+.krem .gk-dugum { position: absolute; flex-direction: row; align-items: center; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); }
+.krem .gk-dugum.kart { width: 182px; height: 65px; border-radius: 17px; padding: 0 7px 0 7px; }
+.krem .gk-dugum.yuvar { width: 50px; height: 50px; border-radius: 25px; justify-content: center; }
+.krem .gk-dugum.merkez { width: 98px; height: 98px; border-radius: 25px; border-width: 4px; flex-direction: column; justify-content: center; }
+.krem .gk-dugum:hover { background-color: rgb(255, 246, 222); }
+.krem .gk-dugum.alinir { background-color: rgb(255, 224, 138); }
+.krem .gk-dugum.alinir:hover { background-color: rgb(255, 232, 166); }
+.krem .gk-dugum.max { background-color: rgb(207, 230, 201); }
+.krem .gk-dugum.surer { background-color: rgb(226, 214, 244); }
+.krem .gk-dugum.kilit { background-color: rgb(233, 221, 192); }
+.krem .gk-dugum.gizli { background-color: rgb(233, 221, 192); border-color: rgb(169, 156, 147); }
+.krem .gk-dugum.secili { border-width: 4.5px; border-color: rgb(43, 29, 58); }
+.krem .gk-hale { position: absolute; border-radius: 31px; background-color: rgba(255, 195, 31, 0.55); }
+.krem .gk-kart-yazi { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 7px; }
+.krem .gk-kart-yazi > .k-sira { min-width: 0; height: 21px; }
+.krem .gk-kart-yazi > .k-sira > .k-simge { margin-right: 4px; }
+.krem .k-yazi.gk-kart-alt { flex-grow: 1; flex-basis: 0; }
+.krem .k-yazi.gk-merkez-ad { font-size: 16px; margin-top: -4px; }
+.krem .k-yazi.gk-fiyat { position: absolute; width: 96px; height: 20px; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; -unity-text-align: upper-center; }
+.krem .gk-parca { position: absolute; border-radius: 6px; }
+.krem .k-dg.gk-ortala { position: absolute; right: 9px; bottom: 9px; height: 36px; }
+
+/* ---------------------------------------------------------------- liste */
+.krem .gk-liste { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.krem .gk-liste .k-satir { height: 60px; }
+.krem .gk-etki { width: 252px; flex-shrink: 1; }
+.krem .k-yazi.gk-etki-a { max-width: 118px; }
+.krem .gk-etki > .k-simge { margin: 0 6px 0 6px; }
+.krem .k-yazi.gk-etki-b { flex-grow: 1; flex-basis: 0; }
+.krem .gk-liste .k-al { width: 128px; }
+.krem .gk-liste .k-al > .k-dg { padding: 0 6px 1px 6px; }
+
+/* ---------------------------------------------------------------- sağ panel ve alt şerit */
+.krem .gk-projeler { margin-top: 4px; flex-shrink: 0; }
+.krem .gk-alt { flex-direction: row; flex-shrink: 0; margin-top: 11px; }
+.krem .gk-hedef { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 17px; }
+.krem .gk-hedef:hover { background-color: rgb(255, 246, 222); }
+.krem .gk-sat { width: 388px; margin-left: auto; }
+.krem .gk-sat:hover { background-color: rgb(255, 246, 222); }
+.krem .k-yazi.gk-sat-ad { margin: 0 12px 0 9px; flex-shrink: 0; }
+.krem .k-yazi.gk-sat-alt { flex-grow: 1; flex-basis: 0; -unity-text-align: middle-right; }
