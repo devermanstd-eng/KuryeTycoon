@@ -1,4 +1,5 @@
 # Kurye Tycoon · English (Türkçe<TAB>English). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	Clear
 Gün sonu	End of day
 Bir kart seç	Pick a card
 Ödenen fatura	Bills paid

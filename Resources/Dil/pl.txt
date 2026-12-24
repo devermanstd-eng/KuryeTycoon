@@ -1,4 +1,5 @@
 # Kurye Tycoon · pl (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	Bezchmurnie
 Gün sonu	Koniec dnia
 Bir kart seç	Wybierz kartę
 Ödenen fatura	Opłacone faktury

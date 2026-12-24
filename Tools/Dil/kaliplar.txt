@@ -5640,3 +5640,4 @@ Scripts/UI/Arayuz/Krem/MasaKrem.cs	Ödenen fatura
 Scripts/UI/Arayuz/Krem/MasaKrem.cs	Dayandığın
 Scripts/UI/Arayuz/Krem/MasaKrem.cs	Kalır
 Scripts/UI/Arayuz/Krem/MasaKrem.cs	Sıfırlanır
+Scripts/UI/Arayuz/Krem/SaatKrem.cs	Açık 

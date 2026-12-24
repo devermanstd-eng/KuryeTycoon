@@ -1,4 +1,5 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	맑음
 Gün sonu	하루 마감
 Bir kart seç	카드 한 장 선택
 Ödenen fatura	낸 청구서

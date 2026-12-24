@@ -1,4 +1,5 @@
 # Kurye Tycoon · ar (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	صافية
 Gün sonu	نهاية اليوم
 Bir kart seç	اختر بطاقة
 Ödenen fatura	الفواتير المدفوعة

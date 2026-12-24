@@ -1,4 +1,5 @@
 # Kurye Tycoon · zh (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	晴
 Gün sonu	当日结算
 Bir kart seç	选择一张卡
 Ödenen fatura	已付账单
