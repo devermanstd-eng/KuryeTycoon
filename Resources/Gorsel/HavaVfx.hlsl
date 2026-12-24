@@ -549,7 +549,7 @@ float3 HV_GolgeBoya(float3 p, float3 gunes, float guc)
     float2 iz = HV_GolgeIzi(p, gunes);
     float2 tit = float2(HV_N(p.xy * 3.1) - 0.5, HV_N(p.xy * 3.1 + 17.0) - 0.5) * 0.30;
     float g = HV_ORNEK_GOLGE(HV_AlanUV(iz + tit));
-    g = smoothstep(0.42, 0.58, g) * guc;
+    g = smoothstep(0.10, 0.80, g) * guc;       // bulutun kenarı ince: gölgesi de yumuşar
     return HV_Dogrusal(lerp(float3(1.0, 1.0, 1.0), float3(0.80, 0.755, 0.86), g));
 }
 #endif

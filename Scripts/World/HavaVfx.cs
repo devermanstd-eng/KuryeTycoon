@@ -66,7 +66,7 @@ namespace KuryeTycoon
             GunesId = Shader.PropertyToID("_HV_Gunes"), ZeminDokuId = Shader.PropertyToID("_HV_ZeminDoku"), CatiDokuId = Shader.PropertyToID("_HV_CatiDoku"),
             GolgeDokuId = Shader.PropertyToID("_HV_GolgeDoku"), GeceId = Shader.PropertyToID("_GT_Gece");
 
-        Shader taneSh, bulutSh, golgeSh;
+        Shader taneSh, bulutSh, golgeSh, kartSh;
         bool hazir, bozuk;
         float bekle;
 
@@ -138,6 +138,19 @@ namespace KuryeTycoon
 
         // ================================================================ bulutlar
 
+        /// <summary>Bulutun bir kartı: atlas hücresi, buluta göre yeri ve kendine özgü biçimi. Bulutların çoğu birkaç karttan birleşir.</summary>
+        struct Parca
+        {
+            public int hucre;                       // 0-21 beyaz, 22-29 fırtına, 30-35 tül (Tools/HavaBulut~/kart.py)
+            public Vector2 yer;                     // bulutun boyuna göre
+            public float z, olcek, yansi, egim, basik, tohum;
+        }
+
+        const int KartBeyaz = 22, KartFirtina = 8, KartTul = 6, KartSinir = 256;
+        Material kartMat;                           // yoksa eski bulut modelleri çizilir
+        Matrix4x4[] kartDizi, kartGolge;
+        readonly List<(float uzak, Matrix4x4 m)> kartlar = new List<(float, Matrix4x4)>();
+
         class Bulut
         {
             public int tur;
@@ -145,6 +158,7 @@ namespace KuryeTycoon
             public float z, boy, boyZ, aci, koyu, hiz, omur, yas, tohum;
             public bool gidiyor;
             public float buyume;
+            public Parca[] parca;
         }
 
         readonly List<Bulut> bulutlar = new List<Bulut>();
@@ -184,6 +198,7 @@ namespace KuryeTycoon
                 taneSh = Shader.Find("KuryeTycoon/HavaVfx");
                 bulutSh = Shader.Find("KuryeTycoon/HavaBulut");
                 golgeSh = Shader.Find("KuryeTycoon/HavaGolge");
+                kartSh = Shader.Find("KuryeTycoon/HavaBulutKart");
                 if (taneSh == null || bulutSh == null || golgeSh == null || !taneSh.isSupported || !bulutSh.isSupported || !golgeSh.isSupported)
                 {
                     bozuk = true;
@@ -252,6 +267,17 @@ namespace KuryeTycoon
             bKontur = BulutMalzeme("kontur", 3092, 1f, 0f, 15f, 1f);
             tDerin = BulutMalzeme("tül derin", 3093, 2f, 1f, 0f, 0f);
             tRenk = BulutMalzeme("tül", 3094, 2f, 0f, 15f, -1f);     // kontur −1: kenarı iki kademe incelen tül
+            var kartIsik = Resources.Load<Texture2D>("Gorsel/HavaBulutIsik");
+            var kartYogun = Resources.Load<Texture2D>("Gorsel/HavaBulutYogun");
+            if (kartSh != null && kartSh.isSupported && kartIsik != null && kartYogun != null)
+            {
+                kartMat = new Material(kartSh) { name = "Hava bulut kartı", enableInstancing = true, renderQueue = 3091, hideFlags = HideFlags.HideAndDontSave };
+                kartMat.SetTexture("_HV_KartIsik", kartIsik);
+                kartMat.SetTexture("_HV_KartYogun", kartYogun);
+                kartDizi = new Matrix4x4[KartSinir];
+                kartGolge = new Matrix4x4[KartSinir];
+            }
+            else Debug.LogWarning("Kurye Tycoon · hava: HavaBulutKart gölgelendiricisi ya da dokuları yok; eski bulut modelleri çizilir.");
             sisMat = BulutMalzeme("sis", 3084, 2f, 0f, 15f, 0f);
             sisMat.SetFloat(SisId, 1f);
             golgeMat = new Material(golgeSh) { name = "Hava bulut gölgesi", enableInstancing = true, renderQueue = 3080, hideFlags = HideFlags.HideAndDontSave };
@@ -525,6 +551,7 @@ namespace KuryeTycoon
                 z = -(sinif == 2 ? A(17f, 19f) : A(BulutAz, BulutCok)), hiz = A(0.9f, 1.1f), omur = A(110f, 240f), yas = ilk ? A(0f, 90f) : 0f,
                 tohum = A(0f, 6f), buyume = ilk ? 1f : 0f, koyu = sinif == 1 ? 0.7f : 0f
             };
+            b.parca = Parcala(sinif, tur < 3 && sinif == 0);
             // ötekilerden uzak bir yer (12 deneme)
             float enIyi = float.MinValue;
             for (int k = 0; k < 12; k++)
@@ -538,6 +565,75 @@ namespace KuryeTycoon
             }
             bulutlar.Add(b);
         }
+
+        /// <summary>Buluta kendine özgü biçimini verir: bir ana kart, çoğunda yanında ve üstünde birkaç küçük kart daha.</summary>
+        Parca[] Parcala(int sinif, bool kucuk)
+        {
+            int bas = sinif == 0 ? 0 : sinif == 1 ? KartBeyaz : KartBeyaz + KartFirtina, cok = sinif == 0 ? KartBeyaz : sinif == 1 ? KartFirtina : KartTul;
+            double r = zar.NextDouble();
+            int say = sinif == 2 ? 1 + zar.Next(2) : kucuk ? (r < 0.75 ? 1 : 2) : sinif == 1 ? 2 + zar.Next(3) : r < 0.30 ? 1 : r < 0.70 ? 2 : r < 0.92 ? 3 : 4;
+            var p = new Parca[say];
+            for (int i = 0; i < say; i++)
+            {
+                float aci = A(0f, Mathf.PI * 2f), uzak = i == 0 ? 0f : A(0.28f, 0.62f);
+                p[i] = new Parca
+                {
+                    hucre = bas + zar.Next(cok),
+                    yer = new Vector2(Mathf.Cos(aci) * uzak, Mathf.Sin(aci) * uzak * 0.6f),
+                    z = i == 0 ? 0f : A(-0.06f, 0.05f),
+                    olcek = i == 0 ? A(0.90f, 1.12f) : A(0.42f, 0.82f),
+                    yansi = zar.Next(2) == 0 ? 1f : -1f,
+                    egim = A(-0.20f, 0.20f),
+                    basik = A(0.78f, 1.22f),
+                    tohum = A(0f, 40f)
+                };
+            }
+            return p;
+        }
+
+        // HavaBulutKart.shader > vert ile aynı düzen
+        static Matrix4x4 KartMatris(Vector2 yer, float z, float yariEn, in Parca p, float buyume, float saydam, float koyu)
+        {
+            var m = Matrix4x4.identity;
+            m.m00 = yariEn; m.m01 = p.hucre; m.m02 = p.tohum; m.m03 = yer.x;
+            m.m10 = p.yansi; m.m11 = buyume; m.m12 = p.egim; m.m13 = yer.y;
+            m.m20 = saydam; m.m21 = koyu; m.m22 = p.basik; m.m23 = z;
+            return m;
+        }
+
+        /// <summary>Hacimli bulut kartları: uzaktan yakına tek çizim. Gölge haritası da aynı kartlardan çıkar.</summary>
+        void KartCiz(Vector3 kp, Vector3 ileri, float uzakGor)
+        {
+            kartlar.Clear();
+            kartGolgeSay = 0;
+            foreach (var b in bulutlar)
+            {
+                int sinif = Sinif(b.tur);
+                float buyu = Yumusak(0f, 1f, b.buyume), a = Yumusak(1.7f, 4.2f, kamYuk / -b.z);
+                foreach (var p in b.parca)
+                {
+                    float yari = b.boy * p.olcek * 0.68f * Mathf.Lerp(0.75f, 1f, buyu);
+                    var yer = b.yer + p.yer * b.boy;
+                    float z = b.z + (p.z - 0.16f * p.olcek) * b.boy;
+                    if (sinif != 2 && kartGolgeSay < KartSinir) kartGolge[kartGolgeSay++] = KartMatris(yer, b.z, yari, p, buyu, 1f, 0f);
+                    if (a <= 0.01f || kartlar.Count >= KartSinir) continue;
+                    var v = new Vector3(yer.x, yer.y, z) - kp;
+                    float derin = Vector3.Dot(v, ileri);
+                    if (!kamera.orthographic && derin < 0.5f) continue;
+                    // kamera alçaldıkça saydamlaşır; ekranın ortasındaki önce, kenardaki sonra
+                    float yan = (v - ileri * derin).magnitude / (kamera.orthographic ? yaricap : derin * yaricap / Mathf.Max(0.01f, uzaklik));
+                    float s = a * Mathf.Lerp(Yumusak(0.20f, 0.85f, yan), 1f, uzakGor) * (sinif == 2 ? 0.85f : sinif == 1 ? 0.94f : 0.98f);
+                    if (s <= 0.02f) continue;
+                    kartlar.Add((derin, KartMatris(yer, z, yari, p, buyu, s, b.koyu)));
+                }
+            }
+            if (kartlar.Count == 0) return;
+            kartlar.Sort((x, y) => y.uzak.CompareTo(x.uzak));
+            for (int i = 0; i < kartlar.Count; i++) kartDizi[i] = kartlar[i].m;
+            Graphics.RenderMeshInstanced(Ayar(kartMat), ekranMesh, 0, kartDizi, kartlar.Count);
+        }
+
+        int kartGolgeSay;
 
         static float Yumusak(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
 
@@ -561,6 +657,7 @@ namespace KuryeTycoon
             var kp = kamera.transform.position;
             var ileri = kamera.transform.forward;
             float uzakGor = Yumusak(2.6f, 5.0f, kamYuk / BulutCok);          // çok uzaktan ortadaki bulut da tam görünür
+            if (kartMat != null) { KartCiz(kp, ileri, uzakGor); return; }
             foreach (var b in bulutlar)
             {
                 float yuz = -b.z;
@@ -614,6 +711,7 @@ namespace KuryeTycoon
                 komut.Clear();
                 komut.SetRenderTarget(golgeDoku);
                 komut.ClearRenderTarget(false, true, Color.clear);
+                if (kartMat != null && kartGolgeSay > 0) komut.DrawMeshInstanced(ekranMesh, 0, kartMat, 1, kartGolge, kartGolgeSay);
                 for (int i = 0; i < gSay.Length; i++)
                     if (gSay[i] > 0) komut.DrawMeshInstanced(bulutMesh[i * HavaModelleri.LodSayi + 2], 0, golgeMat, 0, gDizi[i], gSay[i]);
                 Graphics.ExecuteCommandBuffer(komut);
