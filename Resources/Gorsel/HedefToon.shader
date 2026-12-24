@@ -13,6 +13,8 @@ Shader "KuryeTycoon/HedefToon"
         [Toggle] _KoseRenk("Renk köşede (sRGB)", Float) = 1
         _KoseGuc("Köşe renginin gücü", Range(0, 1)) = 1
         [Toggle] _Kilitli("Kilitli semt", Float) = 0
+        _Kir("Araç kiri (AracKiri.cs)", Range(0, 1)) = 0
+        _CamIsik("Raylı taşıt: gece cam ve far ışığı (HedefRay.cs)", Range(0, 2)) = 0
         [HideInInspector] _Cull("__cull", Float) = 0
     }
 
@@ -26,6 +28,7 @@ Shader "KuryeTycoon/HedefToon"
         float _Tur;
         half _KoseRenk, _KoseGuc, _Kilitli;
         half _Cull;
+        half _Kir, _CamIsik;
     CBUFFER_END
 
     float _GT_IsikGoster;
@@ -36,6 +39,7 @@ Shader "KuryeTycoon/HedefToon"
     float _HS_Islak;
 
     #include "HedefToon.hlsl"
+    #include "HedefKir.hlsl"
     ENDHLSL
 
     SubShader
@@ -73,6 +77,8 @@ Shader "KuryeTycoon/HedefToon"
                 float4 uv : TEXCOORD0;
                 float3 uv1 : TEXCOORD1;
                 half4 color : COLOR;
+                float4 uv2 : TEXCOORD2;      // araç (AracKiri.Olc): ön dingil, arka dingil, ön cam alt, üst; başka mesh'te yok (0)
+                float4 uv3 : TEXCOORD3;      // araç: boy, parça türü (1 cam, 2 far, 3 stop), teker altı
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -85,6 +91,9 @@ Shader "KuryeTycoon/HedefToon"
                 float fogCoord : TEXCOORD3;
                 half4 color : TEXCOORD4;
                 nointerpolation float2 tur : TEXCOORD5;
+                float4 aracYer : TEXCOORD6;  // araçtaki konum (m), normalin x'i
+                nointerpolation float4 arac : TEXCOORD7;
+                nointerpolation float2 aracB : TEXCOORD8;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -102,6 +111,9 @@ Shader "KuryeTycoon/HedefToon"
                 o.fogCoord = ComputeFogFactor(o.positionCS.z);
                 o.color = v.color;
                 o.tur = v.uv1.xy;
+                o.aracYer = float4(v.positionOS.x, v.positionOS.y - v.uv3.z, v.positionOS.z, v.normalOS.x);
+                o.arac = v.uv2;
+                o.aracB = v.uv3.xy;
                 return o;
             }
 
@@ -140,6 +152,9 @@ Shader "KuryeTycoon/HedefToon"
 
                 float durt = 0.0;
                 c = HS_Boya(t, c, p, uv, sd, mpp, durt);
+                int parca = (int)(i.aracB.y + 0.5);
+                if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
+                    c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
 
                 // ıslak zemin koyulaşır, kar yukarı bakan yüzeyi örter (yolda az)
                 float yukari = saturate(-N.z);
@@ -209,6 +224,11 @@ Shader "KuryeTycoon/HedefToon"
                 #endif
 
                 dogru += (float3)_EmissionColor.rgb;
+                if (_CamIsik > 0.001h && parca > 0)
+                {
+                    float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);
+                    dogru += ci * (float)_CamIsik;
+                }
                 dogru = MixFog(dogru, i.fogCoord);
                 return half4(dogru, 1.0);
             }
