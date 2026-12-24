@@ -1,4 +1,201 @@
 # Kurye Tycoon · de (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Filtern
+Form	Formular
+Belge	Papiere
+kayıt +%60 · 7 gün	Anmeldungen +60 % · 7 Tage
+öğrenci ×2 · 7 gün	Studierende ×2 · 7 Tage
+Sv {0}	St. {0}
+hazır	bereit
+yakında	bald
+{0:0} saat	{0:0} Std.
+{0:0.#} gün	{0:0.#} T.
+Bu hafta bu aşamada vazgeçen: {0}	Diese Woche in dieser Phase abgesprungen: {0}
+kayıt / gün	Anmeldungen / Tag
+hesap	Konten
+Kim ne zaman çalışıyor?	Wer arbeitet wann?
+{0}: kurye yok	{0}: keine Kuriere
+{0}: kurye az	{0}: wenige Kuriere
+{0} aday göster	{0} Bewerber zeigen
+Geri	Zurück
+var	ja
+Başvuru kuralları	Bewerbungsregeln
+Kimler başvurabilir?	Wer darf sich bewerben?
+Belge kontrolü	Dokumentenprüfung
+Hoş geldin primi	Willkommensbonus
+ilk {0} paket	erste {0} Pakete
+Tavsiye ödülü	Empfehlungsprämie
+arkadaş getirene	wer Freunde bringt
+En düşük puan	Mindestbewertung
+altı askıya alınır	darunter gesperrt
+Aylık iptal sınırı	Stornos pro Monat
+Selfie kontrolü	Selfie-Kontrolle
+birkaç saat	ein paar Stunden
+0,5–1,5 gün	0,5–1,5 Tage
+1,5–3 gün	1,5–3 Tage
+Hesaplar dolu, {0} kişi seni bekliyor	Konten voll, {0} warten auf dich
++{0} hesap	+{0} Konten
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} Konten evtl. von anderen genutzt
+Bak	Ansehen
+Hesabı askıda: {0} kurye	Gesperrte Konten: {0}
++{0} kişi	+{0} Personen
+Bugün şikayetlere kim bakıyor?	Wer kümmert sich heute um Beschwerden?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Noch kein Support-Personal. Stelle rechts jemanden ein.
+aylık maaş	Monatsgehälter
+bu ay çözülen	diesen Monat gelöst
+kazandırdı	eingespart
+çözdüğü {0} · kazandırdığı {1}	gelöst {0} · eingespart {1}
+{0} çözdü	{0} gelöst
+Başvurular	Bewerbungen
+yetenek	Können
+ikna	Überzeugung
+ertelemez	Verlässlich
+Operasyon kuralları	Betriebsregeln
+Hangi ekipmanları hatırlatsın?	An welche Ausrüstung erinnern?
+Yıpranan çantayı yenile	Abgenutzte Taschen ersetzen
+{0}, şirket öder	{0}, Firma zahlt
+Kirli çantayı uyar	Bei schmutziger Tasche mahnen
+ücretsiz, moral biraz düşer	kostenlos, Moral sinkt leicht
+Yeni kuryeye ne zaman?	Wann bei neuen Kurieren?
+kaç teslimattan sonra	nach wie vielen Lieferungen
+Ay sonu maaşına kasa yetmiyor	Kasse reicht nicht für die Gehälter
+{0} / 24 saat	{0} / 24 Std.
+ekipmanı senin yerine hatırlatır	erinnert für dich an Ausrüstung
+{0} aday	{0} Bewerber
+{0:0} saat kaldı	noch {0:0} Std.
+{0} ne zaman çalışsın?	Wann soll {0} arbeiten?
+aylık maaşlar {0} olur	Monatsgehälter dann {0}
+karda yavaşlamaz	kein Tempoverlust bei Schnee
+yağmurda yavaşlamaz	kein Tempoverlust bei Regen
+sıcakta yavaşlamaz	kein Tempoverlust bei Hitze
+yemek sıcak kalır	Essen bleibt heiß
+kaza riski −%60	Unfallrisiko −60 %
+telefonu kapanmaz	Handy geht nicht aus
+eksik	fehlen
+depoda	im Lager
+tanesi	pro Stück
+Kirli olanları uyar	Schmutzige mahnen
+Herkeste var.	Alle haben es.
+Mevsimi	Saison
+tamam	komplett
+hatırlatıldı	erinnert
+{0} eksik · Hatırlat	{0} fehlen · Erinnern
+Yenile ({0})	Ersetzen ({0})
+Hepsine hatırlat	Alle erinnern
+Hazırlan	Vorbereiten
+Bu haftanın hedefleri	Ziele dieser Woche
+Pazartesi 6 yeni hedef gelir	Montag kommen 6 neue Ziele
++{0} tecrübe puanı	+{0} Erfahrungspunkte
+Yakın	Bald
+Taşlar	Etappen
+Kilometre taşları	Meilensteine
+ödül alındı: {0}	Belohnung erhalten: {0}
+ödül: {0}	Belohnung: {0}
+Efsane kuryeler	Legendäre Kuriere
+Başvurular arasında çok nadir çıkar	Sehr selten unter den Bewerbungen
+Sv {0}+	St. {0}+
+ekipte	im Team
+henüz görülmedi	noch nicht gesehen
+En tecrübeli: {0}, seviye {1}	Am erfahrensten: {0}, Stufe {1}
+{0} olunca:	Als {0}:
+{0} seviye kaldı	noch {0} Stufen
+Haftalık hedefler · {0} gün kaldı	Wochenziele · noch {0} Tage
+{0} teslimat yap	{0} Lieferungen
+{0} kez 4,5+ puan al	{0}-mal 4,5+ Sterne
+{0} gün iptalsiz geçir	{0} Tage ohne Storno
+{0} sıcak yemek ulaştır	{0} heiße Essen liefern
+{0} dükkanla anlaş	{0} Läden gewinnen
+Yeni bir dükkanla anlaş	Neuen Laden gewinnen
+Boost'ta {0} teslimat	{0} Lieferungen im Boost
+{0} yeni kurye katılsın	{0} neue Kuriere
+Yeni bir kurye katılsın	Ein neuer Kurier kommt dazu
+{0} uzak teslimat	{0} weite Lieferungen
+{0} market siparişi	{0} Supermarkt-Bestellungen
+Gece {0} teslimat	{0} Lieferungen nachts
+Yağmurda {0} teslimat	{0} Lieferungen bei Regen
+{0} bahşiş toplansın	{0} Trinkgeld sammeln
+{0} teslimat kârı	{0} Gewinn aus Lieferungen
+{0} toplu teslimat	{0} Sammellieferungen
+{0} zamanında teslimat	{0} pünktliche Lieferungen
+Bu haftanın hedefleri bitti	Wochenziele geschafft
+Haftanın hedefi {0}/{1}	Wochenziel {0}/{1}
+ödül {0}	Belohnung {0}
+en üst	max.
+sonra	danach
+En çok	Max.
+Enerji	Energie
+puan	Bewertung
+teslimat	Lieferungen
+hesabında	auf dem Konto
+Beceriler	Fähigkeiten
+Eksikleri hatırlat	An Fehlendes erinnern
+Performans	Leistung
+Özel eğitimler	Spezialkurse
+Çanta kullanımı: {0} / {1}	Taschennutzung: {0} / {1}
+Hatırlat	Erinnern
+Taşır: 	Trägt: 
+motor ya da araba	Motorrad oder Auto
+Neden?	Warum?
+Tüm saatler	Alle Zeiten
+bugün teslimat	heute geliefert
+kazancı	Verdienst
+Kartını aç	Karte öffnen
+Moral %{0:0} · yorgunluk %{1:0}	Moral {0:0} % · Müdigkeit {1:0} %
+Seviye {0}	Stufe {0}
+{0}. seviye: hız +%4	Stufe {0}: Tempo +4 %
+Başkası kullanıyor olabilir	Evtl. nutzt es jemand anderes
+Moral düşük, bırakabilir	Moral niedrig, könnte kündigen
+Çantası yıprandı	Tasche abgenutzt
+moral %{0:0}	Moral {0:0} %
+Hesap {0} / {1}	Konten {0} / {1}
+Hepsi {0}	Alle {0}
+daha yüksek puan	bessere Bewertungen
+daha hızlı	schneller
+daha az hasar	weniger Schäden
+eczane siparişleri	Apotheken-Bestellungen
+ofis siparişleri	Büro-Bestellungen
+Biten	Erledigt
+Otomatik dağıtım	Automatisch zuweisen
+şirket geliri	Firmeneinnahme
+mesafe	Strecke
+Kime verelim?	Wer übernimmt?
+Ücret	Gebühr
+Adres	Adresse
+Ekspres	Express
+Araba gerekir	Auto nötig
+Planlı	Geplant
+Dolaba	In die Box
+Kurye yok	Kein Kurier
+reddetti	abgelehnt
+beğenmeyebilir	evtl. unzufrieden
+{0} uygun	{0} passend
+Daha az	Weniger
+{0} ürün	{0} Artikel
+Dükkanda sıra	Schlange im Laden
+{0} · {1} kişi	{0} · {1} Personen
+{0} / {1} paket	{0} / {1} Pakete
+{0:0} dk geç	{0:0} Min. zu spät
+Şu an yolda kurye yok.	Gerade ist kein Kurier unterwegs.
+bugün teslim edilen	heute zugestellt
+toplu teslimat	Sammellieferungen
+kaybedilen sipariş	verlorene Bestellungen
+müşteriye ulaşılamadı	Kunde nicht erreicht
+Toplu	Gesammelt
+Bugün henüz teslimat yok.	Heute noch keine Lieferung.
+Sipariş kuralları	Bestellregeln
+Kârı öncele	Gewinn zuerst
+kapalıysa en hızlı kurye	sonst schnellster Kurier
+İade politikası	Erstattungen
+Kara liste	Schwarze Liste
+şaka sipariş veren adresler	Adressen mit Scherzbestellungen
+{0} sipariş bekliyor, {1} kurye boşta	{0} Bestellungen warten, {1} Kuriere frei
+Prim aç	Bonus starten
+{0} / {1} teslimat	{0} / {1} Lieferungen
+{0} / {1} kurye	{0} / {1} Kuriere
+{0}/gün	{0}/Tag
+Rakipler	Konkurrenz
+Büyük hedefler	Große Ziele
+Kendi işlerin	Eigene Betriebe
+Koleksiyon	Sammlung
 Satış	Vertrieb
 İlişki	Beziehungen
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Findet neue Läden und bringt Bestellungen: Nachfrageeffekt ×1,5, alle zwei Tage ein neuer Vertrag.

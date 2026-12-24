@@ -1,4 +1,201 @@
 # Kurye Tycoon · it (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Filtra
+Form	Modulo
+Belge	Documenti
+kayıt +%60 · 7 gün	iscrizioni +60% · 7 giorni
+öğrenci ×2 · 7 gün	studenti ×2 · 7 giorni
+Sv {0}	Lv {0}
+hazır	pronto
+yakında	a breve
+{0:0} saat	{0:0} h
+{0:0.#} gün	{0:0.#} g
+Bu hafta bu aşamada vazgeçen: {0}	Rinunce in questa fase questa settimana: {0}
+kayıt / gün	iscrizioni / giorno
+hesap	account
+Kim ne zaman çalışıyor?	Chi lavora quando?
+{0}: kurye yok	{0}: nessun rider
+{0}: kurye az	{0}: pochi rider
+{0} aday göster	Mostra {0} candidati
+Geri	Indietro
+var	sì
+Başvuru kuralları	Regole candidature
+Kimler başvurabilir?	Chi può candidarsi?
+Belge kontrolü	Controllo documenti
+Hoş geldin primi	Bonus di benvenuto
+ilk {0} paket	primi {0} pacchi
+Tavsiye ödülü	Premio referral
+arkadaş getirene	a chi porta un amico
+En düşük puan	Voto minimo
+altı askıya alınır	sotto: sospensione
+Aylık iptal sınırı	Limite annulli mensile
+Selfie kontrolü	Controllo selfie
+birkaç saat	qualche ora
+0,5–1,5 gün	0,5–1,5 giorni
+1,5–3 gün	1,5–3 giorni
+Hesaplar dolu, {0} kişi seni bekliyor	Account pieni, {0} ti aspettano
++{0} hesap	+{0} account
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} account forse usati da altri
+Bak	Vedi
+Hesabı askıda: {0} kurye	Account sospesi: {0}
++{0} kişi	+{0} persone
+Bugün şikayetlere kim bakıyor?	Chi segue i reclami oggi?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Nessun addetto al supporto. Assumi un candidato a destra.
+aylık maaş	stipendi al mese
+bu ay çözülen	risolti questo mese
+kazandırdı	risparmiato
+çözdüğü {0} · kazandırdığı {1}	risolti {0} · risparmio {1}
+{0} çözdü	{0} risolti
+Başvurular	Candidature
+yetenek	abilità
+ikna	persuasione
+ertelemez	affidabilità
+Operasyon kuralları	Regole operative
+Hangi ekipmanları hatırlatsın?	Quale attrezzatura ricordare?
+Yıpranan çantayı yenile	Sostituisci borse usurate
+{0}, şirket öder	{0}, paga l'azienda
+Kirli çantayı uyar	Avvisa borse sporche
+ücretsiz, moral biraz düşer	gratis, il morale cala un po'
+Yeni kuryeye ne zaman?	Quando per un nuovo rider?
+kaç teslimattan sonra	dopo quante consegne
+Ay sonu maaşına kasa yetmiyor	Cassa insufficiente per gli stipendi
+{0} / 24 saat	{0} / 24 ore
+ekipmanı senin yerine hatırlatır	ricorda l'attrezzatura per te
+{0} aday	{0} candidati
+{0:0} saat kaldı	ancora {0:0} h
+{0} ne zaman çalışsın?	Quando lavorerà {0}?
+aylık maaşlar {0} olur	stipendi mensili: {0}
+karda yavaşlamaz	non rallenta con la neve
+yağmurda yavaşlamaz	non rallenta con la pioggia
+sıcakta yavaşlamaz	non rallenta con il caldo
+yemek sıcak kalır	il cibo resta caldo
+kaza riski −%60	rischio incidenti −60%
+telefonu kapanmaz	il telefono non si spegne
+eksik	mancanti
+depoda	in deposito
+tanesi	l'uno
+Kirli olanları uyar	Avvisa gli sporchi
+Herkeste var.	Ce l'hanno tutti.
+Mevsimi	Di stagione
+tamam	completo
+hatırlatıldı	avvisato
+{0} eksik · Hatırlat	{0} mancanti · Avvisa
+Yenile ({0})	Sostituisci ({0})
+Hepsine hatırlat	Avvisa tutti
+Hazırlan	Preparati
+Bu haftanın hedefleri	Obiettivi della settimana
+Pazartesi 6 yeni hedef gelir	Lunedì 6 nuovi obiettivi
++{0} tecrübe puanı	+{0} punti esperienza
+Yakın	Vicini
+Taşlar	Tappe
+Kilometre taşları	Traguardi
+ödül alındı: {0}	premio ricevuto: {0}
+ödül: {0}	premio: {0}
+Efsane kuryeler	Rider leggendari
+Başvurular arasında çok nadir çıkar	Rarissimi tra le candidature
+Sv {0}+	Lv {0}+
+ekipte	nel team
+henüz görülmedi	mai visto
+En tecrübeli: {0}, seviye {1}	Più esperto: {0}, livello {1}
+{0} olunca:	Da {0}:
+{0} seviye kaldı	ancora {0} livelli
+Haftalık hedefler · {0} gün kaldı	Obiettivi settimanali · ancora {0} giorni
+{0} teslimat yap	Fai {0} consegne
+{0} kez 4,5+ puan al	Ottieni 4,5+ {0} volte
+{0} gün iptalsiz geçir	{0} giorni senza annulli
+{0} sıcak yemek ulaştır	Consegna {0} pasti caldi
+{0} dükkanla anlaş	Firma con {0} negozi
+Yeni bir dükkanla anlaş	Firma con un nuovo negozio
+Boost'ta {0} teslimat	{0} consegne in boost
+{0} yeni kurye katılsın	{0} nuovi rider
+Yeni bir kurye katılsın	Arriva un nuovo rider
+{0} uzak teslimat	{0} consegne lontane
+{0} market siparişi	{0} ordini supermercato
+Gece {0} teslimat	{0} consegne di notte
+Yağmurda {0} teslimat	{0} consegne sotto la pioggia
+{0} bahşiş toplansın	Raccogli {0} di mance
+{0} teslimat kârı	{0} di utile dalle consegne
+{0} toplu teslimat	{0} consegne raggruppate
+{0} zamanında teslimat	{0} consegne puntuali
+Bu haftanın hedefleri bitti	Obiettivi della settimana fatti
+Haftanın hedefi {0}/{1}	Obiettivo settimana {0}/{1}
+ödül {0}	premio {0}
+en üst	massimo
+sonra	dopo
+En çok	Max
+Enerji	Energia
+puan	voto
+teslimat	consegne
+hesabında	sul conto
+Beceriler	Abilità
+Eksikleri hatırlat	Ricorda i mancanti
+Performans	Prestazioni
+Özel eğitimler	Corsi speciali
+Çanta kullanımı: {0} / {1}	Uso borsa: {0} / {1}
+Hatırlat	Avvisa
+Taşır: 	Trasporta: 
+motor ya da araba	moto o auto
+Neden?	Perché?
+Tüm saatler	Tutti gli orari
+bugün teslimat	consegne oggi
+kazancı	guadagno
+Kartını aç	Apri scheda
+Moral %{0:0} · yorgunluk %{1:0}	Morale {0:0}% · fatica {1:0}%
+Seviye {0}	Livello {0}
+{0}. seviye: hız +%4	Livello {0}: velocità +4%
+Başkası kullanıyor olabilir	Forse lo usa un altro
+Moral düşük, bırakabilir	Morale basso, può lasciare
+Çantası yıprandı	Borsa usurata
+moral %{0:0}	morale {0:0}%
+Hesap {0} / {1}	Account {0} / {1}
+Hepsi {0}	Tutti {0}
+daha yüksek puan	voti più alti
+daha hızlı	più veloce
+daha az hasar	meno danni
+eczane siparişleri	ordini farmacia
+ofis siparişleri	ordini uffici
+Biten	Finiti
+Otomatik dağıtım	Assegnazione auto
+şirket geliri	ricavo azienda
+mesafe	distanza
+Kime verelim?	A chi lo diamo?
+Ücret	Tariffa
+Adres	Indirizzo
+Ekspres	Espresso
+Araba gerekir	Serve l'auto
+Planlı	Programmato
+Dolaba	Al locker
+Kurye yok	Nessun rider
+reddetti	ha rifiutato
+beğenmeyebilir	potrebbe non gradire
+{0} uygun	{0} adatti
+Daha az	Meno
+{0} ürün	{0} articoli
+Dükkanda sıra	Coda al negozio
+{0} · {1} kişi	{0} · {1} persone
+{0} / {1} paket	{0} / {1} pacchi
+{0:0} dk geç	{0:0} min in ritardo
+Şu an yolda kurye yok.	Nessun rider in viaggio ora.
+bugün teslim edilen	consegnati oggi
+toplu teslimat	raggruppate
+kaybedilen sipariş	ordini persi
+müşteriye ulaşılamadı	cliente irreperibile
+Toplu	Raggruppato
+Bugün henüz teslimat yok.	Ancora nessuna consegna oggi.
+Sipariş kuralları	Regole ordini
+Kârı öncele	Priorità all'utile
+kapalıysa en hızlı kurye	se spento, il più veloce
+İade politikası	Politica rimborsi
+Kara liste	Lista nera
+şaka sipariş veren adresler	indirizzi con ordini finti
+{0} sipariş bekliyor, {1} kurye boşta	{0} ordini in attesa, {1} rider liberi
+Prim aç	Attiva premio
+{0} / {1} teslimat	{0} / {1} consegne
+{0} / {1} kurye	{0} / {1} rider
+{0}/gün	{0}/giorno
+Rakipler	Rivali
+Büyük hedefler	Grandi obiettivi
+Kendi işlerin	Le tue attività
+Koleksiyon	Collezione
 Satış	Vendite
 İlişki	Relazioni
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Trova nuovi negozi e porta ordini: effetto domanda ×1,5, un nuovo contratto ogni due giorni.

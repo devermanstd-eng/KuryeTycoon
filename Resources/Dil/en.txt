@@ -1,4 +1,201 @@
 # Kurye Tycoon · English (Türkçe<TAB>English). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Filter
+Form	Form
+Belge	Papers
+kayıt +%60 · 7 gün	sign-ups +60% · 7 days
+öğrenci ×2 · 7 gün	students ×2 · 7 days
+Sv {0}	Lv {0}
+hazır	ready
+yakında	soon
+{0:0} saat	{0:0} h
+{0:0.#} gün	{0:0.#} d
+Bu hafta bu aşamada vazgeçen: {0}	Dropped out at this step this week: {0}
+kayıt / gün	sign-ups / day
+hesap	accounts
+Kim ne zaman çalışıyor?	Who works when?
+{0}: kurye yok	{0}: no couriers
+{0}: kurye az	{0}: few couriers
+{0} aday göster	Show {0} applicants
+Geri	Back
+var	yes
+Başvuru kuralları	Application rules
+Kimler başvurabilir?	Who can apply?
+Belge kontrolü	Document check
+Hoş geldin primi	Welcome bonus
+ilk {0} paket	first {0} parcels
+Tavsiye ödülü	Referral reward
+arkadaş getirene	for bringing a friend
+En düşük puan	Lowest rating
+altı askıya alınır	below is suspended
+Aylık iptal sınırı	Monthly cancel limit
+Selfie kontrolü	Selfie check
+birkaç saat	a few hours
+0,5–1,5 gün	0.5–1.5 days
+1,5–3 gün	1.5–3 days
+Hesaplar dolu, {0} kişi seni bekliyor	Accounts full, {0} waiting for you
++{0} hesap	+{0} accounts
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} accounts may be used by someone else
+Bak	View
+Hesabı askıda: {0} kurye	Suspended accounts: {0}
++{0} kişi	+{0} more
+Bugün şikayetlere kim bakıyor?	Who handles complaints today?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	No support staff yet. Hire one of the applicants on the right.
+aylık maaş	monthly pay
+bu ay çözülen	solved this month
+kazandırdı	saved
+çözdüğü {0} · kazandırdığı {1}	solved {0} · saved {1}
+{0} çözdü	{0} solved
+Başvurular	Applicants
+yetenek	skill
+ikna	persuasion
+ertelemez	reliability
+Operasyon kuralları	Operations rules
+Hangi ekipmanları hatırlatsın?	Which gear to remind about?
+Yıpranan çantayı yenile	Replace worn bags
+{0}, şirket öder	{0}, company pays
+Kirli çantayı uyar	Warn about dirty bags
+ücretsiz, moral biraz düşer	free, morale drops slightly
+Yeni kuryeye ne zaman?	When for a new courier?
+kaç teslimattan sonra	after how many deliveries
+Ay sonu maaşına kasa yetmiyor	Not enough cash for month-end pay
+{0} / 24 saat	{0} / 24 hours
+ekipmanı senin yerine hatırlatır	reminds about gear for you
+{0} aday	{0} applicants
+{0:0} saat kaldı	{0:0} h left
+{0} ne zaman çalışsın?	When should {0} work?
+aylık maaşlar {0} olur	monthly pay becomes {0}
+karda yavaşlamaz	no slowdown in snow
+yağmurda yavaşlamaz	no slowdown in rain
+sıcakta yavaşlamaz	no slowdown in heat
+yemek sıcak kalır	food stays hot
+kaza riski −%60	accident risk −60%
+telefonu kapanmaz	phone never dies
+eksik	missing
+depoda	in stock
+tanesi	each
+Kirli olanları uyar	Warn dirty ones
+Herkeste var.	Everyone has it.
+Mevsimi	In season
+tamam	complete
+hatırlatıldı	reminded
+{0} eksik · Hatırlat	{0} missing · Remind
+Yenile ({0})	Replace ({0})
+Hepsine hatırlat	Remind everyone
+Hazırlan	Prepare
+Bu haftanın hedefleri	This week's goals
+Pazartesi 6 yeni hedef gelir	6 new goals on Monday
++{0} tecrübe puanı	+{0} experience points
+Yakın	Close
+Taşlar	Stones
+Kilometre taşları	Milestones
+ödül alındı: {0}	reward received: {0}
+ödül: {0}	reward: {0}
+Efsane kuryeler	Legendary couriers
+Başvurular arasında çok nadir çıkar	Very rare among applicants
+Sv {0}+	Lv {0}+
+ekipte	on the team
+henüz görülmedi	not seen yet
+En tecrübeli: {0}, seviye {1}	Most experienced: {0}, level {1}
+{0} olunca:	As {0}:
+{0} seviye kaldı	{0} levels to go
+Haftalık hedefler · {0} gün kaldı	Weekly goals · {0} days left
+{0} teslimat yap	Make {0} deliveries
+{0} kez 4,5+ puan al	Get 4.5+ stars {0} times
+{0} gün iptalsiz geçir	{0} days with no cancels
+{0} sıcak yemek ulaştır	Deliver {0} hot meals
+{0} dükkanla anlaş	Sign {0} shops
+Yeni bir dükkanla anlaş	Sign a new shop
+Boost'ta {0} teslimat	{0} boost deliveries
+{0} yeni kurye katılsın	{0} new couriers join
+Yeni bir kurye katılsın	A new courier joins
+{0} uzak teslimat	{0} long deliveries
+{0} market siparişi	{0} grocery orders
+Gece {0} teslimat	{0} night deliveries
+Yağmurda {0} teslimat	{0} deliveries in rain
+{0} bahşiş toplansın	Collect {0} in tips
+{0} teslimat kârı	{0} delivery profit
+{0} toplu teslimat	{0} batched deliveries
+{0} zamanında teslimat	{0} on-time deliveries
+Bu haftanın hedefleri bitti	This week's goals are done
+Haftanın hedefi {0}/{1}	Weekly goal {0}/{1}
+ödül {0}	reward {0}
+en üst	maxed
+sonra	after
+En çok	Max
+Enerji	Energy
+puan	rating
+teslimat	deliveries
+hesabında	in account
+Beceriler	Skills
+Eksikleri hatırlat	Remind missing gear
+Performans	Performance
+Özel eğitimler	Special training
+Çanta kullanımı: {0} / {1}	Bag use: {0} / {1}
+Hatırlat	Remind
+Taşır: 	Carries: 
+motor ya da araba	motorbike or car
+Neden?	Why?
+Tüm saatler	All hours
+bugün teslimat	deliveries today
+kazancı	earned
+Kartını aç	Open card
+Moral %{0:0} · yorgunluk %{1:0}	Morale {0:0}% · fatigue {1:0}%
+Seviye {0}	Level {0}
+{0}. seviye: hız +%4	Level {0}: speed +4%
+Başkası kullanıyor olabilir	Someone else may be using it
+Moral düşük, bırakabilir	Low morale, may quit
+Çantası yıprandı	Bag is worn out
+moral %{0:0}	morale {0:0}%
+Hesap {0} / {1}	Accounts {0} / {1}
+Hepsi {0}	All {0}
+daha yüksek puan	higher ratings
+daha hızlı	faster
+daha az hasar	less damage
+eczane siparişleri	pharmacy orders
+ofis siparişleri	office orders
+Biten	Done
+Otomatik dağıtım	Auto dispatch
+şirket geliri	company income
+mesafe	distance
+Kime verelim?	Who takes it?
+Ücret	Fees
+Adres	Address
+Ekspres	Express
+Araba gerekir	Needs a car
+Planlı	Scheduled
+Dolaba	To locker
+Kurye yok	No courier
+reddetti	declined
+beğenmeyebilir	may not like it
+{0} uygun	{0} suitable
+Daha az	Less
+{0} ürün	{0} items
+Dükkanda sıra	Queue at shop
+{0} · {1} kişi	{0} · {1} people
+{0} / {1} paket	{0} / {1} parcels
+{0:0} dk geç	{0:0} min late
+Şu an yolda kurye yok.	No couriers on the road right now.
+bugün teslim edilen	delivered today
+toplu teslimat	batched
+kaybedilen sipariş	orders lost
+müşteriye ulaşılamadı	customer not reached
+Toplu	Batched
+Bugün henüz teslimat yok.	No deliveries yet today.
+Sipariş kuralları	Order rules
+Kârı öncele	Profit first
+kapalıysa en hızlı kurye	if off, fastest courier
+İade politikası	Refund policy
+Kara liste	Blacklist
+şaka sipariş veren adresler	prank-order addresses
+{0} sipariş bekliyor, {1} kurye boşta	{0} orders waiting, {1} couriers idle
+Prim aç	Start a bonus
+{0} / {1} teslimat	{0} / {1} deliveries
+{0} / {1} kurye	{0} / {1} couriers
+{0}/gün	{0}/day
+Rakipler	Rivals
+Büyük hedefler	Big goals
+Kendi işlerin	Your businesses
+Koleksiyon	Collection
 Satış	Sales
 İlişki	Relations
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Finds new shops and brings in orders: demand effect ×1.5, a new contract every two days.

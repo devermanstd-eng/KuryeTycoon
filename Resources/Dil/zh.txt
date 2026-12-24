@@ -1,4 +1,201 @@
 # Kurye Tycoon · zh (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	筛选
+Form	表单
+Belge	证件
+kayıt +%60 · 7 gün	注册 +60% · 7天
+öğrenci ×2 · 7 gün	学生 ×2 · 7天
+Sv {0}	Lv {0}
+hazır	就绪
+yakında	即将
+{0:0} saat	{0:0}小时
+{0:0.#} gün	{0:0.#}天
+Bu hafta bu aşamada vazgeçen: {0}	本周在此阶段放弃：{0}
+kayıt / gün	注册 / 天
+hesap	账号
+Kim ne zaman çalışıyor?	谁在何时上班？
+{0}: kurye yok	{0}：无骑手
+{0}: kurye az	{0}：骑手不足
+{0} aday göster	查看{0}名应聘者
+Geri	返回
+var	有
+Başvuru kuralları	应聘规则
+Kimler başvurabilir?	谁可以应聘？
+Belge kontrolü	证件审核
+Hoş geldin primi	迎新奖金
+ilk {0} paket	前{0}单
+Tavsiye ödülü	推荐奖励
+arkadaş getirene	带朋友加入
+En düşük puan	最低评分
+altı askıya alınır	低于则停用
+Aylık iptal sınırı	每月取消上限
+Selfie kontrolü	自拍验证
+birkaç saat	几小时
+0,5–1,5 gün	0.5–1.5天
+1,5–3 gün	1.5–3天
+Hesaplar dolu, {0} kişi seni bekliyor	账号已满，{0}人在等你
++{0} hesap	+{0} 账号
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0}个账号可能被他人使用
+Bak	查看
+Hesabı askıda: {0} kurye	停用账号：{0}
++{0} kişi	+{0}人
+Bugün şikayetlere kim bakıyor?	今天谁处理投诉？
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	还没有客服。请从右侧应聘者中雇用。
+aylık maaş	每月工资
+bu ay çözülen	本月已解决
+kazandırdı	节省
+çözdüğü {0} · kazandırdığı {1}	已解决 {0} · 节省 {1}
+{0} çözdü	已解决 {0}
+Başvurular	应聘
+yetenek	能力
+ikna	说服力
+ertelemez	可靠度
+Operasyon kuralları	运营规则
+Hangi ekipmanları hatırlatsın?	提醒哪些装备？
+Yıpranan çantayı yenile	更换磨损的包
+{0}, şirket öder	{0}，公司支付
+Kirli çantayı uyar	提醒脏包
+ücretsiz, moral biraz düşer	免费，士气略降
+Yeni kuryeye ne zaman?	新骑手何时提醒？
+kaç teslimattan sonra	完成多少单后
+Ay sonu maaşına kasa yetmiyor	现金不够付月底工资
+{0} / 24 saat	{0} / 24小时
+ekipmanı senin yerine hatırlatır	替你提醒装备
+{0} aday	{0}名候选人
+{0:0} saat kaldı	剩{0:0}小时
+{0} ne zaman çalışsın?	{0}何时上班？
+aylık maaşlar {0} olur	每月工资变为{0}
+karda yavaşlamaz	雪天不减速
+yağmurda yavaşlamaz	雨天不减速
+sıcakta yavaşlamaz	高温不减速
+yemek sıcak kalır	餐品保温
+kaza riski −%60	事故风险 −60%
+telefonu kapanmaz	手机不断电
+eksik	缺少
+depoda	库存
+tanesi	单价
+Kirli olanları uyar	提醒清洁
+Herkeste var.	人人都有。
+Mevsimi	当季
+tamam	齐全
+hatırlatıldı	已提醒
+{0} eksik · Hatırlat	缺{0} · 提醒
+Yenile ({0})	更换（{0}）
+Hepsine hatırlat	提醒所有人
+Hazırlan	准备
+Bu haftanın hedefleri	本周目标
+Pazartesi 6 yeni hedef gelir	周一刷新6个目标
++{0} tecrübe puanı	+{0} 经验点
+Yakın	接近
+Taşlar	里程
+Kilometre taşları	里程碑
+ödül alındı: {0}	已获奖励：{0}
+ödül: {0}	奖励：{0}
+Efsane kuryeler	传奇骑手
+Başvurular arasında çok nadir çıkar	应聘者中极少出现
+Sv {0}+	Lv {0}+
+ekipte	在队中
+henüz görülmedi	尚未出现
+En tecrübeli: {0}, seviye {1}	经验最丰富：{0}，{1}级
+{0} olunca:	成为{0}后：
+{0} seviye kaldı	还差{0}级
+Haftalık hedefler · {0} gün kaldı	每周目标 · 剩{0}天
+{0} teslimat yap	完成{0}单配送
+{0} kez 4,5+ puan al	获得{0}次4.5+评分
+{0} gün iptalsiz geçir	{0}天无取消
+{0} sıcak yemek ulaştır	送达{0}份热餐
+{0} dükkanla anlaş	签约{0}家商家
+Yeni bir dükkanla anlaş	签约一家新商家
+Boost'ta {0} teslimat	冲单时段配送{0}单
+{0} yeni kurye katılsın	{0}名新骑手加入
+Yeni bir kurye katılsın	一名新骑手加入
+{0} uzak teslimat	{0}单远距离配送
+{0} market siparişi	{0}单超市订单
+Gece {0} teslimat	夜间配送{0}单
+Yağmurda {0} teslimat	雨天配送{0}单
+{0} bahşiş toplansın	小费达{0}
+{0} teslimat kârı	配送利润{0}
+{0} toplu teslimat	{0}单合并配送
+{0} zamanında teslimat	准时配送{0}单
+Bu haftanın hedefleri bitti	本周目标已完成
+Haftanın hedefi {0}/{1}	本周目标 {0}/{1}
+ödül {0}	奖励 {0}
+en üst	已满级
+sonra	之后
+En çok	最多
+Enerji	体力
+puan	评分
+teslimat	配送
+hesabında	账户余额
+Beceriler	技能
+Eksikleri hatırlat	提醒缺少的装备
+Performans	表现
+Özel eğitimler	专项培训
+Çanta kullanımı: {0} / {1}	背包使用：{0} / {1}
+Hatırlat	提醒
+Taşır: 	可运：
+motor ya da araba	需摩托或汽车
+Neden?	为什么？
+Tüm saatler	所有时段
+bugün teslimat	今日配送
+kazancı	收入
+Kartını aç	打开卡片
+Moral %{0:0} · yorgunluk %{1:0}	士气 {0:0}% · 疲劳 {1:0}%
+Seviye {0}	{0}级
+{0}. seviye: hız +%4	{0}级：速度 +4%
+Başkası kullanıyor olabilir	可能被他人使用
+Moral düşük, bırakabilir	士气低，可能离职
+Çantası yıprandı	背包已磨损
+moral %{0:0}	士气 {0:0}%
+Hesap {0} / {1}	账号 {0} / {1}
+Hepsi {0}	全部 {0}
+daha yüksek puan	评分更高
+daha hızlı	更快
+daha az hasar	损坏更少
+eczane siparişleri	药店订单
+ofis siparişleri	办公室订单
+Biten	已完成
+Otomatik dağıtım	自动派单
+şirket geliri	公司收入
+mesafe	距离
+Kime verelim?	派给谁？
+Ücret	费用
+Adres	地址
+Ekspres	加急
+Araba gerekir	需要汽车
+Planlı	预约
+Dolaba	送至快递柜
+Kurye yok	无骑手
+reddetti	已拒绝
+beğenmeyebilir	可能不满意
+{0} uygun	{0}人可接
+Daha az	收起
+{0} ürün	{0}件商品
+Dükkanda sıra	店内排队
+{0} · {1} kişi	{0} · {1}人
+{0} / {1} paket	{0} / {1} 件
+{0:0} dk geç	迟到{0:0}分钟
+Şu an yolda kurye yok.	目前没有骑手在配送。
+bugün teslim edilen	今日送达
+toplu teslimat	合并配送
+kaybedilen sipariş	流失订单
+müşteriye ulaşılamadı	联系不上顾客
+Toplu	合并
+Bugün henüz teslimat yok.	今天还没有配送。
+Sipariş kuralları	订单规则
+Kârı öncele	利润优先
+kapalıysa en hızlı kurye	关闭则选最快骑手
+İade politikası	退款政策
+Kara liste	黑名单
+şaka sipariş veren adresler	恶作剧下单地址
+{0} sipariş bekliyor, {1} kurye boşta	{0}单等待，{1}名骑手空闲
+Prim aç	开启奖金
+{0} / {1} teslimat	{0} / {1} 单
+{0} / {1} kurye	{0} / {1} 名骑手
+{0}/gün	{0}/天
+Rakipler	竞争对手
+Büyük hedefler	大目标
+Kendi işlerin	自营业务
+Koleksiyon	收藏
 Satış	销售
 İlişki	关系
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	寻找新商家、带来订单：需求效果 ×1.5，每两天签一份新合同。

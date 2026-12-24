@@ -1,4 +1,201 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	필터
+Form	신청서
+Belge	서류
+kayıt +%60 · 7 gün	가입 +60% · 7일
+öğrenci ×2 · 7 gün	학생 ×2 · 7일
+Sv {0}	Lv {0}
+hazır	준비됨
+yakında	곧
+{0:0} saat	{0:0}시간
+{0:0.#} gün	{0:0.#}일
+Bu hafta bu aşamada vazgeçen: {0}	이번 주 이 단계에서 포기: {0}
+kayıt / gün	가입 / 일
+hesap	계정
+Kim ne zaman çalışıyor?	누가 언제 일하나?
+{0}: kurye yok	{0}: 라이더 없음
+{0}: kurye az	{0}: 라이더 부족
+{0} aday göster	지원자 {0}명 보기
+Geri	뒤로
+var	있음
+Başvuru kuralları	지원 규칙
+Kimler başvurabilir?	누가 지원할 수 있나?
+Belge kontrolü	서류 확인
+Hoş geldin primi	환영 보너스
+ilk {0} paket	첫 {0}건
+Tavsiye ödülü	추천 보상
+arkadaş getirene	친구를 데려오면
+En düşük puan	최저 평점
+altı askıya alınır	미만이면 정지
+Aylık iptal sınırı	월 취소 한도
+Selfie kontrolü	셀카 확인
+birkaç saat	몇 시간
+0,5–1,5 gün	0.5–1.5일
+1,5–3 gün	1.5–3일
+Hesaplar dolu, {0} kişi seni bekliyor	계정이 가득 참, {0}명 대기 중
++{0} hesap	계정 +{0}
+{0} kuryenin hesabını başkası kullanıyor olabilir	계정 {0}개를 다른 사람이 쓰는 듯함
+Bak	보기
+Hesabı askıda: {0} kurye	정지된 계정: {0}
++{0} kişi	+{0}명
+Bugün şikayetlere kim bakıyor?	오늘 불만은 누가 처리하나?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	아직 상담원이 없습니다. 오른쪽 지원자를 고용하세요.
+aylık maaş	월 급여
+bu ay çözülen	이번 달 해결
+kazandırdı	절약
+çözdüğü {0} · kazandırdığı {1}	해결 {0} · 절약 {1}
+{0} çözdü	{0}건 해결
+Başvurular	지원자
+yetenek	능력
+ikna	설득력
+ertelemez	신뢰도
+Operasyon kuralları	운영 규칙
+Hangi ekipmanları hatırlatsın?	어떤 장비를 알릴까?
+Yıpranan çantayı yenile	낡은 가방 교체
+{0}, şirket öder	{0}, 회사 부담
+Kirli çantayı uyar	더러운 가방 경고
+ücretsiz, moral biraz düşer	무료, 사기가 조금 감소
+Yeni kuryeye ne zaman?	신입은 언제?
+kaç teslimattan sonra	배달 몇 건 후
+Ay sonu maaşına kasa yetmiyor	월말 급여를 줄 돈이 부족함
+{0} / 24 saat	{0} / 24시간
+ekipmanı senin yerine hatırlatır	장비를 대신 알려 줌
+{0} aday	후보 {0}명
+{0:0} saat kaldı	{0:0}시간 남음
+{0} ne zaman çalışsın?	{0}, 언제 일할까?
+aylık maaşlar {0} olur	월 급여가 {0}이 됨
+karda yavaşlamaz	눈에도 느려지지 않음
+yağmurda yavaşlamaz	비에도 느려지지 않음
+sıcakta yavaşlamaz	더위에도 느려지지 않음
+yemek sıcak kalır	음식이 식지 않음
+kaza riski −%60	사고 위험 −60%
+telefonu kapanmaz	휴대폰이 꺼지지 않음
+eksik	부족
+depoda	재고
+tanesi	개당
+Kirli olanları uyar	더러운 가방 경고
+Herkeste var.	모두 가지고 있음.
+Mevsimi	제철
+tamam	완료
+hatırlatıldı	알림 보냄
+{0} eksik · Hatırlat	{0}명 부족 · 알림
+Yenile ({0})	교체 ({0})
+Hepsine hatırlat	모두에게 알림
+Hazırlan	준비
+Bu haftanın hedefleri	이번 주 목표
+Pazartesi 6 yeni hedef gelir	월요일에 새 목표 6개
++{0} tecrübe puanı	경험치 +{0}
+Yakın	임박
+Taşlar	이정표
+Kilometre taşları	이정표
+ödül alındı: {0}	보상 받음: {0}
+ödül: {0}	보상: {0}
+Efsane kuryeler	전설의 라이더
+Başvurular arasında çok nadir çıkar	지원자 중 아주 드물게 등장
+Sv {0}+	Lv {0}+
+ekipte	팀 소속
+henüz görülmedi	아직 못 봄
+En tecrübeli: {0}, seviye {1}	최고 경력: {0}, 레벨 {1}
+{0} olunca:	{0} 달성 시:
+{0} seviye kaldı	{0}레벨 남음
+Haftalık hedefler · {0} gün kaldı	주간 목표 · {0}일 남음
+{0} teslimat yap	배달 {0}건 하기
+{0} kez 4,5+ puan al	4.5점 이상 {0}회
+{0} gün iptalsiz geçir	취소 없이 {0}일
+{0} sıcak yemek ulaştır	따뜻한 음식 {0}건
+{0} dükkanla anlaş	가게 {0}곳 계약
+Yeni bir dükkanla anlaş	새 가게와 계약
+Boost'ta {0} teslimat	부스트 중 배달 {0}건
+{0} yeni kurye katılsın	새 라이더 {0}명 합류
+Yeni bir kurye katılsın	새 라이더 합류
+{0} uzak teslimat	장거리 배달 {0}건
+{0} market siparişi	마트 주문 {0}건
+Gece {0} teslimat	야간 배달 {0}건
+Yağmurda {0} teslimat	비 오는 날 배달 {0}건
+{0} bahşiş toplansın	팁 {0} 모으기
+{0} teslimat kârı	배달 수익 {0}
+{0} toplu teslimat	묶음 배달 {0}건
+{0} zamanında teslimat	정시 배달 {0}건
+Bu haftanın hedefleri bitti	이번 주 목표 완료
+Haftanın hedefi {0}/{1}	주간 목표 {0}/{1}
+ödül {0}	보상 {0}
+en üst	최고
+sonra	이후
+En çok	최대
+Enerji	체력
+puan	평점
+teslimat	배달
+hesabında	계좌 잔액
+Beceriler	능력
+Eksikleri hatırlat	부족한 장비 알림
+Performans	실적
+Özel eğitimler	특별 교육
+Çanta kullanımı: {0} / {1}	가방 사용: {0} / {1}
+Hatırlat	알림
+Taşır: 	운반: 
+motor ya da araba	오토바이나 자동차
+Neden?	왜?
+Tüm saatler	모든 시간
+bugün teslimat	오늘 배달
+kazancı	수입
+Kartını aç	카드 열기
+Moral %{0:0} · yorgunluk %{1:0}	사기 {0:0}% · 피로 {1:0}%
+Seviye {0}	레벨 {0}
+{0}. seviye: hız +%4	레벨 {0}: 속도 +4%
+Başkası kullanıyor olabilir	다른 사람이 쓰는 듯함
+Moral düşük, bırakabilir	사기 낮음, 그만둘 수 있음
+Çantası yıprandı	가방이 낡음
+moral %{0:0}	사기 {0:0}%
+Hesap {0} / {1}	계정 {0} / {1}
+Hepsi {0}	전체 {0}
+daha yüksek puan	평점 상승
+daha hızlı	더 빠름
+daha az hasar	파손 감소
+eczane siparişleri	약국 주문
+ofis siparişleri	사무실 주문
+Biten	완료
+Otomatik dağıtım	자동 배정
+şirket geliri	회사 수입
+mesafe	거리
+Kime verelim?	누구에게 맡길까?
+Ücret	요금
+Adres	주소
+Ekspres	특급
+Araba gerekir	자동차 필요
+Planlı	예약
+Dolaba	보관함으로
+Kurye yok	라이더 없음
+reddetti	거절함
+beğenmeyebilir	싫어할 수 있음
+{0} uygun	가능 {0}명
+Daha az	접기
+{0} ürün	상품 {0}개
+Dükkanda sıra	가게 대기 줄
+{0} · {1} kişi	{0} · {1}명
+{0} / {1} paket	{0} / {1}개
+{0:0} dk geç	{0:0}분 늦음
+Şu an yolda kurye yok.	지금 배달 중인 라이더가 없습니다.
+bugün teslim edilen	오늘 배달 완료
+toplu teslimat	묶음 배달
+kaybedilen sipariş	놓친 주문
+müşteriye ulaşılamadı	고객 연락 안 됨
+Toplu	묶음
+Bugün henüz teslimat yok.	오늘은 아직 배달이 없습니다.
+Sipariş kuralları	주문 규칙
+Kârı öncele	수익 우선
+kapalıysa en hızlı kurye	끄면 가장 빠른 라이더
+İade politikası	환불 정책
+Kara liste	블랙리스트
+şaka sipariş veren adresler	장난 주문 주소
+{0} sipariş bekliyor, {1} kurye boşta	주문 {0}건 대기, 라이더 {1}명 여유
+Prim aç	수당 켜기
+{0} / {1} teslimat	배달 {0} / {1}
+{0} / {1} kurye	라이더 {0} / {1}
+{0}/gün	{0}/일
+Rakipler	경쟁사
+Büyük hedefler	큰 목표
+Kendi işlerin	내 사업
+Koleksiyon	컬렉션
 Satış	영업
 İlişki	관계
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	새 가게를 찾아 주문을 늘려요: 수요 효과 ×1.5, 이틀마다 새 계약 1건.

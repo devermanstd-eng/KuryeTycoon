@@ -1,4 +1,201 @@
 # Kurye Tycoon · ja (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	絞り込み
+Form	フォーム
+Belge	書類
+kayıt +%60 · 7 gün	登録 +60% · 7日
+öğrenci ×2 · 7 gün	学生 ×2 · 7日
+Sv {0}	Lv {0}
+hazır	準備完了
+yakında	まもなく
+{0:0} saat	{0:0}時間
+{0:0.#} gün	{0:0.#}日
+Bu hafta bu aşamada vazgeçen: {0}	今週この段階で離脱：{0}
+kayıt / gün	登録 / 日
+hesap	アカウント
+Kim ne zaman çalışıyor?	誰がいつ働く？
+{0}: kurye yok	{0}：配達員なし
+{0}: kurye az	{0}：配達員不足
+{0} aday göster	候補者 {0}人を表示
+Geri	戻る
+var	あり
+Başvuru kuralları	応募ルール
+Kimler başvurabilir?	誰が応募できる？
+Belge kontrolü	書類確認
+Hoş geldin primi	入社ボーナス
+ilk {0} paket	最初の{0}件
+Tavsiye ödülü	紹介報酬
+arkadaş getirene	友人を紹介した人に
+En düşük puan	最低評価
+altı askıya alınır	下回ると停止
+Aylık iptal sınırı	月間キャンセル上限
+Selfie kontrolü	自撮り確認
+birkaç saat	数時間
+0,5–1,5 gün	0.5～1.5日
+1,5–3 gün	1.5～3日
+Hesaplar dolu, {0} kişi seni bekliyor	アカウント満杯、{0}人が待機中
++{0} hesap	+{0} アカウント
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0}人のアカウントが他人に使われている可能性
+Bak	見る
+Hesabı askıda: {0} kurye	停止中のアカウント：{0}
++{0} kişi	ほか{0}人
+Bugün şikayetlere kim bakıyor?	今日の苦情対応は？
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	サポート担当がいません。右の応募者を雇いましょう。
+aylık maaş	月給合計
+bu ay çözülen	今月の解決数
+kazandırdı	節約額
+çözdüğü {0} · kazandırdığı {1}	解決 {0} · 節約 {1}
+{0} çözdü	{0}件解決
+Başvurular	応募者
+yetenek	能力
+ikna	説得力
+ertelemez	確実さ
+Operasyon kuralları	運営ルール
+Hangi ekipmanları hatırlatsın?	どの装備を促す？
+Yıpranan çantayı yenile	傷んだバッグを交換
+{0}, şirket öder	{0}、会社負担
+Kirli çantayı uyar	汚れたバッグを注意
+ücretsiz, moral biraz düşer	無料、士気が少し低下
+Yeni kuryeye ne zaman?	新人にはいつ？
+kaç teslimattan sonra	何件の配達後か
+Ay sonu maaşına kasa yetmiyor	月末の給料に資金が足りません
+{0} / 24 saat	{0} / 24時間
+ekipmanı senin yerine hatırlatır	装備の声かけを代行
+{0} aday	候補 {0}人
+{0:0} saat kaldı	残り{0:0}時間
+{0} ne zaman çalışsın?	{0}の勤務時間は？
+aylık maaşlar {0} olur	月給合計は{0}になる
+karda yavaşlamaz	雪でも遅くならない
+yağmurda yavaşlamaz	雨でも遅くならない
+sıcakta yavaşlamaz	暑さでも遅くならない
+yemek sıcak kalır	料理が冷めない
+kaza riski −%60	事故リスク −60%
+telefonu kapanmaz	電池切れなし
+eksik	不足
+depoda	在庫
+tanesi	1個
+Kirli olanları uyar	汚れた人に注意
+Herkeste var.	全員が所持。
+Mevsimi	今が旬
+tamam	完了
+hatırlatıldı	通知済み
+{0} eksik · Hatırlat	{0}人不足 · 通知
+Yenile ({0})	交換（{0}）
+Hepsine hatırlat	全員に通知
+Hazırlan	準備する
+Bu haftanın hedefleri	今週の目標
+Pazartesi 6 yeni hedef gelir	月曜に新しい目標が6つ
++{0} tecrübe puanı	経験値 +{0}
+Yakın	もうすぐ
+Taşlar	節目
+Kilometre taşları	マイルストーン
+ödül alındı: {0}	報酬受取済み：{0}
+ödül: {0}	報酬：{0}
+Efsane kuryeler	伝説の配達員
+Başvurular arasında çok nadir çıkar	応募者にごくまれに現れる
+Sv {0}+	Lv {0}+
+ekipte	在籍中
+henüz görülmedi	未発見
+En tecrübeli: {0}, seviye {1}	最も経験豊富：{0}、レベル{1}
+{0} olunca:	{0}になると：
+{0} seviye kaldı	あと{0}レベル
+Haftalık hedefler · {0} gün kaldı	週間目標 · 残り{0}日
+{0} teslimat yap	{0}件配達する
+{0} kez 4,5+ puan al	4.5以上の評価を{0}回
+{0} gün iptalsiz geçir	キャンセルなしで{0}日
+{0} sıcak yemek ulaştır	温かい料理を{0}件
+{0} dükkanla anlaş	{0}店と契約
+Yeni bir dükkanla anlaş	新しい店と契約
+Boost'ta {0} teslimat	ブースト中に{0}件
+{0} yeni kurye katılsın	新しい配達員{0}人
+Yeni bir kurye katılsın	新しい配達員が加入
+{0} uzak teslimat	遠距離配達 {0}件
+{0} market siparişi	スーパーの注文 {0}件
+Gece {0} teslimat	夜の配達 {0}件
+Yağmurda {0} teslimat	雨の配達 {0}件
+{0} bahşiş toplansın	チップ {0}
+{0} teslimat kârı	配達利益 {0}
+{0} toplu teslimat	まとめ配達 {0}件
+{0} zamanında teslimat	時間どおりの配達 {0}件
+Bu haftanın hedefleri bitti	今週の目標は達成済み
+Haftanın hedefi {0}/{1}	今週の目標 {0}/{1}
+ödül {0}	報酬 {0}
+en üst	最大
+sonra	変更後
+En çok	最大
+Enerji	体力
+puan	評価
+teslimat	配達
+hesabında	口座残高
+Beceriler	スキル
+Eksikleri hatırlat	不足分を通知
+Performans	成績
+Özel eğitimler	特別研修
+Çanta kullanımı: {0} / {1}	バッグ使用回数：{0} / {1}
+Hatırlat	通知
+Taşır: 	運べる重さ：
+motor ya da araba	バイクか車
+Neden?	理由は？
+Tüm saatler	全時間帯
+bugün teslimat	本日の配達
+kazancı	収入
+Kartını aç	カードを開く
+Moral %{0:0} · yorgunluk %{1:0}	士気 {0:0}% · 疲労 {1:0}%
+Seviye {0}	レベル{0}
+{0}. seviye: hız +%4	レベル{0}：速度 +4%
+Başkası kullanıyor olabilir	他人が使っているかも
+Moral düşük, bırakabilir	士気が低い、辞めるかも
+Çantası yıprandı	バッグが傷んでいる
+moral %{0:0}	士気 {0:0}%
+Hesap {0} / {1}	アカウント {0} / {1}
+Hepsi {0}	全員 {0}
+daha yüksek puan	評価アップ
+daha hızlı	速くなる
+daha az hasar	破損が減る
+eczane siparişleri	薬局の注文
+ofis siparişleri	オフィスの注文
+Biten	完了
+Otomatik dağıtım	自動割り当て
+şirket geliri	会社の収入
+mesafe	距離
+Kime verelim?	誰に任せる？
+Ücret	料金
+Adres	住所
+Ekspres	特急
+Araba gerekir	車が必要
+Planlı	予約
+Dolaba	ロッカーへ
+Kurye yok	配達員なし
+reddetti	拒否
+beğenmeyebilir	嫌がるかも
+{0} uygun	候補 {0}人
+Daha az	閉じる
+{0} ürün	{0}品
+Dükkanda sıra	店で行列
+{0} · {1} kişi	{0} · {1}人
+{0} / {1} paket	{0} / {1} 個
+{0:0} dk geç	{0:0}分遅れ
+Şu an yolda kurye yok.	今は配達中の人がいません。
+bugün teslim edilen	本日の配達完了
+toplu teslimat	まとめ配達
+kaybedilen sipariş	逃した注文
+müşteriye ulaşılamadı	客に連絡取れず
+Toplu	まとめ
+Bugün henüz teslimat yok.	今日はまだ配達がありません。
+Sipariş kuralları	注文ルール
+Kârı öncele	利益を優先
+kapalıysa en hızlı kurye	オフなら最速の人
+İade politikası	返金ポリシー
+Kara liste	ブラックリスト
+şaka sipariş veren adresler	いたずら注文の住所
+{0} sipariş bekliyor, {1} kurye boşta	注文{0}件待ち、手すき{1}人
+Prim aç	手当を出す
+{0} / {1} teslimat	{0} / {1} 件
+{0} / {1} kurye	{0} / {1} 人
+{0}/gün	{0}/日
+Rakipler	ライバル
+Büyük hedefler	大きな目標
+Kendi işlerin	自分の店
+Koleksiyon	コレクション
 Satış	営業
 İlişki	関係構築
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	新しい店舗を見つけて注文を呼び込みます：需要効果×1.5、2日ごとに新規契約。

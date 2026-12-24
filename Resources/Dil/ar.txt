@@ -1,4 +1,201 @@
 # Kurye Tycoon · ar (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	تصفية
+Form	النموذج
+Belge	الوثائق
+kayıt +%60 · 7 gün	التسجيل +60% · 7 أيام
+öğrenci ×2 · 7 gün	الطلاب ×2 · 7 أيام
+Sv {0}	م {0}
+hazır	جاهز
+yakında	قريبًا
+{0:0} saat	{0:0} س
+{0:0.#} gün	{0:0.#} ي
+Bu hafta bu aşamada vazgeçen: {0}	انسحبوا في هذه المرحلة هذا الأسبوع: {0}
+kayıt / gün	تسجيل / يوم
+hesap	حسابات
+Kim ne zaman çalışıyor?	من يعمل ومتى؟
+{0}: kurye yok	{0}: لا يوجد سعاة
+{0}: kurye az	{0}: السعاة قليلون
+{0} aday göster	عرض {0} مرشحين
+Geri	رجوع
+var	نعم
+Başvuru kuralları	قواعد التقديم
+Kimler başvurabilir?	من يمكنه التقديم؟
+Belge kontrolü	فحص الوثائق
+Hoş geldin primi	مكافأة ترحيب
+ilk {0} paket	أول {0} طرود
+Tavsiye ödülü	مكافأة التوصية
+arkadaş getirene	لمن يحضر صديقًا
+En düşük puan	أدنى تقييم
+altı askıya alınır	الأقل يُعلَّق
+Aylık iptal sınırı	حد الإلغاء الشهري
+Selfie kontrolü	فحص السيلفي
+birkaç saat	بضع ساعات
+0,5–1,5 gün	0.5–1.5 يوم
+1,5–3 gün	1.5–3 أيام
+Hesaplar dolu, {0} kişi seni bekliyor	الحسابات ممتلئة، {0} بانتظارك
++{0} hesap	+{0} حسابات
+{0} kuryenin hesabını başkası kullanıyor olabilir	حسابات قد يستخدمها غير أصحابها: {0}
+Bak	عرض
+Hesabı askıda: {0} kurye	حسابات معلّقة: {0}
++{0} kişi	+{0} أشخاص
+Bugün şikayetlere kim bakıyor?	من يتولى الشكاوى اليوم؟
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	لا يوجد موظفو دعم بعد. وظّف أحد المتقدمين على اليمين.
+aylık maaş	الرواتب الشهرية
+bu ay çözülen	حُلّت هذا الشهر
+kazandırdı	وفّروا
+çözdüğü {0} · kazandırdığı {1}	حلّ {0} · وفّر {1}
+{0} çözdü	حُلّت: {0}
+Başvurular	المتقدمون
+yetenek	المهارة
+ikna	الإقناع
+ertelemez	الانضباط
+Operasyon kuralları	قواعد العمليات
+Hangi ekipmanları hatırlatsın?	بأي معدات يذكّر؟
+Yıpranan çantayı yenile	تجديد الحقائب البالية
+{0}, şirket öder	{0}، تدفعها الشركة
+Kirli çantayı uyar	التنبيه على الحقيبة المتسخة
+ücretsiz, moral biraz düşer	مجاني، تنخفض المعنويات قليلًا
+Yeni kuryeye ne zaman?	متى للساعي الجديد؟
+kaç teslimattan sonra	بعد كم توصيلة
+Ay sonu maaşına kasa yetmiyor	النقد لا يكفي رواتب آخر الشهر
+{0} / 24 saat	{0} / 24 ساعة
+ekipmanı senin yerine hatırlatır	يذكّر بالمعدات بدلًا منك
+{0} aday	{0} مرشحين
+{0:0} saat kaldı	بقي {0:0} ساعة
+{0} ne zaman çalışsın?	متى يعمل {0}؟
+aylık maaşlar {0} olur	تصبح الرواتب الشهرية {0}
+karda yavaşlamaz	لا يبطئ في الثلج
+yağmurda yavaşlamaz	لا يبطئ في المطر
+sıcakta yavaşlamaz	لا يبطئ في الحر
+yemek sıcak kalır	يبقى الطعام ساخنًا
+kaza riski −%60	خطر الحوادث −60%
+telefonu kapanmaz	لا ينطفئ الهاتف
+eksik	ناقص
+depoda	في المخزن
+tanesi	للقطعة
+Kirli olanları uyar	تنبيه أصحاب الحقائب المتسخة
+Herkeste var.	الجميع لديهم.
+Mevsimi	موسمه
+tamam	مكتمل
+hatırlatıldı	تم التذكير
+{0} eksik · Hatırlat	{0} ناقص · ذكّر
+Yenile ({0})	تجديد ({0})
+Hepsine hatırlat	ذكّر الجميع
+Hazırlan	استعد
+Bu haftanın hedefleri	أهداف هذا الأسبوع
+Pazartesi 6 yeni hedef gelir	6 أهداف جديدة يوم الاثنين
++{0} tecrübe puanı	+{0} نقاط خبرة
+Yakın	قريبة
+Taşlar	معالم
+Kilometre taşları	معالم الطريق
+ödül alındı: {0}	استُلمت المكافأة: {0}
+ödül: {0}	المكافأة: {0}
+Efsane kuryeler	السعاة الأسطوريون
+Başvurular arasında çok nadir çıkar	يظهرون نادرًا جدًا بين المتقدمين
+Sv {0}+	م {0}+
+ekipte	في الفريق
+henüz görülmedi	لم يظهر بعد
+En tecrübeli: {0}, seviye {1}	الأكثر خبرة: {0}، المستوى {1}
+{0} olunca:	عند بلوغ {0}:
+{0} seviye kaldı	بقي {0} مستويات
+Haftalık hedefler · {0} gün kaldı	الأهداف الأسبوعية · بقي {0} يوم
+{0} teslimat yap	أنجز {0} توصيلة
+{0} kez 4,5+ puan al	احصل على 4.5+ في {0} مرات
+{0} gün iptalsiz geçir	{0} أيام بلا إلغاء
+{0} sıcak yemek ulaştır	أوصل {0} وجبات ساخنة
+{0} dükkanla anlaş	تعاقد مع {0} متاجر
+Yeni bir dükkanla anlaş	تعاقد مع متجر جديد
+Boost'ta {0} teslimat	{0} توصيلة أثناء التعزيز
+{0} yeni kurye katılsın	ينضم {0} سعاة جدد
+Yeni bir kurye katılsın	ينضم ساعٍ جديد
+{0} uzak teslimat	{0} توصيلة بعيدة
+{0} market siparişi	{0} طلبات سوبرماركت
+Gece {0} teslimat	{0} توصيلة ليلًا
+Yağmurda {0} teslimat	{0} توصيلة تحت المطر
+{0} bahşiş toplansın	اجمع {0} إكراميات
+{0} teslimat kârı	{0} ربح من التوصيل
+{0} toplu teslimat	{0} توصيلة مجمّعة
+{0} zamanında teslimat	{0} توصيلة في الموعد
+Bu haftanın hedefleri bitti	اكتملت أهداف الأسبوع
+Haftanın hedefi {0}/{1}	هدف الأسبوع {0}/{1}
+ödül {0}	المكافأة {0}
+en üst	الأقصى
+sonra	بعد
+En çok	الأقصى
+Enerji	الطاقة
+puan	تقييم
+teslimat	توصيلات
+hesabında	في حسابه
+Beceriler	المهارات
+Eksikleri hatırlat	ذكّر بالناقص
+Performans	الأداء
+Özel eğitimler	تدريبات خاصة
+Çanta kullanımı: {0} / {1}	استخدام الحقيبة: {0} / {1}
+Hatırlat	ذكّر
+Taşır: 	يحمل: 
+motor ya da araba	دراجة نارية أو سيارة
+Neden?	لماذا؟
+Tüm saatler	كل الأوقات
+bugün teslimat	توصيلات اليوم
+kazancı	كسبه
+Kartını aç	افتح البطاقة
+Moral %{0:0} · yorgunluk %{1:0}	المعنويات {0:0}% · التعب {1:0}%
+Seviye {0}	المستوى {0}
+{0}. seviye: hız +%4	المستوى {0}: السرعة +4%
+Başkası kullanıyor olabilir	قد يستخدمه شخص آخر
+Moral düşük, bırakabilir	معنويات منخفضة، قد يترك العمل
+Çantası yıprandı	حقيبته بالية
+moral %{0:0}	المعنويات {0:0}%
+Hesap {0} / {1}	الحسابات {0} / {1}
+Hepsi {0}	الكل {0}
+daha yüksek puan	تقييم أعلى
+daha hızlı	أسرع
+daha az hasar	ضرر أقل
+eczane siparişleri	طلبات الصيدلية
+ofis siparişleri	طلبات المكاتب
+Biten	المنتهية
+Otomatik dağıtım	توزيع تلقائي
+şirket geliri	دخل الشركة
+mesafe	المسافة
+Kime verelim?	لمن نسنده؟
+Ücret	الرسوم
+Adres	العنوان
+Ekspres	سريع
+Araba gerekir	يلزم سيارة
+Planlı	مجدول
+Dolaba	إلى الخزانة
+Kurye yok	لا يوجد ساعٍ
+reddetti	رفض
+beğenmeyebilir	قد لا يعجبه
+{0} uygun	مناسبون: {0}
+Daha az	أقل
+{0} ürün	{0} منتجات
+Dükkanda sıra	طابور في المتجر
+{0} · {1} kişi	{0} · {1} أشخاص
+{0} / {1} paket	{0} / {1} طرود
+{0:0} dk geç	متأخر {0:0} د
+Şu an yolda kurye yok.	لا يوجد سعاة في الطريق الآن.
+bugün teslim edilen	سُلّمت اليوم
+toplu teslimat	توصيلات مجمّعة
+kaybedilen sipariş	طلبات ضائعة
+müşteriye ulaşılamadı	تعذر الوصول للعميل
+Toplu	مجمّع
+Bugün henüz teslimat yok.	لا توصيلات اليوم بعد.
+Sipariş kuralları	قواعد الطلبات
+Kârı öncele	الربح أولًا
+kapalıysa en hızlı kurye	إن أُطفئ: الأسرع
+İade politikası	سياسة الاسترداد
+Kara liste	القائمة السوداء
+şaka sipariş veren adresler	عناوين الطلبات الوهمية
+{0} sipariş bekliyor, {1} kurye boşta	{0} طلبات تنتظر، {1} سعاة متفرغون
+Prim aç	فعّل حافزًا
+{0} / {1} teslimat	{0} / {1} توصيلة
+{0} / {1} kurye	{0} / {1} سعاة
+{0}/gün	{0}/يوم
+Rakipler	المنافسون
+Büyük hedefler	الأهداف الكبرى
+Kendi işlerin	أعمالك الخاصة
+Koleksiyon	المجموعة
 Satış	المبيعات
 İlişki	العلاقات
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	يجد متاجر جديدة ويجلب الطلبات: أثر الطلب ×1.5، وعقد جديد كل يومين.

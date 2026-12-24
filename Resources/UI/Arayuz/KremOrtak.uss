@@ -128,7 +128,7 @@
 .krem .k-cubuk.ince { height: 13px; border-radius: 6.5px; }
 .krem .k-cubuk-dolu { height: 100%; transition-property: width; transition-duration: 0.25s; }
 .krem .k-sayilar { justify-content: space-between; padding: 0 3px 0 3px; flex-shrink: 0; }
-.krem .k-sayi { flex-shrink: 1; min-width: 0; }
+.krem .k-sayi { flex-shrink: 1; min-width: 0; margin: 0 4px 0 4px; }
 .krem .k-sayi > .k-buyuk { margin: -6px 0 -7px 0; }
 .krem .k-serit { flex-direction: row; align-items: center; height: 48px; padding: 0 14px 0 14px; flex-shrink: 0; }
 .krem .k-serit > .k-serit-simge { margin-right: 10px; }

@@ -23,6 +23,7 @@
 .krem .kk-is { min-height: 56px; }
 .krem .kk-is-yazi { margin: 0 9px 0 10px; }
 .krem .kk-is-yazi > .k-orta { margin-bottom: -4px; }
+.krem .kk-dugmeler > .k-esnek { flex-basis: auto; }
 .krem .kk-dugmeler { flex-shrink: 0; margin-top: 8px; }
 .krem .kk-detay .k-uyari { height: 46px; }
 .krem .kk-detay .k-uyari > .k-uyari-metin { font-size: 16.7px; }

@@ -402,7 +402,7 @@ namespace KuryeTycoon
             {
                 var p = new SayiP { kok = Kolon(ust, "k-sayi") };
                 p.deger = Yazi(p.kok, "", "k-buyuk");
-                p.ad = Yazi(p.kok, ad, "k-soluk", "k-sayi-ad");
+                p.ad = Yazi(p.kok, ad, "k-soluk", "k-tek", "k-sayi-ad");
                 return p;
             }
 

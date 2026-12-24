@@ -19,7 +19,7 @@
 .krem .kc-olcu-ad { width: 88px; margin-left: 9px; flex-shrink: 0; }
 .krem .kc-olcu-deger { width: 52px; flex-shrink: 0; }
 .krem .kc-beceri { height: 51px; }
-.krem .kc-beceri-ad { width: 104px; margin-right: 6px; flex-shrink: 0; }
+.krem .kc-beceri-ad { width: 114px; margin-right: 6px; flex-shrink: 0; }
 .krem .kc-ekipman-bas { height: 43px; margin-bottom: 8px; }
 .krem .kc-gerecler { justify-content: space-between; margin-top: 7px; }
 .krem .kc-gerec { width: 118px; height: 86px; align-items: center; justify-content: center; padding: 0 4px 0 4px; border-radius: 13px; }

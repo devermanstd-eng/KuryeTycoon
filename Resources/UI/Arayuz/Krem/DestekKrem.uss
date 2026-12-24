@@ -3,7 +3,7 @@
 .krem .kd-kapsama > .k-saat { margin-top: 5px; }
 .krem .kd-personel { flex-direction: row; align-items: center; height: 77px; padding: 0 12px 0 10px; margin-bottom: 10px; flex-shrink: 0; }
 .krem .kd-personel-ad { width: 156px; margin: 0 11px 0 11px; flex-shrink: 0; }
-.krem .kd-maas { width: 92px; margin-left: 10px; flex-shrink: 0; }
+.krem .kd-maas { width: 106px; margin-left: 10px; flex-shrink: 0; }
 .krem .kd-bos { margin: 6px 4px 12px 4px; }
 .krem .kd-sayilar { padding: 10px 20px 0 20px; }
 .krem .kd-bas { min-height: 34px; margin-bottom: 7px; }
