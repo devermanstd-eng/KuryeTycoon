@@ -6,6 +6,7 @@ static const int W=1920,H=1080,S=3;static const int SW=W*S,SH=H*S;
 #include "hlsl_sahte.h"
 namespace hl{
 #include "hedeftoon_cpp.inc"
+#include "hedefdetay_cpp.inc"
 }
 #endif
 extern f PITCH,DIST,FOVS;
@@ -96,7 +97,35 @@ void prepass(){
  rast(sm,nullptr,LM,LM,[&](V3 p){return V3{dot(p,lx)*LS+LM/2,dot(p,ly)*LS+LM/2,dot(p,SUN)};},false);
  rast(hm,nullptr,HM,HM,[&](V3 p){return V3{p.x/HR+HM/2,p.z/HR+HM/2,p.y};},false);
 }
+#ifdef HLSL
+// Oyundaki gibi: piksel başına üçgen başına bir boyama (MSAA), gerçek yakın plan katmanı, tam ekranda kontur + temas gölgesi + pah (HedefCizgi.shader).
+// SADE=1: katman, temas gölgesi ve MSAA kapalı, eski siyah ortam gölgesinin benzetimi (önce / sonra karşılaştırması).
+static vector<f> dz1;static thread_local int px0,py0;
+static float hl::hdDerin(float x,float y){int X=min(max(px0+(int)x,0),W-1),Y=min(max(py0+(int)y,0),H-1);return dz1[(size_t)Y*W+X];}
+static V3 oyunBoya(int id,f x,f y,bool cok){Tri&t=T[id];V3 r=ray(x,y),e0=t.p[1]-t.p[0],e1=t.p[2]-t.p[0],fn=cross(e0,e1);f w=dot(t.p[0]-cam,fn)/dot(r,fn);V3 p=cam+r*w,e2=p-t.p[0];
+ f d00=dot(e0,e0),d01=dot(e0,e1),d11=dot(e1,e1),d20=dot(e2,e0),d21=dot(e2,e1),dn=d00*d11-d01*d01;f b1=0,b2=0;if(fabsf(dn)>1e-12){b1=(d11*d20-d01*d21)/dn;b2=(d00*d21-d01*d20)/dn;}f b0=1-b1-b2;
+ V3 n=norm(t.n[0]*b0+t.n[1]*b1+t.n[2]*b2),v=norm(cam-p);f u=t.uv[0][0]*b0+t.uv[1][0]*b1+t.uv[2][0]*b2,q=t.uv[0][1]*b0+t.uv[1][1]*b1+t.uv[2][1]*b2;int m=t.m,sd=(m==PLAIN||m==LINE)?0:t.o%251;
+ f mpp=w/FL*S*.7f*min(4.f,1/max(.05f,fabsf(dot(norm(fn),v))));hl::float3 P(p.x,p.y,p.z),C(t.c.x,t.c.y,t.c.z),N(n.x,n.y,n.z),G(v.x,v.y,v.z),gok(.62f,.74f,.90f),ufuk(.80f,.83f,.86f);float dy=0,isik=1;
+ C=hl::HD_Yuzey(m,C,P,N,hl::float2(u,q),sd,mpp,dy);if(m==GLASS)C=hl::HD_Cam(C,P,N,G,mpp,gok,ufuk,isik);else C=hl::HD_Parla(m,C,N,G,mpp,gok);
+ hl::float2 tr=hl::HS_Titre(P);V3 ky=(lx*tr.x+ly*tr.y)*(1-.65f*hl::HD_Pay(mpp));ky=ky-n*dot(ky,n);f li=yumGolge(p+n*(m==LEAF?.25f:.07f)+ky,dot(n,SUN),m==LEAF);C=C*hl::HS_TonYakin(m,dot(n,SUN)+dy,li,0,P,n.y,mpp);return{C.x,C.y,C.z};}
+static void oyunCiz(const char*out){bool sade=getenv("SADE");hl::_HD_Ayrinti=sade?0:1;prepass();vector<V3> im(W*H);dz1.resize((size_t)W*H);
+#pragma omp parallel for schedule(dynamic,8) num_threads(4)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){int id[S*S],n=0;f sx[S*S],sy[S*S];int say[S*S];for(int j=0;j<S;j++)for(int i=0;i<S;i++){if(sade&&(i!=S/2||j!=S/2))continue;int d=ib[(size_t)(y*S+j)*SW+x*S+i],k=0;while(k<n&&id[k]!=d)k++;if(k==n){id[n]=d;sx[n]=sy[n]=0;say[n++]=0;}sx[k]+=x*S+i+.5f;sy[k]+=y*S+j+.5f;say[k]++;}
+  V3 a={0,0,0};int top=0;for(int k=0;k<n;k++){a=a+(id[k]<0?hx(0x6a6478):oyunBoya(id[k],sx[k]/say[k],sy[k]/say[k],n>1))*(f)say[k];top+=say[k];}im[y*W+x]=a*(1.f/top);f z=zb[(size_t)(y*S+S/2)*SW+x*S+S/2];dz1[(size_t)y*W+x]=z>0?1/z:900.f;}
+ vector<uint8_t> o(W*H*3);
+#pragma omp parallel for schedule(dynamic,8) num_threads(4)
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){px0=x;py0=y;f c=hl::hdDerin(0,0),l=hl::hdDerin(-1,0),r=hl::hdDerin(1,0),b=hl::hdDerin(0,1),u=hl::hdDerin(0,-1),mpp=c/FL*S;V3 s=im[y*W+x];
+  auto bos=[&](f p,f q){return(1/c-.5f/p-.5f/q)*c*c;};f g=max(bos(r,l),bos(u,b));
+  if(sade){f ic=1/c,gx=fabsf(1/r-ic)<fabsf(ic-1/l)?1/r-ic:ic-1/l,gy=fabsf(1/b-ic)<fabsf(ic-1/u)?1/b-ic:ic-1/u,ao=0,R=1.26f/mpp,a0=h2(x,y,5)*6.28f;for(int k=0;k<8;k++){f w=a0+k*2.4f,rr=sqrtf((k+h2(x,y,k+9))/8)*R;f ox=floorf(cosf(w)*rr),oy=floorf(sinf(w)*rr),ip=ic+gx*ox+gy*oy;if(ip<ic*.3f)continue;f h=1/ip-hl::hdDerin(ox,oy);if(h>.04f&&h<2.5f)ao+=h/(h+rr*mpp*.5f);}s=s*(1-min(1.f,ao/8*1.5f)*.92f);
+   f ol=g>.40f?.5f:g>.12f?.3f:0;ol*=hl::saturate((.60f-mpp)/.35f);s=mix(s,s*V3{.32f,.28f,.42f},ol);}
+  else{hl::float2 k=hl::HD_Temas(c,l,r,b,u,mpp);hl::float3 q=hl::HD_TemasRenk(hl::float3(s.x,s.y,s.z),k);s={q.x,q.y,q.z};f ol=hl::HD_Kontur(g,mpp)*hl::saturate((.60f-mpp)/.35f);s=mix(s,s*V3{.32f,.28f,.42f},ol);}
+  f v[3]={s.x,s.y,s.z};for(int k=0;k<3;k++)o[(y*W+x)*3+k]=clampf(v[k]*255+.5f,0,255);}
+ FILE*fp=fopen(out,"wb");fprintf(fp,"P6 %d %d 255\n",W,H);fwrite(o.data(),1,o.size(),fp);fclose(fp);}
+#endif
 void renderAll(const char*out){
+#ifdef HLSL
+ if(!getenv("ESKI")){oyunCiz(out);return;}
+#endif
  prepass();
  vector<uint8_t> im(W*H*3);
 #pragma omp parallel for schedule(dynamic,8) num_threads(4)

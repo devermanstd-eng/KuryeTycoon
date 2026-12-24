@@ -62,6 +62,8 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `yolson.h` (trafik ağı kurulduktan sonra): `yolAlanSon` köşe açar ve kopuk yolu birleştirir, `bordurCiz` sınırı izler, `cizgiKirp` asfalt dışına taşan boyayı keser, `esyaDuzelt` bordüre basan direği / aracı kaydırır, `yolUcgenle` + `yolYaz` → `hedef_yol.bytes` (oyunda `OrganikSehir3D.HedefYollar`).
 - Boya katmanları: yama 9,4 cm, renkli şerit 9,95, beyaz 10,5, sarı 11. Yeni boya `YB2`'de olsun; asfalt 8,4 cm.
 - `denet.h` her üretimde yazar: `YOL DENETİMİ` (oyunun çizdiği yüzeyler 0,5 m ızgarada üst üste: gömülen, havada kalan, titreyen alan) ve `KAVŞAK DENETİMİ`. `DENET=1` en kötü yerleri `@gomuk @hava @titre @cizgi @ust` satırlarıyla, `YERLER=1` `@kaldirimsiz @tasanyay @kopuk` ile döker; `DENET=0` yüzey denetimini atlar.
+- Önizleme oyundaki çizimi taklit eder: yakın plan katmanı, kontur, temas gölgesi, MSAA, yumuşak gölge (`oyunCiz`). `SADE=1` bunları kapatır (önce / sonra), `ESKI=1` onaylanan örneğin eski çizeri.
+- Yüzey türleri `METAL`, `PLASTIK`, `BOYALI` (boyalı ahşap), `TOPRAK`, `KUMAS` (tente gibi, şeritsiz): yakında `HedefDetay.hlsl` işler, uzakta düz renktir. `KUMAS` metre cinsinden uv ister, ötekiler konumdan çizilir.
 - `GOR=liste.txt`: art arda önizleme, satır başına `dosya.ppm x z uzaklık eğim yarıçap`. Önizleme oyunun C# yüzeylerini çizer (`csOturt` = `HedefSehir.AraziyeOturt`; biri değişirse öbürü de değişmeli).
 - Zemine yatan her katman `araziBol`'da 6,5 mm payla bölünür. Pay yükselirse alttaki katman üsttekinin içinden çıkar (üst geçit rampasındaki toprak lekeleri buydu).
 

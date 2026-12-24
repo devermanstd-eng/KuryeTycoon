@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")"; G="${TMPDIR:-/tmp}/hedef_sehir"; mkdir -p "$G"
 python3 veri.py ../.. "$G/veri.txt"
 sed 's/inout float/inout_float/' ../../Resources/Gorsel/HedefToon.hlsl > "$G/hedeftoon_cpp.inc"
+sed 's/inout float/inout_float/' ../../Resources/Gorsel/HedefDetay.hlsl > "$G/hedefdetay_cpp.inc"
 g++ -O3 -march=native -ffast-math -fopenmp -DHLSL -I"$G" -I. -w render.cpp uret.cpp -o "$G/uret"
 if [ "$1" = resim ]; then TX=$2 TZ=$3 DI=$4 PI=$5 "$G/uret" "$G/veri.txt" - "$G/resim.ppm"; echo "$G/resim.ppm"; exit; fi
 "$G/uret" "$G/veri.txt" "$G/h.ham"

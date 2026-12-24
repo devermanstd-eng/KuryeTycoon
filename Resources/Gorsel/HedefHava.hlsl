@@ -296,9 +296,13 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         float tut = cim ? 1.0 : (cati ? 0.85 : (t == HS_YAPRAK ? 0.45 : (t == HS_CAM ? 0.9 : (yol ? 0.22 : 0.55))));
         float k = _HH_Kar.z * tut * lerp(1.0, 0.55 + 0.45 * _HH_Kar.z, saturate(lit));
         float n = HS_N(px * 0.8, pz * 0.8, 131) * 0.6 + HS_N(px * 6.0, pz * 6.0, 132) * 0.4;
+        // yakında leke leke değil: ot uçlarında ve pürüzde ince kristal
+        float yakin = HD_Pay(mpp);
+        float gecis = lerp(0.10, 0.42, yakin);
+        HS_DAL if (yakin > 0.0) n = lerp(n, 0.30 * HS_N(px * 0.8, pz * 0.8, 131) + 0.70 * HS_N(px * 23.0, pz * (cim ? 9.0 : 23.0), 133), yakin);
         float yuk = t == HS_CAM ? smoothstep(0.12, 0.25, yukari) : ust;
-        float a = smoothstep(0.0, 0.10, k - n * 0.75) * yuk;
-        float b = smoothstep(0.0, 0.10, k - 0.22 - n * 0.75) * yuk;
+        float a = smoothstep(0.0, gecis, k - n * 0.75) * yuk;
+        float b = smoothstep(0.0, gecis, k - 0.22 - n * 0.75) * yuk;
         c = lerp(c, float3(0.84, 0.89, 0.96), a * 0.34 + b * 0.24);
         yans.w *= 1.0 - a * 0.7;
     }
