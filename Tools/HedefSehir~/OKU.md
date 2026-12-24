@@ -171,6 +171,8 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 ## Ağaç tacı, boş çim, tarla kenarı (24.12)
 
 - `tac.h` (`main`: `evOnuSon` → `dogaDolgu` → `tacSon`). `tacSon`: ağacın uzaklığı gövdeye değil **taç yarıçapına** göre (`kTac` × ölçek): tacı yapıya giren, asfaltın üstüne 1,45 m'den çok sarkan, raya 2,5 m'den yakın gelen ağaç küçülür; %75'ten çok küçülmesi gerekiyorsa dar taçlı türe (kavak, huş, fidan) döner, o da sığmazsa kalkar; gövdesi çitin üstündeyse 1,6 m yana çekilir. Günlükte `TAÇ DENETİMİ: ... önce → sonra`.
+- Asfalt için iki ızgara var: `kAsf` yalnız yol alanı, `kSert` (`sertKur`, `evOnuSon`'un başında) çizilen bütün asfalt: otopark, giriş ve araç yolu, dönüş cebi, hazır arsanın otoparkı. Taç kaldırımlı yola en çok 1,45 m, araç yoluna 0,45 m, kaldırımsız kır yoluna 0,25 m sarkar; fazlası önce 6 m'ye kadar geri çekilir. Dar kır yolunun sıra ağaçları 26 m arayla, şaşırtmalı (`kir()`).
+- `kKuleKir` (`kenar.h`): türbin yapıya, otoparka, otoyola ve raya 60 m'den (değirmen 30 m) yakınsa açık kıra taşınır, yer yoksa kalkar. Günlükte `KULE DENETİMİ`; `YERLER=1`: `@kule`.
 - `dogaDolgu`: sabit çevre 2 m ızgaraya dökülür (tarla, dik şey, eşya, çim dışı zemin). 13 m yarıçapı tamamen boş 30 m gözlerine koru öbeği, çalı ve kır çiçekli çayır tutamı konur (hepsi `OR` listesinde: kopyalı çizim, uzakta çizilmez); bazı açıklıklar çayır kalır. Tarlanın çitsiz kenarına ot / çalı bordürü. Günlükte `DOĞA DOLGUSU`.
 - Sarkan sürgünler (söğüt, huş) LOD1'de iki ucu dar yumuşak şerit, LOD2'de yok (sivri levhalara kırılıyordu).
 - Çim (`HS_CIM`, `HedefToon.hlsl` + `HedefDetay.hlsl`): leke deseninin kontrastı yarıya indi, ölçeği iki katına çıktı, ton taze yeşile çekildi.
