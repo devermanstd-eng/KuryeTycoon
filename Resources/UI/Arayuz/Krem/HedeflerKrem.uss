@@ -1,1 +1,53 @@
 /* Krem arayüz: Hedefler: Haftalık, Büyük hedefler, Başarımlar, Koleksiyon (Ornek 7, 22, 8, 9). Ortak sınıflar: KremOrtak.uss */
+
+/* Haftalık */
+.krem .k-kart.kh-sezon { height: 52px; margin-bottom: 13px; padding-right: 8px; }
+.krem .kh-sezon-alt { margin: 0 12px 0 11px; }
+.krem .kh-sezon-cubuk { width: 190px; margin-right: 11px; }
+.krem .kh-sira { margin-bottom: 13px; flex-shrink: 0; }
+.krem .kh-kart { height: 147px; padding: 11px 15px 6px 15px; margin-right: 13px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.krem .kh-kart.son { margin-right: 0; }
+.krem .kh-kart-bas { height: 50px; margin-bottom: 9px; }
+.krem .kh-kart-ad { margin-left: 13px; }
+.krem .kh-kart-alt { flex-grow: 1; }
+.krem .kh-odul { margin-left: 6px; }
+.krem .kh-toplam { flex-direction: row; align-items: center; height: 70px; padding: 0 18px 0 18px; flex-shrink: 0; margin-top: 8px; }
+.krem .kh-toplam-yazi { margin: 0 15px 0 15px; flex-shrink: 0; }
+.krem .kh-toplam-yazi > .k-orta { margin-bottom: -5px; }
+.krem .kh-bosluklu { margin: 0 13px 0 14px; }
+
+/* Büyük hedefler */
+.krem .kh-buyuk { height: 72px; margin-bottom: 8px; padding: 0 17px 0 18px; }
+.krem .kh-buyuk .k-satir-sol { width: 58px; justify-content: center; }
+.krem .kh-buyuk-cubuk { width: 330px; }
+.krem .kh-buyuk-sayi { width: 190px; margin-left: 12px; }
+.krem .kh-buyuk-puan { width: 58px; margin-left: 4px; }
+.krem .kh-buyuk-alt { flex-shrink: 0; height: 34px; margin-top: 4px; }
+
+/* Başarımlar */
+.krem .kh-bas-ust { flex-shrink: 0; margin-bottom: 13px; }
+.krem .kh-bas-kutu { flex-direction: row; align-items: center; height: 56px; min-width: 262px; padding: 0 16px 0 16px; margin-right: 13px; flex-shrink: 0; }
+.krem .kh-bas-sayi { margin: -3px 0 0 13px; }
+.krem .kh-bas-suzgec > .k-secenek-oge { padding: 0 5px 1px 5px; flex-basis: auto; }
+.krem .kh-hucre { padding-right: 12px; }
+.krem .kh-basarim { height: 95px; padding: 9px 12px 0 11px; }
+.krem .kh-basarim-yazi { margin-left: 9px; }
+.krem .kh-basarim-yazi > .k-soluk { margin-top: -3px; }
+.krem .kh-yuva { width: 42px; height: 42px; border-radius: 21px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(236, 225, 199); align-items: center; justify-content: center; flex-shrink: 0; }
+.krem .kh-yuva.acik { background-color: rgb(255, 195, 31); }
+.krem .kh-basarim-alt { height: 28px; margin-top: 3px; }
+
+/* Koleksiyon */
+.krem .kh-efsaneler { margin-top: 8px; flex-shrink: 0; }
+.krem .kh-efsane { height: 186px; align-items: center; padding: 14px 8px 0 8px; margin-right: 16px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; }
+.krem .kh-efsane.son { margin-right: 0; }
+.krem .k-yazi.kh-soru { width: 73px; height: 73px; border-width: 2.5px; border-color: rgb(169, 156, 147); border-radius: 17px; background-color: rgb(236, 225, 199); -unity-text-align: middle-center; }
+.krem .kh-efsane-ad { max-width: 100%; margin-top: 5px; }
+.krem .kh-eniyi { margin-left: 18px; }
+.krem .kh-rutbeler { margin: 8px 0 12px 0; flex-shrink: 0; }
+.krem .kh-rutbe { height: 106px; align-items: center; padding: 8px 4px 0 4px; margin-right: 10px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.krem .kh-rutbe.son { margin-right: 0; }
+.krem .kh-rutbe-ad { max-width: 100%; }
+.krem .kh-rutbe-sayi { margin-top: -5px; }
+.krem .k-kart.kh-usta { height: 50px; margin-bottom: 4px; }
+.krem .kh-usta-cubuk { width: 210px; margin: 0 11px 0 10px; }
