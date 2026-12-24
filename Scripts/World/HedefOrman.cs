@@ -51,20 +51,21 @@ namespace KuryeTycoon
             var bolgeDizin = new Dictionary<Vector2Int, Parca>();
             foreach (var a in agaclar)
             {
-                var sablonGo = HedefSehir.Al(a.sablon);
+                int sablon = SehirLevhasi(a.sablon);
+                var sablonGo = HedefSehir.Al(sablon);
                 if (sablonGo == null) continue;
                 HedefSehir.Doldur(sablonGo);
                 var yer = new Vector3(a.x, a.y, Arazi.Z(a.x, a.y));   // u404: tepelere oturur
                 // şablon metre, yukarı +Y → dünya: 14 m = 1 kare, yukarı −Z
                 var don = Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f);
-                if (Yatik(a.sablon)) don = HedefSehir.Egim(a.x, a.y) * don;      // u411: yoldaki kapak zemine yatar
+                if (Yatik(sablon)) don = HedefSehir.Egim(a.x, a.y) * don;      // u411: yoldaki kapak zemine yatar
                 var m = Matrix4x4.TRS(yer, don, Vector3.one * (a.olcek / 14f));
                 var b = Bul(bolgeDizin, a, BolgeBoyu, yer, out bool yeniBolge);
                 if (yeniBolge) bolgeler.Add(b);
                 var p = Bul(dizin, a, ParcaBoyu, yer, out bool yeniParca);
                 if (yeniParca) b.alt.Add(p);
-                if (Sus(a.sablon)) b.sinir.Encapsulate(yer); else Ekle(b, a.sablon, yer, m);
-                Ekle(p, a.sablon, yer, m);
+                if (Sus(sablon)) b.sinir.Encapsulate(yer); else Ekle(b, sablon, yer, m);
+                Ekle(p, sablon, yer, m);
             }
             foreach (var b in bolgeler)
             {
@@ -79,6 +80,18 @@ namespace KuryeTycoon
             yeni = !dizin.TryGetValue(k, out var p);
             if (yeni) dizin[k] = p = new Parca { sinir = new Bounds(yer, Vector3.zero) };
             return p;
+        }
+
+        /// <summary>u417: giriş / çıkış levhasında oynanan şehrin adı yazar. Çeşitler (_00 … _06) Marka.Sehirler sırasında ve art arda.</summary>
+        static int SehirLevhasi(int sablon)
+        {
+            string ad = HedefSehir.SablonBilgisi(sablon)?.ad;
+            if (ad == null || !ad.StartsWith("g_lv_sehir", System.StringComparison.Ordinal)) return sablon;
+            int cizgi = ad.LastIndexOf('_');
+            if (cizgi < 0 || !int.TryParse(ad.Substring(cizgi + 1), out int no)) return sablon;
+            int yeni = sablon - no + Mathf.Clamp(Marka.AktifSehir, 0, Marka.Sehirler.Length - 1);
+            var s = HedefSehir.SablonBilgisi(yeni);
+            return s != null && s.ad.StartsWith(ad.Substring(0, cizgi + 1), System.StringComparison.Ordinal) ? yeni : sablon;
         }
 
         static bool Sus(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_", System.StringComparison.Ordinal);
