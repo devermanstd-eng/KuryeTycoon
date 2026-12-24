@@ -83,3 +83,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Demiryolu koridoru (`ulHatta`): en yakın ray ekseninden 12 m içinde ve tünel ağzında yapı, ağaç, çit, tarla olmaz; `demiryolu denetimi` satırında hepsi 0 olmalı. Çiftlik, kır evi ve tarla ayrılan yere düşerse kurulmaz.
 - Sanayi bölgesi ve durak yolları `KY`'nin sonundadır (`ulYolu`): çizilir, trafik girmez.
 - Önizlemede `YW=90` bakış yönünü derece olarak çevirir.
+
+## Park denetimi, fabrika ve gar trafiği (u420)
+
+- `parkson.h` `parkSon`: park eden bütün araçların son denetimi (araç araca 0,6 m yanal, 0,3 m uç; direğe 0,2 m). `YERLER=1`: `@parkkalkan`, `@parkcarp`.
+- `trafik_ek.h` `ekYollar`: bölge, gar ve durak yollarının şeritleri; `seritBol` ana şeridi kavşak bağlantısına böler, `ucDonus` uçtaki dönüş. `ekCiz` köşe asfaltını ve çakıl cebi çizer. `Yl.tur` (1 sanayi, 2 gar) oyunda `Yol.tur` olur. `YERLER=1`: `@sanayiyolu`, `@ekyol`.
+- Camlar: `AR_CAMY` / `AR_CAM2Y` yansıma bandı. Yeni cam rengi eklenirse `AracKiri.ParcaTuru` da bilmeli. Camın ardına insan, koltuk, direksiyon çizilmez.
