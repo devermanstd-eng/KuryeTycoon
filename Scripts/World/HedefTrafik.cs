@@ -424,6 +424,7 @@ namespace KuryeTycoon
             if (s.Length == 0) return -1;
             agirlik.Clear();
             float top = 0f;
+            int yikama = s.Length > 1 ? YikamaYonu(a, s) : -1;      // kirli araç yakındaki yıkamaya yönelir
             foreach (int c in s)
             {
                 int h = yollar[c].son.Length == 0 ? c : yollar[c].son[0];
@@ -437,6 +438,7 @@ namespace KuryeTycoon
                 if (tr == 1) g *= a.filo == 1 ? 14f : a.agir && !a.otobus ? 0.8f : 0.08f;
                 else if (tr == 2) g *= a.filo == 2 ? 12f : a.agir ? 0.02f : 0.3f;
                 else if (a.filo == 1) g *= yollar[h].hiz * M > 18f ? 3f : 0.4f;             // fabrika kamyonu çevre yolunda kalır
+                if (c == yikama) g *= 5f;
                 // sıkışık yola az girilir
                 var l = yollar[h].ar;
                 if (l.Count > 0 && araclar[l[l.Count - 1]].v < 1f / M && araclar[l[l.Count - 1]].s < 16f / M) g *= 0.12f;
@@ -648,7 +650,8 @@ namespace KuryeTycoon
                 float dur = 1e9f;
                 a.isikta = false;
                 // u411: yeşilde ayırdığı kavşağa daha girmeden kırmızı yandıysa (kuyrukta kaldı) hakkını bırakır
-                if (nx >= 0 && y.faz >= 0 && a.rez.Contains(nx) && Isik(y) != 0 && D > a.v * a.v * M / (2f * 3.5f) + a.boy * 0.5f)
+                // u420: tren ya da tramvay için kapanan geçitte de (duracak yeri varsa)
+                if (nx >= 0 && a.rez.Contains(nx) && ((y.faz >= 0 && Isik(y) != 0) || HedefRay.GecitKapali(yollar[nx].dug)) && D > a.v * a.v * M / (2f * 3.5f) + a.boy * 0.5f)
                 {
                     yollar[nx].rez.Remove(i);
                     a.rez.Remove(nx);
@@ -714,9 +717,11 @@ namespace KuryeTycoon
                 }
 
                 // park
-                if (a.durum == Durum.Suruyor && a.cep < 0 && !a.agir && a.yolculuk > a.hedefYol)
+                if (a.durum == Durum.Suruyor && a.cep < 0 && !a.agir && y.cep.Count > 0)
                     foreach (int c in y.cep)
                     {
+                        // çok kirli araç yolunun bitmesini beklemeden yıkamaya girer
+                        if (a.yolculuk <= a.hedefYol && !(c >= yikamaBas && AracKiri.TrafikKiri(a.t) > CokKirli)) continue;
                         if (cepler[c].kim >= 0 || !YikamaUygun(c, a.t)) continue;
                         float u = cepler[c].s - 6.5f / M - a.s;
                         if (u > 6f / M && u < 30f / M) { cepler[c].kim = i; a.cep = c; a.cepYer = cepler[c].p; a.cepAci = cepler[c].aci; break; }
