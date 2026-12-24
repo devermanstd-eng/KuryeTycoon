@@ -257,6 +257,7 @@ float3 HD_Cam(float3 c, float3 p, float3 N, float3 V, float mpp, float3 gok, flo
     float s = p.x * tx + p.z * tz;
     float vs = V.x * tx + V.z * tz;
     float sicak = smoothstep(0.03, 0.20, c.x - c.z);           // ışığı yanan pencere
+    float isyeri = smoothstep(0.020, 0.027, c.y - 0.5 * (c.x + c.z)) * (1.0 - sicak);   // yeşile çalan cam (vitrin.h vt_iscam): iş yeri, ev perdesi yok
     float3 ic = c;
     HS_DAL if (N.y < 0.4)
     {
@@ -283,8 +284,13 @@ float3 HD_Cam(float3 c, float3 p, float3 N, float3 V, float mpp, float3 gok, flo
         float pk = floor(sc / 1.35);
         float pf = sc - pk * 1.35;
         float ph = HS_K((int)pk, (int)floor(p.y / 2.9), 304);
+        // iş yeri: katta bir tavan armatürü sırası, dipte koyulaşan salon
+        float kt = hb / 3.6;
+        kt = kt - floor(kt);
+        float am = HD_Bant(kt * 3.6, 3.02, 3.14, mpp + 0.02) * HD_Bant(sb / 1.5 - floor(sb / 1.5), 0.14, 0.80, mpp + 0.02);
+        ic = lerp(ic, c * (0.66 + 0.26 * kt - 0.10 * es) + float3(0.20, 0.20, 0.17) * am, isyeri);
         float en = 0.20 + 0.16 * ph;
-        float perde = saturate(HD_Bant(pf, -1.0, en, mpp + 0.01) + HD_Bant(pf, 1.35 - en, 3.0, mpp + 0.01)) * step(0.42, ph);
+        float perde = saturate(HD_Bant(pf, -1.0, en, mpp + 0.01) + HD_Bant(pf, 1.35 - en, 3.0, mpp + 0.01)) * step(0.42, ph) * (1.0 - isyeri);
         float kiv = 1.0 + 0.13 * sin(sc * 52.0 + 2.0 * sin(p.y * 1.3)) * HS_Sonum(0.10, mpp);
         ic = lerp(ic, lerp(float3(0.60, 0.58, 0.62), c * float3(1.05, 1.0, 0.92), sicak) * kiv, perde * 0.85);
         isik = lerp(isik, 0.86 * kiv, perde);
@@ -295,7 +301,7 @@ float3 HD_Cam(float3 c, float3 p, float3 N, float3 V, float mpp, float3 gok, flo
     float d = s * 0.78 + p.y * 0.62 - vs * 1.4;
     float df = d - floor(d / 2.7) * 2.7;
     float bant = HD_Bant(df, 0.30, 0.74, mpp) + 0.6 * HD_Bant(df, 0.88, 1.00, mpp);
-    float3 son = lerp(ic, gr, saturate(yansi + 0.15 * bant) * (1.0 - 0.6 * sicak));
+    float3 son = lerp(ic, gr, saturate(yansi + 0.10 * isyeri + 0.15 * bant) * (1.0 - 0.6 * sicak));
     isik = lerp(1.0, isik, pay);
     return lerp(c, son, pay);
 }
