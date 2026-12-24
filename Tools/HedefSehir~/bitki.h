@@ -177,9 +177,9 @@ static void bt_tur(int tur,const Fr&F,int k){V3 b=F.P(0,0,0);int sd=tur*131+k*17
   bt_agac(b,A,sd);break;}
  case BT_ELMA:{f h=k%2?4.6f:5.2f;olcu(h,.26f,.44f,h*.030f+.02f,0x6f5d4e);renk(0x56883c,0x90b94e);A.hk={{5,.58f,.30f,.44f},{2,.26f,.74f,.46f}};A.bas=.78f;A.o.yb=.16f;A.o.azami=850;A.dolgu=.4f;auto L=bt_agac(b,A,sd);
   if(LOD==0){int no=0;for(auto&l:L){no++;if(no==1)continue;for(int i=0;i<3;i++){f a=bt_z(i,sd+no,76)*6.28f,y=bt_z(i,sd+no,77)*.8f-.2f;V3 d=norm(V3{cosf(a),y,sinf(a)});ys_kure(l.c+d*l.r*1.03f,{.10f,.095f,.10f},0,k%2?hx(0xb8432f):hx(0xc9a23e));}}}break;}
- case BT_CAM:{f h=k%3==0?13.f:k%3==1?11.f:15.f;olcu(h,.46f,.26f,h*.023f,0x9a6b4c);renk(0x386a52,0x5f9468);A.o.taze=hx(0x7fae78);A.hk={{3,.72f,.10f,.44f},{3,.62f,.42f,.48f},{2,.38f,.70f,.48f},{1,.0f,.95f,.50f}};A.bas=.46f;A.kok=.35f;A.dolgu=0;A.kabar=2;A.kabarIr=.5f;
+ case BT_CAM:{f h=k%3==0?13.f:k%3==1?11.f:15.f;olcu(h,.46f,.26f,h*.023f,0x9a6b4c);renk(0x3b6736,0x638e4b);A.o.taze=hx(0x82aa5c);A.hk={{3,.72f,.10f,.44f},{3,.62f,.42f,.48f},{2,.38f,.70f,.48f},{1,.0f,.95f,.50f}};A.bas=.46f;A.kok=.35f;A.dolgu=0;A.kabar=2;A.kabarIr=.5f;
   /*iğne öbekleri: dar, yukarı ve dışarı bakar*/A.o.bicim=0;A.o.oran=.30f;A.o.yb=.34f;A.o.egim=.55f;A.o.sark=-.5f;A.o.sik=.60f;A.o.azami=1900;A.o.ust=.7f;bt_agac(b,A,sd);break;}
- case BT_LADIN:{f h=k%3==0?12.f:k%3==1?9.5f:14.5f,rr=h*(k%2?.235f:.21f);olcu(h,.10f,.22f,h*.02f+.05f,0x6b5446);bool mavi=k%4==3;tn={1,1,1};renk(mavi?0x4c7c7a:0x2f6346,mavi?0x84b2a6:0x58905e);A.o.taze=mavi?hx(0x9cc6b8):hx(0x7fb070);
+ case BT_LADIN:{f h=k%3==0?12.f:k%3==1?9.5f:14.5f,rr=h*(k%2?.235f:.21f);olcu(h,.10f,.22f,h*.02f+.05f,0x6b5446);bool mavi=k%4==3;tn={1,1,1};/*mavi payı düşük: oyunun ışığı B/G > 0,7 yeşili turkuaza çevirir*/renk(mavi?0x446f4a:0x335f30,mavi?0x739b68:0x578744);A.o.taze=mavi?hx(0x93b684):hx(0x7da858);
   // üst üste etekler: her kat basık bir lob, yukarı doğru daralır; tepe sivri
   int kat=LOD==0?9:3;for(int i=0;i<kat;i++){f t=(f)i/kat,y=h*(.13f+.80f*powf(t,.92f)),r=rr*(1-t*.93f)*(.94f+.12f*bt_z(i,sd,78))+.12f;A.hazir.push_back({{0,y,0},{r,h*(LOD?.25f:.085f)+r*.16f,r}});}A.hazir.push_back({{0,h*.90f,0},{rr*.16f+.1f,h*.10f,rr*.16f+.1f}});
   A.dal=false;A.kabar=0;A.kok=.3f;A.egik=.012f;A.o.bicim=0;A.o.oran=.34f;A.o.yb=.36f;A.o.egim=.30f;A.o.sark=1.4f;A.o.sik=.72f;A.o.azami=2000;A.o.ust=.35f;A.o.pur=.07f;A.uzakDil=-3;bt_agac(b,A,sd);break;}
