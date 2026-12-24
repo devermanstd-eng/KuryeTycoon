@@ -187,8 +187,9 @@ namespace KuryeTycoon
 
             // 2) Merkez ofis
             float hqTop = BuildingTop(CityMap.I.HQTile);
-            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(0f, hqTop + 0.05f), CompanyProfile.Initial, CompanyProfile.Secondary, false, null, true);
-            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), Dil.L("Merkez"), Color.white, false, null, true);
+            Vector2 hqYer = City3D.I != null ? City3D.I.MerkezYeri : (Vector2)CityMap.I.HQTile;      // u411: garajın kendisi
+            QueueLabel(cam, CityMap.ToWorld(hqYer) + MapCamera.LabelOffset(0f, hqTop + 0.05f), CompanyProfile.Initial, CompanyProfile.Secondary, false, null, true);
+            QueueLabel(cam, CityMap.ToWorld(hqYer) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), Dil.L("Merkez"), Color.white, false, null, true);
 
             // 3) Dükkanlar (uzaktayken sözleşmesizler gizlenir: harita kalabalık olmasın)
             foreach (var s in CityMap.I.Shops)

@@ -192,14 +192,14 @@ namespace KuryeTycoon
             var renk = new[] { Color.white, new Color(1f, 0.86f, 0.70f), new Color(1f, 0.90f, 0.80f), new Color(0.80f, 0.92f, 0.90f), new Color(0.75f, 0.90f, 1f), new Color(0.80f, 1f, 0.75f) };
             for (int b = 1; b <= 5; b++)
                 if (say[b] > 0) l.Add(new Landmark(DistrictNames[b], top[b] / say[b], renk[b]));
-            // u65: plandaki adlı yerler (mahalle merkezleri, istasyonlar, mezarlıklar, parklar, üniversite; okullar yazılmaz: kalabalık)
+            // u65: plandaki adlı yerler (mahalle merkezleri, istasyonlar, bahçeler, parklar, üniversite; okullar yazılmaz: kalabalık)
             foreach (var yer in SehirPlani.Yerler)
             {
                 if (yer == null || string.IsNullOrEmpty(yer.ad)) continue;
                 if (yer.tur == SehirPlani.YerOkul && !yer.ad.Contains("University")) continue;
                 Color yr = yer.tur == SehirPlani.YerMahalle ? new Color(1f, 0.90f, 0.78f)
                          : yer.tur == SehirPlani.YerIstasyon ? new Color(0.88f, 0.90f, 1f)
-                         : yer.tur == SehirPlani.YerMezarlik ? new Color(0.84f, 0.90f, 0.84f)
+                         : yer.tur == SehirPlani.YerBahce ? new Color(0.84f, 0.90f, 0.84f)
                          : yer.tur == SehirPlani.YerPark ? new Color(0.70f, 1f, 0.70f)
                          : new Color(1f, 0.95f, 0.70f);
                 l.Add(new Landmark(yer.ad, yer.Konum, yr));
@@ -307,8 +307,8 @@ namespace KuryeTycoon
                     case 'Z': return Zone.Plaza;
                     case 'A': return Zone.Mall;
                     case 'R': return Zone.River;
-                    // u65: mezarlık ('G') ve demiryolu şeridi ('D') oyun mantığında nehir kıyısı gibi yapısız yeşil şerittir (bina, dükkân,
-                    // müşteri yok); mezar taşlarını, balastı ve rayları OrganikSehir3D çizer
+                    // u65: çiçek bahçesi ('G') ve demiryolu şeridi ('D') oyun mantığında nehir kıyısı gibi yapısız yeşil şerittir (bina, dükkân,
+                    // müşteri yok); bahçe duvarını, balastı ve rayları OrganikSehir3D çizer
                     case 'G': return Zone.River;
                     case 'D': return Zone.River;
                     case '.': return Zone.Country;      // plan dikdörtgeninin içindeki kır (şehir lekesinin dışı)
@@ -1102,7 +1102,13 @@ namespace KuryeTycoon
         public int MaxLevel => 5;
 
         public readonly List<Shop> Shops = new List<Shop>();
+        /// <summary>Şirketin yeri. u411: hedef şehir verisinde garajın karesi (Resources/YeniSehir/hedef_merkez.json); yoksa <see cref="MerkezKare"/>.</summary>
         public Vector2Int HQTile { get; private set; }
+        /// <summary>
+        /// u411: şehir merkezinin değişmeyen karesi (meydana en yakın arsa; u410'a kadar merkez ofis buradaydı). Dükkân / depo yeri seçimi ve
+        /// kır parçalarının bağlandığı kare bunu kullanır: garajın taşınması yerleşimi ve kayıtları değiştirmesin.
+        /// </summary>
+        public Vector2Int MerkezKare { get; private set; }
         public Vector2Int HQDoor { get; private set; }
 
         static readonly Vector2Int[] Dirs = { Vector2Int.left, Vector2Int.right, Vector2Int.down, Vector2Int.up };
@@ -1235,15 +1241,37 @@ namespace KuryeTycoon
             BuildDecor();
 
             // Merkez ofis: Downtown'un ortasındaki meydanda, güneydeki yola bakar
-            HQTile = Organik ? OrganikMerkezOfis() : new Vector2Int(PlazaCenter.x, PlazaCenter.y - 1);
+            MerkezKare = Organik ? OrganikMerkezOfis() : new Vector2Int(PlazaCenter.x, PlazaCenter.y - 1);
+            HQTile = GarajKaresi(MerkezKare);      // u411: şirketin garajı yan sokakta
             HQDoor = GetDoor(HQTile);
             for (int x = PlazaCenter.x - 1; x <= PlazaCenter.x + 1; x++)
                 for (int y = PlazaCenter.y - 1; y <= PlazaCenter.y + 1; y++) reserved.Add(new Vector2Int(x, y));
             hq = SpriteFactory.Create("Merkez Ofis", root, false, CompanyProfile.Primary, ToWorld(HQTile), 0.9f, 2);
 
             PlaceShops();
+            reserved.Add(HQTile);      // u411: garajdan sipariş gelmez; dükkânlar yerleştikten sonra (yerleşim aynı kalsın)
             BuildMovers();
             RefreshColors();
+        }
+
+        [System.Serializable]
+        class GarajVerisi { public int tx = -1, ty = -1, kx, ky; public float x, y, aci; }
+
+        /// <summary>
+        /// u411: garajın karesi (üretici yazar). Hedef şehir kapalıysa, dosya yoksa ya da kare bu haritada uygun değilse eski merkez.
+        /// </summary>
+        Vector2Int GarajKaresi(Vector2Int eski)
+        {
+            if (!Organik || !YeniSehir.AyarAcik || !HedefSehir.AyarAcik) return eski;
+            var ta = Resources.Load<TextAsset>("YeniSehir/hedef_merkez");
+            if (ta == null) return eski;
+            GarajVerisi g = null;
+            try { g = JsonUtility.FromJson<GarajVerisi>(ta.text); }
+            catch (System.Exception e) { Debug.LogWarning("Kurye Tycoon: hedef_merkez.json okunamadı (" + e.Message + ")."); }
+            if (g == null) return eski;
+            var t = new Vector2Int(g.tx, g.ty);
+            if (!InBounds(t) || RoadAt(t.x, t.y) || WaterAt(t.x, t.y) || RegionOf(t) != 1 || GetDoor(t) == t) return eski;
+            return t;
         }
 
         /// <summary>Organik şehirde merkez ofis: meydana en yakın, yola bakan yapı arsası.</summary>
@@ -1626,7 +1654,8 @@ namespace KuryeTycoon
                     if (reserved.Contains(t) || !IsUnlocked(t)) continue;
                     var z = ZoneOf(t);
                     // Depo: ana caddede değil, merkeze yakın ve ucuz bir yer (depo / karma bölge tercih)
-                    float score = Vector2Int.Distance(t, HQTile) + (z == Zone.Warehouse || z == Zone.Mixed ? 0f : 6f);
+                    if (t == HQTile) continue;      // garajın karesi
+                    float score = Vector2Int.Distance(t, MerkezKare) + (z == Zone.Warehouse || z == Zone.Mixed ? 0f : 6f);
                     if (score < bestScore) { bestScore = score; best = t; }
                 }
                 if (best.x < 0) return null;
@@ -1802,7 +1831,7 @@ namespace KuryeTycoon
             // Çok nadir: rastgele denemeler tutmadıysa açık bölgedeki ilk uygun bina
             foreach (var t in customerTiles)
                 if (IsUnlocked(t) && t != avoid && !reserved.Contains(t)) return t;
-            return HQTile;
+            return MerkezKare;
         }
 
         /// <summary>

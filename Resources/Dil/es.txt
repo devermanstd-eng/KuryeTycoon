@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku

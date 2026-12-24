@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Plaques d'égout (organique)
 Asfalt yamaları (organik)	Rapiéçages d'asphalte (organique)
 Parklar (organik)	Parcs (organique)
 yol ağı: nesneler, park	réseau routier : objets, parc
-yol ağı: demiryolu, mezarlık	réseau routier : voie ferrée, cimetière
+yol ağı: demiryolu, bahçeler	réseau routier : voie ferrée, cimetière
 Swan River (organik)	Swan River (organique)
 Demiryolu balastı (organik)	Ballast de voie ferrée (organique)
 Demiryolu traversleri (organik)	Traverses de voie ferrée (organique)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Rails (organique)
 Peronlar (organik)	Quais (organique)
 İstasyon binaları (organik)	Bâtiments de gare (organique)
 İstasyon çatıları (organik)	Toits de gare (organique)
-Mezarlıklar (organik)	Cimetières (organique)
+Bahçe duvarları (organik)	Cimetières (organique)
 Swan River · şehir dışı	Swan River · hors de la ville
 Swan River kıyısı · şehir dışı	Rive de la Swan River · hors de la ville
 zemin: doku	sol : texture

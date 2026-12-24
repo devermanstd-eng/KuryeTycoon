@@ -64,10 +64,11 @@ namespace KuryeTycoon
                     var t = new Vector2Int(center.x + dx, center.y + dy);
                     if (!map.InBounds(t)) continue;
                     bool isShop = shopAt.TryGetValue(t, out var sh);
-                    if (!isShop && !map.IsCustomerBuilding(t)) continue;
+                    bool garaj = !isShop && t == map.HQTile;      // u411: şirketin garajı da tıklanır
+                    if (!isShop && !garaj && !map.IsCustomerBuilding(t)) continue;
 
                     float h = Mathf.Max(0.05f, BuildingTop(t));
-                    var w0 = CityMap.ToWorld(t);
+                    var w0 = CityMap.ToWorld(garaj && City3D.I != null ? City3D.I.MerkezYeri : (Vector2)t);
                     Vector2 a = ToGui(cam, w0), b = ToGui(cam, w0 + new Vector3(0f, 0f, -h));
                     float half = Mathf.Max(8f, Vector2.Distance(a, ToGui(cam, w0 + new Vector3(0.42f, 0f, 0f))));
                     // İmlecin binanın ekrandaki sütununa uzaklığı

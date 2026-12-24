@@ -10,4 +10,5 @@ if [ "$1" = resim ]; then TX=$2 TZ=$3 DI=$4 PI=$5 "$G/uret" "$G/veri.txt" - "$G/
 gzip -9 -n -c "$G/h.ham" > ../../Resources/YeniSehir/hedef_sehir.bytes
 gzip -9 -n -c "$G/h.ham.yakin" > ../../Resources/YeniSehir/hedef_yakin.bytes
 gzip -9 -n -c "$G/h.ham.cevre" > ../../Resources/YeniSehir/hedef_cevre.bytes
+cp "$G/h.ham.merkez" ../../Resources/YeniSehir/hedef_merkez.json
 ls -la ../../Resources/YeniSehir/hedef_*.bytes

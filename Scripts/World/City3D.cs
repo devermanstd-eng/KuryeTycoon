@@ -74,7 +74,6 @@ namespace KuryeTycoon
             new[] { 2, 3 }, new[] { 3, 2 }, new[] { 1, 2, 2 }, new[] { 2, 1, 2 }, new[] { 2, 2, 1 }, new[] { 1, 3, 1 },
             new[] { 3, 1, 1 }, new[] { 1, 1, 3 }, new[] { 1, 2, 1, 1 }, new[] { 2, 1, 1, 1 }, new[] { 1, 1, 2, 1 }, new[] { 3, 2 }, new[] { 2, 3 },
         };
-        int kiliseSayisi;                                    // bu kurulumda yerleşen kilise (şehirde en çok iki)
         readonly Dictionary<string, GameObject> bolgeSon = new Dictionary<string, GameObject>();
         /// <summary>Dükkan adı → kendi binasının ad parçası (FastFood_burger_queen_1_1 gibi).</summary>
         static readonly Dictionary<string, string> ShopModel = new Dictionary<string, string>
@@ -254,6 +253,7 @@ namespace KuryeTycoon
                 all.Clear();
             }
             ownAll = own.ToArray();
+            foreach (var kv in bolgeTmp) kv.Value.RemoveAll(p => p.name.Contains("_kilise_"));      // u411: şehirde ve köyde dinî yapı yok
             bolgeHavuz = new Dictionary<string, GameObject[]>();
             foreach (var kv in bolgeTmp) bolgeHavuz[kv.Key] = kv.Value.ToArray();
             modulHavuz = new Dictionary<string, Dictionary<Vector2Int, GameObject[]>>();
@@ -620,7 +620,6 @@ namespace KuryeTycoon
             bool ownPark = UsePack && parkTiles.Length > 0;
             bool packTreesOk = UsePack && packTrees.Length > 0;
             kamuKalan = ownKamu != null ? new List<GameObject>(ownKamu) : new List<GameObject>();
-            kiliseSayisi = 0;
             atlikarincaSayisi = hobiSayisi = 0;
             bolgeSon.Clear();
             temelli.Clear();
@@ -1130,7 +1129,7 @@ namespace KuryeTycoon
             anahtar != null && bolgeHavuz != null && bolgeHavuz.TryGetValue(anahtar, out var a) && a.Length > 0 ? a : null;
 
         /// <summary>
-        /// Bölgeye özel bina seç (yoksa null). Aynı model art arda gelmez; kilise şehirde en çok iki kez ve seyrek çıkar.
+        /// Bölgeye özel bina seç (yoksa null). Aynı model art arda gelmez. u411: dinî yapı kurulmaz (BolgeHavuzu ayıklar).
         /// </summary>
         GameObject BolgeSec(string anahtar, System.Random rng)
         {
@@ -1140,15 +1139,8 @@ namespace KuryeTycoon
             for (int deneme = 0; deneme < 6; deneme++)
             {
                 b = h[rng.Next(h.Length)];
-                bool kilise = b.name.Contains("_kilise_");
-                if (kilise && (kiliseSayisi >= 2 || rng.NextDouble() < 0.85)) continue;
                 if (bolgeSon.TryGetValue(anahtar, out var son) && son == b && h.Length > 1) continue;
                 break;
-            }
-            if (b.name.Contains("_kilise_"))
-            {
-                if (kiliseSayisi >= 2) return null;
-                kiliseSayisi++;
             }
             bolgeSon[anahtar] = b;
             return b;
@@ -1589,7 +1581,7 @@ namespace KuryeTycoon
             KirParselleriKur(map);
             Bolum(Dil.L("kır parselleri"));
             KirCimenKur(map);
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             // Plan kırsalı veriyorsa (sürüm 2) şehir dışı yollar eğri: OrganikSehir3D çizer, kare parça döşenmez
             if (UsePack && UseRoads && roadStraight != null && !CityMap.KirPlanli)
             {
@@ -1685,7 +1677,7 @@ namespace KuryeTycoon
         {
             var cy = SehirPlani.CiftlikYapilari;
             if (!CityMap.KirPlanli || !UsePack || cy == null || cy.Sayi == 0 || cy.tur == null) return false;
-            var anchor = CityMap.I != null ? CityMap.I.HQTile : Vector2Int.zero;
+            var anchor = CityMap.I != null ? CityMap.I.MerkezKare : Vector2Int.zero;
             int n = 0;
             for (int i = 0; i < cy.Sayi && i < cy.tur.Length; i++)
             {
@@ -1715,7 +1707,7 @@ namespace KuryeTycoon
         {
             var evler = ownHousesTum != null && ownHousesTum.Length > 0 ? ownHousesTum : ownHouses;
             if (!UsePack || evler == null || evler.Length == 0) return;
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             int w = CityMap.Width, h = CityMap.Height;
             float B = CityMap.Banliyo;
             var dolu = new HashSet<Vector2Int>();
@@ -1813,7 +1805,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Köyler: şehirden uzağa giden caddelerin (kır yolları) üstünde, çevre yolunun ötesinde birer küçük köy.
-        /// Yolun iki yanına dizili köy evleri, ortada bir kilise ya da büyük yapı, evlerin arkasında ağaçlar.
+        /// Yolun iki yanına dizili köy evleri, evlerin arkasında ağaçlar.
         /// Kırın boş görünmemesi için; süs: sipariş gelmez, kararmaz.
         /// </summary>
         void KoyleriKur(CityMap map, System.Random rng, bool packTreesOk)
@@ -1822,17 +1814,12 @@ namespace KuryeTycoon
             var evler = BolgeHavuzu("banliyo");
             if (evler == null || evler.Length == 0) evler = ownHousesTum != null && ownHousesTum.Length > 0 ? ownHousesTum : ownHouses;
             if (!UsePack || evler == null || evler.Length == 0) return;
-            // Köy kilisesi: bölge modelleri arasındaki kiliseler (şehirdeki iki kilise sınırı köyleri saymaz)
-            var kiliseler = new List<GameObject>();
-            if (bolgeHavuz != null)
-                foreach (var kv in bolgeHavuz) foreach (var b in kv.Value) if (b != null && b.name.Contains("_kilise_") && !kiliseler.Contains(b)) kiliseler.Add(b);
-            var buyuk = kiliseler.ToArray();
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             int w = CityMap.Width, h = CityMap.Height;
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (w - 1)), Mathf.Max(-p.y, p.y - (h - 1)));
             var dolu = new HashSet<Vector2Int>();
             int koy = 0, ev = 0;
-            // Plan kırsalı veriyorsa (sürüm 2): köy evleri (tur 1) ve köy kilisesi (tur 2) plandaki yerlerinde, yola dönük
+            // Plan kırsalı veriyorsa (sürüm 2): köy evleri (tur 1; u411: tur 2 de köy evi) plandaki yerlerinde, yola dönük
             if (CityMap.KirPlanli)
             {
                 var pe = SehirPlani.KirEvleri;
@@ -1843,16 +1830,15 @@ namespace KuryeTycoon
                     var q = new Vector2(pe.x[i], pe.y[i]);
                     if (CityMap.KirNehirYakin(q, 0.6f)) continue;
                     float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
-                    bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
+                    bool koyOrtasi = pe.tur[i] == 2;
                     // u106: köy evleri köy havuzundan (taş kulübe, Tudor, beyaz, tuğla ikiz, büyük taş ev); arada kır evi
                     var koyHavuz = BolgeHavuzu("koy");
-                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)])
-                               : koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
-                    AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
+                    var prefab = koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
+                    AddPrefab(prefab, anchor, OwnFootprint(prefab, 0.82f), aci, null, q - anchor, 0f, false, true);
                     koyNoktalari.Add(q);
                     banliyoEvleri.Add(q);
                     ev++;
-                    if (kilise) koy++;
+                    if (koyOrtasi) koy++;
                     // Arka bahçede bir ağaç (evin arkası: baktığı yönün tersi)
                     if (packTreesOk && rng.NextDouble() < 0.6)
                     {
@@ -1898,9 +1884,8 @@ namespace KuryeTycoon
                         if (CityMap.KirNehirYakin(q, 0.6f) || !dolu.Add(t)) continue;
                         var bak = -new Vector2(-d.y, d.x) * k;
                         float aci = (Mathf.Atan2(-bak.x, bak.y) * Mathf.Rad2Deg + 360f) % 360f;
-                        bool kilise = i == 0 && k == 1 && buyuk != null && buyuk.Length > 0;
-                        var prefab = kilise ? buyuk[rng.Next(buyuk.Length)] : evler[rng.Next(evler.Length)];
-                        AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.85f - uzaklik * 0.1f), aci, null, q - anchor, 0f, false, true);
+                        var prefab = evler[rng.Next(evler.Length)];
+                        AddPrefab(prefab, anchor, OwnFootprint(prefab, 0.85f - uzaklik * 0.1f), aci, null, q - anchor, 0f, false, true);
                         koyNoktalari.Add(q);
                         ev++;
                         // Arka bahçede bir iki ağaç

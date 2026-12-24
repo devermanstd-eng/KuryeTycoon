@@ -149,8 +149,10 @@ namespace KuryeTycoon
                 U.SimgeAyarla(binaSimge, Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
                 V2Resim(binaSimge3d, V2BinaSimgesi(z));
                 U.Goster(binaHaplar, false);
-                U.Metin(binaAd, AddressOf(infoTile));
-                U.Metin(binaAlt, $"{CityMap.ZoneName(z)} · {CityMap.DistrictOf(infoTile)}");
+                bool garaj = infoTile == map.HQTile;      // u411
+                if (garaj) V2Resim(binaSimge3d, "sirket");
+                U.Metin(binaAd, garaj ? CompanyProfile.Name : AddressOf(infoTile));
+                U.Metin(binaAlt, garaj ? $"{Dil.L("Merkez")} · {CityMap.DistrictOf(infoTile)}" : $"{CityMap.ZoneName(z)} · {CityMap.DistrictOf(infoTile)}");
                 U.Sinif(binaAlt, "bina-semt", HudV2);   // v2: semt hap içinde
             }
             U.Zemin(binaRenk, renk);
@@ -158,8 +160,21 @@ namespace KuryeTycoon
             var y = binaY;
             y.Basla();
             if (infoShop != null) BinaDukkan(y, infoShop, om, now);
+            else if (infoTile == map.HQTile) BinaGaraj(y);
             else BinaMusteri(y, infoTile, map, om, now);
             y.Bitir();
+        }
+
+        /// <summary>u411: şirketin garajının kartı.</summary>
+        void BinaGaraj(Yazici y)
+        {
+            y.Kucuk(Dil.F("Adres: {0} · {1}", AddressOf(infoTile), CityMap.DistrictOf(infoTile)));
+            var om = OrderManager.I;
+            y.KutularBasla();
+            y.Kutu(Dil.L("Kuryeler"), CourierManager.I != null ? CourierManager.I.Couriers.Count.ToString() : "0");
+            y.Kutu(Dil.L("Bekleyen"), om.Pending.Count.ToString(), null, om.Pending.Count > 0 ? U.Uyari : (Color?)null);
+            y.Kutu(Dil.L("Yolda"), om.Active.Count.ToString());
+            y.KutularBitir();
         }
 
         void BinaMutfak(Yazici y)
