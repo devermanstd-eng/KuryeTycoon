@@ -580,7 +580,7 @@ namespace KuryeTycoon
                 float px = kamera.orthographic ? b.boy * birim : b.boy * birim / derin;
                 int lod = Mathf.Min(2, (px > 330f ? 0 : px > 120f ? 1 : 2) + kaba);
                 int y = b.tur * HavaModelleri.LodSayi + lod;
-                if (bSay[y] < KopyaSinir) bDizi[y][bSay[y]++] = BulutMatris(b.yer, b.z, boy, boyZ, b.aci, Sinif(b.tur) == 2 ? a * 0.50f : a * 0.96f, b.koyu, b.tohum);
+                if (bSay[y] < KopyaSinir) bDizi[y][bSay[y]++] = BulutMatris(b.yer, b.z, boy, boyZ, b.aci, Sinif(b.tur) == 2 ? a * 0.50f : Sinif(b.tur) == 1 ? a * 0.80f : a * 0.96f, b.koyu, b.tohum);
             }
             RenderParams rd = Ayar(bDerin), rr = Ayar(bRenk), rk = Ayar(bKontur), td = Ayar(tDerin), tr = Ayar(tRenk);
             for (int i = 0; i < bSay.Length; i++)

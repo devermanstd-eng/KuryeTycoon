@@ -503,8 +503,8 @@ float4 HV_BulutBoya(HvCikis i, float3 bak, float3 gunes, float kontur, float far
         float k = saturate(dot(N, bak)) + (HV_N(i.ws.xy * float2(0.9, 2.6)) - 0.5) * 0.5;
         a *= 0.30 + 0.34 * smoothstep(0.42, 0.46, k) + 0.36 * smoothstep(0.74, 0.78, k);
     }
-    float3 acikR = lerp(_HV_BulutAcik.rgb, _HV_BulutAcik.rgb * float3(0.55, 0.57, 0.66), koyu);
-    float3 koyuR = lerp(_HV_BulutKoyu.rgb, _HV_BulutKoyu.rgb * float3(0.36, 0.35, 0.46), koyu);
+    float3 acikR = lerp(_HV_BulutAcik.rgb, _HV_BulutAcik.rgb * float3(0.80, 0.82, 0.88), koyu);
+    float3 koyuR = lerp(_HV_BulutKoyu.rgb, _HV_BulutKoyu.rgb * float3(0.66, 0.67, 0.76), koyu);
     float3 ortaR = lerp(koyuR, acikR, 0.50);
     acikR *= float3(0.965, 0.960, 0.985);
     float3 c;
