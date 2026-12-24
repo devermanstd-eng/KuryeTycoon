@@ -160,7 +160,7 @@ Shader "KuryeTycoon/HedefToon"
                     float3 Vm = float3(goz.x, -goz.z, goz.y);
                     float3 gok = _HH_Yaprak.w > 0.5 ? float3(_HH_Gok.x, _HH_Gok.y, _HH_Gok.z) : float3(0.62, 0.74, 0.90);
                     float3 ufuk = _HH_Yaprak.w > 0.5 ? float3(_HH_Ufuk.x, _HH_Ufuk.y, _HH_Ufuk.z) : float3(0.80, 0.83, 0.86);
-                    if (t == HS_CAM && parca == 0) c = HD_Cam(c, p, Nm, Vm, mpp, gok, ufuk, camIsik);
+                    if (t == HS_CAM && parca == 0) c = HD_Cam(c, p, uv, sd, Nm, Vm, mpp, gok, ufuk, camIsik);
                     else c = HD_Parla(t, c, Nm, Vm, mpp, gok);
                 }
                 if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
