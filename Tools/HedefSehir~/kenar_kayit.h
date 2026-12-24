@@ -1,5 +1,5 @@
 // Çit ve bahçe kaydı (u420): çizim, yollar kesinleşince kenar.h > kenarTemiz() içinde yapılır.
-struct KCit{Fr F;/*U çit boyunca*/f L,w;/*yarı kalınlık*/int obj;function<void(const Fr&,f,f)> ciz;int no=0;/*kapalı bahçe zinciri (bahcecit.h)*/};static vector<KCit> KCT;static int KCNO=0;
+struct KCit{Fr F;/*U çit boyunca*/f L,w;/*yarı kalınlık*/int obj;function<void(const Fr&,f,f)> ciz;int no=0;/*kapalı bahçe zinciri (bahcecit.h)*/bool kir=false;/*tarla / otlak sınırı (kir)*/};static vector<KCit> KCT;static int KCNO=0;
 struct KBahce{Fr F;f u0,u1,v0,v1;/*v0 ön*/f g0,g1;/*ön çitteki kapı aralığı*/bool cali,arka;V3 c;int kim,obj;f ev0,ev1,evv0,evv1;/*evin yeri*/};static vector<KBahce> KBH;static int KIM=0;
 static void citKutu(const Fr&,f,f,f,f,f,f,V3,Mat,V3,Mat);/*cit_cizim.h*/
 template<class Fn>static void kcEkle(const Fr&F,f L,f w,Fn fn){KCT.push_back({F,L,w,OBJ,fn,KCNO});}
