@@ -308,7 +308,7 @@ namespace KuryeTycoon
             if (agents.Count == 0 || CityMap.I == null) return;
             var clock = GameClock.I;
             bool paused = clock == null || clock.Paused;
-            float gs = clock != null ? Mathf.Clamp(Mathf.Sqrt(clock.SpeedMultiplier), 1f, 3f) : 1f;
+            float gs = clock != null ? GameClock.DunyaHizi(GameClock.AracHizSiniri) : 1f;
             float dt = paused ? 0f : Time.deltaTime * gs;
 
             float tilt = MapCamera.I != null ? MapCamera.I.Tilt01 : 0f;

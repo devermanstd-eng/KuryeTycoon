@@ -378,10 +378,12 @@ namespace KuryeTycoon
             kare++;
 
             // duraklayınca zaman durur, oyun hızıyla yumuşakça hızlanır
-            float dt = HedefHava.Duraklat ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f) * Mathf.Clamp(HedefHava.Hiz, 1f, 3f);
+            // bulut, rüzgâr ve şimşek oyun hızıyla akar; yağmur ve kar tanesinin düşüşü gerçek görünsün diye en çok 2 kat
+            float gdt = HedefHava.Duraklat ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            float dt = gdt * Mathf.Clamp(HedefHava.Hiz, 1f, GameClock.CanliHizSiniri);
             zaman += dt;
             // yağmurun iniş hızı değişebilir (çisenti yavaş): damlalar sıçramasın diye yol toplanır
-            dususZaman += dt * Mathf.Lerp(1f, 0.56f, HedefHava.Cisenti) * (1f + 0.2f * HedefHava.Firtina);
+            dususZaman += gdt * Mathf.Clamp(HedefHava.Hiz, 1f, 2f) * Mathf.Lerp(1f, 0.56f, HedefHava.Cisenti) * (1f + 0.2f * HedefHava.Firtina);
             if (dususZaman > 1800f) dususZaman -= 1800f;
             if (zaman > 1800f) zaman -= 1800f;                  // kayan nokta inceliği korunsun
 

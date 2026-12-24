@@ -330,7 +330,7 @@ namespace KuryeTycoon
 
             bool paused = GameClock.I == null || GameClock.I.Paused;
             float dt = paused ? 0f : Time.unscaledDeltaTime;
-            float speed = GameClock.I != null && !paused ? Mathf.Clamp(Mathf.Sqrt(Mathf.Max(1f, GameClock.I.SpeedMultiplier)), 1f, 3f) : 0f;
+            float speed = GameClock.I != null && !paused ? Mathf.Clamp(Mathf.Sqrt(Mathf.Max(1f, GameClock.DunyaHizi(GameClock.CanliHizSiniri))), 1f, 4f) : 0f;      // yağış düşüşü gerçek kalır
 
             // Ekranın ortasının ve köşesinin zemindeki karşılığı: yağış ekranın gördüğü alana düşsün
             var center = new Vector2(CityMap.Width / 2f, CityMap.Height / 2f);

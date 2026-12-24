@@ -158,6 +158,22 @@ namespace KuryeTycoon
         }
         public bool NightFastActive => NightFast && Hour < 5;
 
+        /// <summary>Şehrin canlı kısmının (trafik, tren, tramvay, bulut, duman, nehir, yaya, dükkân önü) hızı: saatin gerçekte aktığı hız
+        /// (gece hızı ve kare başına dakika sınırı dahil), şehrin kaldırabileceği üst sınırla. Duraklayınca 0.</summary>
+        public static float DunyaHizi(float ust)
+        {
+            var c = I;
+            if (c == null) return 1f;
+            if (c.Paused || c.EventPause) return 0f;
+            return Mathf.Clamp(c.gercekHiz, 1f, ust);
+        }
+
+        /// <summary>Trafik ve raylı araçların üst sınırı: üstünde araçlar birbirinin içinden geçer gibi görünür, adım sayısı da artar.</summary>
+        public const float AracHizSiniri = 8f;
+        /// <summary>Bulut, rüzgâr, duman, su ve yaya / dükkân önü hareketinin üst sınırı.</summary>
+        public const float CanliHizSiniri = 16f;
+        float gercekHiz = 1f;
+
         /// <summary>Gerçekte uygulanan hız: gece 4 katı (en fazla 64×; zaten 64× ve üstündeyse aynı kalır).</summary>
         public float EffectiveSpeed => NightFastActive ? Mathf.Max(SpeedMultiplier, Mathf.Min(SpeedMultiplier * NightSpeed, 64f)) : SpeedMultiplier;
 
@@ -170,6 +186,8 @@ namespace KuryeTycoon
             // simülasyon her bilgisayarda aynı sonucu verir; yavaş bilgisayarda yüksek hız sadece daha yavaş akar.
             if (DeltaMinutes > MaxKareDakika) { DeltaMinutes = MaxKareDakika; SinirliKare++; }
             TotalMinutes += DeltaMinutes;
+            if (Time.deltaTime > 1e-5f && DeltaMinutes > 0f) gercekHiz = DeltaMinutes / (Time.deltaTime * minutesPerSecond);
+            else if (!(Paused || EventPause)) gercekHiz = EffectiveSpeed;
 
             if (Day != lastDay)
             {

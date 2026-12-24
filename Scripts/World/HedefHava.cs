@@ -191,7 +191,7 @@ namespace KuryeTycoon
             Acik = true;
             Duraklat = durdu;
             var saat = GameClock.I;
-            Hiz = saat != null ? Mathf.Clamp(Mathf.Sqrt(Mathf.Max(1f, saat.SpeedMultiplier)), 1f, 3f) : 1f;
+            Hiz = saat != null ? Mathf.Max(1f, GameClock.DunyaHizi(GameClock.CanliHizSiniri)) : 1f;
             float simdi = saat != null ? saat.TotalMinutes : 0f;
             if (sonDk >= 0f && (simdi < sonDk - 1f || simdi > sonDk + 600f)) Temizle();
             sonDk = simdi;

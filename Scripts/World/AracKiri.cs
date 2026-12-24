@@ -550,7 +550,7 @@ namespace KuryeTycoon
             var saat = GameClock.I;
             if (saat == null || saat.Paused || saat.EventPause) return;
             float hava = HavaCarpani();
-            float hiz = Mathf.Clamp(Mathf.Sqrt(saat.SpeedMultiplier), 1f, 3f);      // trafiğin hızı (HedefTrafik)
+            float hiz = GameClock.DunyaHizi(GameClock.AracHizSiniri);      // trafiğin hızı (HedefTrafik)
 
             if (liste.Count > 0)
             {

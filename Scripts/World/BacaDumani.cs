@@ -187,7 +187,7 @@ namespace KuryeTycoon
             var saat = GameClock.I;
             if (saat != null && !saat.Paused && !saat.EventPause)
             {
-                float dt = Mathf.Min(Time.deltaTime, 0.1f) * Mathf.Clamp(Mathf.Sqrt(saat.SpeedMultiplier), 1f, 3f);      // HedefTrafik ile aynı
+                float dt = Mathf.Min(Time.deltaTime, 0.1f) * GameClock.DunyaHizi(GameClock.CanliHizSiniri);
                 zaman = Mathf.Repeat(zaman + dt, ZamanTuru);
                 var fx = WeatherFx.I;
                 float guc = fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.WindAmt + fx.StormAmt * 0.6f) : 0.15f;     // Diorama ile aynı

@@ -692,7 +692,7 @@ namespace KuryeTycoon
             if (saat != null && !saat.Paused && !saat.EventPause)
             {
                 // trafiğin saatiyle aynı hız (HedefTrafik.Update): geçitte ikisi uyumlu kalsın
-                float dt = Mathf.Min(Time.deltaTime, 0.1f) * Mathf.Clamp(Mathf.Sqrt(saat.SpeedMultiplier), 1f, 3f);
+                float dt = Mathf.Min(Time.deltaTime, 0.1f) * GameClock.DunyaHizi(GameClock.AracHizSiniri);
                 int n = Mathf.Max(1, Mathf.CeilToInt(dt / 0.1f));
                 for (int k = 0; k < n; k++) foreach (var h in hatlar) Adim(h, dt / n);
                 Gecitler();

@@ -124,7 +124,7 @@ namespace KuryeTycoon
         void Update()
         {
             if (toplam < 3f) return;
-            float dt = Time.deltaTime * (GameClock.I != null ? (GameClock.I.Paused ? 0f : Mathf.Clamp(GameClock.I.EffectiveSpeed, 0f, 4f)) : 1f);
+            float dt = Time.deltaTime * (GameClock.I != null ? GameClock.DunyaHizi(GameClock.CanliHizSiniri) : 1f);
             foreach (var g in tekneler) Ilerle(g, dt, 0.02f);
             foreach (var g in ordekler) Ilerle(g, dt, 0.008f);
         }

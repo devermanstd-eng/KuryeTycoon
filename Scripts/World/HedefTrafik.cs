@@ -983,7 +983,7 @@ namespace KuryeTycoon
             var saat = GameClock.I;
             if (saat != null && !saat.Paused && !saat.EventPause)
             {
-                float hiz = Mathf.Clamp(Mathf.Sqrt(saat.SpeedMultiplier), 1f, 3f);
+                float hiz = GameClock.DunyaHizi(GameClock.AracHizSiniri);
                 float dt = Mathf.Min(Time.deltaTime, 0.1f) * hiz;
                 int n = Mathf.Max(1, Mathf.CeilToInt(dt / 0.05f));
                 for (int k = 0; k < n; k++) Adim(dt / n);
