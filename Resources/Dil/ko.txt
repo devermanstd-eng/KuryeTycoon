@@ -6923,3 +6923,5 @@ Sağanak	폭우
 Tipi	눈보라
 Dolu	우박
 Sisli	안개
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	해상도 배율: 도시를 이 비율로 그린 뒤 선명하게 확대합니다. 배율을 낮추면 그래픽 카드의 부담이 줄어듭니다. 인터페이스와 글자는 항상 전체 해상도로 표시됩니다.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	선택한 그래픽 품질에서는 도시를 최대 {0}% 배율로 그립니다.

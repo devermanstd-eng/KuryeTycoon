@@ -897,6 +897,7 @@ namespace KuryeTycoon
                             v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
                     y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
                     y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
+                    OlcekAyari(y);      // çözünürlük ölçeği (UiAyarlarGorunum.cs)
                     // u199: ana menünün hareketli 3D arka planı (AnaMenuKosu); kapalıyken ya da Düşük kalitede statik görsel.
                     // Garaj arka planı kullanılırken 3D sahne hiç kurulmaz: ayar gizli (değeri korunur)
                     if (!amGaraj)

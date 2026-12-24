@@ -49,8 +49,9 @@ Shader "KuryeTycoon/FircaEkran"
             half4 frag (Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                float2 boy = _ScreenParams.xy;
-                float2 t = 1.0 / boy;
+                float2 boy = _ScreenParams.xy;                 // desen hep ekran pikselinde: çözünürlük ölçeğiyle büyüyüp küçülmez
+                float2 boyDoku = _ScaledScreenParams.xy;       // okunan doku ölçek küçükken ekrandan küçük
+                float2 t = 1.0 / boyDoku;
                 float2 px = i.texcoord * boy;
 
                 float2 s = float2(_Tohum * 17.13, _Tohum * 7.77);
@@ -59,7 +60,7 @@ Shader "KuryeTycoon/FircaEkran"
                 float ny = Gurultu(px * float2(1.0 / 2.2, 1.0 / 30.0) + s + 31.7)
                          + 0.5 * Gurultu(px * float2(1.0 / 1.1, 1.0 / 11.0) + s * 1.3 + 11.1);
                 float2 d = (float2(nx, ny) / 1.5 - 0.5) * 2.0 * _Guc * float2(1.0, 0.45);
-                float2 uv = clamp((floor(px + d) + 0.5) * t, 0.5 * t, 1.0 - 0.5 * t);
+                float2 uv = clamp((floor((px + d) * (boyDoku / boy)) + 0.5) * t, 0.5 * t, 1.0 - 0.5 * t);
 
                 half4 merkez = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv);
                 float3 renk = LinearToSRGB(merkez.rgb);

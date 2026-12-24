@@ -6923,3 +6923,5 @@ Sağanak	Forte pluie
 Tipi	Blizzard
 Dolu	Grêle
 Sisli	Brouillard
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Échelle de résolution : la ville est dessinée à cette taille, puis agrandie et rendue plus nette. Une échelle plus petite soulage la carte graphique ; l'interface et les textes restent toujours en pleine résolution.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	La qualité graphique choisie dessine la ville à une échelle de {0} % au maximum.

@@ -49,7 +49,7 @@ Shader "KuryeTycoon/HavaBulut"
             #define HV_ORNEK_ZEMIN(uv) 0.0
             #define HV_ORNEK_CATI(uv) 0.0
             #define HV_ORNEK_GOLGE(uv) 0.0
-            float HV_Piksel(float3 p) { return 2.0 * TransformWorldToHClip(p).w / max(abs(UNITY_MATRIX_P._m11) * _ScreenParams.y, 1e-4); }
+            float HV_Piksel(float3 p) { return 2.0 * TransformWorldToHClip(p).w / max(abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y, 1e-4); }
             float3 HV_Bakis(float3 p) { return GetWorldSpaceNormalizeViewDir(p); }
             #include "HavaVfx.hlsl"
 

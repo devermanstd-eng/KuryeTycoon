@@ -6923,3 +6923,5 @@ Sağanak	Starkregen
 Tipi	Schneesturm
 Dolu	Hagel
 Sisli	Neblig
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Auflösungsskalierung: Die Stadt wird in dieser Größe gezeichnet, dann vergrößert und geschärft. Eine kleinere Skalierung entlastet die Grafikkarte; Oberfläche und Texte bleiben immer in voller Auflösung.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	Die gewählte Grafikqualität zeichnet die Stadt höchstens mit {0} % Skalierung.

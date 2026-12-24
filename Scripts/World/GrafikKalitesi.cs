@@ -38,6 +38,7 @@ namespace KuryeTycoon
             uygulandi = false;
             lodAlindi = false;
             tiltCache = ssaoCache = -2;
+            olcekCache = -1;
         }
 
         /// <summary>Oyuncunun seçimi: −1 otomatik, 0–2 sabit.</summary>
@@ -167,6 +168,44 @@ namespace KuryeTycoon
             }
         }
 
+        // ---------------------------------------------------------------- çözünürlük ölçeği (Ayarlar > Grafik)
+        // 3B şehir bu oranda çizilir, URP'nin keskin büyütme süzgeciyle (FSR 1) ekran boyuna getirilir. Arayüz ve harita yazıları (UI
+        // Toolkit) ekrana ayrıca, tam çözünürlükte çizilir. STP kullanılmaz: zamansal kenar yumuşatma ister, trafikte iz bırakır.
+
+        const string OlcekKey = "KuryeTycoon.CozunurlukOlcegi";
+        /// <summary>Seçilebilen ölçekler (yüzde), arayüzdeki sırayla.</summary>
+        public static readonly int[] Olcekler = { 100, 90, 80 };
+        static int olcekCache = -1;
+
+        /// <summary>Retina gibi çok pikselli ekran.</summary>
+        static bool CokPiksel => Screen.dpi > 150f || Screen.height > 1500;
+
+        /// <summary>Çözünürlük ölçeği (100, 90, 80). Seçilmediyse çok pikselli ekranda 90, ötekilerde 100.</summary>
+        public static int CozunurlukOlcegi
+        {
+            get
+            {
+                if (olcekCache < 0) olcekCache = PlayerPrefs.GetInt(OlcekKey, 0);
+                return System.Array.IndexOf(Olcekler, olcekCache) >= 0 ? olcekCache : CokPiksel ? 90 : 100;
+            }
+            set
+            {
+                olcekCache = value;
+                PlayerPrefs.SetInt(OlcekKey, value);
+                PlayerPrefs.Save();
+                Uygula();
+            }
+        }
+
+        /// <summary>Şehrin şu an çizildiği oran (yüzde): seçilen ölçek ile kalitenin kendi sınırının küçüğü.</summary>
+        public static int GecerliOlcek => Mathf.RoundToInt(CizimOlcegi(CokPiksel) * 100f);
+
+        static float CizimOlcegi(bool retina)
+        {
+            float kalite = Seviye == Yuksek ? (orijinalAlindi ? oRenderScale : 1f) : Seviye == Orta ? (retina ? 0.85f : 1f) : 0.7f;
+            return Mathf.Min(kalite, CozunurlukOlcegi / 100f);
+        }
+
         // ---------------------------------------------------------------- render ayarı
 
         const string RendererPath = "Gorsel/KuryeURP_Renderer";
@@ -175,6 +214,7 @@ namespace KuryeTycoon
         static float oShadowDistance, oRenderScale;
         static int oCascades, oShadowRes, oMsaa;
         static bool oHdr, oSsao, oSsaoYarim;
+        static UpscalingFilterSelection oSuzgec;
 
         static UniversalRenderPipelineAsset Asset =>
             (QualitySettings.renderPipeline ?? GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
@@ -225,6 +265,7 @@ namespace KuryeTycoon
                     orijinalAlindi = true;
                     oShadowDistance = a.shadowDistance;
                     oRenderScale = a.renderScale;
+                    oSuzgec = a.upscalingFilter;
                     oCascades = a.shadowCascadeCount;
                     oMsaa = a.msaaSampleCount;
                     oHdr = a.supportsHDR;
@@ -235,7 +276,7 @@ namespace KuryeTycoon
                     Application.quitting += GeriAl;
                 }
                 int sv = Seviye;
-                bool retina = Screen.dpi > 150f || Screen.height > 1500;
+                bool retina = CokPiksel;
                 if (sv == Yuksek)
                 {
                     a.shadowDistance = golgeUst = oShadowDistance;
@@ -246,7 +287,6 @@ namespace KuryeTycoon
                     // Retina'da MSAA yok: kenar yumuşatma zaten SMAA (KenarYumusatma). İkisi birden ~4,3 milyon pikselde M2 Air'i
                     // boğuyordu (25.11: Yüksek, efektler kapalı 22 FPS; Orta 44 FPS). Retina'da piksel küçük, SMAA yeter.
                     a.msaaSampleCount = retina ? 1 : oMsaa;
-                    a.renderScale = oRenderScale;
                     a.supportsHDR = oHdr;
                 }
                 else if (sv == Orta)
@@ -255,7 +295,6 @@ namespace KuryeTycoon
                     a.shadowCascadeCount = Mathf.Min(oCascades, 2);
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 2048));
                     a.msaaSampleCount = 1;
-                    a.renderScale = retina ? 0.85f : 1f;
                     a.supportsHDR = oHdr;
                 }
                 else
@@ -264,9 +303,11 @@ namespace KuryeTycoon
                     a.shadowCascadeCount = 1;
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 1024));
                     a.msaaSampleCount = 1;
-                    a.renderScale = 0.7f;
                     a.supportsHDR = false;
                 }
+                a.renderScale = CizimOlcegi(retina);
+                // küçük çizilen görüntü keskin büyütülür; tam boyda süzgeç hiç çalışmaz
+                a.upscalingFilter = a.renderScale < 0.999f ? UpscalingFilterSelection.FSR : oSuzgec;
                 var ssao = Ssao();
                 if (ssao != null) { ssao.SetActive(OrtamGolgesi); SsaoYarim(ssao, retina); }
                 uygulandi = true;
@@ -285,7 +326,7 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- gölge mesafesi kameraya göre (u74)
         // Gölge mesafesi 70–140 birimdi: şehrin tamamı (144 birim). Her bina 1–4 gölge kademesinde yeniden çiziliyordu
-        // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~2,2 katı (en az 15), en çok
+        // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~1,65 katı (en az 6), en çok
         // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi. 24.12: 2,2 → 1,65 kat (en az 6).
         static float golgeUst = 140f;
 
@@ -380,6 +421,7 @@ namespace KuryeTycoon
                 Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", oShadowRes);
                 a.msaaSampleCount = oMsaa;
                 a.renderScale = oRenderScale;
+                a.upscalingFilter = oSuzgec;
                 a.supportsHDR = oHdr;
             }
             var ssao = Ssao();

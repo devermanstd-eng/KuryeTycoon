@@ -6923,3 +6923,5 @@ Sağanak	Chuva forte
 Tipi	Nevasca
 Dolu	Granizo
 Sisli	Nevoeiro
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Escala de resolução: a cidade é desenhada neste tamanho e depois ampliada com mais nitidez. Uma escala menor alivia a placa de vídeo; a interface e os textos ficam sempre em resolução total.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	A qualidade gráfica escolhida desenha a cidade em escala de no máximo {0}%.

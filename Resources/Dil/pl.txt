@@ -6923,3 +6923,5 @@ Sağanak	Ulewa
 Tipi	Zamieć
 Dolu	Grad
 Sisli	Mgła
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Skala rozdzielczości: miasto jest rysowane w tym rozmiarze, a potem powiększane i wyostrzane. Mniejsza skala odciąża kartę graficzną; interfejs i teksty zawsze pozostają w pełnej rozdzielczości.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	Wybrana jakość grafiki rysuje miasto w skali najwyżej {0}%.

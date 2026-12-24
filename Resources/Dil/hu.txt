@@ -6923,3 +6923,5 @@ Sağanak	Felhőszakadás
 Tipi	Hóvihar
 Dolu	Jégeső
 Sisli	Ködös
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Felbontás aránya: a város ekkora méretben készül el, majd felnagyítva és élesítve jelenik meg. A kisebb arány tehermentesíti a videokártyát; a felület és a szövegek mindig teljes felbontásúak maradnak.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	A kiválasztott grafikai minőség legfeljebb {0}%-os arányban rajzolja ki a várost.

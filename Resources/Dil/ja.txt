@@ -6923,3 +6923,5 @@ Sağanak	大雨
 Tipi	吹雪
 Dolu	ひょう
 Sisli	霧
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	解像度スケール：街をこの割合で描画し、シャープにして拡大します。小さくするとグラフィックカードの負荷が下がります。画面表示と文字は常にフル解像度のままです。
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	選択中の画質では、街は最大{0}%のスケールで描画されます。

@@ -6923,3 +6923,5 @@ Sağanak	أمطار غزيرة
 Tipi	عاصفة ثلجية
 Dolu	برد
 Sisli	ضبابي
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	مقياس الدقة: تُرسم المدينة بهذه النسبة ثم تُكبَّر مع زيادة الحدة. المقياس الأصغر يخفف الحمل عن بطاقة الرسومات؛ وتبقى الواجهة والنصوص دائمًا بالدقة الكاملة.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	جودة الرسومات المختارة ترسم المدينة بمقياس لا يتجاوز {0}%.

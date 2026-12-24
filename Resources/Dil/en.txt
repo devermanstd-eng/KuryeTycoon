@@ -6923,3 +6923,5 @@ Sağanak	Heavy rain
 Tipi	Blizzard
 Dolu	Hail
 Sisli	Foggy
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Resolution scale: the city is drawn at this size, then enlarged and sharpened. A smaller scale eases the load on the graphics card; the interface and text always stay at full resolution.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	The selected graphics quality draws the city at {0}% scale at most.

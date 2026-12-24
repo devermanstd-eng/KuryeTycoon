@@ -6923,3 +6923,5 @@ Sağanak	大雨
 Tipi	暴风雪
 Dolu	冰雹
 Sisli	有雾
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	分辨率缩放：城市按此比例绘制，再锐化放大。较小的比例可减轻显卡负担；界面和文字始终保持全分辨率。
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	所选画质最多以 {0}% 的比例绘制城市。

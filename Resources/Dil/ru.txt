@@ -6923,3 +6923,5 @@ Sağanak	Ливень
 Tipi	Метель
 Dolu	Град
 Sisli	Туман
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Масштаб разрешения: город рисуется в этом размере, затем увеличивается с повышением резкости. Меньший масштаб разгружает видеокарту; интерфейс и тексты всегда остаются в полном разрешении.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	Выбранное качество графики рисует город в масштабе не более {0}%.

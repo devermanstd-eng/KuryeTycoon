@@ -59,7 +59,7 @@ Shader "KuryeTycoon/HedefCizgi"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.texcoord;
-                float2 t = 1.0 / _ScreenParams.xy;
+                float2 t = 1.0 / _ScaledScreenParams.xy;      // çizilen doku (çözünürlük ölçeği küçükken ekrandan küçük)
                 float c = Derin(uv);
                 // dünyadaki yer (metre, y yukarı): perspektifte ışın derinlikle, ortografikte ekranla açılır
                 bool hava = _HH_Yaprak.w > 0.5 && _HH_Kam.w > 0.0;

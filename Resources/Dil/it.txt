@@ -6923,3 +6923,5 @@ Sağanak	Pioggia forte
 Tipi	Bufera di neve
 Dolu	Grandine
 Sisli	Nebbia
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Scala di risoluzione: la città viene disegnata a questa dimensione, poi ingrandita e resa più nitida. Una scala minore alleggerisce la scheda grafica; interfaccia e testi restano sempre a piena risoluzione.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	La qualità grafica scelta disegna la città a una scala massima del {0}%.
