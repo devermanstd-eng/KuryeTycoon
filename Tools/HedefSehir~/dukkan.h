@@ -14,7 +14,7 @@ struct DkK{uint64_t s;DkK(f a=0,f b=0):s(rs){rs^=(uint64_t)((int64_t)roundf(a*10
 #ifndef DK_ARABA_HAZIR
 // kind: 0 binek, 1 kamyonet, 2 taksi; +16: kalabalık otopark (hafif model). Zemin kotu DKY.
 static size_t DK_ARABA_UCGEN=0; // ölçüm: araçların üçgen sayısı
-static void dk_araba(P2 p,P2 dir,int kind){if(pkKayit(p,dir,kind&15))return;DkK _k(p.x-0,p.z);size_t i0=T.size();int t=kind&15;uint64_t s=rs;V3 c=pick(CARC);if(t==1&&CH(.6f))c=hx(0xded8cb);if(t==2)c=hx(0x32323c);if(LOD==0&&!(kind&16)){rs=s;car(p,dir,t);for(size_t i=i0;i<T.size();i++)for(auto&q:T[i].p)q.y+=DKY;}else oz_arac(Fr{p,dir,perp(dir)},0,0,0,t==1?1:0,c,DKY);DK_ARABA_UCGEN+=T.size()-i0;}
+static void dk_araba(P2 p,P2 dir,int kind){if(pkKayit(p,dir,kind&15))return;DkK _k(p.x-0,p.z);size_t i0=T.size();int t=kind&15;uint64_t s=rs;V3 c=pick(CARC);if(t==1&&CH(.6f))c=hx(0xded8cb);if(t==2)c=hx(0xe3d5ae);if(LOD==0&&!(kind&16)){rs=s;car(p,dir,t);for(size_t i=i0;i<T.size();i++)for(auto&q:T[i].p)q.y+=DKY;}else oz_arac(Fr{p,dir,perp(dir)},0,0,0,t==1?1:0,c,DKY);DK_ARABA_UCGEN+=T.size()-i0;}
 #endif
 #ifndef DK_AGAC_HAZIR
 static void dk_agac(const Fr&F,f u,f v,f h,int tur=-1){DkK _k(u,v);oz_agac(F,u,v,h,tur);}

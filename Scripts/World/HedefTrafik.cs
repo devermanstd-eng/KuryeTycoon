@@ -71,6 +71,8 @@ namespace KuryeTycoon
             public int yol = -1, onceki = -1, nx = -1, cep = -1;
             public float s, v, boy, kat, sayac, bekle, yolculuk, hedefYol, duran;
             public bool agir, isikta, oturdu;
+            public bool polis, cakar;                         // u423: cakar görevde (mavi ışık döner); cakarSure: hâlin bitmesine kalan
+            public float cakarSure;
             public int filo;                                  // u420: 1 fabrikaların tırı / kamyonu, 2 garın taksisi / otobüsü
             // otobüs: yanaştığı durak (yolun durS sırası), bekleme; kayYol / kayS / kayD: bordüre kayan izi
             public bool otobus;
@@ -90,7 +92,8 @@ namespace KuryeTycoon
         static Cep[] cepler;
         static Sinyal[] sinyaller;
         static Gecit[] gecitler;
-        static int[] taksiler = new int[0];                   // taksi şablonları (veriden)
+        // hizmet araçlarının şablonları (veriden; Tools/HedefSehir~/arac_hizmet.h). Sayıları sabit, rastgele otomobil havuzuna girmezler
+        static int[] taksiler = new int[0], uygulamalar = new int[0], polisler = new int[0];
         static Evre[] evreler;                                // düğüm → evre düzeni (ışıksız null)
         static int dugumSayisi;
         public static bool Var => yollar != null && yollar.Length > 0;
@@ -217,9 +220,9 @@ namespace KuryeTycoon
                 gc[i].p = new Vector2(x, z); gc[i].yon = new Vector2(Mathf.Cos(aci), Mathf.Sin(aci));
                 gc[i].yari = F(); gc[i].boy = F(); gc[i].dug = S(); gc[i].ada = b[q++] != 0;
             }
-            var tk = new int[I()];
-            for (int i = 0; i < tk.Length; i++) tk[i] = I();
-            taksiler = tk;
+            int[] Liste() { var l = new int[I()]; for (int i = 0; i < l.Length; i++) l[i] = I(); return l; }
+            int[] tk = Liste(), uy = Liste(), po = Liste();
+            taksiler = tk; uygulamalar = uy; polisler = po;
             p = q;
             yollar = y; cepler = c; sinyaller = g; evreler = ev; gecitler = gc; GecitDolu = new bool[gc.Length];
         }
@@ -279,9 +282,17 @@ namespace KuryeTycoon
             for (int n = filo; n < AracSayisi; n++)
             {
                 float z = R();
-                var a = Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
+                int hz = n - filo;                                // önce polis, taksi, uygulama aracı; kalanı karışık
+                var hl = hz < Polis ? polisler : hz < Polis + Taksi ? taksiler : hz < Polis + Taksi + Uygulama ? uygulamalar : null;
+                var a = hl != null && hl.Length > 0 ? Yeni("araba", hl[rng.Next(hl.Length)]) : Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
                 if (a == null) break;
                 a.hedefYol = (200f + R() * 1500f) / M;
+                if (hl == polisler && polisler.Length > 0)
+                {
+                    a.polis = true;
+                    a.hedefYol = float.MaxValue;                  // devriye sokağa park etmez: yoldaki polis sayısı değişmez
+                    a.cakar = hz < 2; a.cakarSure = CakarSuresi(a.cakar);
+                }
                 for (int d = 0; d < 200 && a.yol < 0; d++)
                 {
                     int y = Array.BinarySearch(pay, R() * top);
@@ -314,6 +325,11 @@ namespace KuryeTycoon
         }
 
         const int SanayiFilo = 26, GarTaksi = 7, GarOtobus = 4;
+        /// <summary>Yoldaki polis, taksi ve uygulama araçları (gar taksileriyle 30 taksi : 20 uygulama). Toplam araç sayısının içinde.</summary>
+        const int Polis = 10, Taksi = 23, Uygulama = 20;
+
+        /// <summary>Görev 25-60 sn, sonra 100-260 sn devriye: aynı anda iki üç aracın ışığı döner.</summary>
+        float CakarSuresi(bool gorevde) => gorevde ? 25f + R() * 35f : 100f + R() * 160f;
 
         /// <summary>
         /// Fabrika bölgelerinin kamyonları ile garın taksi ve otobüsleri (u420): bölge yollarına yayılarak başlar, <see cref="Sec"/> onları
@@ -355,7 +371,11 @@ namespace KuryeTycoon
 
         Arac Yeni(string grup, int model = -1)
         {
-            if (!gruplar.TryGetValue(grup, out var l)) gruplar[grup] = l = HedefSehir.Grup(grup);
+            if (!gruplar.TryGetValue(grup, out var l))
+            {
+                gruplar[grup] = l = HedefSehir.Grup(grup);
+                l.RemoveAll(k => Array.IndexOf(taksiler, k) >= 0 || Array.IndexOf(uygulamalar, k) >= 0 || Array.IndexOf(polisler, k) >= 0);
+            }
             if (l.Count == 0 && grup != "araba") return Yeni("araba");
             if (l.Count == 0) return null;
             // benzer araçlar arka arkaya gelmesin (aynı modelin çeşitleri yan yana numaralı)
@@ -570,6 +590,8 @@ namespace KuryeTycoon
             for (int i = 0; i < araclar.Count; i++)
             {
                 var a = araclar[i];
+                // yalnız ışık: görevdeki polis de trafik kurallarına uyar
+                if (a.polis && (a.cakarSure -= dt) <= 0f) { a.cakar = !a.cakar; a.cakarSure = CakarSuresi(a.cakar); }
                 if (a.durum == Durum.Disarida)
                 {
                     a.sayac -= dt;
@@ -962,7 +984,8 @@ namespace KuryeTycoon
         readonly List<Color32> lambaC = new List<Color32>();
         readonly List<int> lambaT = new List<int>();
         const float LambaMenzil = 13f;            // kare: kameranın baktığı yerden uzaklık
-        static readonly Color32 SinyalRenk = new Color32(255, 150, 24, 255), StopRenk = new Color32(255, 34, 26, 255);
+        static readonly Color32 SinyalRenk = new Color32(255, 150, 24, 255), StopRenk = new Color32(255, 34, 26, 255), CakarRenk = new Color32(44, 112, 255, 255);
+        // polisin tavan çubuğu (arac_hizmet.h HZ_CAKAR, yarı boyu 0,50 m); çubuk aracın en yüksek yeri
 
         void LambaCiz()
         {
@@ -993,7 +1016,7 @@ namespace KuryeTycoon
                 {
                     if (a.durum == Durum.Disarida || a.durum == Durum.Parkta) continue;
                     bool sinyal = a.sinyal != 0 && yan;
-                    if (!sinyal && !a.fren) continue;
+                    if (!sinyal && !a.fren && !a.cakar) continue;
                     var p = a.t.localPosition;
                     if (((Vector2)p - odak).sqrMagnitude > LambaMenzil * LambaMenzil) continue;
                     // yerel +X ileri, −Z yukarı; +Y sola
@@ -1005,6 +1028,18 @@ namespace KuryeTycoon
                         var k = sol * (-a.sinyal * yari);
                         Lamba(p + ileri * uc + k + yukari * hOn, ileri, 0.085f / M, SinyalRenk);
                         Lamba(p - ileri * uc + k + yukari * hArka, -ileri, 0.085f / M, SinyalRenk);
+                    }
+                    if (a.cakar)
+                    {
+                        // sol ve sağ sırayla ikişer kez çakar (araçtan araca kaymış)
+                        float t = (float)((zaman * 1.35 + a.kat * 7.0) % 1.0);
+                        float yari2 = t < 0.5f ? t : t - 0.5f;
+                        if (yari2 < 0.11f || (yari2 > 0.18f && yari2 < 0.29f))
+                        {
+                            var k = p + ileri * (-0.08f / M) + sol * ((t < 0.5f ? 0.33f : -0.33f) / M) + yukari * (a.yuk - 0.045f / M);
+                            Lamba(k + ileri * (0.13f / M), ileri, 0.10f / M, CakarRenk);
+                            Lamba(k - ileri * (0.13f / M), -ileri, 0.10f / M, CakarRenk);
+                        }
                     }
                     if (a.fren)
                         for (int z = -1; z < 2; z += 2)

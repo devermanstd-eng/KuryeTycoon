@@ -84,10 +84,11 @@ static void trafikKur(){int i0=0;vector<vector<Kol>> kv(KV.size());
  // çıkmaz: dünya kenarı dışında geri dönüş
  int uc=0,bos=0;vector<int> gi(TY.size());for(auto&y:TY)for(int s:y.son)gi[s]++;for(size_t i=0;i<TY.size();i++){if(TY[i].son.empty()){uc++;if(getenv("YERLER"))fprintf(stderr,"@cikis %.0f %.0f s%d\n",TY[i].p.back().x,TY[i].p.back().z,TY[i].sinif);}if(!gi[i]){bos++;if(getenv("YERLER"))fprintf(stderr,"@giris %.0f %.0f s%d\n",TY[i].p[0].x,TY[i].p[0].z,TY[i].sinif);}}size_t ck=0;f L=0;for(auto&y:TY){ck+=y.cak.size();L+=boyu(y.p);}
  fprintf(stderr,"trafik ağı: %zu yol (%.1f km), %d düğüm (%d ışıklı), %zu çatışma, çıkış %d, giriş %d, park cebi %zu, sinyal %zu\n",TY.size(),L/1000,TDUG,isikli,ck/2,uc,bos,TPARK.size(),TSIN.size());}
+static void hizmetYaz(Yaz&w);
 static void trafikYaz(Yaz&w0){Yaz w=w0;if(getenv("TRAFIK"))w.g=fopen(getenv("TRAFIK"),"wb");w.v((int32_t)TY.size());w.v((int32_t)TDUG);for(auto&y:TY){w.v((uint16_t)y.p.size());for(P2 q:y.p){w.v(q.x/M);w.v(q.z/M);}for(P2 q:y.p)w.v((uint8_t)lrintf(clampf(ustY(q)*30,0,255)));w.v(y.hiz/M);w.v((int16_t)y.dug);w.v((int16_t)y.isikDug);w.v((int8_t)y.faz);w.v((uint8_t)(y.yolVer|y.halka<<1|y.sinif<<2|y.tur<<5));w.v((uint8_t)y.son.size());for(int s:y.son)w.v((int32_t)s);w.v((uint8_t)y.gec.size());for(auto&g:y.gec){w.v((int16_t)g.first);w.v(g.second/M);}w.v((uint8_t)y.dur.size());for(auto&g:y.dur){w.v(g[0]/M);w.v(g[1]/M);}w.v((uint8_t)min<size_t>(255,y.cak.size()));for(size_t i=0;i<min<size_t>(255,y.cak.size());i++)w.v((int32_t)y.cak[i]);}
  w.v((int32_t)TPARK.size());for(auto&p:TPARK){w.v((int32_t)p.yol);w.v(p.s/M);w.v(p.p.x/M);w.v(p.p.z/M);w.v(atan2f(p.d.z,p.d.x));w.v((uint8_t)p.dolu);}
  w.v((int32_t)TEV.size());for(auto&e:TEV){w.v((int16_t)e.dug);w.v((uint8_t)e.yesil.size());for(int g:e.yesil)w.v((uint8_t)g);w.v((uint8_t)e.yaya);w.v(e.kay);}
  w.v((int32_t)TSIN.size());for(auto&s:TSIN){w.v(s.taban.x/M);w.v(s.taban.z/M);w.v((s.p.x-s.taban.x)/M);w.v((s.p.z-s.taban.z)/M);w.v(s.p.y/M);w.v(atan2f(s.bak.z,s.bak.x));w.v(s.r/M);w.v((uint8_t)s.tur);w.v((int16_t)s.dug);w.v((uint8_t)s.grup);}
  /*geçitler: orta, yol yönü, yarı en, zebra boyu, ışıklı düğüm (-1 ışıksız), sığınak*/w.v((int32_t)GC.size());for(auto&g:GC){w.v(g.m.x/M);w.v(g.m.z/M);w.v(atan2f(g.d.z,g.d.x));w.v(g.h/M);w.v(g.b/M);w.v((int16_t)g.dug);w.v((uint8_t)g.ada);}
- /*taksi şablonları: gar yolunda dolaşır*/{vector<int> t;for(int i:GR["araba"])if(SB[i].tip=="taksi")t.push_back(i);w.v((int32_t)t.size());for(int i:t)w.v((int32_t)i);}
+ hizmetYaz(w);/*gorev.h*/
  if(w.g!=w0.g){fclose(w.g);unsetenv("TRAFIK");trafikYaz(w0);}}

@@ -224,7 +224,8 @@ Shader "KuryeTycoon/HedefToon"
                 #endif
 
                 dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);
-                if (_CamIsik > 0.001h && parca > 0)
+                if (parca == 4) dogru = lerp(dogru, SRGBToLinear((float3)i.color.rgb) * 1.35, saturate(_GT_Gece));      // taksi tabelası gece yanar (u423)
+                if (_CamIsik > 0.001h && parca > 0 && parca < 4)
                 {
                     float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);
                     dogru += ci * (float)_CamIsik;

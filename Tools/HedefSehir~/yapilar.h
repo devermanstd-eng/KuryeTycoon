@@ -511,12 +511,12 @@ static void car(P2 p,P2 dir,int kind){if(pkKayit(p,dir,kind))return;OBJ++;Fr F{p
   c=CH(.6f)?hx(0xded8cb):pick(CARC);f L=5.2f,w=1.0f;frus(F,-L/2,L/2,-w,w,.4f,-L/2,L/2,-w,w,1.2f,c,PLAIN,c,PLAIN);frus(F,-L/2,L/2-.9f,-w,w,1.2f,-L/2+.08f,L/2-1.7f,-w+.12f,w-.12f,2.3f,c,PLAIN,c*1.03f,PLAIN);
   frus(F,L/2-1.95f,L/2-.86f,-w-.01f,w+.01f,1.25f,L/2-2.05f,L/2-1.6f,-w+.09f,w-.09f,2.12f,g,GLASS,c,PLAIN,false);for(int i=0;i<4;i++)wheel(F,(i&1)?L*.3f:-L*.31f,(i&2)?w-.05f:-w+.05f,.38f,.22f);
   box(F,L/2-.02f,L/2+.05f,-w+.1f,-w+.4f,.75f,1,hx(0xf0e6c8),LINE);box(F,L/2-.02f,L/2+.05f,w-.4f,w-.1f,.75f,1,hx(0xf0e6c8),LINE);return;}
- bool cab=kind==2;if(cab)c=hx(0x32323c);f L=cab?4.5f:R(3.8f,4.6f),w=.9f;bool hatch=CH(.55f)||cab;f k=L/2;
+ bool cab=kind==2;if(cab)c=hx(0xe3d5ae);f L=cab?4.5f:R(3.8f,4.6f),w=.9f;bool hatch=CH(.55f)||cab;f k=L/2;
  frus(F,-k+.12f,k-.12f,-w+.08f,w-.08f,.28f,-k,k,-w,w,.55f,c*.93f,PLAIN,c,PLAIN,false);frus(F,-k,k,-w,w,.55f,-k+.1f,k-.18f,-w+.05f,w-.05f,.92f,c,PLAIN,c*1.03f,PLAIN);
- f c0=hatch?-k+.15f:-k+.85f,c1=k-1.15f,r0=hatch?-k+.6f:-k+1.35f,r1=k-1.95f;f rt=cab?1.66f:1.45f;frus(F,c0,c1,-w+.07f,w-.07f,.92f,r0,r1,-w+.24f,w-.24f,rt,g,GLASS,c*1.04f,PLAIN);
+ f c0=hatch?-k+.15f:-k+.85f,c1=k-1.15f,r0=hatch?-k+.6f:-k+1.35f,r1=k-1.95f;f rt=1.45f;frus(F,c0,c1,-w+.07f,w-.07f,.92f,r0,r1,-w+.24f,w-.24f,rt,g,GLASS,c*1.04f,PLAIN);
  box(F,r0-.03f,r1+.03f,-w+.2f,w-.2f,rt,rt+.07f,c*1.04f,PLAIN);for(int s=0;s<2;s++){f v=s?w-.07f:-w+.07f,v2=s?w-.23f:-w+.23f;f um=(c0+c1)/2;quad(F.P(um-.06f,v+(s?.02f:-.02f),.92f),F.P(um+.06f,v+(s?.02f:-.02f),.92f),F.P(um+.03f,v2+(s?.02f:-.02f),rt),F.P(um-.09f,v2+(s?.02f:-.02f),rt),F.v3()*(s?1:-1),c,PLAIN);
   box(F,k-.14f,k-.02f,s?w-.42f:-w+.1f,s?w-.1f:-w+.42f,.62f,.82f,hx(0xf0e6c8),LINE);box(F,-k-.01f,-k+.1f,s?w-.4f:-w+.1f,s?w-.1f:-w+.4f,.64f,.84f,hx(0xb23c34),LINE);}
- if(cab)box(F,-.25f,.1f,-.35f,.35f,rt+.07f,rt+.28f,hx(0xe0a640),LINE);
+ if(cab)box(F,-.2f,-.03f,-.25f,.25f,rt+.07f,rt+.24f,hx(0xffe6a0),LINE);
  for(int i=0;i<4;i++)wheel(F,(i&1)?k-.85f:-k+.8f,(i&2)?w-.06f:-w+.06f,.33f,.2f);}
 static void bus(P2 p,P2 dir){OBJ++;Fr F{p,dir,perp(dir)};V3 c=hx(0xa93a30);f k=5.2f,w=1.27f;box(F,-k,k,-w,w,.35f,4.1f,c,PLAIN);frus(F,-k,k,-w,w,4.1f,-k+.35f,k-.35f,-w+.25f,w-.25f,4.38f,c,PLAIN,hx(0xd9cfc0),PLAIN);V3 g=hx(0x465062);
  for(int s=0;s<2;s++)for(int j=0;j<2;j++){for(int i=0;i<7;i++){f u=-k+.35f+i*1.42f;f v=s?w+.02f:-w-.02f;f y=j?2.75f:1.15f;quad(F.P(u,v,y),F.P(u+1.22f,v,y),F.P(u+1.22f,v,y+.95f),F.P(u,v,y+.95f),F.v3()*(s?1:-1),g,GLASS);}}

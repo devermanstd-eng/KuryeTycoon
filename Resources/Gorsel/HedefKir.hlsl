@@ -24,7 +24,7 @@ float KR_N(float x, float y, int s)
 }
 
 // c: yüzeyin boyası (sRGB). q: araçta konum (m). nx: araçta normalin x'i (ön cam eksi). kir: 0-1. mpp: pikselin metresi
-// tur: 0 gövde, 1 cam, 2 far, 3 stop. dF, dR: ön ve arka dingilin x'i; boy: araç boyu; camA, camU: ön camın alt ve üst yüksekliği (yoksa 0)
+// tur: 0 gövde, 1 cam, 2 far, 3 stop, 4 ışıklı tabela. dF, dR: ön ve arka dingilin x'i; boy: araç boyu; camA, camU: ön camın alt ve üst yüksekliği (yoksa 0)
 float3 KR_Boya(float3 c, float3 q, float nx, float kir, float mpp, int tur, float dF, float dR, float boy, float camA, float camU)
 {
     float yari = boy * 0.5;

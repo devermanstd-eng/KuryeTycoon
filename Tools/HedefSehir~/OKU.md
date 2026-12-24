@@ -8,7 +8,7 @@ Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye gir
 - `arazi.h`: tepeler ve zemin bölme; `yol.h`: kavşak, şerit, ok, ışık, kaldırım eşyası; `donel.h`: dönel kavşaklar; `buyuk.h`: havalimanı, çevre yolu, bölünmüş yollar.
 - `trafik.h`: canlı trafiğin şerit ağı (yollar, kavşak bağlantıları, çatışmalar, ışıklar, park cepleri); oyunda `Scripts/World/HedefTrafik.cs`.
 - `uret.cpp > tasmaDuzelt()`: yola taşan binayı geri çeker / küçültür; `tasmaDenet()` sonunda kaç yapının taştığını yazar (0 olmalı).
-- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: 96 araç modeli (kurgusal markalar).
+- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: araç modelleri (kurgusal markalar), `arac_hizmet.h`: taksi, uygulama aracı, polis.
 - `dukkan.h`, `anit.h`, `sokak.h`: restoran / market, büyük yapılar, sokak eşyası.
 - `uret.cpp > yerlesimler()`: şehirden uzaktaki köy ve kasabalar; `kir()`: tarla, otlak, koru.
 - `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
@@ -49,7 +49,7 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Lambalar: sinyal şablonları (`sokak.h`) merceklerini `mercek()` ile bildirir; yerleri veriye yazılır, oyunda tek mesh çizilir.
 - Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
 - Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
-- `hedef_sehir.bytes` imzası `HDS5` (u420: yolların türü ve taksi listesi eklendi); eski kodla okunmaz.
+- `hedef_sehir.bytes` imzası `HDS6` (u420: yolların türü; u423: taksi, uygulama aracı ve polis listeleri); eski kodla okunmaz.
 
 ## Şirket garajı, kültür evi, çiçek bahçeleri (u412)
 
@@ -90,3 +90,10 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `trafik_ek.h` `ekYollar`: bölge, gar ve durak yollarının şeritleri; `seritBol` ana şeridi kavşak bağlantısına böler, `ucDonus` uçtaki dönüş. `ekCiz` köşe asfaltını ve çakıl cebi çizer. `Yl.tur` (1 sanayi, 2 gar) oyunda `Yol.tur` olur. `YERLER=1`: `@sanayiyolu`, `@ekyol`.
 - Camlar: `AR_CAMY` / `AR_CAM2Y` yansıma bandı. Yeni cam rengi eklenirse `AracKiri.ParcaTuru` da bilmeli. Camın ardına insan, koltuk, direksiyon çizilmez.
 - `isikson.h` `isikSon` (u422): ışık direği yapıya 0,5 m'den yakınsa kaldırım boyunca kayar (önce kavşaktan geriye), mercekleri birlikte gider. `YERLER=1`: `@isikkaydi`, `@isikyapida` (0,5 m'den yakın kalan).
+
+## Taksi, uygulama aracı, polis (u423)
+
+- `arac_hizmet.h`: gövde `ArO` ile, boya `ArO.ek` ile (`ar_kapla` şerit, `ar_yazi` yazı; ikisi de sacın eğrisini izler). `AR_TABELA` ve `AR_ETIKET` renkleri gece yanar (`AracKiri.ParcaTuru` 4); başka yüzeyde kullanma.
+- Tablodaki yeni satırların park sıklığı 0: `arabaSec` zarı ve şehrin geri kalanı değişmez. Park yerleri: `ts_ar(..., 2)` taksi, `pkKayit` türü 52 (otomobil zarı çekip taksi koyar), 12 ambulans, 13 polis.
+- `gorev.h` `gorevKoy` (parkSon'dan hemen önce): sokaktaki polis sivile döner, belediye / meydan / gar / otogar önündeki en yakın araç polis olur. `YERLER=1`: `@polis`. `hizmetYaz` üç listeyi trafik verisine ekler.
+- Polis çubuğunun yeri `HZ_CAKAR`; `HedefTrafik.LambaCiz` aynı sayıyı kullanır.
