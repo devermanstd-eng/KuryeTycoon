@@ -6918,3 +6918,8 @@ SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
 ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
+Çisenti	رذاذ
+Sağanak	أمطار غزيرة
+Tipi	عاصفة ثلجية
+Dolu	برد
+Sisli	ضبابي

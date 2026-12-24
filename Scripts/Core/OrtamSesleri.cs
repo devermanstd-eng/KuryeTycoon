@@ -95,6 +95,8 @@ namespace KuryeTycoon
             }
             for (int i = 1; i <= 3; i++) { var k = Resources.Load<AudioClip>("Ses/Ortam/kus" + i); if (k != null) kuslar.Add(k); }
             eksik |= kuslar.Count == 0;
+            for (int i = 1; i <= 2; i++) { var k = Resources.Load<AudioClip>("Ses/Ortam/gok" + i); if (k != null) gokler.Add(k); }
+            eksik |= gokler.Count == 0;
             uretimBas = Time.realtimeSinceStartup;
             if (eksik) uretim = Task.Run(Uret);
             else hazir = true;
@@ -118,7 +120,7 @@ namespace KuryeTycoon
                 if (kuslar.Count == 0)
                     for (int i = 1; i <= 3; i++)
                         if (v.TryGetValue("kus" + i, out var d)) { var k = SesSentez.Klip("Kuş " + i, d, Hiz); kuslar.Add(k); uretilen.Add(k); }
-                for (int i = 1; i <= 2; i++)
+                for (int i = 1; i <= 2 && gokler.Count < 2; i++)
                     if (v.TryGetValue("gok" + i, out var g)) { var k = SesSentez.Klip("Gök gürültüsü " + i, g, Hiz); gokler.Add(k); uretilen.Add(k); }
                 uretim = null;
                 hazir = true;

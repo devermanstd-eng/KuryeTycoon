@@ -124,6 +124,7 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
     if (t == HS_SU)
     {
         float3 nh = HH_NehirOku(p.x, p.z);
+        if (nh.x < -2.0) nh.x = 1.2;            // nehir değil: çeşme, havuz, gölet
         // fırtınada rüzgârla koşan dalga sırtları ve beyaz köpük
         float dl = saturate(_HH_Hava.x * 1.3 - 0.35);
         if (dl > 0.01)
@@ -139,8 +140,8 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         float gk = 0.10 + 0.12 * _HH_Hava.w;
         if (_HH_Su.z > 0.02 && kalite > 0.5)
         {
-            float hk = HH_Halka(p.x, p.z, 1.15, 0.9, 61, mpp);
-            if (kalite > 1.5) hk = max(hk, HH_Halka(p.x + 0.6, p.z + 0.4, 0.80, 1.2, 67, mpp));
+            float hk = HH_Halka(p.x, p.z, 1.9, 0.8, 61, mpp);
+            if (kalite > 1.5) hk = max(hk, HH_Halka(p.x + 0.6, p.z + 0.4, 1.2, 1.1, 67, mpp));
             c = lerp(c, float3(0.80, 0.87, 0.90), hk * 0.75);
         }
         // kıyı buzu: kenarda büyüyen kırık levha, karla örtülür
@@ -329,16 +330,20 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         }
         float a = _HH_Kar.x * 1.70 - (1.0 - tut) * 0.95 - (n - 0.20) * 1.70 + ek * _HH_Kar.x;     // az karda benek benek, tam karda bütün
         float yk = t == HS_YAPRAK ? smoothstep(0.30, 0.42, yukari + (n - 0.5) * 0.5) : smoothstep(0.38 - _HH_Kar.x * 0.10, 0.46 - _HH_Kar.x * 0.10, yukari);
-        float ort = smoothstep(0.0, 0.05, a) * yk;
+        // uzakta benekler piksel altına iner: yerini ortalama örtüye bırakır
+        float yakin = HS_Sonum(1.3, mpp);
+        float ort = lerp(saturate(0.5 + (a + (n - 0.5) * 1.70) * 1.9), smoothstep(0.0, 0.05, a), yakin) * yk;
         float cz = smoothstep(-0.09, -0.02, a) * (1.0 - ort) * yk * HS_Sonum(0.25, mpp);
         float3 kr = float3(0.955, 0.962, 0.985);
         float d2 = HS_N(px * 0.75 + 9.0, pz * 0.75, 154);
         if (d2 > 0.60) kr = float3(0.900, 0.922, 0.972);
-        if (a < 0.10) kr = float3(0.865, 0.892, 0.955);                       // örtünün ince kenarı
+        if (a < 0.10 && yakin > 0.5) kr = float3(0.865, 0.892, 0.955);                       // örtünün ince kenarı
         if (yol)
         {
             float sulu = surul * (1.0 - 0.5 * _HH_Yaprak.z);
             kr = lerp(kr, float3(0.760, 0.775, 0.835), sulu * 0.75);
+            // kavşak içi: ezilmiş, lekeli sulu kar
+            if (iz.x < 0.5) kr *= lerp(1.0, 0.90, sulu * smoothstep(0.52, 0.56, HS_N(p.x * 0.5, p.z * 0.5, 155)));
             if (dip > 0.15)
             {
                 // kürünmüş yığın: iri topaklar, altı mor gölgeli, yer yer yol çamuru
@@ -399,9 +404,9 @@ float HH_IslakIsik(float islakPay, float3 p, float3 L, float3 V)
     float v = max(sqrt(V.x * V.x + V.y * V.y), 1e-3);
     float a = -(L.x * V.x + L.y * V.y) / (l * v);                                   // ışık kameranın karşısında mı
     float e = abs(L.z - V.z);                                                          // yükseklik uyumu: gevşek (uzayan iz)
-    float kir = (HS_N(p.x * 1.6, p.z * 1.6, 171) - 0.5) * 0.16;
-    float k = smoothstep(0.80, 0.86, a + kir) * smoothstep(0.62, 0.46, e + kir);
-    float cek = smoothstep(0.955, 0.975, a + kir * 0.5) * smoothstep(0.34, 0.24, e + kir);
+    float kir = (HS_N(p.x * 2.2, p.z * 2.2, 171) - 0.5) * 0.16;
+    float k = smoothstep(0.955, 0.970, a + kir * 0.35) * smoothstep(0.62, 0.50, e + kir);
+    float cek = smoothstep(0.988, 0.993, a + kir * 0.10) * smoothstep(0.44, 0.32, e + kir);
     return (k * 0.35 + cek * 0.65) * islakPay;
 }
 
@@ -415,8 +420,8 @@ float HH_SisPayi(float3 p, float uzak)
     float3 nh = HH_NehirOku(p.x, p.z);
     float h = max(p.y - nh.z, 0.0);
     float n = HS_F((p.x + _HH_Bulut.x) * 0.010, (p.z + _HH_Bulut.y) * 0.010 + h * 0.03, 181);
-    float alcak = saturate(1.0 - h / (7.0 + 9.0 * m)) * saturate((n - 0.30) * 2.6 + nh.y * 0.9 + (m - 0.5) * 0.6);
-    float f = m * (0.10 + 0.62 * alcak + 0.25 * nh.y * saturate(1.0 - h / 14.0)) + saturate(uzak - 0.80) * (0.75 * m + 0.35 * _HH_Yaprak.y);
+    float alcak = saturate(1.0 - h / (7.0 + 9.0 * m)) * saturate((n - 0.32) * 2.8 + nh.y * 0.30 + (m - 0.5) * 0.4);
+    float f = m * (0.10 + 0.60 * alcak + 0.14 * nh.y * saturate(1.0 - h / 14.0)) + saturate(uzak - 0.80) * (0.75 * m + 0.35 * _HH_Yaprak.y);
     float k = saturate(f) * 5.0;
     float i = floor(k);
     return min((i + smoothstep(0.30, 0.70, k - i)) / 5.0, 0.76);

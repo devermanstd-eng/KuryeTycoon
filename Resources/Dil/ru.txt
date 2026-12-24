@@ -6918,3 +6918,8 @@ SAYFA	СТРАНИЦА
 EK · KISAYOLLAR	ПРИЛОЖЕНИЕ · ГОРЯЧИЕ КЛАВИШИ
 KAPAT	ЗАКРЫТЬ
 ŞİRKET KURULUŞ DOSYASI	ДЕЛО О РЕГИСТРАЦИИ КОМПАНИИ
+Çisenti	Морось
+Sağanak	Ливень
+Tipi	Метель
+Dolu	Град
+Sisli	Туман

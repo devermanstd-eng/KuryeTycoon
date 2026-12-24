@@ -6918,3 +6918,8 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEXE · RACCOURCIS
 KAPAT	FERMER
 ŞİRKET KURULUŞ DOSYASI	DOSSIER DE CRÉATION D'ENTREPRISE
+Çisenti	Bruine
+Sağanak	Forte pluie
+Tipi	Blizzard
+Dolu	Grêle
+Sisli	Brouillard

@@ -6918,3 +6918,8 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATAJOS
 KAPAT	CERRAR
 ŞİRKET KURULUŞ DOSYASI	EXPEDIENTE DE CONSTITUCIÓN
+Çisenti	Llovizna
+Sağanak	Lluvia fuerte
+Tipi	Ventisca
+Dolu	Granizo
+Sisli	Niebla

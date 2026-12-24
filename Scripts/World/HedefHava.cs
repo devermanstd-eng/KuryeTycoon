@@ -123,7 +123,8 @@ namespace KuryeTycoon
             SimsekSayisi = 0;
             zar = new System.Random(5);
             Temizle();
-            Yaz();
+            Shader.SetGlobalVector(YaprakId, Vector4.zero);     // w = 0: gölgelendirici hava izi çizmez
+            Shader.SetGlobalVector(KamId, Vector4.zero);
         }
 
         /// <summary>Birikenleri sıfırlar (yeni oyun, başka kayıt, saat geri gitti).</summary>
@@ -379,6 +380,33 @@ namespace KuryeTycoon
         }
 
         static Color Karis(Color[] t, Vector4 w) => t[0] * w.x + t[1] * w.y + t[2] * w.z + t[3] * w.w;
+
+        // ---------------------------------------------------------------- arayüz (saat göstergesi)
+
+        /// <summary>
+        /// Havanın arayüzdeki adı: türün o anki görünümü (yağmurda çisenti / sağanak, karda tipi, fırtınada dolu, açık havada sis).
+        /// Simge ve oyuna etki türün kendisinden gelir (WeatherSystem.Current). Hedef şehir kapalıysa türün adı.
+        /// </summary>
+        public static string Ad(WeatherSystem ws)
+        {
+            if (ws == null) return "";
+            if (!Acik || !WeatherFx.Enabled) return ws.Name;
+            switch (ws.Current)
+            {
+                case WeatherKind.Yagmurlu: return Cisenti > 0.55f ? Dil.L("Çisenti") : Yagmur > 0.62f ? Dil.L("Sağanak") : ws.Name;
+                case WeatherKind.Karli: return Tipi > 0.5f ? Dil.L("Tipi") : ws.Name;
+                case WeatherKind.Firtina: return Dolu > 0.4f ? Dil.L("Dolu") : ws.Name;
+                default: return Sis > 0.45f ? Dil.L("Sisli") : ws.Name;
+            }
+        }
+
+        /// <summary>Simgenin rengi, görünen havaya göre: sağanakta ve siste donuklaşır (türün rengi verilir).</summary>
+        public static Color ArayuzRengi(Color tur)
+        {
+            if (!Acik) return tur;
+            var c = Color.Lerp(tur, new Color(0.45f, 0.60f, 0.90f, tur.a), Mathf.Clamp01(Yagmur - 0.5f) * (1f - Firtina));
+            return Color.Lerp(c, new Color(0.78f, 0.80f, 0.86f, tur.a), Mathf.Clamp01((sisYumusak - 0.3f) * 1.4f) * 0.7f);
+        }
 
         // ---------------------------------------------------------------- kamera (HedefCizgi'nin ekran geçişi)
 

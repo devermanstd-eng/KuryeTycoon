@@ -6918,3 +6918,8 @@ SAYFA	页码
 EK · KISAYOLLAR	附件 · 快捷键
 KAPAT	关闭
 ŞİRKET KURULUŞ DOSYASI	公司设立档案
+Çisenti	毛毛雨
+Sağanak	大雨
+Tipi	暴风雪
+Dolu	冰雹
+Sisli	有雾

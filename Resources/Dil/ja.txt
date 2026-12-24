@@ -6918,3 +6918,8 @@ SAYFA	ページ
 EK · KISAYOLLAR	別紙 · ショートカット
 KAPAT	閉じる
 ŞİRKET KURULUŞ DOSYASI	会社設立ファイル
+Çisenti	霧雨
+Sağanak	大雨
+Tipi	吹雪
+Dolu	ひょう
+Sisli	霧

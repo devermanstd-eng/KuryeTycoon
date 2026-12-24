@@ -6918,3 +6918,8 @@ SAYFA	OLDAL
 EK · KISAYOLLAR	MELLÉKLET · GYORSBILLENTYŰK
 KAPAT	BEZÁRÁS
 ŞİRKET KURULUŞ DOSYASI	CÉGALAPÍTÁSI DOSSZIÉ
+Çisenti	Szitáló eső
+Sağanak	Felhőszakadás
+Tipi	Hóvihar
+Dolu	Jégeső
+Sisli	Ködös

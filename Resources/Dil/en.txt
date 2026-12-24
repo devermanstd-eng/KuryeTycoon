@@ -6918,3 +6918,8 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEX · SHORTCUTS
 KAPAT	CLOSE
 ŞİRKET KURULUŞ DOSYASI	COMPANY FORMATION FILE
+Çisenti	Drizzle
+Sağanak	Heavy rain
+Tipi	Blizzard
+Dolu	Hail
+Sisli	Foggy

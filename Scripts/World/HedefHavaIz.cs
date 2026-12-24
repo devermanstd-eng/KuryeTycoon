@@ -77,7 +77,7 @@ namespace KuryeTycoon
             int serit = 0, agac = 0, gider = 0;
             foreach (var (p, kavsak) in HedefTrafik.SeritCizgileri())
             {
-                float guc = kavsak ? 0.55f : 1f;       // kavşağın içinde izler birbirini ezer: silik
+                float guc = kavsak ? 0.22f : 1f;       // kavşağın içinde izler birbirini ezer: silik
                 if (p.Length < 2) continue;
                 serit++;
                 for (int i = 0; i < p.Length; i++)
