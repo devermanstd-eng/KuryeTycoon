@@ -34,6 +34,7 @@ namespace KuryeTycoon
             public Vector2[] p; public float[] a, h;          // noktalar, yay uzunluğu, zeminden yükseklik (üst geçit)
             public float L, hiz;
             public int dug, isikDug, faz, sinif;
+            public int tur;                                   // u420: 1 sanayi bölgesi, 2 gar yolu
             public bool yolVer, halka, ustte;                 // ustte: bir bölümü üst geçitte
             public int donus;                                 // kavşak bağlantısı: -1 sola, 1 sağa, 0 düz
             public int[] son, cak;
@@ -70,6 +71,7 @@ namespace KuryeTycoon
             public int yol = -1, onceki = -1, nx = -1, cep = -1;
             public float s, v, boy, kat, sayac, bekle, yolculuk, hedefYol, duran;
             public bool agir, isikta, oturdu;
+            public int filo;                                  // u420: 1 fabrikaların tırı / kamyonu, 2 garın taksisi / otobüsü
             // otobüs: yanaştığı durak (yolun durS sırası), bekleme; kayYol / kayS / kayD: bordüre kayan izi
             public bool otobus;
             public float en, yuk;                             // kare; lambaların yeri
@@ -88,6 +90,7 @@ namespace KuryeTycoon
         static Cep[] cepler;
         static Sinyal[] sinyaller;
         static Gecit[] gecitler;
+        static int[] taksiler = new int[0];                   // taksi şablonları (veriden)
         static Evre[] evreler;                                // düğüm → evre düzeni (ışıksız null)
         static int dugumSayisi;
         public static bool Var => yollar != null && yollar.Length > 0;
@@ -161,7 +164,7 @@ namespace KuryeTycoon
                 r.L = r.a[n - 1];
                 r.hiz = F(); r.dug = S(); r.isikDug = S(); r.faz = (sbyte)b[q++];
                 int bay = b[q++];
-                r.yolVer = (bay & 1) != 0; r.halka = (bay & 2) != 0; r.sinif = bay >> 2;
+                r.yolVer = (bay & 1) != 0; r.halka = (bay & 2) != 0; r.sinif = (bay >> 2) & 7; r.tur = bay >> 5;
                 r.son = new int[b[q++]]; for (int k = 0; k < r.son.Length; k++) r.son[k] = I();
                 r.gecNo = new int[b[q++]]; r.gecS = new float[r.gecNo.Length];
                 for (int k = 0; k < r.gecNo.Length; k++) { r.gecNo[k] = S(); r.gecS[k] = F(); }
@@ -214,6 +217,9 @@ namespace KuryeTycoon
                 gc[i].p = new Vector2(x, z); gc[i].yon = new Vector2(Mathf.Cos(aci), Mathf.Sin(aci));
                 gc[i].yari = F(); gc[i].boy = F(); gc[i].dug = S(); gc[i].ada = b[q++] != 0;
             }
+            var tk = new int[I()];
+            for (int i = 0; i < tk.Length; i++) tk[i] = I();
+            taksiler = tk;
             p = q;
             yollar = y; cepler = c; sinyaller = g; evreler = ev; gecitler = gc; GecitDolu = new bool[gc.Length];
         }
@@ -266,10 +272,11 @@ namespace KuryeTycoon
             for (int i = 0; i < yollar.Length; i++)
             {
                 var y = yollar[i];
-                if (y.dug < 0 && y.L >= 12f / M) top += y.L * (y.hiz * M > 20f ? 0.75f : y.sinif == 1 ? 1.6f : y.sinif == 2 ? 1.1f : 0.3f);
+                if (y.dug < 0 && y.L >= 12f / M && y.tur == 0) top += y.L * (y.hiz * M > 20f ? 0.75f : y.sinif == 1 ? 1.6f : y.sinif == 2 ? 1.1f : 0.3f);
                 pay[i] = top;
             }
-            for (int n = 0; n < AracSayisi; n++)
+            int filo = FiloKur();
+            for (int n = filo; n < AracSayisi; n++)
             {
                 float z = R();
                 var a = Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
@@ -306,10 +313,47 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · trafik: {yollar.Length} şerit yolu, {araclar.Count} araç, {cepler.Length} park cebi, {sinyaller.Length} ışık merceği, {gecitler.Length} yaya geçidi");
         }
 
+        const int SanayiFilo = 26, GarTaksi = 7, GarOtobus = 4;
+
+        /// <summary>
+        /// Fabrika bölgelerinin kamyonları ile garın taksi ve otobüsleri (u420): bölge yollarına yayılarak başlar, <see cref="Sec"/> onları
+        /// dönüp dolaşıp yine oraya götürür. Toplam araç sayısı değişmez. Kurulan araç sayısını döndürür.
+        /// </summary>
+        int FiloKur()
+        {
+            var yer = new List<int>[3];
+            for (int k = 1; k < 3; k++) yer[k] = new List<int>();
+            for (int i = 0; i < yollar.Length; i++) if (yollar[i].tur > 0 && yollar[i].tur < 3 && yollar[i].dug < 0 && yollar[i].L > 24f / M) yer[yollar[i].tur].Add(i);
+            int n = 0;
+            for (int k = 0; k < SanayiFilo + GarTaksi + GarOtobus; k++)
+            {
+                int f = k < SanayiFilo ? 1 : 2;
+                if (yer[f].Count == 0) continue;
+                bool taksi = f == 2 && k < SanayiFilo + GarTaksi && taksiler.Length > 0;
+                var a = taksi ? Yeni("araba", taksiler[rng.Next(taksiler.Length)]) : Yeni(f == 1 ? "kamyon" : "otobus");
+                if (a == null) continue;
+                a.filo = f;
+                a.hedefYol = float.MaxValue;              // filo aracı sokağa park etmez
+                n++;
+                for (int d = 0; d < 40 && a.yol < 0; d++)
+                {
+                    int y = yer[f][(k + d) % yer[f].Count];
+                    float s = a.boy * 0.5f + 1f / M + R() * Mathf.Max(0f, yollar[y].L - a.boy - 4f / M);
+                    bool bos = true;
+                    foreach (int o in yollar[y].ar) if (Mathf.Abs(araclar[o].s - s) < 6f / M + (a.boy + araclar[o].boy) * 0.5f) bos = false;
+                    if (bos) { a.yol = y; a.s = s; a.v = yollar[y].hiz * 0.5f; }
+                }
+                if (a.yol < 0) { a.durum = Durum.Disarida; a.sayac = R() * 40f; a.t.gameObject.SetActive(false); continue; }
+                a.nx = Sec(a, a.yol);
+                Gir(araclar.Count - 1, a.yol);
+            }
+            return n;
+        }
+
         readonly Dictionary<string, List<int>> gruplar = new Dictionary<string, List<int>>();
         readonly Queue<int> sonModeller = new Queue<int>();
 
-        Arac Yeni(string grup)
+        Arac Yeni(string grup, int model = -1)
         {
             if (!gruplar.TryGetValue(grup, out var l)) gruplar[grup] = l = HedefSehir.Grup(grup);
             if (l.Count == 0 && grup != "araba") return Yeni("araba");
@@ -323,6 +367,7 @@ namespace KuryeTycoon
                 if (!yakin) break;
                 m = l[rng.Next(l.Count)];
             }
+            if (model >= 0) m = model;
             sonModeller.Enqueue(m);
             if (sonModeller.Count > 9) sonModeller.Dequeue();
             var go = new GameObject(grup == "otobus" ? "Otobüs" : "Araba");      // FarHuzmeleri adlara bakar
@@ -388,6 +433,10 @@ namespace KuryeTycoon
                 else if (yollar[h].sinif == 1) g = 1.3f;
                 float u = yollar[c].hiz * M;
                 if (u < 4f) g *= 0.15f; else if (u < 7f) g *= 0.6f;
+                int tr = yollar[h].tur;
+                if (tr == 1) g *= a.filo == 1 ? 14f : a.agir && !a.otobus ? 0.8f : 0.08f;
+                else if (tr == 2) g *= a.filo == 2 ? 12f : a.agir ? 0.02f : 0.3f;
+                else if (a.filo == 1) g *= yollar[h].hiz * M > 18f ? 3f : 0.4f;             // fabrika kamyonu çevre yolunda kalır
                 // sıkışık yola az girilir
                 var l = yollar[h].ar;
                 if (l.Count > 0 && araclar[l[l.Count - 1]].v < 1f / M && araclar[l[l.Count - 1]].s < 16f / M) g *= 0.12f;
