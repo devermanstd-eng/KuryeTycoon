@@ -4823,7 +4823,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	التحضير
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -5177,7 +5177,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	المستوى الذي وُزنت عليه اللعبة. خزينة البداية 
 : ilk iki hafta kasa dar, her harcamayı düşün.	: الخزينة ضيقة في أول أسبوعين، ففكّر في كل نفقة.
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	الإحصاءات
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -5186,20 +5186,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	الروبوتات
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	الطرود
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	الاشتراك
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	الأتمتة
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu

@@ -4823,7 +4823,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	备餐
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -5177,7 +5177,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	游戏平衡所基于的难度。初始资金 
 : ilk iki hafta kasa dar, her harcamayı düşün.	：前两周资金紧张，每笔开销都要斟酌。
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	统计
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -5186,20 +5186,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	机器人
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	包裹
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	订阅
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	自动化
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu
