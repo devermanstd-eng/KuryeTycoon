@@ -262,10 +262,23 @@ namespace KuryeTycoon
             {
                 long t = (long)Mathf.Min(stock[a], need * AisleShare[a] * f);
                 stock[a] -= t;
+                sonAlinan[a] = t;
                 cost += (int)t;
             }
             UpdateWeight();
             return true;
+        }
+
+        readonly long[] sonAlinan = new long[Aisles];   // son TakeOrder'ın her reyondan aldığı mal (kayda girmez: aynı karede kullanılır)
+
+        /// <summary>
+        /// Sipariş daha oluşmadan kaçtı (kurye taşıyamıyor, menzil yetmiyor, ücret pahalı): son TakeOrder'ın aldığı mal aynı
+        /// reyonlara aynen döner. İkinci çağrı bir şey eklemez. Oluşmuş sipariş iptal olursa ReturnStock kullanılır.
+        /// </summary>
+        public void SonAlinaniGeriKoy()
+        {
+            for (int a = 0; a < Aisles; a++) { stock[a] += sonAlinan[a]; sonAlinan[a] = 0; }
+            UpdateWeight();
         }
 
         /// <summary>İptal olan siparişin malı rafa geri döner (reyonlara paylarına göre).</summary>

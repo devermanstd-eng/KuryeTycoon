@@ -484,6 +484,8 @@ namespace KuryeTycoon
                 Telemetry.Add("Kaçan sipariş: kendi marketinde stok yok");
                 return;
             }
+            // Mal raftan düştü: sipariş aşağıda oluşmadan kaçarsa (taşıyacak kurye yok, menzil, pahalı ücret) rafa geri konur
+            bool marketStogu = shop.own && !shop.mutfak;
 
             // Ağırlık: sepet büyüdükçe artar, biraz da rastgelelik
             float t = Mathf.InverseLerp(shop.def.basketMin, shop.def.basketMax, basket);
@@ -507,6 +509,7 @@ namespace KuryeTycoon
             // Ekipte bu ağırlığı taşıyabilecek kurye yoksa sipariş kabul edilmez
             if (!EconomyManager.AnyoneCanCarry(kg))
             {
+                if (marketStogu) DarkStore.I.SonAlinaniGeriKoy();
                 heavyLostToday++;
                 OrderHeat.Record(custTile, true);
                 if (!heavyWarnedToday)
@@ -523,6 +526,7 @@ namespace KuryeTycoon
             // Gidebilen kurye varsa ama meşgulse sipariş bekler; çok beklerse müşteri iptal eder (normal iptal kuralı).
             if (!EconomyManager.AnyoneCanReach(kg, dist))
             {
+                if (marketStogu) DarkStore.I.SonAlinaniGeriKoy();
                 menzilLostToday++;
                 Telemetry.Add("Kaçan sipariş: menzile giden kurye yok");
                 OrderHeat.Record(custTile, true);
@@ -551,6 +555,7 @@ namespace KuryeTycoon
             bool uye = Abonelik.I != null && Abonelik.I.AboneSiparisiMi();
             if (!uye && Random.value > accept)
             {
+                if (marketStogu) DarkStore.I.SonAlinaniGeriKoy();
                 lostToday++;
                 Telemetry.Add("Kaçan sipariş: teslimat ücreti pahalı");
                 Telemetry.Add($"Kaçan sipariş ücreti: {(fee / 500) * 500}+ Ft");
