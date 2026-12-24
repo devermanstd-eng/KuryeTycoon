@@ -7132,7 +7132,6 @@ iş ortağı	partenaire
 Ayrılabilir	Risque de partir
 Yalnız senin	Exclusif
 komisyon %{0:0.#} · sepet {1}–{2}	commission {0:0.#} % · panier {1}–{2}
-Araba gerekir	Voiture requise
 Anlaş	Signer
 bu ay sipariş	commandes ce mois
 payın	ta part
@@ -7179,9 +7178,7 @@ Bütün müdürler	Tous les responsables
 {0} yeni dükkan	{0} nouveaux commerces
 Bölge müdürü {0}. bölgede açılır	Responsable de quartier dès le quartier {0}
 Müdür · seviye {0}	Responsable · niveau {0}
-{0}/gün	{0}/jour
 Sv {0}: {1} gün	Niv. {0} : {1} jours
-en üst	max
 Sipariş hücumu	Rush de commandes
 sürüyor	en cours
 2 saat sipariş ×{0:0.#}	2 h de commandes ×{0:0.#}
@@ -7199,14 +7196,12 @@ Ortala	Recentrer
 proje seç	choisir un projet
 Ofis Sv {0}	Bureau niv. {0}
  Sv {0}	 niv. {0}
-tamam	terminé
 kalıcı bonus	bonus permanent
 %{0:0} · {1:0.#} gün	{0:0} % · {1:0.#} jours
 Sıradan çıkar	Retirer de la file
 Sıraya ekle	Mettre en file
 Önce "{0}" al	D'abord « {0} »
 {0} / {1} proje	{0} / {1} projets
-Seviye {0}	Niveau {0}
 {0:0} gün	{0:0} jours
 Yükselt	Améliorer
 Araştır	Rechercher
@@ -7427,10 +7422,6 @@ Satın al · {0}	Acheter · {0}
 {0} · {1} gün daha	{0} · encore {1} jours
 {0} müşterisinin %{1:0}'i rakipte	{1:0} % des clients de {0} sont chez les rivaux
 Geri kazan · {0}	Reconquérir · {0}
-Rakipler	Rivaux
-Kendi işlerin	Tes affaires
-En çok	Max
-sonra	après
 Kurye hesabı	Comptes
 Dağıtım	Répartition
 Avantajlar	Avantages

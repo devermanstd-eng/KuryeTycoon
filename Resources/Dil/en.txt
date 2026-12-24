@@ -7132,7 +7132,6 @@ iş ortağı	business partner
 Ayrılabilir	May leave
 Yalnız senin	Yours only
 komisyon %{0:0.#} · sepet {1}–{2}	commission {0:0.#}% · basket {1}–{2}
-Araba gerekir	Needs a car
 Anlaş	Sign
 bu ay sipariş	orders this month
 payın	your share
@@ -7179,9 +7178,7 @@ Bütün müdürler	All managers
 {0} yeni dükkan	{0} new shops
 Bölge müdürü {0}. bölgede açılır	District manager unlocks in district {0}
 Müdür · seviye {0}	Manager · level {0}
-{0}/gün	{0}/day
 Sv {0}: {1} gün	Lv {0}: {1} days
-en üst	max
 Sipariş hücumu	Order rush
 sürüyor	in progress
 2 saat sipariş ×{0:0.#}	2 hours of orders ×{0:0.#}
@@ -7199,14 +7196,12 @@ Ortala	Center
 proje seç	pick a project
 Ofis Sv {0}	Office Lv {0}
  Sv {0}	 Lv {0}
-tamam	done
 kalıcı bonus	permanent bonus
 %{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} days
 Sıradan çıkar	Remove from queue
 Sıraya ekle	Add to queue
 Önce "{0}" al	Get "{0}" first
 {0} / {1} proje	{0} / {1} projects
-Seviye {0}	Level {0}
 {0:0} gün	{0:0} days
 Yükselt	Upgrade
 Araştır	Research
@@ -7427,10 +7422,6 @@ Satın al · {0}	Buy · {0}
 {0} · {1} gün daha	{0} · {1} more days
 {0} müşterisinin %{1:0}'i rakipte	{1:0}% of {0} customers are with rivals
 Geri kazan · {0}	Win back · {0}
-Rakipler	Rivals
-Kendi işlerin	Your ventures
-En çok	Max
-sonra	then
 Kurye hesabı	Accounts
 Dağıtım	Dispatch
 Avantajlar	Perks

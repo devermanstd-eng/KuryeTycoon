@@ -7132,7 +7132,6 @@ iş ortağı	üzleti partner
 Ayrılabilir	Elmehet
 Yalnız senin	Csak veled
 komisyon %{0:0.#} · sepet {1}–{2}	jutalék {0:0.#}% · kosár {1}–{2}
-Araba gerekir	Autó kell
 Anlaş	Aláírás
 bu ay sipariş	rendelés a hónapban
 payın	részesedésed
@@ -7179,9 +7178,7 @@ Bütün müdürler	Minden vezető
 {0} yeni dükkan	{0} új üzlet
 Bölge müdürü {0}. bölgede açılır	Kerületvezető a {0}. kerülettől
 Müdür · seviye {0}	Vezető · {0}. szint
-{0}/gün	{0}/nap
 Sv {0}: {1} gün	{0}. szint: {1} nap
-en üst	max.
 Sipariş hücumu	Rendelési roham
 sürüyor	folyamatban
 2 saat sipariş ×{0:0.#}	2 óra rendelés ×{0:0.#}
@@ -7199,14 +7196,12 @@ Ortala	Középre
 proje seç	válassz projektet
 Ofis Sv {0}	Iroda {0}. sz.
  Sv {0}	 {0}. sz.
-tamam	kész
 kalıcı bonus	állandó bónusz
 %{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} nap
 Sıradan çıkar	Kivétel a sorból
 Sıraya ekle	Sorba állítás
 Önce "{0}" al	Előbb: „{0}”
 {0} / {1} proje	{0} / {1} projekt
-Seviye {0}	{0}. szint
 {0:0} gün	{0:0} nap
 Yükselt	Fejlesztés
 Araştır	Kutatás
@@ -7427,10 +7422,6 @@ Satın al · {0}	Megvétel · {0}
 {0} · {1} gün daha	{0} · még {1} nap
 {0} müşterisinin %{1:0}'i rakipte	{0} vásárlóinak {1:0}%-a a riválisoknál van
 Geri kazan · {0}	Visszaszerzés · {0}
-Rakipler	Riválisok
-Kendi işlerin	Saját üzletek
-En çok	Max.
-sonra	utána
 Kurye hesabı	Fiókok
 Dağıtım	Kiosztás
 Avantajlar	Juttatások

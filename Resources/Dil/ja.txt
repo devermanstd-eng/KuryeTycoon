@@ -7132,7 +7132,6 @@ iş ortağı	ビジネスパートナー
 Ayrılabilir	離脱のおそれ
 Yalnız senin	専属
 komisyon %{0:0.#} · sepet {1}–{2}	手数料 {0:0.#}% · 注文額 {1}–{2}
-Araba gerekir	車が必要
 Anlaş	契約
 bu ay sipariş	今月の注文
 payın	あなたのシェア
@@ -7179,9 +7178,7 @@ Bütün müdürler	マネージャー全員
 {0} yeni dükkan	新店舗{0}件
 Bölge müdürü {0}. bölgede açılır	エリアマネージャーはエリア{0}で解放
 Müdür · seviye {0}	マネージャー · レベル{0}
-{0}/gün	{0}/日
 Sv {0}: {1} gün	Lv{0}: あと{1}日
-en üst	最大
 Sipariş hücumu	注文ラッシュ
 sürüyor	実施中
 2 saat sipariş ×{0:0.#}	2時間 注文×{0:0.#}
@@ -7199,14 +7196,12 @@ Ortala	中央へ
 proje seç	研究を選ぶ
 Ofis Sv {0}	オフィス Lv{0}
  Sv {0}	 Lv{0}
-tamam	完了
 kalıcı bonus	永続ボーナス
 %{0:0} · {1:0.#} gün	{0:0}% · {1:0.#}日
 Sıradan çıkar	待機から外す
 Sıraya ekle	待機に追加
 Önce "{0}" al	先に「{0}」を取得
 {0} / {1} proje	研究 {0} / {1}
-Seviye {0}	レベル{0}
 {0:0} gün	{0:0}日
 Yükselt	アップグレード
 Araştır	研究する
@@ -7427,10 +7422,6 @@ Satın al · {0}	買収 · {0}
 {0} · {1} gün daha	{0} · あと{1}日
 {0} müşterisinin %{1:0}'i rakipte	{0}の顧客の{1:0}%がライバルに
 Geri kazan · {0}	取り戻す · {0}
-Rakipler	ライバル
-Kendi işlerin	自社事業
-En çok	最大
-sonra	次
 Kurye hesabı	アカウント
 Dağıtım	配車
 Avantajlar	特典

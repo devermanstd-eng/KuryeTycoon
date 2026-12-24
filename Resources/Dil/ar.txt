@@ -7132,7 +7132,6 @@ iş ortağı	شريك أعمال
 Ayrılabilir	قد يغادر
 Yalnız senin	معك فقط
 komisyon %{0:0.#} · sepet {1}–{2}	العمولة {0:0.#}% · السلة {1}–{2}
-Araba gerekir	يلزم سيارة
 Anlaş	تعاقد
 bu ay sipariş	طلبات هذا الشهر
 payın	حصتك
@@ -7179,9 +7178,7 @@ Bütün müdürler	كل المديرين
 {0} yeni dükkan	متاجر جديدة: {0}
 Bölge müdürü {0}. bölgede açılır	يُفتح مدير المنطقة في المنطقة {0}
 Müdür · seviye {0}	مدير · المستوى {0}
-{0}/gün	{0}/يوم
 Sv {0}: {1} gün	مستوى {0}: {1} يومًا
-en üst	الأقصى
 Sipariş hücumu	موجة طلبات
 sürüyor	جارية
 2 saat sipariş ×{0:0.#}	طلبات ×{0:0.#} لساعتين
@@ -7199,14 +7196,12 @@ Ortala	توسيط
 proje seç	اختر مشروعًا
 Ofis Sv {0}	المكتب م. {0}
  Sv {0}	 م. {0}
-tamam	تم
 kalıcı bonus	مكافأة دائمة
 %{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} يومًا
 Sıradan çıkar	أزل من الطابور
 Sıraya ekle	أضف إلى الطابور
 Önce "{0}" al	احصل على "{0}" أولًا
 {0} / {1} proje	المشاريع: {0} / {1}
-Seviye {0}	المستوى {0}
 {0:0} gün	{0:0} يومًا
 Yükselt	رقِّ
 Araştır	ابحث
@@ -7427,10 +7422,6 @@ Satın al · {0}	اشترِ · {0}
 {0} · {1} gün daha	{0} · {1} يومًا أخرى
 {0} müşterisinin %{1:0}'i rakipte	{1:0}% من زبائن {0} لدى المنافسين
 Geri kazan · {0}	استعدهم · {0}
-Rakipler	المنافسون
-Kendi işlerin	أعمالك
-En çok	الأقصى
-sonra	بعدها
 Kurye hesabı	الحسابات
 Dağıtım	التوزيع
 Avantajlar	المزايا

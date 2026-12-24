@@ -7132,7 +7132,6 @@ iş ortağı	合作商户
 Ayrılabilir	可能离开
 Yalnız senin	独家
 komisyon %{0:0.#} · sepet {1}–{2}	佣金 {0:0.#}% · 客单 {1}–{2}
-Araba gerekir	需要汽车
 Anlaş	签约
 bu ay sipariş	本月订单
 payın	你的份额
@@ -7179,9 +7178,7 @@ Bütün müdürler	全部经理
 {0} yeni dükkan	{0} 家新商家
 Bölge müdürü {0}. bölgede açılır	区域经理在第 {0} 区解锁
 Müdür · seviye {0}	经理 · {0} 级
-{0}/gün	{0}/天
 Sv {0}: {1} gün	{0} 级：{1} 天
-en üst	已满级
 Sipariş hücumu	订单冲刺
 sürüyor	进行中
 2 saat sipariş ×{0:0.#}	2 小时订单 ×{0:0.#}
@@ -7199,14 +7196,12 @@ Ortala	居中
 proje seç	选择项目
 Ofis Sv {0}	办公室 {0} 级
  Sv {0}	 {0} 级
-tamam	完成
 kalıcı bonus	永久加成
 %{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} 天
 Sıradan çıkar	移出队列
 Sıraya ekle	加入队列
 Önce "{0}" al	先获得“{0}”
 {0} / {1} proje	{0} / {1} 个项目
-Seviye {0}	{0} 级
 {0:0} gün	{0:0} 天
 Yükselt	升级
 Araştır	研究
@@ -7427,10 +7422,6 @@ Satın al · {0}	收购 · {0}
 {0} · {1} gün daha	{0} · 还有 {1} 天
 {0} müşterisinin %{1:0}'i rakipte	{0} 有 {1:0}% 的顾客在对手那里
 Geri kazan · {0}	赢回 · {0}
-Rakipler	竞争对手
-Kendi işlerin	自营业务
-En çok	最多
-sonra	之后
 Kurye hesabı	账户
 Dağıtım	派单
 Avantajlar	福利
