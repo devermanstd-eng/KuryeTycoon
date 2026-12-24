@@ -184,6 +184,42 @@ namespace KuryeTycoon
                 }
             }
 
+            /// <summary>Satırdaki kısa koşul; tamı ipucunda.</summary>
+            static string Kisa(BuyukHedefler.Hedef h)
+            {
+                switch (h.id)
+                {
+                    case "borc": return Dil.F("{0} haftalık fatura", Faturalar.SonFatura);
+                    case "denetim": return Dil.L("borç bitince gelir");
+                    case "pazar": return Dil.L("bir hafta %70 pazar payı");
+                    case "bolge": return Dil.F("{0} bölge", CityMap.I != null ? CityMap.I.MaxLevel : 5);
+                    case "rakip": return Dil.L("60. günden sonra");
+                    case "filo": return Dil.F("{0} kurye", 60);
+                    default: return h.aciklama;
+                }
+            }
+
+            /// <summary>Çubuğun yanındaki sayı ("1 / 6"); açıklamalı hâli ipucunda.</summary>
+            static string Sayi(BuyukHedefler.Hedef h)
+            {
+                var rv = RivalCompany.I;
+                var f = Faturalar.I;
+                switch (h.id)
+                {
+                    case "borc": return f != null ? f.BorcOdenen + " / " + Faturalar.SonFatura : "–";
+                    case "denetim":
+                        if (f == null || !f.Ozgur) return "–";
+                        if (f.DenetimGunu > 0 && GameClock.I != null) return Dil.F("{0} gün", Mathf.Max(0, f.DenetimGunu - GameClock.I.CompanyDay));
+                        foreach (var x in f.Liste) if (x.tur == 3 && !x.kapandi) return Dil.F("{0} gün", Mathf.Max(0, f.KalanGun(x)));
+                        return "–";
+                    case "pazar": return rv != null && rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0 ? $"%{rv.MarketShare * 100f:0}" : "–";
+                    case "bolge": return CityMap.I != null ? CityMap.I.UnlockLevel + " / " + CityMap.I.MaxLevel : "–";
+                    case "rakip": return rv != null ? (rv.Rakipler.Count - rv.AktifRakip) + " / " + rv.Rakipler.Count : "–";
+                    case "filo": return CourierManager.I != null ? CourierManager.I.Couriers.Count + " / 60" : "–";
+                    default: return h.ilerleme != null ? h.ilerleme() : "";
+                }
+            }
+
             /// <summary>Çubuğun oranı (yalnız görüntü); denetimin ölçülebilir ilerlemesi yok.</summary>
             static float Oran(string id)
             {
@@ -191,7 +227,7 @@ namespace KuryeTycoon
                 switch (id)
                 {
                     case "borc": return Faturalar.I != null ? Faturalar.I.BorcOdenen / (float)Faturalar.SonFatura : 0f;
-                    case "pazar": return rv != null ? rv.MarketShare / 0.70f : 0f;
+                    case "pazar": return rv != null && rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0 ? rv.MarketShare / 0.70f : 0f;
                     case "bolge": return CityMap.I != null ? CityMap.I.UnlockLevel / (float)Mathf.Max(1, CityMap.I.MaxLevel) : 0f;
                     case "rakip": return rv != null && rv.Rakipler.Count > 0 ? (rv.Rakipler.Count - rv.AktifRakip) / (float)rv.Rakipler.Count : 0f;
                     case "filo": return CourierManager.I != null ? CourierManager.I.Couriers.Count / 60f : 0f;
@@ -208,14 +244,14 @@ namespace KuryeTycoon
                     s.s.kok.AddToClassList("kh-buyuk");
                     K.Simge(s.s.sol, Simgesi(h.id), 46f);
                     U.Metin(s.s.ad, h.ad);
-                    U.Metin(s.s.alt, h.aciklama);
+                    U.Metin(s.s.alt, Kisa(h));
                     s.cubuk = K.Cubuk(s.s.orta, "kh-buyuk-cubuk");
-                    s.sayi = K.Yazi(s.s.orta, "", "k-tek", "k-sag", "kh-buyuk-sayi");
+                    s.sayi = K.Yazi(s.s.orta, "", "k-orta", "k-tek", "kh-buyuk-sayi");
                     s.tik = K.Simge(s.s.sag, "tik", 26f);
                     K.Simge(s.s.sag, "itibar", 28f);
                     s.puan = K.Yazi(s.s.sag, "+" + h.puan, "k-orta", "k-iyi", "kh-buyuk-puan");
                     var hh = h;
-                    ui.Ipucu(s.s.kok, () => hh.ad + ": " + hh.aciklama + "\n" + (BuyukHedefler.Tamam(hh.id) ? Dil.F("tamam · {0} · +{1}", BuyukHedefler.TarihOf(hh.id), hh.puan) : Dil.F("+{0} tecrübe puanı", hh.puan)));
+                    ui.Ipucu(s.s.kok, () => hh.ad + ": " + hh.aciklama + "\n" + (hh.ilerleme != null && !BuyukHedefler.Tamam(hh.id) ? hh.ilerleme() + "\n" : "") + (BuyukHedefler.Tamam(hh.id) ? Dil.F("tamam · {0} · +{1}", BuyukHedefler.TarihOf(hh.id), hh.puan) : Dil.F("+{0} tecrübe puanı", hh.puan)));
                     satirlar.Add(s);
                 }
                 var alt = K.Sira(kok, "kh-buyuk-alt");
@@ -234,7 +270,7 @@ namespace KuryeTycoon
                     bool t = BuyukHedefler.Tamam(s.h.id);
                     U.Sinif(s.s.kok, "secili", t);
                     s.cubuk.Ayarla(t ? 1f : Oran(s.h.id), t ? K.Yesil : K.Sari);
-                    U.Metin(s.sayi, t ? BuyukHedefler.TarihOf(s.h.id) : s.h.ilerleme != null ? s.h.ilerleme() : "");
+                    U.Metin(s.sayi, t ? Dil.L("tamam") : Sayi(s.h));
                     U.Goster(s.tik, t);
                 }
                 U.Metin(ozet, Dil.F("Büyük hedefler · {0} / {1}", BuyukHedefler.TamamSayisi, BuyukHedefler.Liste.Count) + (BuyukHedefler.Zafer ? Dil.L(" · kazandın") : ""));
@@ -254,7 +290,7 @@ namespace KuryeTycoon
             K.Sanal<string, Oge, Kart> liste;
             readonly List<Oge> ogeler = new List<Oge>();
 
-            class Oge { public string id, ad, aciklama, metin, simge, tarih, ek; public float oran; public bool acik, olculur; }
+            class Oge { public string id, ad, aciklama, kisa, metin, simge, tarih, ek; public float oran; public bool acik, olculur; }
             class Kart { public VisualElement kok, kart, yuva, simge, altSira, tik; public Label ad, alt, metin; public K.CubukP cubuk; public Oge o; }
 
             public override ScrollView AnaKaydir => liste.kaydir;
@@ -271,7 +307,7 @@ namespace KuryeTycoon
                                      (TestModu.Aktif ? Dil.L("Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez.") : Dil.L("Steam sürümünde aynı başarımlar Steam'de de açılır.")));
                 var adlar = new string[kategoriler.Count + 2];
                 adlar[0] = Dil.L("Yakın");
-                for (int i = 0; i < kategoriler.Count; i++) adlar[i + 1] = Dil.L(kategoriler[i]);
+                for (int i = 0; i < kategoriler.Count; i++) adlar[i + 1] = KategoriAdi(i);
                 adlar[adlar.Length - 1] = Dil.L("Taşlar");
                 suzgec = K.Secenek(ust, adlar, () => kategori, v => { kategori = v; son = -10f; liste.kaydir.scrollOffset = Vector2.zero; Yenile(); });
                 suzgec.kok.AddToClassList("k-esnek");
@@ -287,7 +323,7 @@ namespace KuryeTycoon
                     });
                 }
                 ui.Ipucu(suzgec.ogeler[adlar.Length - 1], Dil.L("Kilometre taşları"));
-                liste = new K.Sanal<string, Oge, Kart>(K.Kaydir(kok), 107f, o => o.id, KartKur, k => k.kok, KartYenile, 4);
+                liste = new K.Sanal<string, Oge, Kart>(K.Kaydir(kok), 107f, o => o.id, KartKur, k => k.kok, KartYenile, 4, 218f);
             }
 
             Kart KartKur()
@@ -300,10 +336,10 @@ namespace KuryeTycoon
                 var g = K.Kolon(b, "k-esnek", "kh-basarim-yazi");
                 k.ad = K.Yazi(g, "", "k-tek");
                 k.alt = K.Yazi(g, "", "k-soluk", "k-tek");
-                k.altSira = K.Sira(k.kart, "kh-basarim-alt");
+                k.altSira = U.Gecirgen(k.kart, "kh-basarim-alt");
                 k.tik = K.Simge(k.altSira, "tik", 18f);
                 k.cubuk = K.Cubuk(k.altSira, "ince", "k-esnek");
-                k.metin = K.Yazi(k.altSira, "", "k-tek", "k-ara");
+                k.metin = K.Yazi(k.altSira, "", "k-tek");
                 ui.Ipucu(k.kart, () => k.o == null ? null : k.o.ad + "\n" + k.o.aciklama + (string.IsNullOrEmpty(k.o.ek) ? "" : "\n" + k.o.ek));
                 return k;
             }
@@ -315,12 +351,72 @@ namespace KuryeTycoon
                 U.Sinif(k.yuva, "acik", o.acik);
                 K.SimgeAyarla(k.simge, o.simge);
                 U.Metin(k.ad, o.ad);
-                U.Metin(k.alt, o.aciklama);
+                U.Metin(k.alt, o.kisa);
                 U.Goster(k.tik, o.acik);
                 U.Goster(k.cubuk.kok, !o.acik && o.olculur);
                 if (o.olculur) k.cubuk.Ayarla(o.oran, K.Sari);
                 U.Metin(k.metin, o.acik ? (o.tarih.Length > 0 ? o.tarih : Dil.L("açıldı")) : string.IsNullOrEmpty(o.metin) ? Dil.L("henüz değil") : o.metin);
                 K.Ton(k.metin, o.acik ? "k-soluk" : null);
+                U.Sinif(k.kart, "uzun", !o.acik && o.olculur && k.metin.text.Length > 13);   // uzun sayı çubuğun altına iner
+            }
+
+            /// <summary>Süzgeçteki kısa kategori adı (tam adı ipucunda).</summary>
+            string KategoriAdi(int i)
+            {
+                switch (kategoriler[i])
+                {
+                    case "Para ve büyüme": return Dil.L("Para");
+                    case "Yeni iş kolları": return Dil.L("Yenilik");
+                    case "Şirket ve şehirler": return Dil.L("Şirket");
+                    default: return Dil.L(kategoriler[i]);
+                }
+            }
+
+            /// <summary>Karta sığan koşul; tam açıklama ipucunda.</summary>
+            static string Kisa(BasarimTanimi t)
+            {
+                switch (t.id)
+                {
+                    case "TESLIMAT_100000": return Dil.F("{0} teslimat", "100 000");
+                    case "YASA_KARMA": return Dil.L("karma modeli seç");
+                    case "CALISAN_50": return Dil.L("50 çalışan kurye");
+                    case "SADAKAT_ORTAK": return Dil.F("{0} Ortak dükkan", 1);
+                    case "ORTAK_5": return Dil.F("{0} Ortak dükkan", 5);
+                    case "DEGER_1M": return Dil.L("1 milyon € değer");
+                    case "BORC_BITTI": return Dil.L("aile kredisini öde");
+                    case "YATIRIM_TOHUM": return Dil.F("{0} yatırım turu", 1);
+                    case "YATIRIM_C": return Dil.F("{0} yatırım turu", 4);
+                    case "PAY_50": return Dil.F("pazar payı %{0:0}", 50);
+                    case "PAY_70": return Dil.F("pazar payı %{0:0}", 70);
+                    case "KUSURSUZ_GUN": return Dil.L("200 teslimat, 0 kayıp");
+                    case "HIZLI_GUN": return Dil.L("ortalama 28 dk altı");
+                    case "GEC_YOK": return Dil.L("100 teslimat, 0 geç");
+                    case "ABONE_1000": return Dil.L("1 000 üye");
+                    case "KARGO_1000": return Dil.L("1 000 kargo paketi");
+                    case "ISLETME_500": return Dil.L("500 işletme paketi");
+                    case "OTOMASYON_3": return Dil.L("otomasyon en üstte");
+                    case "AGAC_TAM": return Dil.L("bütün küçük düğümler");
+                    case "SEZON_1": return Dil.F("{0} sezon etkinliği", 1);
+                    case "SEZON_5": return Dil.F("{0} sezon etkinliği", 5);
+                    case "MUTFAK_4": return Dil.L("4 mutfak markası");
+                    case "MUTFAK_1000": return Dil.L("1 000 mutfak siparişi");
+                    case "ARGE_5": return Dil.F("{0} Ar-Ge projesi", 5);
+                    case "ARGE_HEPSI": return Dil.F("{0} Ar-Ge projesi", ArGe.Projeler.Count);
+                    case "DRONE": return Dil.L("drone pilotu");
+                    case "YIL_1": return Dil.L("365 gün ayakta");
+                    case "SATIS_1": return Dil.F("{0} şirket sat", 1);
+                    case "SATIS_3": return Dil.F("{0} şirket sat", 3);
+                    case "BUDAPESTE": return Dil.L("Kingsport'a taşın");
+                    case "SERI_100": return Dil.F("{0} zamanında seri", 100);
+                    case "SERI_500": return Dil.F("{0} zamanında seri", 500);
+                    case "REKOR_10": return Dil.L("10 rekor gün");
+                    case "USTA_10": return Dil.L("10 usta kurye");
+                    case "EFSANE_1": return Dil.F("{0} efsane kurye", 1);
+                    case "EFSANE_HEPSI": return Dil.F("{0} efsane kurye", KuryeKariyer.EfsaneSayisi);
+                    case "MUDUR_1": return Dil.F("{0} bölge müdürü", 1);
+                    case "MUDUR_5": return Dil.F("{0} bölge müdürü", 5);
+                    default: return (t.aciklama ?? "").TrimEnd('.', '。');
+                }
             }
 
             static string KategoriSimgesi(int i)
@@ -349,7 +445,7 @@ namespace KuryeTycoon
                 }
                 ogeler.Add(new Oge
                 {
-                    id = t.id, ad = t.ad, aciklama = t.aciklama, simge = KategoriSimgesi(kategoriler.IndexOf(t.kategori)), acik = acik, olculur = t.ilerleme != null,
+                    id = t.id, ad = t.ad, aciklama = t.aciklama, kisa = Kisa(t), simge = KategoriSimgesi(kategoriler.IndexOf(t.kategori)), acik = acik, olculur = t.ilerleme != null,
                     oran = v, metin = m, tarih = acik ? TarihCevir(Basarimlar.Tarih(t.id)) : ""
                 });
             }
@@ -368,11 +464,11 @@ namespace KuryeTycoon
                         foreach (var m in ms.Defs)
                         {
                             bool v = ms.IsReached(m.id);
-                            string odul = m.RewardText;
+                            string odul = m.RewardText, odulYazi = odul.Length > 0 ? (v ? Dil.F("ödül alındı: {0}", odul) : Dil.F("ödül: {0}", odul)) : null;
                             ogeler.Add(new Oge
                             {
-                                id = "tas_" + m.id, ad = m.title, aciklama = m.text ?? "", simge = "bayrak", acik = v, metin = m.progress != null && !v ? m.progress() : "",
-                                tarih = v ? TarihCevir(ms.ReachedDate(m.id)) : "", ek = odul.Length > 0 ? (v ? Dil.F("ödül alındı: {0}", odul) : Dil.F("ödül: {0}", odul)) : null
+                                id = "tas_" + m.id, ad = m.title, aciklama = m.text ?? "", kisa = odulYazi ?? "", simge = "bayrak", acik = v, metin = m.progress != null && !v ? m.progress() : "",
+                                tarih = v ? TarihCevir(ms.ReachedDate(m.id)) : "", ek = odulYazi
                             });
                         }
                 }

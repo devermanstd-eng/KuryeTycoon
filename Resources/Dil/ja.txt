@@ -1,4 +1,55 @@
 # Kurye Tycoon · ja (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	週払い請求 {0}件
+borç bitince gelir	借金完済後に来る
+bir hafta %70 pazar payı	1週間シェア70%
+{0} bölge	{0}地区
+60. günden sonra	60日目以降
+Yenilik	新事業
+karma modeli seç	混合モデルを選ぶ
+50 çalışan kurye	正社員の配達員50人
+{0} Ortak dükkan	パートナー店 {0}
+1 milyon € değer	企業価値100万€
+aile kredisini öde	家族ローン完済
+{0} yatırım turu	投資ラウンド {0}回
+200 teslimat, 0 kayıp	200件配達・損失0
+ortalama 28 dk altı	平均28分未満
+100 teslimat, 0 geç	100件配達・遅れ0
+1 000 üye	会員1 000人
+1 000 kargo paketi	宅配便1 000個
+500 işletme paketi	法人荷物500個
+otomasyon en üstte	自動化を最大に
+bütün küçük düğümler	小ノードをすべて
+{0} sezon etkinliği	季節イベント {0}回
+4 mutfak markası	キッチン4ブランド
+1 000 mutfak siparişi	キッチン注文1 000件
+{0} Ar-Ge projesi	研究開発 {0}件
+drone pilotu	ドローン試験
+365 gün ayakta	365日続ける
+{0} şirket sat	会社を{0}社売る
+Kingsport'a taşın	キングスポートへ移る
+{0} zamanında seri	連続{0}件定刻
+10 rekor gün	記録更新10日
+10 usta kurye	達人配達員10人
+{0} efsane kurye	伝説の配達員 {0}人
+{0} bölge müdürü	地区マネージャー {0}人
+Servisler	修理店
+Çanta kontrolü	バッグ点検
+Adres kontrolü	住所確認
+Kurye merkezi	配達拠点
+Elektrikli filo	電動車両
+daha çok destek	サポート増
+daha az red	拒否が減る
+moral artar	士気アップ
+daha az arıza	故障が減る
+temiz çanta	清潔なバッグ
+daha az sıra	待ち時間減
+doğru adres	正しい住所
+daha çok sipariş	注文が増える
+daha az yorgun	疲れにくい
++2 paket	荷物+2
+dolaba teslim	ロッカー配達
+yeni müşteriler	新しい客
+otomatik ayar	自動調整
 Süz	絞り込み
 Form	フォーム
 Belge	書類

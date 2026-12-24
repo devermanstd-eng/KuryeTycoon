@@ -5572,3 +5572,54 @@ Scripts/UI/Arayuz/UiKayitlarGrafik.cs	Son {0} gün · günlük net kâr
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	ödeme
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	fatura
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	tatil
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} haftalık fatura
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	borç bitince gelir
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	bir hafta %70 pazar payı
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} bölge
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	60. günden sonra
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Yenilik
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	karma modeli seç
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	50 çalışan kurye
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} Ortak dükkan
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	1 milyon € değer
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	aile kredisini öde
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} yatırım turu
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	200 teslimat, 0 kayıp
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	ortalama 28 dk altı
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	100 teslimat, 0 geç
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	1 000 üye
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	1 000 kargo paketi
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	500 işletme paketi
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	otomasyon en üstte
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	bütün küçük düğümler
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} sezon etkinliği
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	4 mutfak markası
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	1 000 mutfak siparişi
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} Ar-Ge projesi
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	drone pilotu
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	365 gün ayakta
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} şirket sat
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Kingsport'a taşın
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} zamanında seri
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	10 rekor gün
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	10 usta kurye
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} efsane kurye
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} bölge müdürü
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Servisler
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Çanta kontrolü
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Adres kontrolü
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Kurye merkezi
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Elektrikli filo
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha çok destek
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha az red
+Scripts/UI/Arayuz/Krem/HudKrem.cs	moral artar
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha az arıza
+Scripts/UI/Arayuz/Krem/HudKrem.cs	temiz çanta
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha az sıra
+Scripts/UI/Arayuz/Krem/HudKrem.cs	doğru adres
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha çok sipariş
+Scripts/UI/Arayuz/Krem/HudKrem.cs	daha az yorgun
+Scripts/UI/Arayuz/Krem/HudKrem.cs	+2 paket
+Scripts/UI/Arayuz/Krem/HudKrem.cs	dolaba teslim
+Scripts/UI/Arayuz/Krem/HudKrem.cs	yeni müşteriler
+Scripts/UI/Arayuz/Krem/HudKrem.cs	otomatik ayar

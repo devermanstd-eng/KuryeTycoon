@@ -1,4 +1,55 @@
 # Kurye Tycoon · ru (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	Недельных счетов: {0}
+borç bitince gelir	придёт после долга
+bir hafta %70 pazar payı	70% рынка за неделю
+{0} bölge	Районов: {0}
+60. günden sonra	после 60-го дня
+Yenilik	Новое
+karma modeli seç	выбери смешанную
+50 çalışan kurye	50 курьеров в штате
+{0} Ortak dükkan	Партнёров: {0}
+1 milyon € değer	стоимость 1 млн €
+aile kredisini öde	верни долг семье
+{0} yatırım turu	Раундов: {0}
+200 teslimat, 0 kayıp	200 доставок, 0 потерь
+ortalama 28 dk altı	в среднем до 28 мин
+100 teslimat, 0 geç	100 заказов вовремя
+1 000 üye	1 000 участников
+1 000 kargo paketi	1 000 посылок
+500 işletme paketi	500 посылок фирмам
+otomasyon en üstte	автоматика: максимум
+bütün küçük düğümler	все малые узлы
+{0} sezon etkinliği	Сезонных событий: {0}
+4 mutfak markası	4 бренда кухни
+1 000 mutfak siparişi	1 000 заказов кухни
+{0} Ar-Ge projesi	Проектов НИОКР: {0}
+drone pilotu	пилот дронов
+365 gün ayakta	365 дней работы
+{0} şirket sat	Продать компаний: {0}
+Kingsport'a taşın	переезд в Кингспорт
+{0} zamanında seri	{0} вовремя подряд
+10 rekor gün	10 рекордных дней
+10 usta kurye	10 курьеров-мастеров
+{0} efsane kurye	Легенд: {0}
+{0} bölge müdürü	Управляющих: {0}
+Servisler	Сервисы
+Çanta kontrolü	Проверка сумок
+Adres kontrolü	Проверка адресов
+Kurye merkezi	Курьерский центр
+Elektrikli filo	Электропарк
+daha çok destek	больше поддержки
+daha az red	меньше отказов
+moral artar	мораль растёт
+daha az arıza	меньше поломок
+temiz çanta	чистые сумки
+daha az sıra	меньше очередей
+doğru adres	верный адрес
+daha çok sipariş	больше заказов
+daha az yorgun	меньше усталости
++2 paket	+2 посылки
+dolaba teslim	доставка в ячейку
+yeni müşteriler	новые клиенты
+otomatik ayar	настраивается сама
 Süz	Фильтр
 Form	Анкета
 Belge	Документы

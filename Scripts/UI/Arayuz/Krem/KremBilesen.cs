@@ -739,15 +739,15 @@ namespace KuryeTycoon
                 s.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
                 // Çubuk yalnız içerik gerçekten sığmıyorsa: Unity'nin kendi ölçüsü hale gibi taşan süsleri de içerik sayıyor
                 s.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-                void Cubuk()
+                void CubukSec()
                 {
                     float ic = s.contentContainer.layout.height, yer = s.contentViewport.layout.height;
                     if (!(yer > 1f) || float.IsNaN(ic)) return;
                     var v = ic > yer + 1.5f ? ScrollerVisibility.AlwaysVisible : ScrollerVisibility.Hidden;
                     if (s.verticalScrollerVisibility != v) s.verticalScrollerVisibility = v;
                 }
-                s.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => Cubuk());
-                s.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => Cubuk());
+                s.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => CubukSec());
+                s.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => CubukSec());
                 ust?.Add(s);
                 return s;
             }

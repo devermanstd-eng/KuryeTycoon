@@ -1,4 +1,55 @@
 # Kurye Tycoon · fr (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} factures hebdo
+borç bitince gelir	arrive après la dette
+bir hafta %70 pazar payı	70 % du marché 1 semaine
+{0} bölge	{0} quartiers
+60. günden sonra	après le jour 60
+Yenilik	Nouveautés
+karma modeli seç	choisir le modèle mixte
+50 çalışan kurye	50 coursiers salariés
+{0} Ortak dükkan	{0} partenaire(s)
+1 milyon € değer	valeur 1 million €
+aile kredisini öde	rembourser la famille
+{0} yatırım turu	Levées de fonds : {0}
+200 teslimat, 0 kayıp	200 livraisons, 0 perte
+ortalama 28 dk altı	moyenne sous 28 min
+100 teslimat, 0 geç	100 courses, 0 retard
+1 000 üye	1 000 membres
+1 000 kargo paketi	1 000 colis
+500 işletme paketi	500 colis pros
+otomasyon en üstte	automatisation au max
+bütün küçük düğümler	tous les petits nœuds
+{0} sezon etkinliği	Événements saison : {0}
+4 mutfak markası	4 marques de cuisine
+1 000 mutfak siparişi	1 000 plats commandés
+{0} Ar-Ge projesi	Projets R&D : {0}
+drone pilotu	pilote drone
+365 gün ayakta	365 jours d'activité
+{0} şirket sat	Sociétés vendues : {0}
+Kingsport'a taşın	aller à Kingsport
+{0} zamanında seri	{0} à l'heure d'affilée
+10 rekor gün	10 jours record
+10 usta kurye	10 maîtres coursiers
+{0} efsane kurye	Légendes : {0}
+{0} bölge müdürü	Chefs de quartier : {0}
+Servisler	Ateliers
+Çanta kontrolü	Contrôle des sacs
+Adres kontrolü	Contrôle d'adresse
+Kurye merkezi	Centre coursiers
+Elektrikli filo	Flotte électrique
+daha çok destek	plus de support
+daha az red	moins de refus
+moral artar	moral en hausse
+daha az arıza	moins de pannes
+temiz çanta	sacs propres
+daha az sıra	moins d'attente
+doğru adres	bonne adresse
+daha çok sipariş	plus de commandes
+daha az yorgun	moins fatigués
++2 paket	+2 colis
+dolaba teslim	dépôt en consigne
+yeni müşteriler	nouveaux clients
+otomatik ayar	réglage auto
 Süz	Filtrer
 Form	Formulaire
 Belge	Documents

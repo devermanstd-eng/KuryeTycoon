@@ -54,20 +54,28 @@ namespace KuryeTycoon
             C(0.33f, 0.58f, 0.39f), C(0.9f, 0.68f, 0.28f), C(0.52f, 0.36f, 0.66f)
         };
 
+        // Krem görünüm: açık zemin ve kalın mürekkep kontur; küçük boyda da okunur
+        static readonly Color[] AcikBacks =
+        {
+            C(0.67f, 0.8f, 0.92f), C(0.85f, 0.71f, 0.83f), C(0.72f, 0.85f, 0.66f), C(0.98f, 0.84f, 0.58f),
+            C(0.95f, 0.75f, 0.68f), C(0.7f, 0.86f, 0.85f), C(0.8f, 0.76f, 0.93f), C(0.9f, 0.84f, 0.72f)
+        };
+        static readonly Color KremInk = C(0.169f, 0.114f, 0.227f);
+
         static readonly Color Ink = C(0.1f, 0.09f, 0.1f);
         static readonly Color Lips = C(0.5f, 0.2f, 0.2f);
 
         /// <summary>Moral (0–1) → ifade: 0 üzgün, 1 düz, 2 gülümsüyor.</summary>
         public static int MoodOf(float morale) => morale < 0.35f ? 0 : morale < 0.7f ? 1 : 2;
 
-        /// <summary>Profil resmi dokusu (UI Toolkit için). Bu karede üretim sınırı dolduysa null: bir sonraki yenilemede gelir.</summary>
-        public static Texture2D Doku(string seed, int mood, Color? shirt = null) => Get(seed ?? "", mood, shirt);
+        /// <summary>Profil resmi dokusu (UI Toolkit için). Bu karede üretim sınırı dolduysa null: bir sonraki yenilemede gelir. acik: krem görünümün açık zeminli, konturlu çizimi (yüz aynı).</summary>
+        public static Texture2D Doku(string seed, int mood, Color? shirt = null, bool acik = false) => Get(seed ?? "", mood, shirt, acik);
 
-        static Texture2D Get(string seed, int mood, Color? shirt)
+        static Texture2D Get(string seed, int mood, Color? shirt, bool acik)
         {
             uint h = Hash(seed);
             Color sc = shirt ?? Shirts[(h >> 7) % (uint)Shirts.Length];
-            string key = seed + "|" + mood + "|" + ColorUtility.ToHtmlStringRGB(sc);
+            string key = seed + "|" + mood + "|" + ColorUtility.ToHtmlStringRGB(sc) + (acik ? "|a" : "");
             if (cache.TryGetValue(key, out var t) && t != null) return t;
 
             if (builtFrame != Time.frameCount) { builtFrame = Time.frameCount; builtThisFrame = 0; }
@@ -79,7 +87,7 @@ namespace KuryeTycoon
                 foreach (var old in cache.Values) if (old != null) Object.Destroy(old);
                 cache.Clear();
             }
-            t = Build(h, Mathf.Clamp(mood, 0, 2), sc);
+            t = Build(h, Mathf.Clamp(mood, 0, 2), sc, acik);
             cache[key] = t;
             return t;
         }
@@ -105,10 +113,11 @@ namespace KuryeTycoon
             }
         }
 
-        static Texture2D Build(uint h, int mood, Color shirt)
+        static Texture2D Build(uint h, int mood, Color shirt, bool acik)
         {
             var rng = new Rng(h);
-            Color bg = Backs[rng.Pick(Backs.Length)];
+            int zemin = rng.Pick(Backs.Length);
+            Color bg = acik ? AcikBacks[zemin] : Backs[zemin];
             Color skin = Skins[rng.Pick(Skins.Length)];
             Color hair = Hairs[rng.Pick(Hairs.Length)];
             int style = rng.Pick(6);            // 0 kısa, 1 çok kısa, 2 uzun, 3 topuz, 4 kıvırcık, 5 şapka
@@ -120,7 +129,9 @@ namespace KuryeTycoon
 
             Color skinShade = skin * 0.86f;
             Color shirtShade = shirt * 0.8f;
-            Color brow = Color.Lerp(hair, Ink, 0.35f);
+            Color brow = acik ? KremInk : Color.Lerp(hair, Ink, 0.35f);
+            Color goz = acik ? KremInk : Ink, dudak = acik ? KremInk : Lips;
+            float kalin = acik ? 0.007f : 0f;   // yüz çizgilerine eklenen kalınlık
             var head = new Vector2(0f, 0.08f);
             const float hh = 0.43f;
 
@@ -133,40 +144,41 @@ namespace KuryeTycoon
                     var raw = new Vector2((x + 0.5f) / Size * 2f - 1f, (y + 0.5f) / Size * 2f - 1f);
                     var p = raw * zoom + new Vector2(0f, 0.03f);
 
-                    // Arka plan: üstü biraz açık
-                    Color col = Color.Lerp(bg * 0.82f, bg * 1.12f, (p.y + 1f) * 0.5f);
+                    // Arka plan: üstü biraz açık (krem: düz)
+                    Color col = acik ? bg : Color.Lerp(bg * 0.82f, bg * 1.12f, (p.y + 1f) * 0.5f);
 
                     // Saçın arkası (uzun saç)
-                    if (style == 2) Paint(ref col, Box(p, new Vector2(0f, -0.06f), new Vector2(hw + 0.09f, 0.44f), 0.22f), hair, pixel);
+                    if (style == 2) Parca(ref col, Box(p, new Vector2(0f, -0.06f), new Vector2(hw + 0.09f, 0.44f), 0.22f), hair, pixel, acik);
 
                     // Omuzlar, yaka, boyun
-                    Paint(ref col, Box(p, new Vector2(0f, -1.0f), new Vector2(0.68f, 0.44f), 0.38f), shirt, pixel);
-                    Paint(ref col, Box(p, new Vector2(0f, -0.44f), new Vector2(0.135f, 0.17f), 0.05f), skinShade, pixel);
+                    Parca(ref col, Box(p, new Vector2(0f, -1.0f), new Vector2(0.68f, 0.44f), 0.38f), shirt, pixel, acik);
+                    Parca(ref col, Box(p, new Vector2(0f, -0.44f), new Vector2(0.135f, 0.17f), 0.05f), skinShade, pixel, acik);
                     Paint(ref col, Tri(p, new Vector2(-0.2f, -0.56f), new Vector2(0.2f, -0.56f), new Vector2(0f, -0.76f)), skinShade, pixel);
                     Paint(ref col, Mathf.Abs(Tri(p, new Vector2(-0.2f, -0.56f), new Vector2(0.2f, -0.56f), new Vector2(0f, -0.76f))) - 0.018f, shirtShade, pixel);
 
                     // Kulaklar ve yüz
-                    Paint(ref col, Mathf.Min(Circle(p, new Vector2(-hw, 0.04f), 0.085f), Circle(p, new Vector2(hw, 0.04f), 0.085f)), skinShade, pixel);
-                    Paint(ref col, Ellipse(p, head, hw, hh), skin, pixel);
+                    Parca(ref col, Mathf.Min(Circle(p, new Vector2(-hw, 0.04f), 0.085f), Circle(p, new Vector2(hw, 0.04f), 0.085f)), skinShade, pixel, acik);
+                    Parca(ref col, Ellipse(p, head, hw, hh), skin, pixel, acik);
 
                     // Saç / şapka
-                    Paint(ref col, HairFront(p, style, hw, head), style == 5 ? capCol : hair, pixel);
-                    if (style == 5) Paint(ref col, Box(p, new Vector2(0.2f, 0.27f), new Vector2(0.32f, 0.045f), 0.04f), capCol * 0.8f, pixel);
+                    Parca(ref col, HairFront(p, style, hw, head), style == 5 ? capCol : hair, pixel, acik);
+                    if (acik && style != 2) Paint(ref col, Mathf.Max(Ellipse(p, head, hw, hh), p.y - 0.16f), skin, pixel);   // saçın konturu yüze inmesin
+                    if (style == 5) Parca(ref col, Box(p, new Vector2(0.2f, 0.27f), new Vector2(0.32f, 0.045f), 0.04f), capCol * 0.8f, pixel, acik);
 
                     // Kaşlar (üzgünken içleri yukarı kalkar)
                     float lift = mood == 0 ? 0.04f : 0f;
-                    Paint(ref col, Mathf.Min(Seg(p, new Vector2(-0.22f, 0.17f), new Vector2(-0.08f, 0.17f + lift), 0.022f),
-                                             Seg(p, new Vector2(0.08f, 0.17f + lift), new Vector2(0.22f, 0.17f), 0.022f)), brow, pixel);
+                    Paint(ref col, Mathf.Min(Seg(p, new Vector2(-0.22f, 0.17f), new Vector2(-0.08f, 0.17f + lift), 0.022f + kalin),
+                                             Seg(p, new Vector2(0.08f, 0.17f + lift), new Vector2(0.22f, 0.17f), 0.022f + kalin)), brow, pixel);
 
                     // Gözler
-                    Paint(ref col, Mathf.Min(Circle(p, new Vector2(-0.145f, 0.07f), 0.043f), Circle(p, new Vector2(0.145f, 0.07f), 0.043f)), Ink, pixel);
+                    Paint(ref col, Mathf.Min(Circle(p, new Vector2(-0.145f, 0.07f), 0.043f + kalin * 1.7f), Circle(p, new Vector2(0.145f, 0.07f), 0.043f + kalin * 1.7f)), goz, pixel);
 
                     // Bıyık, ağız
                     if (mustache) Paint(ref col, Box(p, new Vector2(0f, -0.1f), new Vector2(0.12f, 0.032f), 0.03f), hair, pixel);
-                    float mouth = mood == 2 ? Mathf.Max(Mathf.Abs(Circle(p, new Vector2(0f, -0.02f), 0.17f)) - 0.026f, p.y + 0.1f)
-                                : mood == 1 ? Seg(p, new Vector2(-0.095f, -0.17f), new Vector2(0.095f, -0.17f), 0.026f)
-                                : Mathf.Max(Mathf.Abs(Circle(p, new Vector2(0f, -0.34f), 0.16f)) - 0.026f, -(p.y + 0.22f));
-                    Paint(ref col, mouth, Lips, pixel);
+                    float mouth = mood == 2 ? Mathf.Max(Mathf.Abs(Circle(p, new Vector2(0f, -0.02f), 0.17f)) - 0.026f - kalin, p.y + 0.1f)
+                                : mood == 1 ? Seg(p, new Vector2(-0.095f, -0.17f), new Vector2(0.095f, -0.17f), 0.026f + kalin)
+                                : Mathf.Max(Mathf.Abs(Circle(p, new Vector2(0f, -0.34f), 0.16f)) - 0.026f - kalin, -(p.y + 0.22f));
+                    Paint(ref col, mouth, dudak, pixel);
 
                     // Gözlük
                     if (glasses)
@@ -174,12 +186,12 @@ namespace KuryeTycoon
                         float g = Mathf.Min(Mathf.Abs(Circle(p, new Vector2(-0.145f, 0.07f), 0.088f)) - 0.017f,
                                             Mathf.Abs(Circle(p, new Vector2(0.145f, 0.07f), 0.088f)) - 0.017f);
                         g = Mathf.Min(g, Seg(p, new Vector2(-0.058f, 0.08f), new Vector2(0.058f, 0.08f), 0.016f));
-                        Paint(ref col, g, Ink, pixel);
+                        Paint(ref col, g, goz, pixel);
                     }
 
                     // Kart köşeleri yuvarlak
                     float frame = Box(raw, Vector2.zero, new Vector2(1f, 1f), 0.3f);
-                    float a = Cov(frame, 2f / Size);
+                    float a = acik ? 1f : Cov(frame, 2f / Size);   // krem: köşeyi öğenin kenarı yuvarlar
                     px[y * Size + x] = new Color(col.r, col.g, col.b, a);
                 }
 
@@ -234,6 +246,13 @@ namespace KuryeTycoon
         {
             float a = Cov(d, pixel);
             if (a > 0f) c = Color.Lerp(c, layer, a);
+        }
+
+        /// <summary>Yüzün bir parçası; krem çizimde altına mürekkep kontur.</summary>
+        static void Parca(ref Color c, float d, Color layer, float pixel, bool kontur)
+        {
+            if (kontur) Paint(ref c, d - 0.05f, KremInk, pixel);
+            Paint(ref c, d, layer, pixel);
         }
 
         static float Circle(Vector2 p, Vector2 c, float r) => (p - c).magnitude - r;

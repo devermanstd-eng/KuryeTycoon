@@ -1,4 +1,55 @@
 # Kurye Tycoon · English (Türkçe<TAB>English). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} weekly bills
+borç bitince gelir	comes after the debt
+bir hafta %70 pazar payı	70% share for a week
+{0} bölge	{0} districts
+60. günden sonra	after day 60
+Yenilik	New lines
+karma modeli seç	pick the mixed model
+50 çalışan kurye	50 employed couriers
+{0} Ortak dükkan	Partner shops: {0}
+1 milyon € değer	€1 million value
+aile kredisini öde	repay the family loan
+{0} yatırım turu	Funding rounds: {0}
+200 teslimat, 0 kayıp	200 deliveries, 0 lost
+ortalama 28 dk altı	under 28 min average
+100 teslimat, 0 geç	100 deliveries, 0 late
+1 000 üye	1 000 members
+1 000 kargo paketi	1 000 parcels
+500 işletme paketi	500 business parcels
+otomasyon en üstte	automation at max
+bütün küçük düğümler	all small nodes
+{0} sezon etkinliği	Season events: {0}
+4 mutfak markası	4 kitchen brands
+1 000 mutfak siparişi	1 000 kitchen orders
+{0} Ar-Ge projesi	R&D projects: {0}
+drone pilotu	drone pilot
+365 gün ayakta	365 days in business
+{0} şirket sat	Sell companies: {0}
+Kingsport'a taşın	move to Kingsport
+{0} zamanında seri	{0} on time in a row
+10 rekor gün	10 record days
+10 usta kurye	10 master couriers
+{0} efsane kurye	Legends: {0}
+{0} bölge müdürü	District managers: {0}
+Servisler	Repair shops
+Çanta kontrolü	Bag checks
+Adres kontrolü	Address check
+Kurye merkezi	Courier hub
+Elektrikli filo	Electric fleet
+daha çok destek	more support
+daha az red	fewer refusals
+moral artar	morale up
+daha az arıza	fewer breakdowns
+temiz çanta	clean bags
+daha az sıra	shorter queues
+doğru adres	right address
+daha çok sipariş	more orders
+daha az yorgun	less tired
++2 paket	+2 parcels
+dolaba teslim	locker drop-off
+yeni müşteriler	new customers
+otomatik ayar	sets itself
 Süz	Filter
 Form	Form
 Belge	Papers

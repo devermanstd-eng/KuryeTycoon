@@ -1,4 +1,55 @@
 # Kurye Tycoon · zh (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} 张周账单
+borç bitince gelir	还清债务后到来
+bir hafta %70 pazar payı	一周 70% 市场份额
+{0} bölge	{0} 个区域
+60. günden sonra	第 60 天后
+Yenilik	创新
+karma modeli seç	选择混合模式
+50 çalışan kurye	50 名正式骑手
+{0} Ortak dükkan	{0} 家伙伴店铺
+1 milyon € değer	市值 100 万 €
+aile kredisini öde	还清家庭贷款
+{0} yatırım turu	{0} 轮融资
+200 teslimat, 0 kayıp	200 单，0 流失
+ortalama 28 dk altı	平均低于 28 分钟
+100 teslimat, 0 geç	100 单，0 迟到
+1 000 üye	1 000 名会员
+1 000 kargo paketi	1 000 件包裹
+500 işletme paketi	500 件企业包裹
+otomasyon en üstte	自动化满级
+bütün küçük düğümler	全部小节点
+{0} sezon etkinliği	{0} 次季节活动
+4 mutfak markası	4 个厨房品牌
+1 000 mutfak siparişi	1 000 单厨房订单
+{0} Ar-Ge projesi	{0} 个研发项目
+drone pilotu	无人机试点
+365 gün ayakta	经营 365 天
+{0} şirket sat	出售 {0} 家公司
+Kingsport'a taşın	迁往 Kingsport
+{0} zamanında seri	连续 {0} 单准时
+10 rekor gün	10 个纪录日
+10 usta kurye	10 名大师骑手
+{0} efsane kurye	{0} 名传奇骑手
+{0} bölge müdürü	{0} 名区域经理
+Servisler	维修点
+Çanta kontrolü	箱包检查
+Adres kontrolü	地址核对
+Kurye merkezi	骑手中心
+Elektrikli filo	电动车队
+daha çok destek	更多客服
+daha az red	更少拒单
+moral artar	士气提升
+daha az arıza	更少故障
+temiz çanta	干净的箱包
+daha az sıra	更少排队
+doğru adres	地址准确
+daha çok sipariş	更多订单
+daha az yorgun	减少疲劳
++2 paket	+2 件包裹
+dolaba teslim	投递到柜
+yeni müşteriler	新客户
+otomatik ayar	自动调节
 Süz	筛选
 Form	表单
 Belge	证件

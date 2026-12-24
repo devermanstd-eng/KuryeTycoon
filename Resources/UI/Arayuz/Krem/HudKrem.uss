@@ -43,11 +43,11 @@
 
 /* haber kartları: önemli olan sarı, sağında "Bak" */
 .krem.hud-v2 .durum-kart,
-.krem.hud-v2 .durum-kart:hover { padding: 6px 10px 11px 10px; min-height: 66px; }
+.krem.hud-v2 .durum-kart:hover { padding: 4px 9px 9px 9px; min-height: 58px; margin-bottom: 6px; }
 .krem.hud-v2 .durum-kart.acil > .v2z-yuz { background-color: rgb(255, 225, 154); }
 .krem.hud-v2 .durum-kart.acil:hover > .v2z-yuz { background-color: rgb(255, 216, 120); }
-.krem.hud-v2 .durum-baslik { font-size: 16.7px; }
-.krem.hud-v2 .durum-alt { font-size: 14.5px; max-height: 38px; overflow: hidden; }
+.krem.hud-v2 .durum-baslik { font-size: 16.7px; max-height: 44px; overflow: hidden; }
+.krem.hud-v2 .durum-3d { width: 36px; height: 36px; min-width: 36px; }
 .krem.hud-v2 .durum-yazi { flex-grow: 1; flex-shrink: 1; }
 .krem .k-yazi.krem-git { height: 36px; padding: 0 12px 2px 12px; margin-left: 8px; border-width: 2.5px; border-bottom-width: 6px; border-color: rgb(43, 29, 58); border-radius: 12px; background-color: rgb(255, 195, 31); -unity-text-align: middle-center; flex-shrink: 0; }
 .krem.hud-v2 .olay-yazi { font-size: 15px; }

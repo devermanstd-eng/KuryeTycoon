@@ -4,7 +4,7 @@
 .krem .k-yazi.ks-sure.orta { background-color: rgb(255, 195, 31); }
 .krem .k-yazi.ks-sure.bol { background-color: rgb(165, 216, 174); }
 .krem .ks-dukkan { margin-left: 12px; }
-.krem .ks-ata { min-width: 70px; padding-left: 9px; padding-right: 9px; }
+.krem .k-dg.ks-ata { margin-left: 9px; min-width: 70px; padding-left: 9px; padding-right: 9px; }
 .krem .k-yazi.k-etiket.ks-yok { height: 30px; border-radius: 15px; padding: 0 14px 1px 14px; margin-left: 0; }
 .krem .ks-kurumsal { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
 .krem .ks-teklif { margin-bottom: 8px; }

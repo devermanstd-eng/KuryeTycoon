@@ -1,4 +1,55 @@
 # Kurye Tycoon · it (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} bollette settimanali
+borç bitince gelir	arriva dopo il debito
+bir hafta %70 pazar payı	70% del mercato 1 settimana
+{0} bölge	{0} distretti
+60. günden sonra	dopo il giorno 60
+Yenilik	Novità
+karma modeli seç	scegli modello misto
+50 çalışan kurye	50 corrieri assunti
+{0} Ortak dükkan	Negozi partner: {0}
+1 milyon € değer	valore 1 milione €
+aile kredisini öde	ripaga la famiglia
+{0} yatırım turu	Round investitori: {0}
+200 teslimat, 0 kayıp	200 consegne, 0 perse
+ortalama 28 dk altı	media sotto 28 min
+100 teslimat, 0 geç	100 consegne, 0 ritardi
+1 000 üye	1 000 iscritti
+1 000 kargo paketi	1 000 pacchi
+500 işletme paketi	500 pacchi aziendali
+otomasyon en üstte	automazione al massimo
+bütün küçük düğümler	tutti i nodi piccoli
+{0} sezon etkinliği	Eventi stagionali: {0}
+4 mutfak markası	4 marchi di cucina
+1 000 mutfak siparişi	1 000 ordini cucina
+{0} Ar-Ge projesi	Progetti R&S: {0}
+drone pilotu	pilota droni
+365 gün ayakta	365 giorni in piedi
+{0} şirket sat	Vendi aziende: {0}
+Kingsport'a taşın	vai a Kingsport
+{0} zamanında seri	{0} puntuali di fila
+10 rekor gün	10 giorni record
+10 usta kurye	10 corrieri esperti
+{0} efsane kurye	Leggende: {0}
+{0} bölge müdürü	Capi distretto: {0}
+Servisler	Officine
+Çanta kontrolü	Controllo borse
+Adres kontrolü	Controllo indirizzi
+Kurye merkezi	Centro corrieri
+Elektrikli filo	Flotta elettrica
+daha çok destek	più assistenza
+daha az red	meno rifiuti
+moral artar	morale su
+daha az arıza	meno guasti
+temiz çanta	borse pulite
+daha az sıra	meno code
+doğru adres	indirizzo giusto
+daha çok sipariş	più ordini
+daha az yorgun	meno stanchi
++2 paket	+2 pacchi
+dolaba teslim	consegna in locker
+yeni müşteriler	nuovi clienti
+otomatik ayar	regola da sola
 Süz	Filtra
 Form	Modulo
 Belge	Documenti

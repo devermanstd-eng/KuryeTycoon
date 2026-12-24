@@ -1,4 +1,55 @@
 # Kurye Tycoon · ar (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} فواتير أسبوعية
+borç bitince gelir	يأتي بعد سداد الدين
+bir hafta %70 pazar payı	حصة 70% لأسبوع
+{0} bölge	{0} مناطق
+60. günden sonra	بعد اليوم 60
+Yenilik	الجديد
+karma modeli seç	اختر النموذج المختلط
+50 çalışan kurye	50 ساعيًا موظفًا
+{0} Ortak dükkan	متاجر شريكة: {0}
+1 milyon € değer	قيمة مليون €
+aile kredisini öde	سدد قرض العائلة
+{0} yatırım turu	جولات استثمار: {0}
+200 teslimat, 0 kayıp	200 توصيلة، 0 خسارة
+ortalama 28 dk altı	المعدل أقل من 28 د
+100 teslimat, 0 geç	100 توصيلة، 0 تأخير
+1 000 üye	1 000 عضو
+1 000 kargo paketi	1 000 طرد
+500 işletme paketi	500 طرد للشركات
+otomasyon en üstte	أقصى أتمتة
+bütün küçük düğümler	كل العقد الصغيرة
+{0} sezon etkinliği	فعاليات موسمية: {0}
+4 mutfak markası	4 علامات مطبخ
+1 000 mutfak siparişi	1 000 طلب مطبخ
+{0} Ar-Ge projesi	مشاريع بحث: {0}
+drone pilotu	تجربة الدرون
+365 gün ayakta	365 يومًا
+{0} şirket sat	بيع شركات: {0}
+Kingsport'a taşın	انتقل إلى Kingsport
+{0} zamanında seri	{0} متتالية في الموعد
+10 rekor gün	10 أيام قياسية
+10 usta kurye	10 سعاة خبراء
+{0} efsane kurye	أساطير: {0}
+{0} bölge müdürü	مديرو مناطق: {0}
+Servisler	ورش الصيانة
+Çanta kontrolü	فحص الحقائب
+Adres kontrolü	فحص العناوين
+Kurye merkezi	مركز السعاة
+Elektrikli filo	أسطول كهربائي
+daha çok destek	دعم أكثر
+daha az red	رفض أقل
+moral artar	معنويات أعلى
+daha az arıza	أعطال أقل
+temiz çanta	حقائب نظيفة
+daha az sıra	طوابير أقل
+doğru adres	عنوان صحيح
+daha çok sipariş	طلبات أكثر
+daha az yorgun	تعب أقل
++2 paket	+2 طرد
+dolaba teslim	تسليم في الخزانة
+yeni müşteriler	عملاء جدد
+otomatik ayar	ضبط تلقائي
 Süz	تصفية
 Form	النموذج
 Belge	الوثائق

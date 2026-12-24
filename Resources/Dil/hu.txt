@@ -1,4 +1,55 @@
 # Kurye Tycoon · hu (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	{0} heti számla
+borç bitince gelir	az adósság után jön
+bir hafta %70 pazar payı	70% piac egy hétig
+{0} bölge	{0} kerület
+60. günden sonra	a 60. nap után
+Yenilik	Újdonság
+karma modeli seç	vegyes modell
+50 çalışan kurye	50 alkalmazott futár
+{0} Ortak dükkan	Partnerbolt: {0}
+1 milyon € değer	1 millió € érték
+aile kredisini öde	fizesd vissza a családot
+{0} yatırım turu	Befektetési kör: {0}
+200 teslimat, 0 kayıp	200 út, 0 veszteség
+ortalama 28 dk altı	átlag 28 perc alatt
+100 teslimat, 0 geç	100 szállítás, 0 késés
+1 000 üye	1 000 tag
+1 000 kargo paketi	1 000 csomag
+500 işletme paketi	500 céges csomag
+otomasyon en üstte	max. automatizálás
+bütün küçük düğümler	minden kis csomópont
+{0} sezon etkinliği	Szezonesemény: {0}
+4 mutfak markası	4 konyhamárka
+1 000 mutfak siparişi	1 000 konyhai rendelés
+{0} Ar-Ge projesi	K+F projekt: {0}
+drone pilotu	drónpilot-projekt
+365 gün ayakta	365 nap talpon
+{0} şirket sat	Eladott cég: {0}
+Kingsport'a taşın	költözz Kingsportba
+{0} zamanında seri	{0} pontos sorban
+10 rekor gün	10 rekordnap
+10 usta kurye	10 mesterfutár
+{0} efsane kurye	Legenda: {0}
+{0} bölge müdürü	Kerületvezető: {0}
+Servisler	Szervizek
+Çanta kontrolü	Táskaellenőrzés
+Adres kontrolü	Címellenőrzés
+Kurye merkezi	Futárközpont
+Elektrikli filo	Elektromos flotta
+daha çok destek	több ügyfélszolgálat
+daha az red	kevesebb elutasítás
+moral artar	jobb morál
+daha az arıza	kevesebb hiba
+temiz çanta	tiszta táska
+daha az sıra	rövidebb sor
+doğru adres	helyes cím
+daha çok sipariş	több rendelés
+daha az yorgun	kevésbé fáradt
++2 paket	+2 csomag
+dolaba teslim	átadás szekrénybe
+yeni müşteriler	új ügyfelek
+otomatik ayar	automata beállítás
 Süz	Szűrés
 Form	Űrlap
 Belge	Iratok

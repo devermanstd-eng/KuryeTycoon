@@ -145,6 +145,54 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>HUD'daki alım kartına sığan ad (tamı ipucunda).</summary>
+        static string KremGelisimAdi(UpgradeDef d)
+        {
+            switch (d.kind)
+            {
+                case UpgradeKind.Platform: return Dil.L("Kurye hesabı");
+                case UpgradeKind.Dispatcher: return Dil.L("Dağıtım");
+                case UpgradeKind.Dinlenme: return Dil.L("Avantajlar");
+                case UpgradeKind.Bakim: return Dil.L("Servisler");
+                case UpgradeKind.Hijyen: return Dil.L("Çanta kontrolü");
+                case UpgradeKind.Restoran: return Dil.L("Dükkan tableti");
+                case UpgradeKind.Adres: return Dil.L("Adres kontrolü");
+                case UpgradeKind.Reklam: return Dil.L("Reklam");
+                case UpgradeKind.Hub: return Dil.L("Kurye merkezi");
+                case UpgradeKind.EFilo: return Dil.L("Elektrikli filo");
+                case UpgradeKind.Robot: return Dil.L("Robotlar");
+                case UpgradeKind.Kargo: return Dil.L("Kargo");
+                case UpgradeKind.Isletme: return Dil.L("İşletmelere");
+                case UpgradeKind.Otomasyon: return Dil.L("Otomasyon");
+                default: return d.name;
+            }
+        }
+
+        /// <summary>Alımın iki üç kelimelik yararı; sayılar ve ayrıntı ipucunda (UpgradeManager.effect).</summary>
+        static string KremGelisimEtkisi(UpgradeDef d, int lv)
+        {
+            switch (d.kind)
+            {
+                case UpgradeKind.Platform: return Dil.F("+{0} hesap", UpgradeManager.I.PlatformEkHesap);
+                case UpgradeKind.Ofis: return Dil.L("daha çok destek");
+                case UpgradeKind.Dispatcher: return Dil.L("daha az red");
+                case UpgradeKind.Uygulama: case UpgradeKind.EFilo: return Dil.L("daha hızlı");
+                case UpgradeKind.Dinlenme: case UpgradeKind.Akademi: return Dil.L("moral artar");
+                case UpgradeKind.Bakim: return Dil.L("daha az arıza");
+                case UpgradeKind.Hijyen: return Dil.L("temiz çanta");
+                case UpgradeKind.Restoran: return Dil.L("daha az sıra");
+                case UpgradeKind.Adres: return Dil.L("doğru adres");
+                case UpgradeKind.Reklam: return Dil.L("daha çok sipariş");
+                case UpgradeKind.Hub: return Dil.L("daha az yorgun");
+                case UpgradeKind.KargoBisikleti: return Dil.L("+2 paket");
+                case UpgradeKind.PaketDolabi: return Dil.L("dolaba teslim");
+                case UpgradeKind.Kargo: return Dil.F("günde ~{0} paket", KargoAnlasmasi.GunlukPaket(lv));
+                case UpgradeKind.Isletme: return Dil.L("yeni müşteriler");
+                case UpgradeKind.Otomasyon: return Dil.L("otomatik ayar");
+                default: return KremKisa(d.effect(lv));
+            }
+        }
+
         void KremHedefYenile()
         {
             var gm = GoalManager.I;
@@ -206,8 +254,8 @@ namespace KuryeTycoon
             if (kremSiradaki == null) return;
             var s = UpgradeManager.Def(kremSiradaki.Value);
             K.SimgeAyarla(kremAlimSimge, KremGelisimSimgesi(s.kind));
-            U.Metin(kremAlimAd, s.name);
-            U.Metin(kremAlimEtki, KremKisa(s.effect(up.Level(s.kind) + 1)));
+            U.Metin(kremAlimAd, KremGelisimAdi(s));
+            U.Metin(kremAlimEtki, KremGelisimEtkisi(s, up.Level(s.kind) + 1));
         }
 
         void KremSiradakiniAl()
@@ -236,10 +284,11 @@ namespace KuryeTycoon
             // elle atama kartı varken "kurye bekliyor" uyarısı aynı şeyi ikinci kez söyler: sıradaki uyarı gelir
             bool elle = false;
             foreach (var o in durumGoster) if (o.anahtar == "elle") elle = true;
-            Uyari ilk = null;
-            foreach (var u in uyarilar) if (!(elle && u.bekleyen)) { ilk = u; break; }
-            if (ilk != null)
+            int sec = -1;
+            for (int i = 0; i < uyarilar.Count && sec < 0; i++) if (!(elle && uyarilar[i].bekleyen)) sec = i;
+            if (sec >= 0)
             {
+                var ilk = uyarilar[sec];
                 if (kremUyariOge == null) kremUyariOge = new DurumOge { anahtar = "dikkat0", simge = Icons.Kind.Warning };
                 kremUyariOge.tik = () => UyariyaGit(ilk);
                 kremUyariOge.baslik = ilk.metin;
@@ -280,16 +329,27 @@ namespace KuryeTycoon
                 p.strokeColor = Murekkep; p.lineWidth = 3.4f * k; p.lineJoin = LineJoin.Round; p.Stroke();
             }
 
+            // bulut = üst üste daireler + düz taban (x, y, yarıçap); önce kontur boyunda koyu, sonra dolgu.
+            // Eğri yolun konturu oyunda sivri üçgen taşırıyordu; daireler taşmaz.
+            static readonly float[] onBulut = { 74, 55, 13, 95, 45, 19, 116, 51, 14, 128, 58, 10 },
+                                    arkaBulut = { 140, 47, 12, 155, 50, 13, 168, 57, 8 };
+
+            static void Bulut(float[] d, float x0, float x1, float y0, float y1, Color c)
+            {
+                for (int kat = 0; kat < 2; kat++)
+                {
+                    float e = kat == 0 ? 3f : 0f;
+                    var renk = kat == 0 ? Murekkep : c;
+                    for (int i = 0; i < d.Length; i += 3) Daire(N(d[i], d[i + 1]), (d[i + 2] + e) * k, renk);
+                    p.fillColor = renk;
+                    p.BeginPath(); p.MoveTo(N(x0, y0)); p.LineTo(N(x1, y0)); p.LineTo(N(x1, y1 + e)); p.LineTo(N(x0, y1 + e)); p.ClosePath(); p.Fill();
+                }
+            }
+
             static void Bulutlar(Color on, Color arka)
             {
-                p.BeginPath();
-                p.MoveTo(N(128, 40)); p.QuadraticCurveTo(N(146, 32), N(156, 46)); p.QuadraticCurveTo(N(170, 46), N(168, 57));
-                p.QuadraticCurveTo(N(166, 64), N(158, 64)); p.LineTo(N(130, 64));
-                Boya(arka);
-                p.BeginPath();
-                p.MoveTo(N(66, 66)); p.QuadraticCurveTo(N(50, 62), N(56, 48)); p.QuadraticCurveTo(N(64, 38), N(76, 42)); p.QuadraticCurveTo(N(84, 22), N(104, 28));
-                p.QuadraticCurveTo(N(118, 34), N(118, 46)); p.QuadraticCurveTo(N(136, 44), N(136, 57)); p.QuadraticCurveTo(N(136, 66), N(124, 66));
-                Boya(on);
+                Bulut(arkaBulut, 140, 168, 50, 65, arka);
+                Bulut(onBulut, 74, 128, 50, 68, on);
             }
 
             /// <summary>Güneş ya da ay; gok: ayın lekelerine karışan gökyüzü rengi.</summary>

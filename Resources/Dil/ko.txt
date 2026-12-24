@@ -1,4 +1,55 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+{0} haftalık fatura	주간 청구서 {0}건
+borç bitince gelir	빚을 갚으면 온다
+bir hafta %70 pazar payı	한 주 점유율 70%
+{0} bölge	{0}개 구역
+60. günden sonra	60일 이후
+Yenilik	신사업
+karma modeli seç	혼합 모델 선택
+50 çalışan kurye	정직원 배달원 50명
+{0} Ortak dükkan	파트너 가게 {0}곳
+1 milyon € değer	가치 100만 €
+aile kredisini öde	가족 대출 상환
+{0} yatırım turu	투자 라운드 {0}회
+200 teslimat, 0 kayıp	배달 200건, 손실 0
+ortalama 28 dk altı	평균 28분 미만
+100 teslimat, 0 geç	배달 100건, 지각 0
+1 000 üye	회원 1 000명
+1 000 kargo paketi	택배 1 000개
+500 işletme paketi	기업 배송 500개
+otomasyon en üstte	자동화 최고 단계
+bütün küçük düğümler	작은 노드 전부
+{0} sezon etkinliği	시즌 이벤트 {0}회
+4 mutfak markası	주방 브랜드 4개
+1 000 mutfak siparişi	주방 주문 1 000건
+{0} Ar-Ge projesi	연구 과제 {0}개
+drone pilotu	드론 시범
+365 gün ayakta	365일 버티기
+{0} şirket sat	회사 {0}개 매각
+Kingsport'a taşın	킹스포트로 이전
+{0} zamanında seri	연속 정시 {0}건
+10 rekor gün	기록 경신 10일
+10 usta kurye	달인 배달원 10명
+{0} efsane kurye	전설 배달원 {0}명
+{0} bölge müdürü	구역 관리자 {0}명
+Servisler	정비소
+Çanta kontrolü	가방 점검
+Adres kontrolü	주소 확인
+Kurye merkezi	배달 거점
+Elektrikli filo	전기 차량
+daha çok destek	상담원 증가
+daha az red	거절 감소
+moral artar	사기 상승
+daha az arıza	고장 감소
+temiz çanta	깨끗한 가방
+daha az sıra	대기 감소
+doğru adres	정확한 주소
+daha çok sipariş	주문 증가
+daha az yorgun	피로 감소
++2 paket	소포 +2
+dolaba teslim	보관함 배달
+yeni müşteriler	새 고객
+otomatik ayar	자동 설정
 Süz	필터
 Form	신청서
 Belge	서류

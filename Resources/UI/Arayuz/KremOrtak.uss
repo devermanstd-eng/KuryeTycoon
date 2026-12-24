@@ -124,7 +124,7 @@
 .krem .k-dg.k-esnek { padding-left: 4px; padding-right: 4px; }
 .krem .k-dg.k-ara,
 .krem .k-al.k-ara,
-.krem .k-secenek.k-ara { margin-left: 9px; }
+.krem .k-secenek.k-ara { margin-left: 8px; }
 .krem .k-dg.k-alt-ara { margin-top: 10px; }
 .krem .k-dg.k-kare { width: 46px; padding: 0 0 1px 0; }
 .krem .k-dg.k-pasif,

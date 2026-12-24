@@ -23,6 +23,7 @@ namespace KuryeTycoon
             public bool kayitlar;   // tıklayınca Kayıtlar açılır (kurye kapsaması)
             public bool ekipman;    // u171: tıklayınca Ekipman açılır (termal çanta)
             public int kapsamaBolum;
+            public bool bekleyen;   // "kurye bekleyen sipariş" uyarısı (krem HUD'da elle atama kartı varken tekrarlanmaz)
         }
 
         readonly List<Uyari> uyarilar = new List<Uyari>();
