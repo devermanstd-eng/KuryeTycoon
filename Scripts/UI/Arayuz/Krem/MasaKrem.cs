@@ -24,8 +24,8 @@ namespace KuryeTycoon
                 case "gunsonu": GunSonuKremKur(ev); break;
                 case "kartsec": KartSecKremKur(ev); break;
                 case "fatura": FaturaKremKur(ev, ev.veri as Fatura); break;
-                case "donusum": DonusumKur(ev); break;
-                case "iflas": IflasKur(ev); break;
+                case "donusum": DonusumKremKur(ev); break;
+                case "iflas": IflasKremKur(ev); break;
                 default: throw new InvalidOperationException("bilinmeyen görünüm: " + ev.gorunum);   // dil:yok
             }
         }
@@ -320,6 +320,113 @@ namespace KuryeTycoon
                 }
             K.Bosluk(s);
             K.SimgeliDugme(s, "ok", null, () => Git(i + 1), "km-ok").kok.SetEnabled(i < n - 1);
+        }
+
+        // ------------------------------------------------------------------ dönüşüm (iflastan sonra)
+
+        void DonusumKremKur(GameEvent ev)
+        {
+            var d = ev.veri as long[];
+            if (d == null || d.Length < 5) throw new InvalidOperationException("dönüşüm verisi yok");   // dil:yok
+            long sayi = d[0], odenen = d[1], puan = d[2], toplam = d[3], dongu = d[4];
+            var ic = KremMasaKart("bil_kupa", Dil.L("Döngü kapandı"), Dil.F("{0}. döngü başlıyor", dongu), true);
+            var s = KremMasaSayilar(ic);
+            KremMasaSayi(s, Dil.L("Ödenen fatura"), sayi.ToString());
+            KremMasaSayi(s, Dil.L("Tutar"), Ft(odenen));
+            KremMasaSayi(s, Dil.L("Tecrübe"), "+" + puan, puan > 0 ? "k-iyi" : null);
+            if (kremMasaAcik)
+            {
+                var k = KremMasaDokum(ic);
+                KremMasaMetin(k, sayi > 0 ? Dil.F("{0} fatura ödedin, toplam {1}. Bu {2} tecrübe puanı eder.", sayi, Ft(odenen), puan)
+                                          : Dil.L("Hiç fatura ödemeden battın: bu döngüden tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde."));
+                K.KV(k, Dil.L("toplam puan"), toplam.ToString());
+                K.KV(k, Dil.L("Tecrübe"), Dil.L("her 50 € = 1 puan"));
+            }
+            K.Yazi(ic, Dil.L("Puanları kurulum ekranındaki rozet panosunda harca; yeni şirket daha güçlü başlar."), "k-sar", "ko-metin");
+            KremSecenekler(ic, ev, idx => MasaSec(idx));
+        }
+
+        // ------------------------------------------------------------------ iflas
+
+        void IflasKremKur(GameEvent ev)
+        {
+            var o = ev.veri as IflasAkisi.Ozet;
+            if (o == null) throw new InvalidOperationException("iflas özeti yok");   // dil:yok
+            if (iflasSayfaOlay != ev) { iflasSayfaOlay = ev; iflasSayfa = 0; }
+            if (iflasSayfa == 0) IflasOzetiKrem(o); else IflasKalanKrem(o);
+        }
+
+        void IflasOzetiKrem(IflasAkisi.Ozet o)
+        {
+            var ic = KremMasaKart("bil_uyari", Dil.F("{0} battı", o.sirket), o.klasik ? Dil.F("{0}. gün · {1}. döngü bitti", o.gun, o.dongu - 1) : Dil.F("{0}. gün dayandın", o.gun), true);
+            var s = KremMasaSayilar(ic);
+            KremMasaSayi(s, Dil.L("Dayandığın"), Dil.F("{0} gün", o.gun));
+            KremMasaSayi(s, Dil.L("Ödenen fatura"), o.odenenSayi.ToString());
+            KremMasaSayi(s, Dil.L("Tecrübe"), "+" + o.puan, o.puan > 0 ? "k-iyi" : null);
+            if (o.oncekiEnIyi > 0 && o.odenenSayi > o.oncekiEnIyi)
+                KremMasaEtiket(U.Gecirgen(ic, "ko-etiketler", "km-etiketler"), "kupa", Dil.L("yeni rekor!"), "k-iyi");
+            K.Yazi(ic, Dil.L("Neden battın: ") + o.neden, "k-sar", "k-kotu", "ko-metin");
+
+            if (kremMasaAcik)
+            {
+                var d = KremMasaDokum(ic);
+                foreach (var x in o.faturalar)
+                    K.KV(d, x.ad, x.odendi ? Dil.F("{0} · ödendi", Ft(x.tutar)) : Dil.F("{0} · ödenemedi", Ft(x.tutar)), x.odendi ? "k-iyi" : "k-kotu");
+                if (o.faturalar.Count > 0) K.Cizgi(d);
+                if (o.hedefPuan > 0) KremMasaMetin(d, Dil.F("faturalardan {0} + hedeflerden {1}", o.puan - o.hedefPuan, o.hedefPuan));
+                KremMasaMetin(d, o.puan > 0
+                    ? Dil.F("Faturalara ödediğin her 50 € kalıcı 1 tecrübe puanı oldu. Toplam harcanabilir puanın: {0}.", o.toplamPuan)
+                    : o.odenenSayi > 0 ? Dil.F("Ödediğin {0} tecrübe puanına yetmedi (her 50 € = 1 puan). Bir sonrakinde daha çok fatura öde.", Ft(o.odenen))
+                    : Dil.L("Bu döngüde fatura ödenmediği için tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde."));
+            }
+            var alt = K.Sira(ic, "km-alt");
+            K.Dugme(alt, Dil.L("Devam"), () => { if (MasaTikSerbest()) { iflasSayfa = 1; kremMasaAcik = false; } }, "k-ana", "k-byk", "k-esnek");
+        }
+
+        static void KremIflasSatiri(VisualElement ust, string simge, string ad, string deger, string ton = null)
+        {
+            var s = K.Sira(ust, "km-satir");
+            K.Simge(s, simge, 25f);
+            K.Yazi(s, ad, "k-soluk", "k-tek", "k-esnek", "k-ara");
+            K.Ton(K.Yazi(s, deger, "k-sabit", "k-ara"), ton);
+        }
+
+        void IflasKalanKrem(IflasAkisi.Ozet o)
+        {
+            var ic = KremMasaKart("bil_kupa", Dil.L("Ne kalır, ne gider"), o.klasik ? Dil.F("{0}. döngü başlıyor", o.dongu) : Dil.L("yeni şirket"), false, 820f);
+            var iki = K.Sira(ic, "km-iki");
+
+            var kalir = K.Kart(iki, "km-liste", "kalir");
+            K.Yazi(kalir, Dil.L("Kalır"), "k-orta", "k-iyi");
+            var tv = Tecrube.Veri;
+            int rozet = 0; foreach (var r in tv.rozet) if (r) rozet++;
+            int perk = 0; foreach (var lv in Marka.Veri.seviye) perk += lv;
+            KremIflasSatiri(kalir, "itibar", Dil.L("Tecrübe puanı"), o.toplamPuan.ToString(), "k-iyi");
+            KremIflasSatiri(kalir, "kupa", Dil.L("Rozetler"), $"{rozet} / {Tecrube.RozetAdlari.Length}");
+            KremIflasSatiri(kalir, "yukari", Dil.L("Marka geliştirmeleri"), Dil.F("{0} seviye", perk));
+            KremIflasSatiri(kalir, "bayrak", Dil.L("En iyi döngü"), tv.enIleriFatura > 0 ? Dil.F("{0} fatura", tv.enIleriFatura) : "–");
+            KremIflasSatiri(kalir, "kart", Dil.L("Şirket adı ve renkleri"), Dil.L("istersen aynı"));
+
+            var gider = K.Kart(iki, "km-liste", "son");
+            K.Yazi(gider, Dil.L("Sıfırlanır"), "k-orta", "k-kotu");
+            KremIflasSatiri(gider, "para", Dil.L("Kasa"), Ft(o.kasa), o.kasa < 0 ? "k-kotu" : null);
+            KremIflasSatiri(gider, "kask", Dil.L("Kuryeler"), o.kurye.ToString());
+            KremIflasSatiri(gider, "dukkan", Dil.L("Dükkân sözleşmeleri"), o.dukkan.ToString());
+            KremIflasSatiri(gider, "rota", Dil.L("Açık bölgeler"), o.bolge.ToString());
+            KremIflasSatiri(gider, "cark", Dil.L("Geliştirme"), Dil.L("sıfır"));
+            KremIflasSatiri(gider, "fis", Dil.L("Faturalar"), Dil.L("1. faturadan"));
+
+            bool pano = o.klasik && o.toplamPuan > 0;
+            K.Yazi(ic, pano ? Dil.L("Sırada tecrübe panosu: puanlarını rozetlere ve marka geliştirmelerine harca, sonra yeni şirketi tek tıkla kur.")
+                            : Dil.L("Sırada yeni şirket: aynı ad ve renklerle tek tıkla kurabilirsin."), "k-sar", "ko-metin");
+            var alt = K.Sira(ic, "km-alt");
+            K.Dugme(alt, Dil.L("Geri"), () => { if (MasaTikSerbest()) iflasSayfa = 0; }, "km-yan");
+            if (pano) K.Dugme(alt, Dil.L("Tecrübe panosuna geç"), () => MasaSec(0), "k-ana", "k-byk", "k-esnek", "k-ara");
+            else
+            {
+                K.Dugme(alt, Dil.L("Adı ve rengi değiştir"), () => MasaSec(0), "k-ara", "km-yan");
+                K.Dugme(alt, Dil.L("Hemen başla"), () => { IflasAkisi.HemenBasla = true; MasaSec(0); }, "k-ana", "k-byk", "k-esnek", "k-ara");
+            }
         }
     }
 }
