@@ -119,6 +119,14 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.  Araçlarda `box` ve `frus` da `ar_yf` ile yuvarlanır (`core.h` `YUVF`, yalnız `ar_son` içinde açık); 6,5 cm'den ince çıta olduğu gibi kalır.
 
+## Eşyalar: yumuşak hat (24.12)
+
+- `yumusak.h` (`ys_`): yuvarlak kenarlı kutu, gövde, torna, boru, küre, kumaş; normaller birleşik. `{ Ys_Mat m(METAL); ... }` bloğunda düz yüzler o türden olur.
+- `esya_yakin.h` (kutu, bank, çit, lamba, durak ...) ve `esya_mobilya.h` (bahçe, bisiklet, kapı ...): `es_` üreticileri LOD0 ve LOD1'i çizer; LOD2 `sokak.h` / `bahce.h`'deki eski sade biçim. Bitkiler henüz eski.
+- `cit_cizim.h` `citKutu`: çit yerleşimi (`citler`, `bahcecit.h` `citCiz`) kutu yerine bunu çağırır; ince çekirdek çevreye, tahta / harpuşta modülleri (`b_cit_t`, `b_cit_d`) `OR` listesine girer.
+- `SK_CEVRE`: sabit çevreye çizilen eşya (her uzaklıkta aynı mesh) orta ayrıntıda kalır.
+- `e_telkulube` artık bilet otomatı çizer, `e_posta` sarı / mavi posta kutusu; adlar yerleşim bozulmasın diye aynı.
+
 ## Arsa ve yapı yerleşimi (u425)
 
 - `arsason.h`: oyunun arsasına bağlı olmayan (`a0 < 0`) dolgu yapıları. `arsaBagla`: dükkân kaldırıma en çok 6 m, ön yüzü sokağa dönük; büyük blok düz ya da dolanan yolla (`ABG`, tur 0-3) sokağa bağlanır, bağlanamayan yapı konmaz. Yol ev bahçesinden (`BAH`) geçmez. `girisKur`: hazır arsaların otopark ağzından yola asfalt (`AGY`); ağızlar şablonun ön kenarından okunur (`agizlar`), bordür orada alçalır, önüne durak gelmez.
@@ -126,3 +134,13 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `arsadenet.h`: `evOnuSon` ev önündeki aracı duvardan ve çitten 0,4 m açar, sığmazsa kısa modele çevirir ya da kaldırır; araç yerine giren ağacı siler. `yolaBagla` yola ulaşmayan arsasız yapıya (köy ve kır evleri dahil) yaya yolu çizer.
 - Günlükte `ARSA DENETİMİ` ve `BAHÇE DENETİMİ`; `YERLER=1`: `@bagsiz @ters_dukkan @taban @girissiz @evonu @kapali @acikcit @kapikapali`.
 - Araç şablonu ortalıdır: `Yer` aracın orta noktasıdır (`pkIz`, `aracIz`). Bina şablonunda ise ön kenarın ortasıdır.
+
+## Dükkân cepheleri ve yakın ayrıntı takımı (vt_)
+
+- `vitrin.h` (`vt_*`, yalnız LOD0): kabartma tabela yazısı, tente (`vt_tente`, `vt_etek`), spot, teşhir malları (`vt_teshir`: tür `VT_FIRIN` … `VT_HIRDAVAT`), sandalye / masa, meyve sandığı, pazar tezgâhı, kemerli kapı, çatı ünitesi. Eğim ve pah araçları kendi içinde; `ys_*` için `yumusak.h`.
+- `harf.h` harf çokgenleri, `harf_uret.py` ile üretilir (elle düzenlenmez). `dk_yaz`, `ts_yaz`, `anit_yazi`, `kn_yazi` hepsi `vt_yaz`'a gider; yazı eni eski blok yazıyı aşmaz. Küçük `i o u c s g e` = İ Ö Ü Ç Ş Ğ É. `DK_ST=1` tırnaklı biçim.
+- `ozel.h` … `garaj.h` arasında `box`, `kn_b`, `kn_cb` yakında yuvarlak kenarlı sürüme (`vt_box`, `vt_knb`, `vt_cubuk`) çevrilir; `garaj.h` sonunda kalkar. Duvar türleri (tuğla, sıva, taş), zemin ve yaprak eski hâliyle çizilir.
+- `kn_vitrin`: cam arkası gerçek kutudur; dükkân türü ve adı `VT_AD`'dan, yapının tohumuyla seçilir. Tabela dışarıdan yazılıyorsa önce `VT_ZOR` türe eşitlenir.
+- Işıklı vitrinde (`VTM=EMIT`) gölge renge işlenir (`vt_r` yuvarlakta yalnız eğime, `vt_rk` kutuda yüze göre).
+- İş yeri camı `vt_iscam` ile hafif yeşile çalar: `HD_Cam` bu camda ev perdesi yerine salon ve yansıma çizer.
+- `dk_sahanlik`: dükkân önü taş sahanlık; kapı hizasındaki basamaklar düz arsada toprağın altında kalır, yokuşta görünür.
