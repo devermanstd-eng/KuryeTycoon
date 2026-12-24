@@ -97,6 +97,7 @@ namespace KuryeTycoon
         public bool insured;                   // kendi parasıyla sigortalı mı
         public long insurancePaid;             // bugüne kadar ödediği prim
         public int repairDays;                 // aracı tamirde (gün)
+        public float aracKiri;                 // aracının kiri 0–1 (AracKiri; yalnız görüntü, eski kayıtta 0: temiz)
         public VehicleKind repairingVehicle;
 
         public VehicleKind dreamVehicle;       // parası olursa almak istediği araç (kendisininkiyle aynıysa hiç yükseltmez)

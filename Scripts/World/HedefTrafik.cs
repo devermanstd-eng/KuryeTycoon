@@ -15,7 +15,7 @@ namespace KuryeTycoon
     ///  • Dünya kenarından çıkan araç başka bir yoldan geri girer. 80 sn kımıldamayan araç görüntü dışındaysa oradan alınır (kilit kalmasın).
     /// Birim kare (14 m). Aynı kurallar C++'ta denendi: 460 araç bir saat kilitlenmeden döner.
     /// </summary>
-    public class HedefTrafik : MonoBehaviour
+    public partial class HedefTrafik : MonoBehaviour
     {
         const float M = 14f;
         /// <summary>Yoldaki araç sayısı (park cepleri ayrı).</summary>
@@ -124,6 +124,7 @@ namespace KuryeTycoon
         public static void Kur(Transform kok)
         {
             if (!HedefSehir.Acik || !Var) return;
+            YikamaCepleri();         // HedefTrafik.Yikama.cs
             kok.gameObject.AddComponent<HedefTrafik>().Hazirla();
         }
 
@@ -218,6 +219,7 @@ namespace KuryeTycoon
             var go = new GameObject(grup == "otobus" ? "Otobüs" : "Araba");      // FarHuzmeleri adlara bakar
             go.transform.SetParent(transform, false);
             if (!HedefSehir.TrafikAraci(m, go.transform)) { Destroy(go); return null; }
+            AracKiri.TrafikEkle(go.transform, m);
             float boy = HedefSehir.SablonBilgisi(m).en;
             var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f };
             araclar.Add(a);
@@ -496,6 +498,7 @@ namespace KuryeTycoon
                         int q = Isik(y.isikDug, y.faz);
                         kirmizi = q == 2 || (q == 1 && D > a.v * a.v * M / (2f * 3.5f));
                     }
+                    kirmizi |= HedefRay.GecitKapali(yollar[nx].dug);      // tren ya da tramvay geçiyor
                     if (kirmizi) { dur = D; a.bekle = 0f; a.isikta = true; }
                     else if (D < fren && sira == 0)
                     {
@@ -509,7 +512,7 @@ namespace KuryeTycoon
                 if (a.durum == Durum.Suruyor && a.cep < 0 && !a.agir && a.yolculuk > a.hedefYol)
                     foreach (int c in y.cep)
                     {
-                        if (cepler[c].kim >= 0) continue;
+                        if (cepler[c].kim >= 0 || !YikamaUygun(c, a.t)) continue;
                         float u = cepler[c].s - 6.5f / M - a.s;
                         if (u > 6f / M && u < 30f / M) { cepler[c].kim = i; a.cep = c; a.cepYer = cepler[c].p; a.cepAci = cepler[c].aci; break; }
                     }
@@ -525,7 +528,7 @@ namespace KuryeTycoon
                     a.sayac += dt / 3.2f; a.v = 0f;
                     if (a.sayac >= 1f)
                     {
-                        a.sayac = 40f + R() * 200f;
+                        a.sayac = ParkSuresi(a.cep, 40f + R() * 200f);
                         y.ar.Remove(i);
                         RezBirak(i, a);
                         a.yol = a.onceki = a.nx = -1;
