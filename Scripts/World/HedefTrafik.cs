@@ -205,6 +205,13 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- kurulum
 
+        /// <summary>Şeritlerin orta çizgileri (kare) ve kavşak bağlantısı olup olmadıkları; hava izleri (HedefHavaIz) tekerlek izini bunlardan çizer.</summary>
+        public static IEnumerable<(Vector2[] p, bool kavsak)> SeritCizgileri()
+        {
+            if (yollar == null) yield break;
+            foreach (var y in yollar) yield return (y.p, y.dug >= 0);
+        }
+
         public static void Kur(Transform kok)
         {
             if (!HedefSehir.Acik || !Var) return;

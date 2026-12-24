@@ -118,6 +118,8 @@ namespace KuryeTycoon
                 if (kuslar.Count == 0)
                     for (int i = 1; i <= 3; i++)
                         if (v.TryGetValue("kus" + i, out var d)) { var k = SesSentez.Klip("Kuş " + i, d, Hiz); kuslar.Add(k); uretilen.Add(k); }
+                for (int i = 1; i <= 2; i++)
+                    if (v.TryGetValue("gok" + i, out var g)) { var k = SesSentez.Klip("Gök gürültüsü " + i, g, Hiz); gokler.Add(k); uretilen.Add(k); }
                 uretim = null;
                 hazir = true;
                 Debug.Log($"Kurye Tycoon · ortam sesleri hazır: {uretilen.Count} klip, {(Time.realtimeSinceStartup - uretimBas) * 1000f:0} ms (arka planda)");
@@ -154,6 +156,14 @@ namespace KuryeTycoon
                 hedef[Ruzgar] = kind == WeatherKind.Firtina ? 0.35f : kind == WeatherKind.Karli ? 0.25f : kind == WeatherKind.Soguk ? 0.14f : 0f;
                 bool gece = saat >= 21.5f || saat < 4.5f;
                 bool yagisli = kind == WeatherKind.Yagmurlu || kind == WeatherKind.Firtina || kind == WeatherKind.Karli;
+                if (HedefHava.Acik)      // hedef şehirde ses görünen havayla aynı yoğunlukları izler (çisenti kısık, sağanak yüksek, kar sessiz)
+                {
+                    float yg = HedefHava.Yagmur;
+                    hedef[Yagmur] = 0.55f * Mathf.Pow(yg, 0.75f) + 0.12f * HedefHava.Dolu;
+                    hedef[Ruzgar] = 0.40f * Mathf.Clamp01((HedefHava.Ruzgar - 0.22f) / 0.78f);
+                    hedef[Sehir] *= 1f - 0.5f * Mathf.Clamp01(HedefHava.Kar * 0.6f + HedefHava.KarOrtusu * 0.5f);     // kar sesi yutar
+                    yagisli = yg > 0.05f || HedefHava.Kar > 0.05f;
+                }
                 var mevsim = clk.Season;
                 hedef[Circir] = gece && !yagisli ? (mevsim == Season.Yaz ? 0.16f : mevsim == Season.Kis ? 0f : 0.07f) : 0f;
 
@@ -171,6 +181,8 @@ namespace KuryeTycoon
                 }
             }
 
+            GokGurultusu(genel, oyunda && !clk.Paused);
+
             float dt = Time.unscaledDeltaTime;
             for (int i = 0; i < kaynak.Length; i++)
             {
@@ -181,6 +193,58 @@ namespace KuryeTycoon
                 if (s.volume > 0.0005f) { if (!s.isPlaying) s.Play(); }
                 else if (s.isPlaying && h <= 0f) s.Pause();
             }
+        }
+
+        // ------------------------------------------------------------------ gök gürültüsü (hedef şehir): görünen şimşekle eşzamanlı
+
+        readonly List<AudioClip> gokler = new List<AudioClip>();
+        int sonSimsek = -1;
+        float gokZaman = -1f, gokGuc;
+
+        /// <summary>Şimşek çakınca uzaklığına göre gecikerek (ses hızı; en çok 2,4 sn) gürler. Yakın olan yüksek ve tiz, uzak olan boğuk.</summary>
+        void GokGurultusu(float genel, bool surer)
+        {
+            int n = HedefHava.SimsekSayisi;
+            if (sonSimsek < 0 || n < sonSimsek) sonSimsek = n;
+            if (n != sonSimsek)
+            {
+                sonSimsek = n;
+                if (HedefHava.Acik && gokZaman < 0f)
+                {
+                    float sn = Mathf.Clamp(HedefHava.SimsekUzaklik * 14f / 340f * 1.5f, 0.12f, 2.4f);
+                    gokZaman = Time.unscaledTime + sn;
+                    gokGuc = Mathf.Lerp(1f, 0.45f, sn / 2.4f);
+                }
+            }
+            if (gokZaman < 0f || Time.unscaledTime < gokZaman) return;
+            gokZaman = -1f;
+            if (!surer || genel <= 0f || gokler.Count == 0) return;
+            kusKaynak.panStereo = Mathf.Lerp(-0.4f, 0.4f, (float)r.NextDouble());
+            kusKaynak.pitch = Mathf.Lerp(0.75f, 1.05f, gokGuc) * Mathf.Lerp(0.95f, 1.05f, (float)r.NextDouble());
+            kusKaynak.PlayOneShot(gokler[r.Next(gokler.Count)], 0.75f * genel * gokGuc);
+        }
+
+        /// <summary>Gök gürültüsü: kısa çatlama, ardından inip kabaran boğuk gürleme (koddan; dosya yok).</summary>
+        static float[] GokUret(System.Random r)
+        {
+            float sure = 4.5f;
+            int n = (int)(sure * Hiz);
+            var d = SesSentez.Kahverengi(n, r);
+            SesSentez.AlcakGecir(d, Hiz, 240f);
+            SesSentez.Normallestir(d, 1f);
+            var catla = SesSentez.Beyaz(n, r);
+            SesSentez.AlcakGecir(catla, Hiz, 1500f);
+            SesSentez.Normallestir(catla, 1f);
+            float b1 = 0.35f + 0.3f * (float)r.NextDouble(), b2 = 1.2f + 0.7f * (float)r.NextDouble();
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Hiz;
+                float gur = Mathf.Clamp01(t * 14f) * Mathf.Exp(-t * 1.15f)
+                          + 0.55f * Mathf.Exp(-(t - b1) * (t - b1) * 26f) + 0.40f * Mathf.Exp(-(t - b2) * (t - b2) * 9f);
+                d[i] = d[i] * gur * Mathf.Clamp01((sure - t) * 1.5f) + catla[i] * 0.5f * Mathf.Exp(-t * 17f) * Mathf.Clamp01(t * 300f);
+            }
+            SesSentez.Normallestir(d, 0.8f);
+            return d;
         }
 
         // ------------------------------------------------------------------ üretim (arka plan iş parçacığı)
@@ -195,6 +259,7 @@ namespace KuryeTycoon
                 ["circir"] = CircirUret(new System.Random(34)),
             };
             for (int i = 1; i <= 3; i++) v["kus" + i] = KusUret(i, new System.Random(40 + i));
+            for (int i = 1; i <= 2; i++) v["gok" + i] = GokUret(new System.Random(50 + i));
             return v;
         }
 

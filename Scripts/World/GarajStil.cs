@@ -158,6 +158,7 @@ namespace KuryeTycoon
             if (cam != null && cam == olcumKam) { Shader.SetGlobalFloat(GtIsikGoster, 1f); return; }
             if (cam == null || cam.cameraType != CameraType.Game) return;
             if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
+            HedefHava.KameraYaz(cam);
             CizgiEkle(cam);   // u401
             if (firca == null || !FircaFiltre.Acik) return;
             int s = FircaFiltre.Siddet;

@@ -81,7 +81,7 @@ namespace KuryeTycoon
             kullanilan = 0;
             var a = DioramaAyari.Gecerli;
             float gece = DayNight.Enabled && GameClock.I != null ? DayNight.Night01 : 0f;
-            float guc = Mathf.InverseLerp(0.2f, 0.7f, gece) * a.farGucu;
+            float guc = Mathf.Max(Mathf.InverseLerp(0.2f, 0.7f, gece), HedefHava.Far * 0.6f) * a.farGucu;     // yağmur, sis ve karda gündüz de
             var mc = MapCamera.I;
             bool goster = guc > 0.01f && Gorsel3D.Active && mc != null && mc.ShowModels && !mc.FlatMode &&
                           GameBootstrap.I != null && GameBootstrap.I.Started;
@@ -161,7 +161,7 @@ namespace KuryeTycoon
             var t = r.transform;
             t.position = new Vector3(merkez.x + yon.x * on, merkez.y + yon.y * on, z - 0.004f);   // yukarı −Z
             t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg);
-            t.localScale = new Vector3(boy, en, 1f);
+            t.localScale = new Vector3(boy * (1f + 0.35f * HedefHava.Islaklik), en, 1f);     // ıslak yolda ışık uzar
             var m = yarimGuc ? yarim : tam;
             if (r.sharedMaterial != m) r.sharedMaterial = m;
             if (!r.enabled) r.enabled = true;

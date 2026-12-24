@@ -150,7 +150,7 @@ namespace KuryeTycoon
             float altin = Mathf.Max(Mathf.Exp(-g1 * g1), Mathf.Exp(-g2 * g2)) * (1f - gece) * (1f - bulut * 0.6f);
             var t = DioramaAyari.Ton.Lerp(a.gunduz, a.altinSaat, altin);
             t = DioramaAyari.Ton.Lerp(t, a.gece, gece);
-            t.sicaklik -= bulut * a.bulutluSerinlik;
+            t.sicaklik -= bulut * a.bulutluSerinlik * (HedefHava.Acik ? 0.35f : 1f);     // hedef şehirde havanın tonu HedefHava.IsikTonu'nda
             t.isimaGucu *= 1f - 0.4f * bulut * (1f - gece);
             MevsimHavasi(ref t, gece);
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
@@ -203,9 +203,11 @@ namespace KuryeTycoon
         {
             var fx = WeatherFx.I;
             float ruzgar = fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.WindAmt + fx.StormAmt * 0.6f) : 0.15f;
+            if (HedefHava.Acik) ruzgar = Mathf.Max(ruzgar, HedefHava.Ruzgar);     // tipi de sallar
             Shader.SetGlobalFloat(SalinimId, Mathf.Lerp(a.salinimSakin, a.salinimFirtina, ruzgar));
             Shader.SetGlobalFloat(RuzgarId, ruzgar);
-            Shader.SetGlobalVector(RuzgarYonId, new Vector4(0.94f, 0.34f, 0f, 0f));   // ekranda soldan sağa (yağmur da öyle eğik)
+            Vector2 yon = HedefHava.Acik ? HedefHava.RuzgarYon : new Vector2(0.94f, 0.34f);
+            Shader.SetGlobalVector(RuzgarYonId, new Vector4(yon.x, yon.y, 0f, 0f));   // ekranda soldan sağa (yağmur da öyle eğik)
         }
 
         /// <summary>Islak asfalt: koyulaşır ve parlar (güneş, lamba ve gökyüzü yansır). Saniyede iki kez, değiştiyse.</summary>

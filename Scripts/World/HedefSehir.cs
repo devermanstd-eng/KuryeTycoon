@@ -374,6 +374,13 @@ namespace KuryeTycoon
         /// <summary>Su yüzeyinin zeminden aşağısı (kare; −Z yukarı olduğu için z'ye eklenir). Hedef şehir kapalıysa 0.</summary>
         public static float SuInis => acik ? suDerin : 0f;
 
+        /// <summary>Nehir maskesinin kendisi (HedefHavaIz: kıyı buzu, nehir sisi). Yoksa false.</summary>
+        public static bool NehirVerisi(out byte[] m, out float x0, out float y0, out float adim, out int en, out int boy)
+        {
+            m = nehir; x0 = nX0; y0 = nY0; adim = nAdim; en = nEn; boy = nBoy;
+            return acik && nehir != null && en > 1 && boy > 1;
+        }
+
         /// <summary>Nehrin içinde artı, karada eksi (kıyıya uzaklık, kare; ±0,5'te kırpılı).</summary>
         static float NehirIc(float x, float y)
         {

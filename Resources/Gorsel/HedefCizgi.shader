@@ -1,6 +1,8 @@
 // Hedef şehir konturu (Scripts/World/GarajStil.cs, HedefSehir açıkken): derinlik sıçramasında ince mor-lacivert kalem çizgisi
 // (Tools/HedefSehir~/render.cpp > outline). 1 / derinlik düz bir yüzeyde ekranda doğrusaldır: ikinci fark yalnız gerçek kenarda büyür,
 // eğik zemin ve çatılar çizilmez. Çizgi yalnız öndeki nesnenin kenarına düşer (bir piksel); uzakta söner.
+// Aynı geçişte havanın ekran etkisi (HedefHava.hlsl > HH_Ekran): saatin ve havanın ışık tonu, sis, tipi, güneş hüzmesi, şimşek, sıcak titremesi.
+// Noktanın dünyadaki yeri derinlikten ve HedefHava.KameraYaz'ın verdiği ışınlardan bulunur (yalnız şehir kamerasında).
 Shader "KuryeTycoon/HedefCizgi"
 {
     Properties
@@ -23,7 +25,11 @@ Shader "KuryeTycoon/HedefCizgi"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
+            #include "HedefToon.hlsl"
+            #include "HedefHava.hlsl"
+
             float _Guc;
+            float4 _HH_Isin0, _HH_IsinX, _HH_IsinY;     // sol alt köşenin ışını, ekran boyunca sağa ve yukarı (HedefHava.KameraYaz)
 
             // Metre cinsinden göz derinliği (1 birim = 14 m)
             float Derin(float2 uv)
@@ -53,9 +59,22 @@ Shader "KuryeTycoon/HedefCizgi"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.texcoord;
-                half4 renk = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, uv);
                 float2 t = 1.0 / _ScreenParams.xy;
                 float c = Derin(uv);
+                // dünyadaki yer (metre, y yukarı): perspektifte ışın derinlikle, ortografikte ekranla açılır
+                bool hava = _HH_Yaprak.w > 0.5 && _HH_Kam.w > 0.0;
+                float3 dn = float3(0.0, 0.0, 0.0);
+                if (hava)
+                {
+                    float d = c / 14.0;
+                    float yay = unity_OrthoParams.w > 0.5 ? 1.0 : d;
+                    float3 w = _HH_Kam.xyz + _HH_Isin0.xyz * d + (_HH_IsinX.xyz * uv.x + _HH_IsinY.xyz * uv.y) * yay;
+                    dn = float3(w.x, -w.z, w.y) * 14.0;
+                }
+                float2 okuma = uv;
+                if (hava && _HH_Ruzgar.w > 0.01 && _HH_Zaman.w > 0.5)
+                    okuma.x = clamp(uv.x + HH_Titreme(uv.x / t.x, uv.y / t.y, HH_IzOku(dn.x, dn.z).g) * t.x, 0.5 * t.x, 1.0 - 0.5 * t.x);
+                half4 renk = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, okuma);
                 float g = max(Bosluk(c, Derin(uv + float2(t.x, 0.0)), Derin(uv - float2(t.x, 0.0))),
                               Bosluk(c, Derin(uv + float2(0.0, t.y)), Derin(uv - float2(0.0, t.y))));
                 float ol = g > 0.40 ? 0.50 : (g > 0.12 ? 0.30 : 0.0);
@@ -64,6 +83,12 @@ Shader "KuryeTycoon/HedefCizgi"
                 ol *= saturate((0.60 - mpp) / 0.35) * _Guc;
                 float3 s = LinearToSRGB(saturate(renk.rgb));
                 s = lerp(s, s * float3(0.32, 0.28, 0.42), saturate(ol));
+                if (hava)
+                {
+                    float3 fazla = max((float3)renk.rgb - 1.0, 0.0);           // lamba ve pencere parlaklığı (ışıma) korunur
+                    s = HH_Ekran(s, dn, c / _HH_Kam.w, uv.x, uv.y);
+                    return half4(SRGBToLinear(max(s, 0.0)) + fazla * (1.0 - 0.6 * _HH_Hava.z), renk.a);
+                }
                 return half4(ol > 0.001 ? SRGBToLinear(s) : (float3)renk.rgb, renk.a);
             }
             ENDHLSL

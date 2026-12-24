@@ -1,6 +1,6 @@
 // Kurye Tycoon — hedef şehir gölgelendiricisi (Scripts/World/HedefSehir.cs): Erman'ın onayladığı örnek şehrin boyaması
 // (Tools/HedefSehir~/render.cpp). Desenler ve kademe tonları HedefToon.hlsl'de. Yüzey türü köşede (TEXCOORD1.x) ya da _Tur'da.
-// Oyunun geri kalanıyla uyum: gece ışıkları (_EmissionColor, _BaseColor, _KoseGuc), kilitli semt (_Kilitli), kar (_KuryeKarOrtu),
+// Oyunun geri kalanıyla uyum: gece ışıkları (_EmissionColor, _BaseColor, _KoseGuc), kilitli semt (_Kilitli), hava (HedefHava.hlsl),
 // mevsim (_KuryeMevsimW), gece kararması (_GT_Gece), GarajStil ölçümü (_GT_IsikGoster) GarajToon ile aynı adlarla.
 Shader "KuryeTycoon/HedefToon"
 {
@@ -35,11 +35,9 @@ Shader "KuryeTycoon/HedefToon"
     float _GT_Gece;
     float4 _KuryeMevsimW;     // ilkbahar, yaz, kurak, sonbahar
     float _KuryeMevsimKis;
-    float _KuryeKarOrtu;
-    float _HS_Islak;
-
     #include "HedefToon.hlsl"
     #include "HedefKir.hlsl"
+    #include "HedefHava.hlsl"     // hava izleri (yağmur, kar, kırağı, yaprak, sis ...)
     ENDHLSL
 
     SubShader
@@ -104,7 +102,7 @@ Shader "KuryeTycoon/HedefToon"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_TRANSFER_INSTANCE_ID(v, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionWS = HH_Salla(TransformObjectToWorld(v.positionOS.xyz), v.positionOS.xyz, v.uv1.x);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.uv = v.uv.xy;
@@ -156,16 +154,7 @@ Shader "KuryeTycoon/HedefToon"
                 if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
                     c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
 
-                // ıslak zemin koyulaşır, kar yukarı bakan yüzeyi örter (yolda az)
                 float yukari = saturate(-N.z);
-                bool zemin = t == HS_ASFALT || t == HS_KALDIRIM || t == HS_PLAK || t == HS_PATIKA;
-                if (zemin) c *= lerp(1.0, 0.90, saturate(_HS_Islak));
-                if (_KuryeKarOrtu > 0.001 && t != HS_SU && t != HS_CAM && t != HS_ISIK)
-                {
-                    float tut = t == HS_ASFALT ? 0.30 : (t == HS_YAPRAK ? 0.75 : 0.95);
-                    float kar = saturate(_KuryeKarOrtu * 1.6 - (1.0 - tut) * 0.3 - HS_N(p.x * 0.6, p.z * 0.6, 71) * 0.35);
-                    c = lerp(c, float3(0.93, 0.95, 0.98), smoothstep(0.35, 0.55, yukari) * smoothstep(0.1, 0.5, kar) * tut);
-                }
                 if (_Kilitli > 0.5h)
                 {
                     float kg = dot(c, float3(0.3, 0.59, 0.11));
@@ -187,6 +176,7 @@ Shader "KuryeTycoon/HedefToon"
                 float3 pg = i.positionWS + (kay + N * kaldir) / 14.0;
                 Light gunes = GetMainLight(TransformWorldToShadowCoord(pg));
                 float lit = gunes.shadowAttenuation * gunes.distanceAttenuation;
+                lit = saturate(1.0 - (1.0 - lit) / max(_MainLightShadowParams.x, 0.05));   // gölge gücünden bağımsız (kapalı hava: HH_Ton)
                 float ndl = dot(N, (float3)gunes.direction);
 
                 // GarajStil ölçüm çizimi: GarajToon ile aynı ölçü
@@ -196,12 +186,13 @@ Shader "KuryeTycoon/HedefToon"
                     return half4(ol, ol, ol, 1.0);
                 }
 
-                float3 ton = HS_Ton(t, ndl + durt, lit, 1.0 - aoI, p);
-                float3 s = c * ton;
-
-                // geniş, keskin kenarlı bulut gölgesi (çok hafif)
-                float bulut = HS_F(p.x * 0.011 + 5.0, p.z * 0.011 + 9.0, 21);
-                s *= lerp(float3(1.0, 1.0, 1.0), float3(0.90, 0.875, 0.94), smoothstep(0.615, 0.63, bulut));
+                // hava: ıslaklık, birikinti, kar, kırağı, yaprak (HedefHava.hlsl); kapalı havada gölgesiz ton, kayan bulut gölgesi
+                float3 goz = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float4 yans = float4(0.0, 0.0, 0.0, 0.0);
+                float islakPay = 0.0;
+                c = HH_Yuzey(t, sd, c, p, uv, yukari, saturate(-goz.z), lit, mpp, yans, islakPay);
+                float3 ton = HH_Ton(t, HS_Ton(t, ndl + durt, lit, 1.0 - aoI, p), yukari, ndl, lit, durt, 1.0 - aoI);
+                float3 s = c * ton * HH_BulutGolge(p);
 
                 // güneşin rengi hafifçe (sabah / ikindi)
                 float gp = max(dot((float3)gunes.color, float3(0.2126, 0.7152, 0.0722)), 1e-3);
@@ -209,6 +200,8 @@ Shader "KuryeTycoon/HedefToon"
 
                 float3 dogru = SRGBToLinear(saturate(s));
                 dogru *= lerp(float3(1.0, 1.0, 1.0), float3(0.30, 0.34, 0.50), saturate(_GT_Gece));
+
+                dogru = lerp(dogru, SRGBToLinear(saturate(yans.rgb)), saturate(yans.a));      // ıslak yerde göğün yansıması
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     float3 al = SRGBToLinear(saturate(c));
@@ -220,6 +213,7 @@ Shader "KuryeTycoon/HedefToon"
                         Light ek = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                         float e = saturate(dot(N, (float3)ek.direction)) * ek.distanceAttenuation * ek.shadowAttenuation;
                         dogru += al * (float3)ek.color * smoothstep(0.112, 0.128, e);
+                        dogru += (float3)ek.color * (HH_IslakIsik(islakPay, p, (float3)ek.direction, goz) * smoothstep(0.0, 0.6, ek.distanceAttenuation) * 3.4);
                     LIGHT_LOOP_END
                 #endif
 
@@ -255,14 +249,14 @@ Shader "KuryeTycoon/HedefToon"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; float3 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct VG { float4 positionCS : SV_POSITION; };
 
             VG vertG(A v)
             {
                 VG o;
                 UNITY_SETUP_INSTANCE_ID(v);
-                float3 pw = TransformObjectToWorld(v.positionOS.xyz);
+                float3 pw = HH_Salla(TransformObjectToWorld(v.positionOS.xyz), v.positionOS.xyz, v.uv1.x);
                 float3 nw = TransformObjectToWorldNormal(v.normalOS);
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                     float3 ld = normalize(_LightPosition - pw);
@@ -297,14 +291,14 @@ Shader "KuryeTycoon/HedefToon"
             #pragma fragment fragD
             #pragma multi_compile_instancing
 
-            struct A { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct A { float4 positionOS : POSITION; float3 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct VD { float4 positionCS : SV_POSITION; };
 
             VD vertD(A v)
             {
                 VD o;
                 UNITY_SETUP_INSTANCE_ID(v);
-                o.positionCS = TransformWorldToHClip(TransformObjectToWorld(v.positionOS.xyz));
+                o.positionCS = TransformWorldToHClip(HH_Salla(TransformObjectToWorld(v.positionOS.xyz), v.positionOS.xyz, v.uv1.x));
                 return o;
             }
 
@@ -326,14 +320,14 @@ Shader "KuryeTycoon/HedefToon"
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
-            struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct A { float4 positionOS : POSITION; float3 normalOS : NORMAL; float3 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct VN { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; };
 
             VN vertN(A v)
             {
                 VN o;
                 UNITY_SETUP_INSTANCE_ID(v);
-                o.positionCS = TransformWorldToHClip(TransformObjectToWorld(v.positionOS.xyz));
+                o.positionCS = TransformWorldToHClip(HH_Salla(TransformObjectToWorld(v.positionOS.xyz), v.positionOS.xyz, v.uv1.x));
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 return o;
             }

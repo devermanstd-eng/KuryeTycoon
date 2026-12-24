@@ -374,16 +374,52 @@ namespace KuryeTycoon
             UfukRengi = Carp(Color.Lerp(ufA, ufK, kapali), Color.Lerp(Color.white, koyu, 0.7f));
             BulutAcik = Carp(bl, Color.Lerp(Color.white, new Color(0.56f, 0.60f, 0.68f), KoyuBulut));
             BulutKoyu = Carp(BulutAcik, new Color(0.74f, 0.73f, 0.86f));
-            var sis = Color.Lerp(UfukRengi, Color.white, 0.25f * (1f - gece));
+            var sis = Color.Lerp(UfukRengi, Color.white, 0.45f * (1f - gece));
             SisRengi = new Color(sis.r, sis.g, sis.b, 1f);
         }
 
         static Color Karis(Color[] t, Vector4 w) => t[0] * w.x + t[1] * w.y + t[2] * w.z + t[3] * w.w;
 
+        // ---------------------------------------------------------------- kamera (HedefCizgi'nin ekran geçişi)
+
+        static readonly int KamId = Shader.PropertyToID("_HH_Kam"), Isin0Id = Shader.PropertyToID("_HH_Isin0"), IsinXId = Shader.PropertyToID("_HH_IsinX"),
+            IsinYId = Shader.PropertyToID("_HH_IsinY"), HuzmeId = Shader.PropertyToID("_HH_Huzme");
+
+        /// <summary>Şehir kamerasının ışınları ve güneş hüzmesinin ekrandaki yönü (GarajStil, kamera çizilmeden hemen önce).</summary>
+        public static void KameraYaz(Camera cam)
+        {
+            if (!Acik || cam == null) { Shader.SetGlobalVector(KamId, Vector4.zero); return; }
+            var t = cam.transform;
+            // 1 birim göz derinliğindeki köşeler; ortografikte ışınlar paralel
+            Vector3 k0 = cam.ViewportToWorldPoint(new Vector3(0f, 0f, 1f)), kx = cam.ViewportToWorldPoint(new Vector3(1f, 0f, 1f)), ky = cam.ViewportToWorldPoint(new Vector3(0f, 1f, 1f));
+            var kok = cam.orthographic ? k0 - t.forward : t.position;
+            float odak = 10f;
+            if (t.forward.z > 0.05f) odak = Mathf.Max(1f, -t.position.z / t.forward.z);        // yere (z = 0) bakış uzaklığı
+            Shader.SetGlobalVector(KamId, new Vector4(kok.x, kok.y, kok.z, odak * 14f));
+            Shader.SetGlobalVector(Isin0Id, k0 - kok);
+            Shader.SetGlobalVector(IsinXId, kx - k0);
+            Shader.SetGlobalVector(IsinYId, ky - k0);
+
+            // hüzme: açık havada, güneş alçakken belirgin
+            var gunes = RenderSettings.sun;
+            float guc = 0f;
+            Vector2 yon = Vector2.up;
+            if (gunes != null && WeatherFx.Enabled)
+            {
+                var g = -gunes.transform.forward;
+                yon = new Vector2(Vector3.Dot(g, t.right), Vector3.Dot(g, t.up)).normalized;
+                float alcak = 1f - Mathf.Clamp01((-g.z - 0.20f) / 0.45f);
+                guc = (1f - Golgesiz) * DayNight.Daylight01 * Mathf.Lerp(0.030f, 0.105f, alcak) * (1f - Mathf.Clamp01(Yagmur * 3f));
+            }
+            Shader.SetGlobalVector(HuzmeId, new Vector4(yon.x, yon.y, guc, Zaman * 0.035f));
+        }
+
         // ---------------------------------------------------------------- gölgelendirici değerleri
 
-        /// <summary>Bulut gölgesinin eşiği: göğün kaplanan payından (HS_F'in dağılımı: 0,5 ortada, 0,63 ~%10).</summary>
-        static float BulutEsik => Mathf.Lerp(0.655f, 0.50f, Mathf.Clamp01(Bulut / 0.75f));
+        /// <summary>Bulut gölgesinin eşiği: göğün kaplanan payından (HS_F'in dağılımı: 0,50 → %50, 0,62 → %20, 0,68 → %10, 0,74 → %4).</summary>
+        static float BulutEsik => Mathf.Lerp(0.735f, 0.52f, Mathf.Clamp01(Bulut / 0.6f));
+
+        const float ZamanTuru = 7200f;        // gölgelendiriciye giden saat sarar (uzun oturumda duyarlık kaybolmasın)
 
         static void Yaz()
         {
@@ -391,7 +427,7 @@ namespace KuryeTycoon
             Shader.SetGlobalVector(SuId, new Vector4(Islaklik, Birikinti, Yagmur, Kuruma));
             Shader.SetGlobalVector(KarId, new Vector4(KarOrtusu, Erime, Kiragi * (1f - KarOrtusu), Buz));
             Shader.SetGlobalVector(HavaId, new Vector4(Ruzgar, YerYaprak * (1f - KarOrtusu), Sis, Golgesiz));
-            Shader.SetGlobalVector(ZamanId, new Vector4(Zaman, YerDolu, Simsek, kalite));
+            Shader.SetGlobalVector(ZamanId, new Vector4(Zaman % ZamanTuru, YerDolu, Simsek, kalite));
             Shader.SetGlobalVector(RuzgarId, new Vector4(RuzgarYon.x, RuzgarYon.y, Firtina, Sicak));
             Shader.SetGlobalVector(YaprakId, new Vector4(mevsim[KirDurum.Taze] * (1f - KarOrtusu), Tipi, Kar, Acik && WeatherFx.Enabled ? 1f : 0f));
             // Renkler gölgelendiricide sRGB uzayında kullanılır: SetGlobalVector (Unity rengi doğrusala çevirmesin)
