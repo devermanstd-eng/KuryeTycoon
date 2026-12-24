@@ -7,7 +7,7 @@ static vector<P2> ulEsit(const vector<P2>&p,f ad){f L=0;for(size_t i=0;i+1<p.siz
 static P2 ulYon(const vector<P2>&p,int i,bool kapali=false){int n=p.size();if(kapali)return nrm(p[(i+1)%n]-p[(i+n-1)%n]);return nrm(p[min(n-1,i+1)]-p[max(0,i-1)]);}
 static f ulUzak(const vector<P2>&p,P2 q,int*kim=nullptr){f m=1e18;int b=0;for(size_t i=0;i<p.size();i++){P2 d=p[i]-q;f l=dot(d,d);if(l<m){m=l;b=i;}}if(kim)*kim=b;return sqrtf(m);}
 // ------------------------------------------------------------------ demiryolu: çift hat, kuzey kenarından güney kenarına; şehir tepelerinin altından tünelle
-static vector<P2> ULR;/*iki hattın ortası, 4 m aralıklı*/static const f UL_TUN[4]={-200,428,1386,2040};/*tünel ağızlarının z'si: [0,1] kuzey, [2,3] güney tüneli*/
+static vector<P2> ULR;/*iki hattın ortası, 4 m aralıklı*/static const f UL_TUN[4]={-203,427,1386,2037};/*arazi ızgarasının (7 m) üstünde; tünel ağızlarının z'si: [0,1] kuzey, [2,3] güney tüneli*/
 static bool ulTunel(f z){return(z>UL_TUN[0]&&z<UL_TUN[1])||(z>UL_TUN[2]&&z<UL_TUN[3]);}
 static const P2 UL_GARY={1874,985};/*garın ön ortası (cephe batıya, şehre)*/static const f UL_GARX=UL_GARY.x+32.75f;/*30,65 ve 34,85 hatlarının ortası*/
 static const f UL_DURZ[2]={-330,2190};/*banliyö durakları*/
@@ -28,6 +28,7 @@ static void ulPlan(){
  {vector<P2> k={{1850,-640},{1822,-260},{1846,150},{1850,480},{1882,700},{UL_GARX,860},{UL_GARX,1070},{UL_GARX,1250},{1897,1480},{1900,1720},{1935,1950},{1985,2495}};ULR=ulEsit(ulYumusak(k,{900}),4);
   RAY.clear();Poly p;for(P2 q:ULR){if(!ulTunel(q.z)){p.push_back(q);}else if(!p.empty()){RAY.push_back(p);p.clear();}}if(!p.empty())RAY.push_back(p);
   for(auto&r:RAY)for(size_t i=0;i+1<r.size();i+=6){size_t j=min(r.size()-1,i+6);P2 d=nrm(r[j]-r[i]);ulAyir((r[i]+r[j])*.5f,d,len(r[j]-r[i])/2,9,0,0);}
+  /*tünel ağzı: yarmanın ve alın bloğunun yeri*/for(int k=0;k<4;k++){int i;i=0;while(i+1<(int)ULR.size()&&ULR[i].z<UL_TUN[k])i++;ulAyir({ULR[i].x,UL_TUN[k]+(k&1?14.f:-14.f)},{0,1},27,17,0,0);}
   ulAyir({UL_GARY.x+30,UL_GARY.z},{0,1},62,31,3,0);TES.push_back({{UL_GARY.x+24,UL_GARY.z},{0,1},72,40,60});for(f z:UL_DURZ){int i;i=0;while(i+1<(int)ULR.size()&&ULR[i].z<z)i++;P2 d=ulYon(ULR,i);ulAyir(ULR[i],d,34,15,1,0);}}
  // --- tramvay yolu: ana caddelerde en kısa yol, uçlarda kendi yatağı
  {vector<P2> N;map<int,vector<array<f,3>>> G;vector<array<int,2>> uc(E.size());for(size_t i=0;i<E.size();i++){uc[i]={ulDugum(N,E[i].p[0]),ulDugum(N,E[i].p.back())};if(E[i].s!=1)continue;G[uc[i][0]].push_back({(f)uc[i][1],E[i].L,(f)i});G[uc[i][1]].push_back({(f)uc[i][0],E[i].L,(f)i});}
@@ -54,6 +55,9 @@ static void ulPlan(){
   for(auto&b:ULB){b.n=nrm(b.n);int i;ulUzak(h,b.c,&i);b.c=h[i];KirYol y;y.s=2;f son=b.a0+b.L+6;for(f a=0;a<=son;a+=10)y.p.push_back(b.P(a,0));KY.push_back(y);f dm[2]={0,0};for(auto&t:b.t){auto*o=ulOz(t.ad);dm[t.yan<0]=max(dm[t.yan<0],o->d+t.geri);}f hw=UL_BY+UL_BK;P2 c=b.P(b.a0+b.L*.5f,(dm[0]-dm[1])*.5f);ulAyir(c,b.n,b.L/2,(dm[0]+dm[1])/2+hw,5,120);
    for(auto&t:b.t){auto*o=ulOz(t.ad);P2 v=perp(b.n)*(f)(b.m*t.yan);ulKoy(t.ad,no,b.P(b.a0+t.a+o->w/2,t.yan*(hw+t.geri)),v*-1);if(getenv("YERLER"))fprintf(stderr,"@%s %.0f %.0f\n",t.ad,Y.back().x*M,Y.back().y*M);}
    /*tak: yol u 4..20 arasından geçer*/{P2 v=perp(b.n);P2 yo=b.n*-1,V=b.n,U={V.z,-V.x};(void)v;ulKoy("fb_kapi",no,b.P(b.a0-22,0),yo);(void)U;}no++;}}
+ // --- banliyö durağından en yakın kır yoluna toprak yol
+ for(f z:UL_DURZ){int i=0;while(i+1<(int)ULR.size()&&ULR[i].z<z)i++;P2 d=ulYon(ULR,i),v=perp(d);f m=1e9;P2 he={0,0},bs={0,0};for(int y=-1;y<2;y+=2){P2 o=ULR[i]+v*(y*27.f);for(int k=0;k<ULK0;k++)if(!halkaMi(k)&&KY[k].s<3)for(P2 q:ulEsit(KY[k].p,4)){if(dot(q-ULR[i],v)*y<30)continue;f l=len(q-o);if(l<m){m=l;he=q;bs=o;}}}
+  if(m<420){KirYol y;y.s=3;P2 yn=nrm(bs-ULR[i]);y.p=ulEsit(ulYumusak({bs-d*24.f,bs+d*14.f+yn*0.f,he},{14.f}),6);if(dot(he-bs,d)<0)y.p=ulEsit(ulYumusak({bs+d*24.f,bs-d*14.f,he},{14.f}),6);KY.push_back(y);for(size_t j=0;j+2<y.p.size();j+=2)ulAyir(y.p[j+1],nrm(y.p[j+2]-y.p[j]),8,4,0,0);fprintf(stderr,"durak yolu %.0f m: %.0f %.0f > %.0f %.0f\n",m,bs.x,bs.z,he.x,he.z);}else fprintf(stderr,"UYARI durak yolu yok\n");}
  // --- gar
  ulKoy("gar",0,UL_GARY,{-1,0});
  fprintf(stderr,"ulaşım planı: demiryolu %zu nokta, tramvay halkası %.0f m, durak %zu, tramvaylı kenar %zu, sanayi bölgesi %zu\n",ULR.size(),ULT.size()*len(ULT[1]-ULT[0]),ULD.size(),ULTE.size(),ULB.size());}
