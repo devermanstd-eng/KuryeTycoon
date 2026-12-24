@@ -6923,3 +6923,42 @@ Sağanak	Heavy rain
 Tipi	Blizzard
 Dolu	Hail
 Sisli	Foggy
+Fincan Kahve	Teacup Coffee
+Güne bir fincan mola	A cup-sized break in your day
+Dost Pati	Friendly Paw
+Mamalar burada, kuyruklar havada	Food's here, tails are up
+Filiz Bahçe	Sprout Garden
+Balkonuna bahar gelsin	Bring spring to your balcony
+Kapı Komşu Emlak	Next Door Homes
+Aradığın ev bir sokak ötede	Your new home is one street away
+Pırıl Mücevher	Sparkle Jewellery
+Işıltın hep seninle	Your sparkle stays with you
+Rota Tatil	Route Holidays
+Valizini hazırla, gerisi bizde	Pack your bag, we'll do the rest
+Günebakan Enerji	Sunflower Energy
+Çatın çalışsın, faturan küçülsün	Let your roof work, watch your bill shrink
+Pedal Bisiklet	Pedal Bicycles
+Trafiği geç, şehri gör	Skip the traffic, see the city
+Kıvılcım Elektronik	Spark Electronics
+Şarjın bitmesin, keyfin kaçmasın	Stay charged, stay happy
+Mavi Hat	Blue Line
+Uzaklar bir telefon kadar yakın	Far away is just a call away
+Siper Sigorta	Shield Insurance
+Sen yola bak, aklın kalmasın	Eyes on the road, mind at ease
+Tıkır Saat	Ticktock Watches
+Zamanın tadını çıkar	Enjoy your time
+Perde Arası Sineması	Intermission Cinema
+Bu akşam ışıklar sönüyor	Tonight the lights go down
+Köz Ocakbaşı	Ember Grill House
+Ateşin başında yerin hazır	Your seat by the fire is ready
+Dakikalar içinde kapında	At your door in minutes
+Özenle taşır, gülerek getirir	Carried with care, delivered with a smile
+Cebini yormayan teslimat	Delivery that's easy on your wallet
+Şehrin yeni kuryesi	The city's new courier
+Sağlığın için yanı başında	Close by for your health
+Dolabın boşsa biz varız	Empty fridge? We're here
+Sıcak sıcak, tam vaktinde	Hot and right on time
+Bir mola hepimize iyi gelir	A break does us all good
+BU PANO KİRALIK	THIS BILLBOARD IS FOR RENT
+Senin reklamın da burada görünsün	Your ad could be here too
+Siparişin emin ellerde	Your order is in safe hands

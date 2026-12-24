@@ -6923,3 +6923,42 @@ Sağanak	أمطار غزيرة
 Tipi	عاصفة ثلجية
 Dolu	برد
 Sisli	ضبابي
+Fincan Kahve	قهوة الفنجان
+Güne bir fincan mola	فنجان راحة ليومك
+Dost Pati	كفّ الصديق
+Mamalar burada, kuyruklar havada	الطعام هنا والذيول مرفوعة
+Filiz Bahçe	حديقة البرعم
+Balkonuna bahar gelsin	ليأتِ الربيع إلى شرفتك
+Kapı Komşu Emlak	عقارات الجار
+Aradığın ev bir sokak ötede	بيتك المنشود على بُعد شارع
+Pırıl Mücevher	مجوهرات بريق
+Işıltın hep seninle	بريقك معك دائمًا
+Rota Tatil	رحلات المسار
+Valizini hazırla, gerisi bizde	جهّز حقيبتك والباقي علينا
+Günebakan Enerji	طاقة عبّاد الشمس
+Çatın çalışsın, faturan küçülsün	سقفك يعمل وفاتورتك تصغر
+Pedal Bisiklet	دراجات الدوّاسة
+Trafiği geç, şehri gör	تجاوز الزحام وشاهد المدينة
+Kıvılcım Elektronik	إلكترونيات الشرارة
+Şarjın bitmesin, keyfin kaçmasın	شحن لا ينتهي ومزاج لا يتعكّر
+Mavi Hat	الخط الأزرق
+Uzaklar bir telefon kadar yakın	البعيد على بُعد مكالمة
+Siper Sigorta	تأمين الدرع
+Sen yola bak, aklın kalmasın	انظر إلى الطريق واطمئن
+Tıkır Saat	ساعات تكتكة
+Zamanın tadını çıkar	استمتع بوقتك
+Perde Arası Sineması	سينما الاستراحة
+Bu akşam ışıklar sönüyor	الليلة تنطفئ الأضواء
+Köz Ocakbaşı	مشاوي الجمر
+Ateşin başında yerin hazır	مكانك جاهز قرب النار
+Dakikalar içinde kapında	عند بابك خلال دقائق
+Özenle taşır, gülerek getirir	يحمل بعناية ويوصل بابتسامة
+Cebini yormayan teslimat	توصيل لا يرهق جيبك
+Şehrin yeni kuryesi	ساعي المدينة الجديد
+Sağlığın için yanı başında	بجانبك من أجل صحتك
+Dolabın boşsa biz varız	ثلاجتك فارغة؟ نحن هنا
+Sıcak sıcak, tam vaktinde	ساخن وفي وقته تمامًا
+Bir mola hepimize iyi gelir	الاستراحة تفيدنا جميعًا
+BU PANO KİRALIK	هذه اللوحة للإيجار
+Senin reklamın da burada görünsün	ليظهر إعلانك هنا أيضًا
+Siparişin emin ellerde	طلبك في أيدٍ أمينة

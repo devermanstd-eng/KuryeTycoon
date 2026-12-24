@@ -6923,3 +6923,42 @@ Sağanak	Lluvia fuerte
 Tipi	Ventisca
 Dolu	Granizo
 Sisli	Niebla
+Fincan Kahve	Café La Taza
+Güne bir fincan mola	Una pausa en tu día
+Dost Pati	Pata Amiga
+Mamalar burada, kuyruklar havada	Comida aquí, colas arriba
+Filiz Bahçe	Jardín Brote
+Balkonuna bahar gelsin	Lleva la primavera a tu balcón
+Kapı Komşu Emlak	Inmobiliaria Vecina
+Aradığın ev bir sokak ötede	Tu casa está a una calle
+Pırıl Mücevher	Joyería Destello
+Işıltın hep seninle	Tu brillo siempre contigo
+Rota Tatil	Viajes Rumbo
+Valizini hazırla, gerisi bizde	Haz la maleta, lo demás es cosa nuestra
+Günebakan Enerji	Energía Girasol
+Çatın çalışsın, faturan küçülsün	Tu tejado trabaja, tu factura baja
+Pedal Bisiklet	Bicicletas Pedal
+Trafiği geç, şehri gör	Evita el tráfico, mira la ciudad
+Kıvılcım Elektronik	Electrónica Chispa
+Şarjın bitmesin, keyfin kaçmasın	Con batería y con ganas
+Mavi Hat	Línea Azul
+Uzaklar bir telefon kadar yakın	Lo lejano, a una llamada
+Siper Sigorta	Seguros Escudo
+Sen yola bak, aklın kalmasın	Tú mira la carretera, tranquilo
+Tıkır Saat	Relojes Tictac
+Zamanın tadını çıkar	Disfruta tu tiempo
+Perde Arası Sineması	Cine Entreacto
+Bu akşam ışıklar sönüyor	Esta noche se apagan las luces
+Köz Ocakbaşı	Parrilla Brasa
+Ateşin başında yerin hazır	Tu sitio junto al fuego te espera
+Dakikalar içinde kapında	En tu puerta en minutos
+Özenle taşır, gülerek getirir	Con cuidado y con una sonrisa
+Cebini yormayan teslimat	Envíos que cuidan tu bolsillo
+Şehrin yeni kuryesi	El nuevo mensajero de la ciudad
+Sağlığın için yanı başında	Cerca de ti, por tu salud
+Dolabın boşsa biz varız	¿Nevera vacía? Aquí estamos
+Sıcak sıcak, tam vaktinde	Calentito y a tiempo
+Bir mola hepimize iyi gelir	Una pausa nos sienta bien a todos
+BU PANO KİRALIK	VALLA EN ALQUILER
+Senin reklamın da burada görünsün	Tu anuncio también puede estar aquí
+Siparişin emin ellerde	Tu pedido está en buenas manos

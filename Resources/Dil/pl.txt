@@ -6923,3 +6923,42 @@ Sağanak	Ulewa
 Tipi	Zamieć
 Dolu	Grad
 Sisli	Mgła
+Fincan Kahve	Kawa Filiżanka
+Güne bir fincan mola	Filiżanka przerwy w ciągu dnia
+Dost Pati	Przyjazna Łapa
+Mamalar burada, kuyruklar havada	Karma jest, ogony w górze
+Filiz Bahçe	Ogród Kiełek
+Balkonuna bahar gelsin	Wiosna na twoim balkonie
+Kapı Komşu Emlak	Nieruchomości Sąsiad
+Aradığın ev bir sokak ötede	Twój dom jest ulicę dalej
+Pırıl Mücevher	Biżuteria Blask
+Işıltın hep seninle	Twój blask zawsze z tobą
+Rota Tatil	Biuro Podróży Kurs
+Valizini hazırla, gerisi bizde	Spakuj walizkę, resztą zajmiemy się my
+Günebakan Enerji	Energia Słonecznik
+Çatın çalışsın, faturan küçülsün	Dach pracuje, rachunek maleje
+Pedal Bisiklet	Rowery Pedał
+Trafiği geç, şehri gör	Omiń korki, zobacz miasto
+Kıvılcım Elektronik	Elektronika Iskra
+Şarjın bitmesin, keyfin kaçmasın	Pełna bateria, dobry humor
+Mavi Hat	Niebieska Linia
+Uzaklar bir telefon kadar yakın	Daleko, czyli o jeden telefon
+Siper Sigorta	Ubezpieczenia Tarcza
+Sen yola bak, aklın kalmasın	Patrz na drogę, bądź spokojny
+Tıkır Saat	Zegarki Tik-Tak
+Zamanın tadını çıkar	Ciesz się czasem
+Perde Arası Sineması	Kino Antrakt
+Bu akşam ışıklar sönüyor	Dziś wieczorem gasną światła
+Köz Ocakbaşı	Grill Żar
+Ateşin başında yerin hazır	Miejsce przy ogniu czeka
+Dakikalar içinde kapında	W kilka minut pod twoimi drzwiami
+Özenle taşır, gülerek getirir	Z troską i z uśmiechem
+Cebini yormayan teslimat	Dostawa przyjazna dla portfela
+Şehrin yeni kuryesi	Nowy kurier w mieście
+Sağlığın için yanı başında	Blisko, dla twojego zdrowia
+Dolabın boşsa biz varız	Pusta lodówka? Jesteśmy
+Sıcak sıcak, tam vaktinde	Gorące i na czas
+Bir mola hepimize iyi gelir	Przerwa dobrze robi każdemu
+BU PANO KİRALIK	TABLICA DO WYNAJĘCIA
+Senin reklamın da burada görünsün	Tu może być twoja reklama
+Siparişin emin ellerde	Twoje zamówienie jest w dobrych rękach
