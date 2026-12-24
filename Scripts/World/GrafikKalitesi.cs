@@ -259,7 +259,7 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- gölge mesafesi kameraya göre (u74)
         // Gölge mesafesi 70–140 birimdi: şehrin tamamı (144 birim). Her bina 1–4 gölge kademesinde yeniden çiziliyordu
         // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~2,2 katı (en az 15), en çok
-        // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi.
+        // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi. 24.12: 2,2 → 1,65 kat (en az 6).
         static float golgeUst = 140f;
 
         /// <summary>Gölge mesafesini kameranın uzaklığına uydurur (GrafikOlcer her karede çağırır).</summary>
@@ -278,7 +278,9 @@ namespace KuryeTycoon
                 if (a.shadowDistance > 0f) a.shadowDistance = 0f;
                 return;
             }
-            float hedef = Mathf.Clamp(d * 2.2f, 15f, golgeUst);
+            // Ekranın en uzak köşesi (50° eğimde ~1,68 d) kademe küresinin içinde kalan en kısa mesafe ~1,47 d; ötesi hiç görünmüyordu
+            // ama atlası ve üçgen işini paylaşıyordu. %10'luk eşik aşağı kaysa da köşe içeride kalsın diye 1,65.
+            float hedef = Mathf.Clamp(d * 1.65f, 6f, golgeUst);
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
         }
 
