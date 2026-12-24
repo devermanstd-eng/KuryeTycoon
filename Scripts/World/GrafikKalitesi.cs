@@ -270,10 +270,10 @@ namespace KuryeTycoon
             if (a == null) return;
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
-            // Bütün ekran gölge sınırının ötesindeyse (gölge orada zaten sıfıra sönmüş) gölge geçişi hiç çalışmaz. Başka kamera da
+            // Bütün ekran gölgenin eriştiği yerin ötesindeyse gölge geçişi hiç çalışmaz. Başka kamera da
             // çiziyorsa (dükkân kartının pencere görüntüsü) mesafe olduğu gibi kalır.
             if (Camera.allCamerasCount > 1) baskaKamera = Time.unscaledTime;
-            if (Time.unscaledTime - baskaKamera > 1f && EnYakinGorunen(cam) >= golgeUst)
+            if (Time.unscaledTime - baskaKamera > 1f && EnYakinGorunen(cam) >= golgeUst * GolgeErisimi(cam))
             {
                 if (a.shadowDistance > 0f) a.shadowDistance = 0f;
                 return;
@@ -283,6 +283,17 @@ namespace KuryeTycoon
         }
 
         static float baskaKamera = -99f;
+
+        /// <summary>
+        /// Gölge, gölge mesafesinden uzağa da erişir: URP son kademeyi görüş kesitini çevreleyen küreyle sınırlar (Conservative Enclosing
+        /// Sphere) ve hedef şehrin gölgelendiricisi sınırda söndürmez. Kürenin görüş ekseninde ulaştığı yer: mesafe × (1 + tan²); 30° ve
+        /// 16:9'da ~1,31.
+        /// </summary>
+        static float GolgeErisimi(Camera cam)
+        {
+            float t = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            return 1f + t * t * (1f + cam.aspect * cam.aspect);
+        }
 
         /// <summary>Ekranda görünebilecek en yakın noktanın kameraya uzaklığı: alt kenarın ortasından, en yüksek çatı ve tepelerin üstünden geçen düzleme.</summary>
         static float EnYakinGorunen(Camera cam)
