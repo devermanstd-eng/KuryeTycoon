@@ -26,6 +26,7 @@ Shader "KuryeTycoon/HedefIsik"
 
             HLSLPROGRAM
             #pragma target 3.0
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog

@@ -53,6 +53,7 @@ Shader "KuryeTycoon/ReklamPano"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -195,6 +196,7 @@ Shader "KuryeTycoon/ReklamPano"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertD
             #pragma fragment fragD
             #pragma multi_compile_instancing
@@ -224,6 +226,7 @@ Shader "KuryeTycoon/ReklamPano"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertN
             #pragma fragment fragN
             #pragma multi_compile_instancing

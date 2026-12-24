@@ -140,7 +140,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 ## Dükkân cepheleri ve yakın ayrıntı takımı (vt_)
 
 - `vitrin.h` (`vt_*`, yalnız LOD0): kabartma tabela yazısı, tente (`vt_tente`, `vt_etek`), spot, teşhir malları (`vt_teshir`: tür `VT_FIRIN` … `VT_HIRDAVAT`), sandalye / masa, meyve sandığı, pazar tezgâhı, kemerli kapı, çatı ünitesi. Eğim ve pah araçları kendi içinde; `ys_*` için `yumusak.h`.
-- `harf.h` harf çokgenleri, `harf_uret.py` ile üretilir (elle düzenlenmez). `dk_yaz`, `ts_yaz`, `anit_yazi`, `kn_yazi` hepsi `vt_yaz`'a gider; yazı eni eski blok yazıyı aşmaz. Küçük `i o u c s g e` = İ Ö Ü Ç Ş Ğ É. `DK_ST=1` tırnaklı biçim.
+- Tabela yazısı: `harf2.h` (`harf2_uret.py` üretir, elle düzenlenmez): Comic Relief, Lora eğik, Gelasio düz/eğik, Poppins, Montserrat SemiBold/Bold; küçük harf, kuyruk, kern. Biçimi `vt_yt(ad)` addan seçer (resmî yapılar Montserrat Bold), dükkân vitrininde `VT_ADYT` tablosu verir. `vt_bas` yazılışı düzeltir: Montserrat büyük, ötekiler Baş Harf Büyük. `YT_ESKI` eski dar seti zorlar (tren). `harf.h` artık yalnız araç yazılarında. `dk_yaz`, `ts_yaz`, `anit_yazi`, `kn_yazi` hepsi `vt_yaz`'a gider; sığmayan yazı küçülür. Tabela çerçevesi `vt_cizgi`, zemine göre renk `vt_yaziRenk`.
+- Şehirdeki bütün tabelalar İngilizcedir; yeni ad eklerken Türkçe yazma.
+- `vt_fabcephe` fabrika duvarına oluk inişi, menfez, vantilatör, projektör, pano dolabı koyar; duvar açıklıklarından ve `VT_ENGEL` kutularından (rampa, numara) kaçar. `VT_ARA` 1.3 üstü "seyrek" mal demektir (pazar). `tb_arka` reklam panosunun çelik arka yüzü, `ahirKapi` ahır kapısı, `vt_kemerSove` taş kemer, `oz_balkon` dökme demir balkon.
 - `ozel.h` … `garaj.h` arasında `box`, `kn_b`, `kn_cb` yakında yuvarlak kenarlı sürüme (`vt_box`, `vt_knb`, `vt_cubuk`) çevrilir; `garaj.h` sonunda kalkar. Duvar türleri (tuğla, sıva, taş), zemin ve yaprak eski hâliyle çizilir.
 - `kn_vitrin`: cam arkası gerçek kutudur; dükkân türü ve adı `VT_AD`'dan, yapının tohumuyla seçilir. Tabela dışarıdan yazılıyorsa önce `VT_ZOR` türe eşitlenir.
 - Işıklı vitrinde (`VTM=EMIT`) gölge renge işlenir (`vt_r` yuvarlakta yalnız eğime, `vt_rk` kutuda yüze göre).

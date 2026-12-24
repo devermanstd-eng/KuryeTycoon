@@ -41,8 +41,8 @@ namespace KuryeTycoon.EditorTools
 
         enum Asama { Oturma, Tarama, Olcme, Gpu, Deneme }
 
-        // Aç-kapa denemesi: ilk ve son satır hiçbir şey kapatmaz (taban; ölçüm sırasındaki kayma ikisinin farkından görülür)
-        static readonly string[] Denemeler = { "taban", "gölge", "ortam gölgesi", "yakın plan", "kenar yumuşatma", "kontur", "fırça", "arayüz", "bütün son işleme", "yarım çözünürlük", "taban (son)" };
+        // Aç-kapa denemesi: ilk satır hiçbir şey kapatmaz (taban)
+        static readonly string[] Denemeler = { "taban", "gölge", "ortam gölgesi", "yakın plan", "kenar yumuşatma", "kontur", "fırça", "arayüz", "bütün son işleme", "maket bulanıklığı", "ışıma", "yarım çözünürlük" };
         const int DenemeOturma = 12, DenemeKare = 40, GpuTopla = 40, EnCokGpuIsaret = 20;
 
         class Isaret { public string ad; public ProfilerRecorderHandle h; public ProfilerRecorder r; public double toplam; }
@@ -61,9 +61,10 @@ namespace KuryeTycoon.EditorTools
         static double ana, cizim, gpu, anaIsaret;
         static int zamanKare, gpuKare;
         static readonly List<Isaret> gpuIsaretler = new List<Isaret>();
-        static int deneme, denemeSay;
-        static double denemeT;
-        static readonly double[] denemeSonuc = new double[Denemeler.Length];
+        static int deneme;
+        static bool tabanda;
+        static readonly double[] denemeSonuc = new double[Denemeler.Length], denemeTaban = new double[Denemeler.Length];
+        static readonly List<VolumeComponent> kapananEtki = new List<VolumeComponent>();
         static readonly List<(VisualElement kok, StyleEnum<Visibility> eski)> gizlenen = new List<(VisualElement, StyleEnum<Visibility>)>();
         static UniversalAdditionalCameraData kamVeri;
         static bool eGolge, eSon;
@@ -94,7 +95,7 @@ namespace KuryeTycoon.EditorTools
             EditorApplication.update += Adim;
             EditorApplication.playModeStateChanged += Durum;
             SonrakiKamera();
-            Debug.Log("Kurye Tycoon · hız ölçümü başladı (~1,5 dk): fareye dokunma, Scene ve Profiler pencereleri kapalı olsun.");
+            Debug.Log("Kurye Tycoon · hız ölçümü başladı (~3 dk): fareye dokunma, Scene ve Profiler pencereleri kapalı olsun.");
         }
 
         static void Durum(PlayModeStateChange d) { if (d == PlayModeStateChange.ExitingPlayMode) Bitir(false); }
@@ -215,7 +216,7 @@ namespace KuryeTycoon.EditorTools
             double kotu = sureler.Count > 0 ? sureler[Mathf.Min(sureler.Count - 1, (int)(sureler.Count * 0.95f))] : 0;
             var k = Kameralar[kamera];
             string bas = $"{k.ad} ({k.zoom:0.00}): kare {top / n:0.0} ms (en kötü %5: {kotu:0.0}), ana iş parçacığı {ana / z:0.0} ms (işaret {anaIsaret / n:0.0}), " +
-                         $"çizim iş parçacığı {cizim / z:0.0} ms, GPU {gpu / Mathf.Max(1, gpuKare):0.0} ms";
+                         $"çizim iş parçacığı {cizim / z:0.0} ms, GPU {(gpuKare > 0 ? (gpu / gpuKare).ToString("0.0") + " ms" : "ölçülemedi")} (üst üste binen kareler: gerçek yük aç-kapa farkında)";
             for (int i = 0; i < Sayaclar.Length; i++) bas += $", {Sayaclar[i].ad} {sayacT[i] / n:N0}";
             ozet.AppendLine(bas);
             rapor.AppendLine().AppendLine(bas);
@@ -271,8 +272,11 @@ namespace KuryeTycoon.EditorTools
         {
             DenemeGeriAl();
             deneme = sira;
-            if (deneme >= Denemeler.Length) { DenemeYaz(); SonrakiKamera(); return; }
-            denemeT = 0; denemeSay = 0;
+            if (deneme >= Denemeler.Length) { GrafikKalitesi.KareSiniriUygula(); DenemeYaz(); SonrakiKamera(); return; }
+            denemeKareler.Clear();
+            tabanda = deneme == 0;
+            Application.targetFrameRate = -1;       // sınır fark ölçümünü yuvarlamasın; Bitir geri alır
+            if (tabanda) { asama = Asama.Deneme; kare = 0; return; }
             var cam = Camera.main;
             kamVeri = cam != null ? cam.GetUniversalAdditionalCameraData() : null;
             if (kamVeri != null) { eGolge = kamVeri.renderShadows; eSon = kamVeri.renderPostProcessing; eKenar = kamVeri.antialiasing; }
@@ -294,6 +298,8 @@ namespace KuryeTycoon.EditorTools
                         d.rootVisualElement.style.visibility = Visibility.Hidden;
                     }
                     break;
+                case "maket bulanıklığı": EtkiKapat<DepthOfField>(); break;
+                case "ışıma": EtkiKapat<Bloom>(); break;
                 case "bütün son işleme": if (kamVeri != null) kamVeri.renderPostProcessing = false; break;
                 case "yarım çözünürlük":
                     var a = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
@@ -301,6 +307,15 @@ namespace KuryeTycoon.EditorTools
                     break;
             }
             asama = Asama.Deneme; kare = 0;
+        }
+
+        static void EtkiKapat<T>() where T : VolumeComponent
+        {
+            foreach (var v in Resources.FindObjectsOfTypeAll<Volume>())
+                {
+                var p = v.isActiveAndEnabled ? (v.HasInstantiatedProfile() ? v.profile : v.sharedProfile) : null;
+                if (p != null && p.TryGet<T>(out var e) && e.active) { e.active = false; kapananEtki.Add(e); }
+            }
         }
 
         static void SsaoAc(bool acik)
@@ -311,13 +326,28 @@ namespace KuryeTycoon.EditorTools
                 if (f != null && f.GetType().Name.Contains("AmbientOcclusion")) f.SetActive(acik);
         }
 
+        static readonly List<double> denemeKareler = new List<double>();
+
+        // En hızlı %25'in ortalaması: M1 ısınınca ve arka plan işi girince uzayan kareler farkı örtmesin
+        static double EnIyi(List<double> l)
+        {
+            if (l.Count == 0) return double.NaN;
+            l.Sort();
+            int n = Mathf.Max(1, l.Count / 4);
+            double t = 0;
+            for (int i = 0; i < n; i++) t += l[i];
+            return t / n;
+        }
+
+        // Her denemeden sonra taban yeniden ölçülür (deneme, taban, deneme, taban …): fark, iki yandaki tabanın ortalamasından
         static void DenemeAdimi()
         {
             if (kare <= DenemeOturma) return;
-            if (FrameTimingManager.GetLatestTimings(1, zaman) > 0 && zaman[0].gpuFrameTime > 0.0) { denemeT += zaman[0].gpuFrameTime; denemeSay++; }
+            denemeKareler.Add(Time.unscaledDeltaTime * 1000.0);
             if (kare < DenemeOturma + DenemeKare) return;
-            denemeSonuc[deneme] = denemeSay > 0 ? denemeT / denemeSay : double.NaN;
-            DenemeBaslat(deneme + 1);
+            double sure = EnIyi(denemeKareler);
+            if (tabanda) { denemeTaban[deneme] = sure; DenemeBaslat(deneme + 1); }
+            else { denemeSonuc[deneme] = sure; DenemeGeriAl(); tabanda = true; denemeKareler.Clear(); kare = 0; }
         }
 
         // Yarıda kalsa da çağrılır (Bitir): kapatılan her şey geri açılır
@@ -326,9 +356,11 @@ namespace KuryeTycoon.EditorTools
             GarajStil.OlcumCizgisiz = GarajStil.OlcumFircasiz = false;
             foreach (var g in gizlenen) g.kok.style.visibility = g.eski;
             gizlenen.Clear();
+            foreach (var e in kapananEtki) if (e != null) e.active = true;
+            kapananEtki.Clear();
             if (kamVeri != null) { kamVeri.renderShadows = eGolge; kamVeri.renderPostProcessing = eSon; kamVeri.antialiasing = eKenar; }
             kamVeri = null;
-            if (asama != Asama.Deneme) return;
+            if (asama != Asama.Deneme || tabanda) return;
             string d = Denemeler[Mathf.Min(deneme, Denemeler.Length - 1)];
             // Uygula, Gorsel3D'ye kamera ayarını da yeniden yazdırır (sıradaki denemeyi bozar): yalnız ardından taban gelen ölçekte
             if (d == "ortam gölgesi" && !HedefSehir.Acik) SsaoAc(GrafikKalitesi.OrtamGolgesi);
@@ -338,10 +370,12 @@ namespace KuryeTycoon.EditorTools
 
         static void DenemeYaz()
         {
-            double taban = (denemeSonuc[0] + denemeSonuc[Denemeler.Length - 1]) * 0.5;
-            rapor.AppendLine($"  Aç-kapa (GPU; taban {denemeSonuc[0]:0.0} → {denemeSonuc[Denemeler.Length - 1]:0.0} ms, bu farktan küçük sonuçlar gürültü):");
-            for (int i = 1; i < Denemeler.Length - 1; i++)
-                rapor.AppendLine($"  {taban - denemeSonuc[i],8:0.0} ms  {Denemeler[i]}{(Denemeler[i] == "yarım çözünürlük" ? " kazancı" : " kapanınca kazanç")} (GPU {denemeSonuc[i]:0.0} ms)");
+            rapor.AppendLine($"  Aç-kapa (kare süresi, en hızlı %25; kare sınırı kapalı). Taban {denemeTaban[0]:0.0} → {denemeTaban[Denemeler.Length - 1]:0.0} ms:");
+            for (int i = 1; i < Denemeler.Length; i++)
+            {
+                double once = denemeTaban[i - 1], sonra = denemeTaban[i], fark = (once + sonra) * 0.5 - denemeSonuc[i];
+                rapor.AppendLine($"  {fark,8:0.0} ms  {Denemeler[i]}{(Denemeler[i] == "yarım çözünürlük" ? " kazancı" : " kapanınca kazanç")} ({denemeSonuc[i]:0.0} ms; ±{System.Math.Abs(once - sonra) * 0.5:0.0})");
+            }
         }
 
         static void Bitir(bool tamam)
@@ -349,11 +383,13 @@ namespace KuryeTycoon.EditorTools
             if (!calisiyor) return;
             calisiyor = false;
             DenemeGeriAl();
+            GrafikKalitesi.KareSiniriUygula();
             EditorApplication.update -= Adim;
             EditorApplication.playModeStateChanged -= Durum;
             Birak();
             if (MapCamera.I != null) MapCamera.I.OlcumYeri(eskiYer, eskiZoom);
             if (!tamam) { Debug.LogWarning("Kurye Tycoon · hız ölçümü yarıda kaldı."); return; }
+            if (!string.IsNullOrEmpty(YuklemePerdesi.SonRapor)) rapor.AppendLine().AppendLine(YuklemePerdesi.SonRapor);
             if (City3D.I != null) rapor.AppendLine().AppendLine("Şehir kümeleri: " + City3D.I.KumeOzeti());
             string yol = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "hiz_olcum.txt"));
             Directory.CreateDirectory(Path.GetDirectoryName(yol));

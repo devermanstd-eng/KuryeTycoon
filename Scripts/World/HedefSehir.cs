@@ -143,12 +143,15 @@ namespace KuryeTycoon
 
         static void Yukle()
         {
+            var olcum = System.Diagnostics.Stopwatch.StartNew();
+            SureDosya = SureHazirlik = SureSablon = SureCozum = SureMesh = 0;
             AcmayaBasla();
             veri = Acilan(Kaynak);
             if (veri == null) return;
             cevreVeri = Acilan(CevreKaynak);
             yakinVeri = Acilan(YakinKaynak);
             if (cevreVeri == null || yakinVeri == null) { veri = null; return; }
+            SureDosya = olcum.Elapsed.TotalMilliseconds;
             int p = 0;
             if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '7') throw new Exception("imza");
             p = 4;
@@ -906,8 +909,10 @@ namespace KuryeTycoon
             var go = new GameObject("Hedef" + AtolyeAyari.Isaret + s.ad);
             go.transform.SetParent(kok, false);
             var altlar = new List<int>();
-            var cozum = Kirala();
-            Coz(veri, s.lod[2], cozum);
+            var olcum = System.Diagnostics.Stopwatch.StartNew();
+            if (!hazirlik.TryGetValue(i, out var hz)) hz = Hazirlik(s);
+            else hazirlik.Remove(i);
+            var cozum = hz.uzak;
             var uzak = Yaz(cozum, s.ad + "_UzakBina", null, altlar);
             var sinir = uzak.bounds;
             sinir.Encapsulate(new Vector3(0f, 0f, 0f));
@@ -931,8 +936,16 @@ namespace KuryeTycoon
 
             // çatısı uzak modelinkinden farklı olan yapı: gölgeyi düzeltilmiş kopya düşürür. Araç ve ağaçta gerekmez; tek alt mesh'li
             // modelin de ayrı kopyası gerekmez
-            var gm = Arac(s.ad) || s.ad.StartsWith("agac") ? null : GolgeModeli(s, cozum);
-            if (gm != null) { }
+            Mesh gm = null;
+            if (hz.golge != null)
+            {
+                gm = new Mesh { name = s.ad + "_UzakBina_Golge" };
+                if (hz.golge.v.Count > 65000) gm.indexFormat = IndexFormat.UInt32;
+                gm.SetVertices(hz.golge.v);
+                gm.SetNormals(hz.golge.nr);
+                gm.SetTriangles(hz.golge.t, 0, false);
+                gm.RecalculateBounds();
+            }
             else if (uzak.subMeshCount == 1) gm = uzak;
             else
             {
@@ -966,10 +979,45 @@ namespace KuryeTycoon
             lg.size = Mathf.Max(0.5f, Mathf.Max(sinir.size.x, Mathf.Max(sinir.size.y, sinir.size.z)));
             s.go = go;
             sahip[go] = s;
+            SureSablon += olcum.Elapsed.TotalMilliseconds;
             return go;
         }
 
         static int[] golgeUcgen = new int[0];
+
+        /// <summary>Yükleme süreleri (ms; YuklemePerdesi rapora yazar): dosya bekleme, şablon hazırlığı (çekirdekler), şablon kurma, yakın model çözme, yakın mesh yükleme.</summary>
+        public static double SureDosya, SureHazirlik, SureSablon, SureCozum, SureMesh;
+
+        class GolgeVeri { public readonly List<Vector3> v = new List<Vector3>(), nr = new List<Vector3>(); public readonly List<int> t = new List<int>(); }
+        class SablonHazir { public MeshVeri uzak; public GolgeVeri golge; }
+        static readonly Dictionary<int, SablonHazir> hazirlik = new Dictionary<int, SablonHazir>();
+
+        // Şablonun iş parçacığında yapılabilen hesabı: uzak modelin ve orta modelin çözümü, gölge modeli
+        static SablonHazir Hazirlik(Sablon s)
+        {
+            var h = new SablonHazir { uzak = Kirala() };
+            Coz(veri, s.lod[2], h.uzak);
+            if (!Arac(s.ad) && !s.ad.StartsWith("agac", StringComparison.Ordinal)) h.golge = GolgeModeli(s, h.uzak);
+            return h;
+        }
+
+        /// <summary>Henüz kurulmamış şablonların hesabını bütün çekirdeklerde yapar; <see cref="Al"/> yalnız mesh ve nesne kurar.</summary>
+        public static void TopluHazirla(IEnumerable<int> numaralar)
+        {
+            if (sablonlar == null || veri == null) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var liste = new List<int>();
+            var gorulen = new HashSet<int>();
+            foreach (int i in numaralar)
+            {
+                var s = SablonBilgisi(i);
+                if (s != null && s.go == null && !hazirlik.ContainsKey(i) && gorulen.Add(i)) liste.Add(i);
+            }
+            var d = new SablonHazir[liste.Count];
+            Parallel.For(0, liste.Count, k => d[k] = Hazirlik(sablonlar[liste[k]]));
+            for (int k = 0; k < d.Length; k++) hazirlik[liste[k]] = d[k];
+            SureHazirlik += sw.Elapsed.TotalMilliseconds;
+        }
 
         // Gölge modelinde: bundan alçaktaki yüzeyler (zemin, kaldırım) uzak modelden kalır (m); normali bundan dik olan yüzey çatı sayılır;
         // uzak modelin bundan alçak yan yüzleri (saçak kutusu, sundurma yanı) atılır (m)
@@ -981,18 +1029,15 @@ namespace KuryeTycoon
         /// sapmanın yüksekliğe denk geldiği uzaklıkta zebra ve testere dişi çıkıyordu. m: çözülmüş uzak model; sonuna orta model eklenir.
         /// Orta modelde çatı yoksa null.
         /// </summary>
-        static Mesh GolgeModeli(Sablon s, MeshVeri m)
+        static GolgeVeri GolgeModeli(Sablon s, MeshVeri m)
         {
             int n0 = m.n;
             var say0 = new int[AltSayi];
             Array.Copy(m.ucgenSay, say0, AltSayi);
             Coz(veri, s.lod[1], m);
-            int hepsi = 0, say = 0, cati = 0, n = 0;
-            for (int g = 0; g < AltSayi; g++) hepsi += m.ucgenSay[g];
-            MeshVeri.Buyut(ref golgeUcgen, hepsi);
+            int cati = 0, n = 0;
             var yeni = new int[m.n];        // eski köşe → yeni köşe + 1
-            var v = new List<Vector3>();
-            var nr = new List<Vector3>();
+            var sonuc = new GolgeVeri();
             for (int g = 0; g < AltSayi; g++)
             {
                 var t = m.ucgen[g];
@@ -1008,21 +1053,14 @@ namespace KuryeTycoon
                     for (int k = 0; k < 3; k++)
                     {
                         int e = t[i + k];
-                        if (yeni[e] == 0) { v.Add(m.v[e]); nr.Add(m.nr[e]); yeni[e] = ++n; }
-                        golgeUcgen[say++] = yeni[e] - 1;
+                        if (yeni[e] == 0) { sonuc.v.Add(m.v[e]); sonuc.nr.Add(m.nr[e]); yeni[e] = ++n; }
+                        sonuc.t.Add(yeni[e] - 1);
                     }
                 }
             }
             m.n = n0;                       // eklenen orta model bırakılır: çağıran uzak modeli görür
             Array.Copy(say0, m.ucgenSay, AltSayi);
-            if (cati == 0) return null;
-            var gm = new Mesh { name = s.ad + "_UzakBina_Golge" };
-            if (n > 65000) gm.indexFormat = IndexFormat.UInt32;
-            gm.SetVertices(v);
-            gm.SetNormals(nr);
-            gm.SetTriangles(golgeUcgen, 0, say, 0, false);
-            gm.RecalculateBounds();
-            return gm;
+            return cati == 0 ? null : sonuc;
         }
 
         static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] ms)
@@ -1058,9 +1096,12 @@ namespace KuryeTycoon
         public static void TopluDoldur(IEnumerable<int> numaralar)
         {
             if (sablonlar == null || veri == null) return;
+            var hepsi = new List<int>(numaralar);
+            TopluHazirla(hepsi);
+            var sw = new System.Diagnostics.Stopwatch();
             var liste = new List<int>();
             var gorulen = new HashSet<int>();
-            foreach (int i in numaralar)
+            foreach (int i in hepsi)
             {
                 var s = SablonBilgisi(i);
                 if (s != null && gorulen.Add(i) && Al(i) != null && !s.dolu) liste.Add(i);
@@ -1070,6 +1111,7 @@ namespace KuryeTycoon
             for (int bas = 0; bas < liste.Count; bas += Demet)
             {
                 int say = Mathf.Min(Demet, liste.Count - bas), b0 = bas;
+                sw.Restart();
                 Parallel.For(0, say, k =>
                 {
                     var s = sablonlar[liste[b0 + k]];
@@ -1080,6 +1122,8 @@ namespace KuryeTycoon
                     var u = d[k * 3 + 2] = Kirala(); Coz(veri, s.lod[2], u);
                     AracKiri.Isaretle(y, o, u, Mathf.Max(s.en, s.derin));
                 });
+                SureCozum += sw.Elapsed.TotalMilliseconds;
+                sw.Restart();
                 for (int k = 0; k < say; k++)
                 {
                     int no = liste[bas + k];
@@ -1096,11 +1140,12 @@ namespace KuryeTycoon
                     }
                     for (int q = 0; q < 3; q++) { Birak(d[k * 3 + q]); d[k * 3 + q] = null; }
                 }
+                SureMesh += sw.Elapsed.TotalMilliseconds;
             }
         }
 
         /// <summary>Yükleme bitti: çözüm tamponları bırakılır (bellek).</summary>
-        public static void TamponlariBirak() { while (tamponlar.TryTake(out _)) { } golgeUcgen = new int[0]; }
+        public static void TamponlariBirak() { while (tamponlar.TryTake(out _)) { } golgeUcgen = new int[0]; hazirlik.Clear(); }
 
         /// <summary>Bu nesne hedef şehrin şablonu mu (kökü zemin seviyesinde, duvarların altı yokuş için uzar).</summary>
         public static bool SablonMu(GameObject go) => go != null && sahip.ContainsKey(go);
@@ -1219,9 +1264,9 @@ namespace KuryeTycoon
             parcalar.Add(new Parca { r = r, tam = tam, uzak = uzak, sinir = r.bounds });
         }
 
-        /// <summary>Kameranın o uzaklıktaki pikselinin karşılığı (metre).</summary>
+        /// <summary>Kameranın o uzaklıktaki pikselinin karşılığı (metre; çözünürlük ölçeğiyle çizilen piksel).</summary>
         public static float PikselMetre(Camera cam, float uzaklik) =>
-            (cam.orthographic ? cam.orthographicSize * 2f : uzaklik * 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 14f / Mathf.Max(1, cam.pixelHeight);
+            (cam.orthographic ? cam.orthographicSize * 2f : uzaklik * 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 14f / Mathf.Max(1f, cam.pixelHeight * GrafikKalitesi.GecerliOlcek * 0.01f);
 
         void LateUpdate()
         {

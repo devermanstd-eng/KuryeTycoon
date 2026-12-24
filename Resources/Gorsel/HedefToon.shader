@@ -55,6 +55,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vert
             #pragma fragment frag
 
@@ -93,6 +94,7 @@ Shader "KuryeTycoon/HedefToon"
                 float4 aracYer : TEXCOORD6;  // araçtaki konum (m), normalin x'i
                 nointerpolation float4 arac : TEXCOORD7;
                 nointerpolation float2 aracB : TEXCOORD8;
+                nointerpolation float3 taban : TEXCOORD9;   // malzeme rengi (sRGB): üs alma köşede bir kez
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -115,6 +117,7 @@ Shader "KuryeTycoon/HedefToon"
                 // ile boy hiç eşit olmaz. Ayrılmazsa çeşidi 4 olan ağaç ve çim gece taksi tabelası gibi yanar, camda perde çizilmez.
                 bool aracVar = any(abs(v.uv2.xy - v.uv3.xy) > 1e-4);
                 o.arac = aracVar ? v.uv2 : float4(0.0, 0.0, 0.0, 0.0);
+                o.taban = LinearToSRGB((float3)_BaseColor.rgb);
                 o.aracB = aracVar ? v.uv3.xy : float2(0.0, 0.0);
                 return o;
             }
@@ -133,7 +136,7 @@ Shader "KuryeTycoon/HedefToon"
 
                 // renk (sRGB)
                 float3 kose = _KoseRenk > 0.5h ? lerp(float3(1.0, 1.0, 1.0), (float3)i.color.rgb, (float)_KoseGuc) : float3(1.0, 1.0, 1.0);
-                float3 c = LinearToSRGB((float3)_BaseColor.rgb) * kose;
+                float3 c = i.taban * kose;
 
                 // mevsim: yaprak ve çim
                 if ((t == HS_YAPRAK && sd != 250) || t == HS_CIM)   // 250: herdem yeşil (çam, ladin, çit)
@@ -185,17 +188,26 @@ Shader "KuryeTycoon/HedefToon"
                 // gölge: el çizimi titreyen kenar
                 float2 tr = float2(0.0, 0.0);
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)
-                    tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0) * (1.0 - 0.65 * HD_Pay(mpp));      // yakında kenar düzgün
+                    // yakında kenar düzgün; uzakta titreme pikselden küçük, hesaplanmaz
+                    float titre = saturate((0.34 - mpp) / 0.14);
+                    HS_DAL if (titre > 0.0) tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0) * (1.0 - 0.65 * HD_Pay(mpp)) * titre;
                 #endif
                 float3 kay = float3(tr.x, tr.y, 0.0);
                 kay -= N * dot(kay, N);
                 // u405: uzaktan ve alçak güneşte gölge haritasının gözü büyür; yatay yüzeyler kendine benek benek gölge düşürmesin
                 float kaldir = (t == HS_YAPRAK ? 0.25 : 0.07) + min(mpp * 2.2, 0.7) * smoothstep(0.55, 0.85, yukari);
                 float3 pg = i.positionWS + (kay + N * kaldir) / 14.0;
-                Light gunes = GetMainLight(TransformWorldToShadowCoord(pg));
-                float lit = gunes.shadowAttenuation * gunes.distanceAttenuation;
-                lit = saturate(1.0 - (1.0 - lit) / max(_MainLightShadowParams.x, 0.05));   // gölge gücünden bağımsız (kapalı hava: HH_Ton)
+                Light gunes = GetMainLight();
                 float ndl = dot(N, (float3)gunes.direction);
+                float lit = 0.0;
+                #if !defined(_MAIN_LIGHT_SHADOWS_SCREEN)     // ekran gölgesi türevli okunur, zorunlu dal içinde derlenmez
+                HS_DAL
+                #endif
+                if (ndl > (t == HS_YAPRAK ? -0.75 : -0.08))       // güneşe sırtını dönmüş yüz zaten gölge tonunda: harita okunmaz
+                {
+                    lit = MainLightRealtimeShadow(TransformWorldToShadowCoord(pg)) * gunes.distanceAttenuation;
+                    lit = saturate(1.0 - (1.0 - lit) / max(_MainLightShadowParams.x, 0.05));   // gölge gücünden bağımsız (kapalı hava: HH_Ton)
+                }
 
                 // GarajStil ölçüm çizimi: GarajToon ile aynı ölçü
                 if (_GT_IsikGoster > 0.5)
@@ -218,7 +230,7 @@ Shader "KuryeTycoon/HedefToon"
                 float3 dogru = SRGBToLinear(saturate(s));
                 dogru *= HH_GeceCarp(_GT_Gece, lit);
 
-                dogru = lerp(dogru, SRGBToLinear(saturate(yans.rgb)), saturate(yans.a));      // ıslak yerde göğün yansıması
+                HS_DAL if (yans.a > 0.0) dogru = lerp(dogru, SRGBToLinear(saturate(yans.rgb)), saturate(yans.a));      // ıslak yerde göğün yansıması
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     float3 al = SRGBToLinear(saturate(c));
@@ -267,6 +279,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertG
             #pragma fragment fragG
             #pragma multi_compile_instancing
@@ -314,6 +327,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertD
             #pragma fragment fragD
             #pragma multi_compile_instancing
@@ -342,6 +356,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertN
             #pragma fragment fragN
             #pragma multi_compile_instancing

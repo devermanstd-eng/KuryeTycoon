@@ -215,7 +215,7 @@ float3 HD_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp)
     {
         c *= 0.975 + 0.05 * HS_N((p.x + p.z) * 7.0, p.y * 7.0 + p.z * 5.0, 51);
     }
-    float leke = HS_F((p.x + p.y * 0.7) * 0.35 + sf * 3.1, (p.z + p.y * 0.9) * 0.35, 0);
+    float leke = HS_Leke(p, sf);
     return c * (0.965 + 0.07 * leke);
 }
 
@@ -223,6 +223,16 @@ float3 HD_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp)
 float3 HD_Yuzey(int t, float3 c, float3 p, float3 N, float2 uv, int sd, float mpp, inout float durt)
 {
     float pay = HD_Pay(mpp);
+    float uz = saturate((mpp - 0.32) / 0.13);
+    HS_DAL if (uz >= 1.0) return HS_BoyaUzak(t, c, p, uv, sd, mpp, durt);
+    HS_DAL if (uz > 0.0)
+    {
+        float du = 0.0;
+        float3 cu = HS_BoyaUzak(t, c, p, uv, sd, mpp, du);
+        c = lerp(HS_Boya(t, c, p, uv, sd, mpp, durt), cu, uz);
+        durt = lerp(durt, du, uz);
+        return c;
+    }
     HS_DAL if (pay <= 0.0) return HS_Boya(t, c, p, uv, sd, mpp, durt);
     if (t == HS_YAPRAK || t == HS_SU || t == HS_TARLA || t == HS_CAM || t == HS_ISIK || t == HS_LAMBA)
     {
@@ -337,7 +347,7 @@ float3 HD_Parla(int t, float3 c, float3 N, float3 V, float mpp, float3 gok)
 // HD_DERIN(x, y): x, y piksel ötenin derinliği (metre). Düz bir yüzeyde 1 / derinlik ekranda doğrusaldır: komşulardan yüzeyin eğimi
 // çıkar, yüzeyin üstüne çıkan her örnek köşe demektir. Gürültü ve bulanıklaştırma gerekmez.
 #ifdef HD_DERIN
-#define HD_TEMAS_SAY 16
+#define HD_TEMAS_SAY 12
 // x: temas gölgesi (0-1), y: dışbükey kenarda açık çizgi (0-1)
 float2 HD_Temas(float c, float sol, float sag, float alt, float ust, float mpp)
 {
@@ -360,8 +370,11 @@ float2 HD_Temas(float c, float sol, float sag, float alt, float ust, float mpp)
     float ao = 0.0;
     HS_DAL if (R > 2.5)
     {
-        for (int k = 0; k < HD_TEMAS_SAY; k++)
+        // sıra karışık: ilk 5 örnek her uzaklıktan; hepsi yüzeyin üstündeyse (ekranın çoğu düz) kalan 7 okunmaz
+        for (int i = 0; i < HD_TEMAS_SAY; i++)
         {
+            if (i == 5 && ao <= 0.0) break;
+            int k = (i * 5 + 2) % HD_TEMAS_SAY;
             float w = (float)k * 2.39996;
             float rr = sqrt(((float)k + 0.8) / (float)HD_TEMAS_SAY) * R;
             float ox = floor(cos(w) * rr + 0.5);
@@ -372,7 +385,8 @@ float2 HD_Temas(float c, float sol, float sag, float alt, float ust, float mpp)
             float q = saturate((h - 0.02) / (rr * mpp * 0.9 + 0.03));
             ao += q * (1.0 - smoothstep(0.7, 1.6, h)) * (1.25 - 0.75 * rr / R);
         }
-        ao = saturate(ao / (float)HD_TEMAS_SAY * 1.35) * saturate((R - 2.5) / 3.0);
+        // tek örneğin çarptığı ince parça (direk, sandalye ayağı) yanında kopya gölge bırakmasın: köşe birkaç örneğe birden çarpar
+        ao = saturate(max(ao - 0.8, 0.0) / (float)HD_TEMAS_SAY * 1.6) * saturate((R - 2.5) / 3.0);
     }
     return float2(ao, pah);
 }
