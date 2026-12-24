@@ -35,11 +35,25 @@
 .krem .krem-pay > .krem-ayrac { margin-right: 11px; }
 .krem .krem-pasta { width: 32px; height: 34px; flex-shrink: 0; }
 
-/* saat */
-.krem .krem-tarih { position: absolute; left: 0; right: 0; top: 126px; -unity-text-align: middle-center; }
-.krem .krem-fatura { position: absolute; top: 149px; align-self: center; flex-direction: row; align-items: center; padding: 0 8px 0 6px; border-radius: 10px; }
-.krem .krem-fatura > .k-yazi { margin-left: 4px; }
-.krem .krem-fatura:hover { background-color: rgb(255, 219, 122); }
+/* yuvarlak saat (SaatKrem.cs): gökyüzü kırpması kadranın iç halkasının altında kalır */
+.krem .sa-gok { position: absolute; left: 9px; top: 9px; width: 190px; height: 190px; border-radius: 95px; overflow: hidden; }
+.krem .sa-ic { position: absolute; left: -9px; top: -9px; width: 208px; height: 214px; }
+.krem .sa-parlama { position: absolute; left: 0; top: 0; width: 208px; height: 106px; background-color: rgb(255, 255, 255); opacity: 0; }
+.krem .sa-hane { position: absolute; top: 105px; width: 32px; height: 56px; font-size: 47px; margin: 0; padding: 0; white-space: nowrap; color: rgb(43, 29, 58); -unity-text-align: middle-center; }
+.krem .sa-h0 { left: 36px; }
+.krem .sa-h1 { left: 65px; }
+.krem .sa-iki { left: 88px; }
+.krem .sa-h2 { left: 111px; }
+.krem .sa-h3 { left: 140px; }
+.krem .k-yazi.sa-alt { position: absolute; left: 0; right: 0; height: 20px; font-size: 15.5px; -unity-text-align: middle-center; }
+.krem .k-yazi.sa-tarih { top: 148px; }
+.krem .k-yazi.sa-hava { top: 166px; }
+.krem .sa-fatura { position: absolute; top: 188px; height: 29px; align-self: center; flex-direction: row; align-items: center; padding: 0 9px 0 7px; border-width: 2.5px; border-bottom-width: 5px; border-color: rgb(43, 29, 58); border-radius: 14px; background-color: rgb(255, 195, 31); }
+.krem .sa-fatura > .k-yazi { margin-left: 5px; font-size: 15px; }
+.krem .sa-fatura:hover { background-color: rgb(255, 219, 122); }
+.krem .sa-fatura.gecikti { background-color: rgb(200, 55, 45); }
+.krem .sa-fatura.gecikti > .k-yazi { color: rgb(255, 255, 255); }
+.krem .sa-fatura.gecikti:hover { background-color: rgb(222, 80, 66); }
 
 /* haber kartları: önemli olan sarı, sağında "Bak" */
 .krem.hud-v2 .durum-kart,

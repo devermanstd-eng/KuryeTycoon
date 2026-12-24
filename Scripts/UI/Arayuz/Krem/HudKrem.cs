@@ -9,7 +9,7 @@ namespace KuryeTycoon
     ///  • Hedef kartı: bitmeye en yakın haftalık hedef (senaryo varsa üstünde senaryonun ilerlemesi). Tık: Hedefler.
     ///  • Sıradaki alım: serbest kasanın yettiği en pahalı açık geliştirme, yoksa en yakını ve dolan çubuğu. Düğme alır, kartın
     ///    kendisi Geliştirme'yi açar. Fatura iki günden yakınsa ve alım onu ödenemez yapacaksa düğme parlamaz.
-    ///  • Haberler kapalıyken en önemli iki kart. • Saatin gökyüzü (<see cref="KremGokyuzu"/>): yağmur, kar ve fırtınada güneş yok.
+    ///  • Haberler kapalıyken en önemli iki kart.
     /// </summary>
     public partial class GameUI
     {
@@ -300,103 +300,6 @@ namespace KuryeTycoon
                     if (kremKartSecim.Count < 2 && o != durumDaha && DurumOnemi(o) == onem) kremKartSecim.Add(o);
             durumGoster.Clear();
             durumGoster.AddRange(kremKartSecim);
-        }
-
-        // ------------------------------------------------------------------ saatin gökyüzü
-
-        /// <summary>
-        /// Yuvarlak saatin üst dilimindeki hava. Güneş / ay yalnız açık havada tam görünür, bulutluda bulutun arkasında kalır; yağmur, kar
-        /// ve fırtınada çizilmez, yerine damla, tane ya da şimşek. Konumlar 240 birimlik taslağın noktaları (merkez 120, yarıçap 115).
-        /// </summary>
-        static class KremGokyuzu
-        {
-            static readonly Color Murekkep = new Color32(43, 29, 58, 255), Sari = new Color32(255, 195, 31, 255), Ay = new Color32(236, 236, 250, 255),
-                BulutOn = new Color32(232, 235, 242, 255), BulutArka = new Color32(205, 211, 224, 255), Koyu = new Color32(168, 175, 194, 255),
-                KoyuArka = new Color32(142, 150, 172, 255), Damla = new Color32(59, 110, 166, 255);
-
-            static Painter2D p;
-            static Vector2 o;
-            static float k;
-
-            static Vector2 N(float x, float y) => o + new Vector2(x - 120f, y - 120f) * k;
-
-            static void Daire(Vector2 m, float y, Color c) { p.fillColor = c; p.BeginPath(); p.Arc(m, y, 0f, 360f); p.Fill(); }
-
-            static void Boya(Color c)
-            {
-                p.ClosePath();
-                p.fillColor = c; p.Fill();
-                p.strokeColor = Murekkep; p.lineWidth = 3.4f * k; p.lineJoin = LineJoin.Round; p.Stroke();
-            }
-
-            // bulut = üst üste daireler + düz taban (x, y, yarıçap); önce kontur boyunda koyu, sonra dolgu.
-            // Eğri yolun konturu oyunda sivri üçgen taşırıyordu; daireler taşmaz.
-            static readonly float[] onBulut = { 74, 55, 13, 95, 45, 19, 116, 51, 14, 128, 58, 10 },
-                                    arkaBulut = { 140, 47, 12, 155, 50, 13, 168, 57, 8 };
-
-            static void Bulut(float[] d, float x0, float x1, float y0, float y1, Color c)
-            {
-                for (int kat = 0; kat < 2; kat++)
-                {
-                    float e = kat == 0 ? 3f : 0f;
-                    var renk = kat == 0 ? Murekkep : c;
-                    for (int i = 0; i < d.Length; i += 3) Daire(N(d[i], d[i + 1]), (d[i + 2] + e) * k, renk);
-                    p.fillColor = renk;
-                    p.BeginPath(); p.MoveTo(N(x0, y0)); p.LineTo(N(x1, y0)); p.LineTo(N(x1, y1 + e)); p.LineTo(N(x0, y1 + e)); p.ClosePath(); p.Fill();
-                }
-            }
-
-            static void Bulutlar(Color on, Color arka)
-            {
-                Bulut(arkaBulut, 140, 168, 50, 65, arka);
-                Bulut(onBulut, 74, 128, 50, 68, on);
-            }
-
-            /// <summary>Güneş ya da ay; gok: ayın lekelerine karışan gökyüzü rengi.</summary>
-            static void Gokcismi(Vector2 m, bool gece, Color gok, bool soguk)
-            {
-                float y = 16f * k;
-                Daire(m, y, Murekkep);
-                Daire(m, y - 2.6f * k, gece ? Ay : soguk ? Color.Lerp(Sari, Color.white, 0.45f) : Sari);
-                if (gece) { Daire(m + new Vector2(4f, -3f) * k, 4.5f * k, Color.Lerp(Ay, gok, 0.35f)); Daire(m + new Vector2(-5f, 4f) * k, 3f * k, Color.Lerp(Ay, gok, 0.35f)); }
-            }
-
-            internal static void Ciz(Painter2D painter, Vector2 merkez, float r, float g, float saat, WeatherKind hava, Color gok)
-            {
-                p = painter; o = merkez; k = r / 115f;
-                bool gece = saat < 6f || saat >= 20f;
-                bool kapali = hava == WeatherKind.Yagmurlu || hava == WeatherKind.Karli || hava == WeatherKind.Firtina;
-                if (!kapali)
-                {
-                    bool bulutlu = hava == WeatherKind.Bulutlu;
-                    // güneş 6–20 arası soldan sağa, gece ay; bulutluda bulutların arkasında sabit
-                    float u = gece ? Mathf.Repeat(saat - 20f, 24f) / 10f : (saat - 6f) / 14f;
-                    float ac = Mathf.Lerp(212f, 328f, Mathf.Clamp01(u)) * Mathf.Deg2Rad;
-                    var m = bulutlu ? N(140, 38) : o + new Vector2(Mathf.Cos(ac), Mathf.Sin(ac)) * (g * 0.76f);
-                    Gokcismi(m, gece, gok, hava == WeatherKind.Soguk);
-                    if (bulutlu) Bulutlar(BulutOn, BulutArka);
-                    else if (hava == WeatherKind.Soguk)
-                        for (int i = 0; i < 3; i++) Daire(u < 0.5f ? N(142 + i * 17, 60 + (i % 2) * 14) : N(66 + i * 17, 60 + (i % 2) * 14), 3f * k, Color.white);
-                    return;
-                }
-                bool firtina = hava == WeatherKind.Firtina;
-                Bulutlar(firtina ? Koyu : BulutOn, firtina ? KoyuArka : BulutArka);
-                if (hava == WeatherKind.Karli)
-                {
-                    for (int i = 0; i < 5; i++) Daire(N(72 + i * 21, i % 2 == 0 ? 76 : 83), 3.6f * k, Color.white);
-                    return;
-                }
-                p.strokeColor = Damla; p.lineWidth = 4.4f * k; p.lineCap = LineCap.Round;
-                for (int i = 0; i < 5; i++)
-                {
-                    if (firtina && i == 2) continue;   // ortada şimşek
-                    p.BeginPath(); p.MoveTo(N(72 + i * 20.5f, 74)); p.LineTo(N(68 + i * 20.5f, 84)); p.Stroke();
-                }
-                if (!firtina) return;
-                p.BeginPath();
-                p.MoveTo(N(116, 58)); p.LineTo(N(102, 77)); p.LineTo(N(111, 77)); p.LineTo(N(106, 91)); p.LineTo(N(125, 71)); p.LineTo(N(115, 71)); p.LineTo(N(122, 58));
-                Boya(Sari);
-            }
         }
     }
 }

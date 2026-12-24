@@ -9,7 +9,7 @@ namespace KuryeTycoon
     /// (UiOyunToon.cs) yerine geçer. Açık temayı (HudV2.uss) ve U.Acik paletini kullanır; üstüne OyunKrem.uss, Comic Relief yazı
     /// tipi ve çokgen modellerden çizilmiş simgeler (Resources/UI/Ikonlar/Krem) gelir.
     ///  • Sol altta menü: simgeler krem tepsinin üstünde durur. Sol üstte en yakın hedef ve sıradaki alım (Krem/HudKrem.cs). Sağ üstte
-    ///    kasa, günlük kâr, itibar; altında araçlar, çevrimiçi kurye, pazar payı; yuvarlak saat ve üç hız düğmesi. Sağda Haberler (kart sütunu ve son olaylar buradan açılır; acil kartlar kapalıyken de görünür), sağ altta
+    ///    kasa, günlük kâr, itibar; altında araçlar, çevrimiçi kurye, pazar payı; yuvarlak saat (Krem/SaatKrem.cs) ve üç hız düğmesi. Sağda Haberler (kart sütunu ve son olaylar buradan açılır; acil kartlar kapalıyken de görünür), sağ altta
     ///    Harita (harita araçları buradan açılır).
     ///  • Pencereler ekranın ortasında; sekmeler başlık satırında.
     ///  • Kasa domuzu: çevresindeki para kasaya göre 7 kademe (<see cref="KasaKademesi"/>); boş ya da borçtayken yalnız fatura.
@@ -115,12 +115,10 @@ namespace KuryeTycoon
 
         VisualElement kremPara, kremArac, kremHiz, kremHaber, kremHarita, kremKarart, kremKasa, kremKasaAnim, kremHizli, kremOynat, kremDur, kremPayKutu;
         PazarPastasi kremPasta;
-        Label kremPay, kremCevrim, kremGunKar, kremKar, kremItibar, kremSaatYazi, kremTarih, kremFatura, kremHaberRozet, kremHizYazi, kremGun;
-        VisualElement kremKarOk, kremFaturaKutu;
+        Label kremPay, kremCevrim, kremGunKar, kremKar, kremItibar, kremHaberRozet, kremHizYazi, kremGun;
+        VisualElement kremKarOk;
         readonly Label[] kremAracSayi = new Label[3];
         readonly VisualElement[] kremAracSimge = new VisualElement[3];
-        string kremFaturaIpucu;
-        KremSaat kremSaat;
         bool kremHaberAcik, kremHaritaAcik;
         int kremKademe = -1;
         float kremDusBas = -9f;
@@ -200,17 +198,7 @@ namespace KuryeTycoon
 
             KremHedefKur();   // sol üst: en yakın hedef ve sıradaki alım (Krem/HudKrem.cs)
 
-            // ---- saat
-            kremSaat = new KremSaat();
-            kremSaat.AddToClassList("krem-saat");
-            katHud.Add(kremSaat);
-            Ipucu(kremSaat, () => gZaman.ipucu() + (WeatherSystem.I != null ? "\n" + WeatherSystem.I.Name : ""));
-            kremSaatYazi = U.Kalin(kremSaat, "", "krem-saat-yazi");
-            kremTarih = K.Yazi(kremSaat, "", "k-soluk", "krem-tarih");
-            kremFaturaKutu = U.Tikla(U.El(kremSaat, "krem-fatura"), () => FaturaKagidiniAc());
-            Ipucu(kremFaturaKutu, () => kremFaturaIpucu);
-            K.Simge(kremFaturaKutu, "fis", 20f);
-            kremFatura = K.Yazi(kremFaturaKutu, "");
+            KremSaatKur();   // yuvarlak saat ve fatura rozeti (Krem/SaatKrem.cs)
 
             // ---- hız: ayarlar, duraklat, normal, hızlı (her basışta bir kademe; 1–8 tuşları aynen çalışır)
             kremHiz = U.Gecirgen(katHud, "krem-hiz");
@@ -466,19 +454,7 @@ namespace KuryeTycoon
             foreach (var o in dockOgeleri) if (o.disk3d != null && o.disk3d.userData is string ad) KremRenk(o.disk3d, ad);
             if (pencere3d.userData is string pad) KremRenk(pencere3d, pad);
 
-            U.Metin(kremSaatYazi, $"{clock.Hour:00}:{clock.Minute:00}");
-            U.Metin(kremTarih, clock.DayOfMonth + " " + KisaAy(clock.MonthName) + " · " + KisaGun(clock.DayName));   // havanın adı ipucunda
-            kremSaat.Ayarla(DayNight.HourF, WeatherSystem.I != null ? WeatherSystem.I.Current : WeatherKind.Gunesli);
-            var fat = Faturalar.I;
-            var fs = fat != null && Faturalar.Etkin ? fat.Siradaki : null;
-            U.Goster(kremFaturaKutu, fs != null);
-            if (fs != null)
-            {
-                int gun = fat.KalanGun(fs);
-                U.Metin(kremFatura, gun < 0 ? Dil.F("{0} gün gecikti", -gun) : Dil.F("{0} gün", gun));
-                kremFaturaIpucu = fs.ad + " · " + Ft(fs.Kalan);
-                K.Ton(kremFatura, gun <= 1 ? "k-kotu" : null);
-            }
+            KremSaatYenile();
             U.Metin(kremGun, Dil.F("{0}. gün", clock.CompanyDay) + (U.Gorunur(gSeri.kok) ? " · " + Dil.L("Seri ") + gSeri.deger.text : ""));
             KremHedefYenile();
 
@@ -521,69 +497,6 @@ namespace KuryeTycoon
             kremKasaAnim.style.height = Length.Percent(en);
             kremKasaAnim.style.backgroundImage = new StyleBackground(t);
             kremKasaAnim.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
-        }
-
-        // ------------------------------------------------------------------ yuvarlak saat
-
-        /// <summary>
-        /// Saatin yüzü (Painter2D): üstte saate göre gökyüzü, güneş ya da ay ve bulut; altta günün geçen kısmını gösteren halka.
-        /// Yazılar içindeki Label'larda.
-        /// </summary>
-        class KremSaat : VisualElement
-        {
-            float saat = 12f;
-            WeatherKind hava;
-            static readonly Color Krem = new Color32(247, 238, 219, 255), Murekkep = new Color32(43, 29, 58, 255),
-                                  Sari = new Color32(255, 195, 31, 255), Bos = new Color32(221, 208, 179, 255);
-
-            public KremSaat() { generateVisualContent += Ciz; }
-
-            public void Ayarla(float s, WeatherKind h)
-            {
-                if (Mathf.Abs(s - saat) < 0.04f && h == hava) return;
-                saat = s; hava = h;
-                MarkDirtyRepaint();
-            }
-
-            static Color Gok(float s, WeatherKind h)
-            {
-                Color gunduz = new Color32(143, 203, 232, 255), gece = new Color32(47, 45, 92, 255), ufuk = new Color32(244, 160, 104, 255);
-                Color c = s < 5f || s >= 21f ? gece
-                        : s < 7f ? Color.Lerp(s < 6f ? gece : ufuk, s < 6f ? ufuk : gunduz, s < 6f ? s - 5f : s - 6f)
-                        : s < 18f ? gunduz
-                        : s < 19.5f ? Color.Lerp(gunduz, ufuk, (s - 18f) / 1.5f) : Color.Lerp(ufuk, gece, (s - 19.5f) / 1.5f);
-                bool kapali = h == WeatherKind.Bulutlu || h == WeatherKind.Yagmurlu || h == WeatherKind.Karli || h == WeatherKind.Firtina;
-                return kapali ? Color.Lerp(c, new Color32(150, 158, 178, 255), 0.5f) : c;
-            }
-
-            void Ciz(MeshGenerationContext ctx)
-            {
-                float w = contentRect.width, h = contentRect.height;
-                if (w < 10f || h < 10f) return;
-                var p = ctx.painter2D;
-                float r = Mathf.Min(w, h - 6f) / 2f - 2f;
-                var o = new Vector2(w / 2f, r + 2f);
-                void Daire(Vector2 m, float y, Color c) { p.fillColor = c; p.BeginPath(); p.Arc(m, y, 0f, 360f); p.Fill(); }
-                Daire(o + Vector2.up * 6f, r, new Color(0.169f, 0.114f, 0.227f, 0.55f));
-                Daire(o, r, Murekkep);
-                Daire(o, r - 3f, Krem);
-                // gökyüzü: üst yay ve kirişi
-                float g = r - 10f;
-                p.fillColor = Gok(saat, hava);
-                p.BeginPath(); p.Arc(o, g, 194f, 346f); p.ClosePath(); p.Fill();
-                KremGokyuzu.Ciz(p, o, r, g, saat, hava, Gok(saat, hava));
-                // gün halkası: 14 dilim, soldan sağa (alt yay); 24 saatin geçen kısmı dolu
-                p.lineWidth = r * 0.10f;
-                p.lineCap = LineCap.Butt;
-                const int n = 14;
-                int dolu = Mathf.RoundToInt(saat / 24f * n);
-                for (int i = 0; i < n; i++)
-                {
-                    float a0 = 188f - i * 196f / n, a1 = a0 - 196f / n + 3f;
-                    p.strokeColor = i < dolu ? Sari : Bos;
-                    p.BeginPath(); p.Arc(o, r - 3f - r * 0.10f, a1, a0); p.Stroke();
-                }
-            }
         }
     }
 }

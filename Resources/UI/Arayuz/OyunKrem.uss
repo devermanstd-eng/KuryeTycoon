@@ -81,8 +81,7 @@
 .krem-itibar-deger { font-size: 27px; margin: 0 0 0 6px; padding: 0; min-width: 42px; }
 .krem-canta-arma { position: absolute; left: 27.8%; top: 65.8%; width: 9.4%; height: 9.4%; rotate: 2deg; }
 
-.krem-saat { position: absolute; top: 18px; right: 18px; width: 208px; height: 214px; align-items: center; }
-.krem-saat-yazi { position: absolute; left: 0; right: 0; top: 78px; font-size: 45px; margin: 0; padding: 0; -unity-text-align: middle-center; }
+.krem-saat { position: absolute; top: 18px; right: 18px; width: 208px; height: 214px; overflow: visible; }
 
 .krem-hiz { position: absolute; top: 240px; right: 18px; width: 208px; flex-direction: row; justify-content: space-between; }
 .krem-daire,
