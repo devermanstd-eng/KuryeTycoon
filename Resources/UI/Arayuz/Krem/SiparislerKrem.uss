@@ -1,1 +1,34 @@
-/* Krem arayüz: Siparişler: Bekleyen · Yolda · Biten (Ornek 1). Ortak sınıflar: KremOrtak.uss */
+/* Krem arayüz: Siparişler (Ornek 1). Ortak sınıflar: KremOrtak.uss */
+.krem .k-yazi.ks-sure { width: 48px; height: 48px; border-radius: 24px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(227, 215, 187); font-size: 14.5px; white-space: normal; -unity-text-align: middle-center; flex-shrink: 0; }
+.krem .k-yazi.ks-sure.az { background-color: rgb(200, 55, 45); color: rgb(255, 255, 255); }
+.krem .k-yazi.ks-sure.orta { background-color: rgb(255, 195, 31); }
+.krem .k-yazi.ks-sure.bol { background-color: rgb(165, 216, 174); }
+.krem .ks-dukkan { margin-left: 12px; }
+.krem .ks-ata { min-width: 70px; padding-left: 9px; padding-right: 9px; }
+.krem .k-yazi.k-etiket.ks-yok { height: 30px; border-radius: 15px; padding: 0 14px 1px 14px; margin-left: 0; }
+.krem .ks-kurumsal { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.krem .ks-teklif { margin-bottom: 8px; }
+.krem .ks-oto { margin-top: 9px; }
+
+.krem .ks-detay { flex-shrink: 0; }
+.krem .ks-detay-ad { margin: 0 8px 0 10px; }
+.krem .ks-detay-ad > .k-soluk { margin-top: -4px; }
+.krem .ks-etiketler { margin-top: 9px; }
+.krem .ks-kime { margin-bottom: 7px; }
+.krem .ks-kurye { flex-direction: row; align-items: center; height: 59px; padding: 0 8px 0 7px; margin-bottom: 8px; border-radius: 13px; flex-shrink: 0; }
+.krem .ks-kurye-ad { margin: 0 6px 0 9px; }
+.krem .ks-kurye-ad > .k-orta { margin: -3px 0 -3px 0; }
+.krem .ks-kurye-alt { margin-left: 5px; }
+.krem .ks-hepsi { align-self: stretch; height: 36px; margin-bottom: 8px; }
+.krem .ks-detay-alt { flex-shrink: 0; margin-top: 6px; }
+
+.krem .ks-nereye { width: 190px; margin: 0 12px 0 9px; }
+.krem .ks-yuk { width: 104px; }
+.krem .k-yazi.k-etiket.ks-kalan { width: 128px; margin-left: 4px; }
+.krem .ks-robot { height: 36px; flex-shrink: 0; margin-top: 6px; }
+.krem .ks-ozet { flex-direction: row; justify-content: space-around; padding: 11px 20px 9px 20px; margin-bottom: 10px; flex-shrink: 0; }
+.krem .ks-puan { width: 84px; margin-left: 6px; }
+.krem .ks-kar { min-width: 96px; }
+.krem .ks-genis > .k-kural-yazi { width: auto; flex-grow: 1; flex-shrink: 1; }
+.krem .ks-genis > .k-kural-sag { flex-grow: 0; }
+.krem .ks-aciklama { margin: 2px 0 8px 41px; }

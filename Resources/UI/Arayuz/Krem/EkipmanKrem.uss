@@ -1,1 +1,13 @@
 /* Krem arayüz: Ekip › Ekipman (Ornek 12). Ortak sınıflar: KremOrtak.uss */
+.krem .ke-satir { height: 70px; margin-bottom: 9px; }
+.krem .ke-ad > .k-yazi { margin-bottom: -4px; margin-top: -4px; }
+.krem .ke-ad > .k-yazi.k-etiket { margin: 0 0 0 9px; }
+.krem .ke-cubuk { width: 118px; margin-top: 2px; }
+.krem .ke-dg { width: 206px; padding: 0 6px 1px 6px; }
+.krem .ke-satir .k-satir-sag { width: 206px; justify-content: flex-end; }
+.krem .ke-kisiler { min-height: 120px; }
+.krem .ke-kisi { height: 50px; }
+.krem .ke-kisi-ad { margin: 0 8px 0 11px; }
+.krem .ke-bos { flex-grow: 1; margin-top: 24px; }
+.krem .ke-canta { flex-shrink: 0; margin-bottom: 8px; }
+.krem .ke-yipranmis { margin-left: 8px; }

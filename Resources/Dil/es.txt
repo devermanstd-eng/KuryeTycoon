@@ -1,4 +1,201 @@
 # Kurye Tycoon · es (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Filtrar
+Form	Formulario
+Belge	Papeles
+kayıt +%60 · 7 gün	registros +60% · 7 días
+öğrenci ×2 · 7 gün	estudiantes ×2 · 7 días
+Sv {0}	Nv {0}
+hazır	listo
+yakında	pronto
+{0:0} saat	{0:0} h
+{0:0.#} gün	{0:0.#} d
+Bu hafta bu aşamada vazgeçen: {0}	Abandonaron en esta fase esta semana: {0}
+kayıt / gün	registros / día
+hesap	cuentas
+Kim ne zaman çalışıyor?	¿Quién trabaja cuándo?
+{0}: kurye yok	{0}: sin repartidores
+{0}: kurye az	{0}: pocos repartidores
+{0} aday göster	Ver {0} candidatos
+Geri	Atrás
+var	sí
+Başvuru kuralları	Reglas de solicitud
+Kimler başvurabilir?	¿Quién puede solicitar?
+Belge kontrolü	Control de papeles
+Hoş geldin primi	Bono de bienvenida
+ilk {0} paket	primeros {0} paquetes
+Tavsiye ödülü	Premio por recomendar
+arkadaş getirene	por traer un amigo
+En düşük puan	Nota mínima
+altı askıya alınır	por debajo, suspensión
+Aylık iptal sınırı	Límite de cancelaciones
+Selfie kontrolü	Control con selfi
+birkaç saat	unas horas
+0,5–1,5 gün	0,5–1,5 días
+1,5–3 gün	1,5–3 días
+Hesaplar dolu, {0} kişi seni bekliyor	Cuentas llenas, {0} te esperan
++{0} hesap	+{0} cuentas
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} cuentas quizá usadas por otros
+Bak	Ver
+Hesabı askıda: {0} kurye	Cuentas suspendidas: {0}
++{0} kişi	+{0} personas
+Bugün şikayetlere kim bakıyor?	¿Quién atiende las quejas hoy?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Aún no tienes personal de soporte. Contrata a uno de la derecha.
+aylık maaş	salarios al mes
+bu ay çözülen	resueltas este mes
+kazandırdı	ahorrado
+çözdüğü {0} · kazandırdığı {1}	resueltas {0} · ahorro {1}
+{0} çözdü	{0} resueltas
+Başvurular	Solicitudes
+yetenek	habilidad
+ikna	persuasión
+ertelemez	fiabilidad
+Operasyon kuralları	Reglas de operaciones
+Hangi ekipmanları hatırlatsın?	¿Qué equipo debe recordar?
+Yıpranan çantayı yenile	Renovar bolsas gastadas
+{0}, şirket öder	{0}, paga la empresa
+Kirli çantayı uyar	Avisar bolsa sucia
+ücretsiz, moral biraz düşer	gratis, la moral baja un poco
+Yeni kuryeye ne zaman?	¿Cuándo a un nuevo repartidor?
+kaç teslimattan sonra	tras cuántas entregas
+Ay sonu maaşına kasa yetmiyor	No alcanza para los salarios del mes
+{0} / 24 saat	{0} / 24 horas
+ekipmanı senin yerine hatırlatır	recuerda el equipo por ti
+{0} aday	{0} candidatos
+{0:0} saat kaldı	quedan {0:0} h
+{0} ne zaman çalışsın?	¿Cuándo trabajará {0}?
+aylık maaşlar {0} olur	los salarios serán {0} al mes
+karda yavaşlamaz	no frena con nieve
+yağmurda yavaşlamaz	no frena con lluvia
+sıcakta yavaşlamaz	no frena con calor
+yemek sıcak kalır	la comida sigue caliente
+kaza riski −%60	riesgo de accidente −60%
+telefonu kapanmaz	el móvil no se apaga
+eksik	faltan
+depoda	en almacén
+tanesi	cada uno
+Kirli olanları uyar	Avisar a los sucios
+Herkeste var.	Todos lo tienen.
+Mevsimi	De temporada
+tamam	completo
+hatırlatıldı	avisado
+{0} eksik · Hatırlat	Faltan {0} · Avisar
+Yenile ({0})	Renovar ({0})
+Hepsine hatırlat	Avisar a todos
+Hazırlan	Prepararse
+Bu haftanın hedefleri	Metas de la semana
+Pazartesi 6 yeni hedef gelir	6 metas nuevas el lunes
++{0} tecrübe puanı	+{0} puntos de experiencia
+Yakın	Cerca
+Taşlar	Hitos
+Kilometre taşları	Hitos
+ödül alındı: {0}	recompensa recibida: {0}
+ödül: {0}	recompensa: {0}
+Efsane kuryeler	Repartidores legendarios
+Başvurular arasında çok nadir çıkar	Muy raros entre las solicitudes
+Sv {0}+	Nv {0}+
+ekipte	en el equipo
+henüz görülmedi	aún no visto
+En tecrübeli: {0}, seviye {1}	Con más experiencia: {0}, nivel {1}
+{0} olunca:	Como {0}:
+{0} seviye kaldı	faltan {0} niveles
+Haftalık hedefler · {0} gün kaldı	Metas semanales · quedan {0} días
+{0} teslimat yap	Haz {0} entregas
+{0} kez 4,5+ puan al	Logra 4,5+ {0} veces
+{0} gün iptalsiz geçir	{0} días sin cancelar
+{0} sıcak yemek ulaştır	Entrega {0} comidas calientes
+{0} dükkanla anlaş	Firma con {0} tiendas
+Yeni bir dükkanla anlaş	Firma con una tienda nueva
+Boost'ta {0} teslimat	{0} entregas en boost
+{0} yeni kurye katılsın	Se unen {0} repartidores
+Yeni bir kurye katılsın	Se une un repartidor
+{0} uzak teslimat	{0} entregas lejanas
+{0} market siparişi	{0} pedidos de súper
+Gece {0} teslimat	{0} entregas de noche
+Yağmurda {0} teslimat	{0} entregas con lluvia
+{0} bahşiş toplansın	Junta {0} en propinas
+{0} teslimat kârı	{0} de ganancia por entregas
+{0} toplu teslimat	{0} entregas agrupadas
+{0} zamanında teslimat	{0} entregas a tiempo
+Bu haftanın hedefleri bitti	Metas de la semana cumplidas
+Haftanın hedefi {0}/{1}	Meta semanal {0}/{1}
+ödül {0}	premio {0}
+en üst	máximo
+sonra	después
+En çok	Máx.
+Enerji	Energía
+puan	nota
+teslimat	entregas
+hesabında	en su cuenta
+Beceriler	Habilidades
+Eksikleri hatırlat	Recordar lo que falta
+Performans	Rendimiento
+Özel eğitimler	Cursos especiales
+Çanta kullanımı: {0} / {1}	Uso de la bolsa: {0} / {1}
+Hatırlat	Avisar
+Taşır: 	Lleva: 
+motor ya da araba	moto o coche
+Neden?	¿Por qué?
+Tüm saatler	Todas las horas
+bugün teslimat	entregas hoy
+kazancı	ganado
+Kartını aç	Abrir ficha
+Moral %{0:0} · yorgunluk %{1:0}	Moral {0:0}% · cansancio {1:0}%
+Seviye {0}	Nivel {0}
+{0}. seviye: hız +%4	Nivel {0}: velocidad +4%
+Başkası kullanıyor olabilir	Quizá lo usa otra persona
+Moral düşük, bırakabilir	Moral baja, podría irse
+Çantası yıprandı	Bolsa gastada
+moral %{0:0}	moral {0:0}%
+Hesap {0} / {1}	Cuentas {0} / {1}
+Hepsi {0}	Todos {0}
+daha yüksek puan	mejor nota
+daha hızlı	más rápido
+daha az hasar	menos daños
+eczane siparişleri	pedidos de farmacia
+ofis siparişleri	pedidos de oficina
+Biten	Hechos
+Otomatik dağıtım	Reparto automático
+şirket geliri	ingreso empresa
+mesafe	distancia
+Kime verelim?	¿A quién se lo damos?
+Ücret	Tarifa
+Adres	Dirección
+Ekspres	Exprés
+Araba gerekir	Requiere coche
+Planlı	Programado
+Dolaba	A taquilla
+Kurye yok	Sin repartidor
+reddetti	rechazó
+beğenmeyebilir	quizá no le guste
+{0} uygun	{0} disponibles
+Daha az	Menos
+{0} ürün	{0} productos
+Dükkanda sıra	Cola en la tienda
+{0} · {1} kişi	{0} · {1} personas
+{0} / {1} paket	{0} / {1} paquetes
+{0:0} dk geç	{0:0} min tarde
+Şu an yolda kurye yok.	Ahora no hay repartidores en camino.
+bugün teslim edilen	entregados hoy
+toplu teslimat	agrupadas
+kaybedilen sipariş	pedidos perdidos
+müşteriye ulaşılamadı	cliente no localizado
+Toplu	Agrupado
+Bugün henüz teslimat yok.	Hoy aún no hay entregas.
+Sipariş kuralları	Reglas de pedidos
+Kârı öncele	Priorizar ganancia
+kapalıysa en hızlı kurye	si no, el más rápido
+İade politikası	Política de reembolso
+Kara liste	Lista negra
+şaka sipariş veren adresler	direcciones con pedidos falsos
+{0} sipariş bekliyor, {1} kurye boşta	{0} pedidos esperan, {1} repartidores libres
+Prim aç	Activar prima
+{0} / {1} teslimat	{0} / {1} entregas
+{0} / {1} kurye	{0} / {1} repartidores
+{0}/gün	{0}/día
+Rakipler	Rivales
+Büyük hedefler	Grandes metas
+Kendi işlerin	Tus negocios
+Koleksiyon	Colección
 Satış	Ventas
 İlişki	Relaciones
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Encuentra tiendas nuevas y trae pedidos: efecto en la demanda ×1,5, un contrato nuevo cada dos días.

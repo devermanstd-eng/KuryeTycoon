@@ -226,8 +226,9 @@ namespace KuryeTycoon
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
             if (durumVar) durum = durumKok.worldBound;
             // Hedef kutusu açık pencerenin altında kalmışsa (pencere üstünde) yok sayılır
-            bool hedefVar = hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f && hedefKok.worldBound.xMax + BildirimAra > sol;
-            if (hedefVar) hedef = hedefKok.worldBound;
+            var hk = HedefKutusu;
+            bool hedefVar = hk != null && U.Gorunur(hk) && hk.worldBound.width > 1f && hk.worldBound.xMax + BildirimAra > sol;
+            if (hedefVar) hedef = hk.worldBound;
             float durumSol = durumVar ? Mathf.Min(sag, durum.x - BildirimAra) : sag;
             durumSol = KremSag(durumSol);
 

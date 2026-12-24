@@ -59,7 +59,7 @@
 .krem .k-kart.tiklanir:hover { background-color: rgb(255, 246, 222); }
 .krem .k-kart.tiklanir.secili:hover { background-color: rgb(255, 232, 170); }
 .krem .k-sag { flex-shrink: 0; padding: 14px 6px 14px 17px; }
-.krem .k-sag > .k-kaydir > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { min-height: 100%; padding-right: 11px; }
+.krem .k-sag > .k-kaydir .unity-scroll-view__content-container { min-height: 100%; padding-right: 11px; }
 
 .krem .k-kaydir { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
 .krem .k-kaydir .unity-scroll-view__horizontal-scroller { display: none; }
@@ -128,7 +128,7 @@
 .krem .k-cubuk.ince { height: 13px; border-radius: 6.5px; }
 .krem .k-cubuk-dolu { height: 100%; transition-property: width; transition-duration: 0.25s; }
 .krem .k-sayilar { justify-content: space-between; padding: 0 3px 0 3px; flex-shrink: 0; }
-.krem .k-sayi { flex-shrink: 1; min-width: 0; }
+.krem .k-sayi { flex-shrink: 1; min-width: 0; margin: 0 4px 0 4px; }
 .krem .k-sayi > .k-buyuk { margin: -6px 0 -7px 0; }
 .krem .k-serit { flex-direction: row; align-items: center; height: 48px; padding: 0 14px 0 14px; flex-shrink: 0; }
 .krem .k-serit > .k-serit-simge { margin-right: 10px; }
@@ -202,3 +202,7 @@
 .krem .k-kural-sag { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .krem .k-kural-satir.anahtarli > .k-kural-yazi { flex-grow: 1; flex-shrink: 1; width: auto; }
 .krem .k-kural-satir.anahtarli > .k-kural-sag { flex-grow: 0; flex-shrink: 0; }
+.krem .k-kv { min-height: 28px; justify-content: space-between; }
+.krem .k-kv-ad { flex-grow: 1; margin-right: 18px; }
+.krem .k-etiketler { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+.krem .k-etiketler > .k-yazi.k-etiket { margin: 0 6px 5px 0; }

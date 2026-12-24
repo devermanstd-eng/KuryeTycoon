@@ -288,6 +288,14 @@ namespace KuryeTycoon
             /// <summary>Başlıktaki "Kurallar" düğmesi (K.KuralPenceresi'ni açar).</summary>
             internal static SimgeliP KurallarDugmesi(VisualElement ust, Action tik) => SimgeliDugme(ust, "cark", Dil.L("Kurallar"), tik);
 
+            /// <summary>Kırmızı yuvarlak kapat düğmesi (kendi penceresini çizen kartlar için).</summary>
+            internal static Button KapatDugmesi(VisualElement ust, Action tik)
+            {
+                var b = SimgeliDugme(ust, "kapat", null, tik).kok;
+                b.AddToClassList("k-kapat");
+                return b;
+            }
+
             internal enum AlDurum { Alinir, Pahali, Kilitli, Tamam }
 
             internal class AlP
@@ -394,7 +402,7 @@ namespace KuryeTycoon
             {
                 var p = new SayiP { kok = Kolon(ust, "k-sayi") };
                 p.deger = Yazi(p.kok, "", "k-buyuk");
-                p.ad = Yazi(p.kok, ad, "k-soluk", "k-sayi-ad");
+                p.ad = Yazi(p.kok, ad, "k-soluk", "k-tek", "k-sayi-ad");
                 return p;
             }
 
@@ -620,7 +628,8 @@ namespace KuryeTycoon
                 foreach (var t in etiketTonlari) l.EnableInClassList(t, t == ton);
             }
 
-            internal struct UyariOge { public string metin, dugme, simge; public Action tik; }
+            /// <summary>ipucu: üstüne gelince görünen uzun açıklama (yoksa metnin kendisi).</summary>
+            internal struct UyariOge { public string metin, dugme, simge, ipucu; public Action tik; }
 
             internal class UyariP
             {
@@ -628,11 +637,12 @@ namespace KuryeTycoon
                 public Label metin, ek;
                 public Button dg;
                 Action tik;
-                string ekIpucu = "";
+                string ekIpucu = "", uzun;
                 readonly List<UyariOge> tek = new List<UyariOge>(1);
 
                 internal void Bas() => tik?.Invoke();
                 internal string EkIpucu => ekIpucu;
+                internal string Ipucu => string.IsNullOrEmpty(uzun) ? metin.text : uzun;
 
                 /// <summary>İlk uyarı görünür, kalanı "+N" (ipucunda liste). Boşsa şerit gizlenir.</summary>
                 public void Ayarla(List<UyariOge> liste)
@@ -642,6 +652,7 @@ namespace KuryeTycoon
                     if (!v) return;
                     var o = liste[0];
                     U.Metin(metin, o.metin);
+                    uzun = o.ipucu;
                     SimgeAyarla(simge, string.IsNullOrEmpty(o.simge) ? "uyari" : o.simge);
                     tik = o.tik;
                     U.Goster(dg, o.tik != null);
@@ -672,9 +683,19 @@ namespace KuryeTycoon
                 p.ek = Yazi(p.kok, "", "k-soluk", "k-uyari-ek");
                 p.dg = Dugme(p.kok, "", () => p.Bas(), "k-ana");
                 ui.Ipucu(p.ek, () => p.EkIpucu);
-                ui.Ipucu(p.metin, () => p.metin.text);
+                ui.Ipucu(p.metin, () => p.Ipucu);
                 U.Goster(p.kok, false);
                 return p;
+            }
+
+            /// <summary>Ad solda, değer sağda (Balon dökümleri).</summary>
+            internal static Label KV(VisualElement ust, string ad, string deger, string ton = null)
+            {
+                var s = Sira(ust, "k-kv");
+                Yazi(s, ad, "k-soluk", "k-kv-ad", "k-sar");
+                var d = Yazi(s, deger, "k-sabit");
+                Ton(d, ton);
+                return d;
             }
 
             /// <summary>Boş liste: simge ve kısa yazı.</summary>

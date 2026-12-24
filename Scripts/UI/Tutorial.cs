@@ -37,8 +37,8 @@ namespace KuryeTycoon
             },
             new TutorialStepDef
             {
-                title = Dil.L("Kayıtlar"), target = Tab.IseAlim, gorsel = PlatformDuyurulari.RehberKayitlar,
-                text = Dil.L("Ekip menüsünün Kayıtlar sekmesine geç. Kuryeler uygulamaya kendileri kaydolur ve süreci bitirince hesapları açılır; sen kuralları ve kampanyaları belirlersin.")
+                title = U.Krem ? Dil.L("Başvurular") : Dil.L("Kayıtlar"), target = Tab.IseAlim, gorsel = PlatformDuyurulari.RehberKayitlar,
+                text = KremSekmeAdi(Dil.L("Ekip menüsünün Kayıtlar sekmesine geç. Kuryeler uygulamaya kendileri kaydolur ve süreci bitirince hesapları açılır; sen kuralları ve kampanyaları belirlersin."))
             },
             new TutorialStepDef
             {
@@ -63,6 +63,9 @@ namespace KuryeTycoon
                        Dil.L("Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).")
             },
         });
+
+        /// <summary>Krem görünümde "Kayıtlar" sekmesinin adı "Başvurular": rehber metni de öyle söyler.</summary>
+        static string KremSekmeAdi(string metin) => U.Krem ? metin.Replace(Dil.L("Kayıtlar"), Dil.L("Başvurular")) : metin;
 
         static readonly Color TutorialColor = new Color(1f, 0.82f, 0.25f);
         GUIStyle tutTitle, tutText, tutStep;

@@ -1,1 +1,33 @@
-/* Krem arayüz: büyük kurye kartı. Ortak sınıflar: KremOrtak.uss */
+/* Krem arayüz: büyük kurye kartı (Ornek 10). Ortak sınıflar: KremOrtak.uss */
+.krem .kc-perde { padding-bottom: 30px; }
+.krem .kc-kart { width: 950px; height: 92%; max-height: 672px; padding: 0 22px 18px 24px; }
+.krem .kc-bas { height: 142px; flex-shrink: 0; }
+.krem .kc-kimlik { margin: 0 14px 0 14px; }
+.krem .kc-ad { margin: -6px 0 -5px 0; }
+.krem .k-yazi.kk-sv.kc-sv { margin: 0 0 0 11px; flex-shrink: 0; }
+.krem .kc-cipler { margin-top: 5px; height: 27px; overflow: hidden; }
+.krem .kc-cipler > .k-yazi.k-etiket { height: 26px; border-radius: 13px; margin: 0 7px 0 0; }
+.krem .k-dg.k-kapat { width: 42px; height: 45px; border-radius: 22px; background-color: rgb(200, 55, 45); }
+.krem .k-dg.k-kapat:hover { background-color: rgb(222, 80, 68); }
+.krem .kc-ic { min-height: 100%; }
+.krem .kc-satir { align-items: stretch; margin-bottom: 12px; flex-shrink: 0; }
+.krem .kc-uzun { flex-grow: 1; margin-bottom: 8px; }
+.krem .kc-kutu { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; padding: 10px 17px 10px 17px; }
+.krem .kc-ilk { margin-right: 13px; }
+.krem .kc-sayilar { flex-direction: row; align-items: center; justify-content: space-between; }
+.krem .kc-olcu { height: 33px; }
+.krem .kc-olcu-ad { width: 88px; margin-left: 9px; flex-shrink: 0; }
+.krem .kc-olcu-deger { width: 52px; flex-shrink: 0; }
+.krem .kc-beceri { height: 51px; }
+.krem .kc-beceri-ad { width: 114px; margin-right: 6px; flex-shrink: 0; }
+.krem .kc-ekipman-bas { height: 43px; margin-bottom: 8px; }
+.krem .kc-gerecler { justify-content: space-between; margin-top: 7px; }
+.krem .kc-gerec { width: 118px; height: 86px; align-items: center; justify-content: center; padding: 0 4px 0 4px; border-radius: 13px; }
+.krem .kc-gerec:hover { background-color: rgb(255, 238, 192); }
+.krem .k-kart.kc-gerec.eksik { border-color: rgb(185, 44, 34); }
+.krem .k-kart.kc-gerec.soluk > .k-simge { opacity: 0.55; }
+.krem .kc-gerec-ad { max-width: 100%; margin-top: 2px; }
+.krem .kc-rozet { position: absolute; right: -9px; top: -9px; }
+.krem .kc-alt { flex-shrink: 0; margin-top: 4px; }
+.krem .kc-ozel { padding: 6px 0 6px 0; }
+.krem .kc-neden { margin-bottom: 4px; }

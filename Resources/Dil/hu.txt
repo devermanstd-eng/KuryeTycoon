@@ -1,4 +1,201 @@
 # Kurye Tycoon · hu (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Szűrés
+Form	Űrlap
+Belge	Iratok
+kayıt +%60 · 7 gün	jelentkezés +60% · 7 nap
+öğrenci ×2 · 7 gün	diákok ×2 · 7 nap
+Sv {0}	{0}. szint
+hazır	kész
+yakında	hamarosan
+{0:0} saat	{0:0} óra
+{0:0.#} gün	{0:0.#} nap
+Bu hafta bu aşamada vazgeçen: {0}	Ezen a héten ennél a lépésnél kilépett: {0}
+kayıt / gün	jelentkező / nap
+hesap	fiók
+Kim ne zaman çalışıyor?	Ki mikor dolgozik?
+{0}: kurye yok	{0}: nincs futár
+{0}: kurye az	{0}: kevés futár
+{0} aday göster	{0} jelentkező
+Geri	Vissza
+var	van
+Başvuru kuralları	Jelentkezési szabályok
+Kimler başvurabilir?	Ki jelentkezhet?
+Belge kontrolü	Iratellenőrzés
+Hoş geldin primi	Belépési bónusz
+ilk {0} paket	első {0} csomag
+Tavsiye ödülü	Ajánlási jutalom
+arkadaş getirene	barátot hozónak
+En düşük puan	Legkisebb értékelés
+altı askıya alınır	alatta felfüggesztés
+Aylık iptal sınırı	Havi lemondási határ
+Selfie kontrolü	Szelfi-ellenőrzés
+birkaç saat	néhány óra
+0,5–1,5 gün	0,5–1,5 nap
+1,5–3 gün	1,5–3 nap
+Hesaplar dolu, {0} kişi seni bekliyor	A fiókok beteltek, {0} fő vár rád
++{0} hesap	+{0} fiók
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} fiókot talán más használ
+Bak	Megnéz
+Hesabı askıda: {0} kurye	Felfüggesztett fiókok: {0}
++{0} kişi	+{0} fő
+Bugün şikayetlere kim bakıyor?	Ki kezeli ma a panaszokat?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Még nincs ügyfélszolgálatosod. Vegyél fel valakit jobbról.
+aylık maaş	havi bér
+bu ay çözülen	e hónapban megoldva
+kazandırdı	megtakarítva
+çözdüğü {0} · kazandırdığı {1}	megoldott {0} · megtakarított {1}
+{0} çözdü	{0} megoldva
+Başvurular	Jelentkezők
+yetenek	képesség
+ikna	meggyőzés
+ertelemez	megbízhatóság
+Operasyon kuralları	Üzemeltetési szabályok
+Hangi ekipmanları hatırlatsın?	Melyik felszerelésre emlékeztessen?
+Yıpranan çantayı yenile	Kopott táska cseréje
+{0}, şirket öder	{0}, a cég fizeti
+Kirli çantayı uyar	Koszos táska jelzése
+ücretsiz, moral biraz düşer	ingyenes, a morál kicsit csökken
+Yeni kuryeye ne zaman?	Új futárnál mikor?
+kaç teslimattan sonra	hány kézbesítés után
+Ay sonu maaşına kasa yetmiyor	Nincs elég pénz a hó végi bérekre
+{0} / 24 saat	{0} / 24 óra
+ekipmanı senin yerine hatırlatır	helyetted emlékeztet a felszerelésre
+{0} aday	{0} jelölt
+{0:0} saat kaldı	még {0:0} óra
+{0} ne zaman çalışsın?	Mikor dolgozzon {0}?
+aylık maaşlar {0} olur	a havi bér {0} lesz
+karda yavaşlamaz	hóban sem lassul
+yağmurda yavaşlamaz	esőben sem lassul
+sıcakta yavaşlamaz	hőségben sem lassul
+yemek sıcak kalır	meleg marad az étel
+kaza riski −%60	balesetveszély −60%
+telefonu kapanmaz	nem merül le a telefon
+eksik	hiányzik
+depoda	raktáron
+tanesi	darabja
+Kirli olanları uyar	Koszosak figyelmeztetése
+Herkeste var.	Mindenkinek van.
+Mevsimi	Szezonja
+tamam	megvan
+hatırlatıldı	emlékeztetve
+{0} eksik · Hatırlat	{0} hiányzik · Szólj
+Yenile ({0})	Csere ({0})
+Hepsine hatırlat	Mindenkit emlékeztet
+Hazırlan	Felkészülés
+Bu haftanın hedefleri	E heti célok
+Pazartesi 6 yeni hedef gelir	Hétfőn 6 új cél jön
++{0} tecrübe puanı	+{0} tapasztalatpont
+Yakın	Közeli
+Taşlar	Mérföldkő
+Kilometre taşları	Mérföldkövek
+ödül alındı: {0}	jutalom megkapva: {0}
+ödül: {0}	jutalom: {0}
+Efsane kuryeler	Legendás futárok
+Başvurular arasında çok nadir çıkar	Nagyon ritkán jelentkeznek
+Sv {0}+	{0}. szint+
+ekipte	a csapatban
+henüz görülmedi	még nem láttad
+En tecrübeli: {0}, seviye {1}	Legtapasztaltabb: {0}, {1}. szint
+{0} olunca:	{0} rangnál:
+{0} seviye kaldı	még {0} szint
+Haftalık hedefler · {0} gün kaldı	Heti célok · még {0} nap
+{0} teslimat yap	{0} kézbesítés
+{0} kez 4,5+ puan al	{0}× 4,5+ értékelés
+{0} gün iptalsiz geçir	{0} nap lemondás nélkül
+{0} sıcak yemek ulaştır	{0} meleg étel kiszállítása
+{0} dükkanla anlaş	{0} új üzlet szerződtetése
+Yeni bir dükkanla anlaş	Szerződj egy új üzlettel
+Boost'ta {0} teslimat	{0} kézbesítés boostban
+{0} yeni kurye katılsın	{0} új futár csatlakozik
+Yeni bir kurye katılsın	Csatlakozik egy új futár
+{0} uzak teslimat	{0} távoli kézbesítés
+{0} market siparişi	{0} bolti rendelés
+Gece {0} teslimat	{0} éjszakai kézbesítés
+Yağmurda {0} teslimat	{0} kézbesítés esőben
+{0} bahşiş toplansın	{0} borravaló összegyűjtése
+{0} teslimat kârı	{0} kézbesítési profit
+{0} toplu teslimat	{0} összevont kézbesítés
+{0} zamanında teslimat	{0} időben kézbesítve
+Bu haftanın hedefleri bitti	Az e heti célok kész
+Haftanın hedefi {0}/{1}	Heti cél {0}/{1}
+ödül {0}	jutalom {0}
+en üst	maximum
+sonra	utána
+En çok	Max.
+Enerji	Energia
+puan	értékelés
+teslimat	kézbesítés
+hesabında	a számláján
+Beceriler	Képességek
+Eksikleri hatırlat	Hiányzók jelzése
+Performans	Teljesítmény
+Özel eğitimler	Speciális képzések
+Çanta kullanımı: {0} / {1}	Táskahasználat: {0} / {1}
+Hatırlat	Emlékeztet
+Taşır: 	Szállít: 
+motor ya da araba	motor vagy autó
+Neden?	Miért?
+Tüm saatler	Minden időszak
+bugün teslimat	ma kézbesített
+kazancı	keresete
+Kartını aç	Kártya megnyitása
+Moral %{0:0} · yorgunluk %{1:0}	Morál {0:0}% · fáradtság {1:0}%
+Seviye {0}	{0}. szint
+{0}. seviye: hız +%4	{0}. szint: sebesség +4%
+Başkası kullanıyor olabilir	Talán más használja
+Moral düşük, bırakabilir	Alacsony morál, felmondhat
+Çantası yıprandı	Elkopott a táskája
+moral %{0:0}	morál {0:0}%
+Hesap {0} / {1}	Fiókok {0} / {1}
+Hepsi {0}	Mind {0}
+daha yüksek puan	jobb értékelés
+daha hızlı	gyorsabb
+daha az hasar	kevesebb kár
+eczane siparişleri	gyógyszertári rendelések
+ofis siparişleri	irodai rendelések
+Biten	Kész
+Otomatik dağıtım	Automata kiosztás
+şirket geliri	cég bevétele
+mesafe	távolság
+Kime verelim?	Kinek adjuk?
+Ücret	Díj
+Adres	Cím
+Ekspres	Expressz
+Araba gerekir	Autó kell
+Planlı	Időzített
+Dolaba	Automatába
+Kurye yok	Nincs futár
+reddetti	elutasította
+beğenmeyebilir	lehet, hogy nem tetszik
+{0} uygun	{0} alkalmas
+Daha az	Kevesebb
+{0} ürün	{0} tétel
+Dükkanda sıra	Sor az üzletben
+{0} · {1} kişi	{0} · {1} fő
+{0} / {1} paket	{0} / {1} csomag
+{0:0} dk geç	{0:0} perc késés
+Şu an yolda kurye yok.	Most nincs úton futár.
+bugün teslim edilen	ma kézbesítve
+toplu teslimat	összevont
+kaybedilen sipariş	elveszett rendelés
+müşteriye ulaşılamadı	ügyfél nem elérhető
+Toplu	Összevont
+Bugün henüz teslimat yok.	Ma még nincs kézbesítés.
+Sipariş kuralları	Rendelési szabályok
+Kârı öncele	Profit az első
+kapalıysa en hızlı kurye	kikapcsolva a leggyorsabb
+İade politikası	Visszatérítés
+Kara liste	Feketelista
+şaka sipariş veren adresler	álrendelést adó címek
+{0} sipariş bekliyor, {1} kurye boşta	{0} rendelés vár, {1} futár szabad
+Prim aç	Prémium indítása
+{0} / {1} teslimat	{0} / {1} kézbesítés
+{0} / {1} kurye	{0} / {1} futár
+{0}/gün	{0}/nap
+Rakipler	Riválisok
+Büyük hedefler	Nagy célok
+Kendi işlerin	Saját üzletek
+Koleksiyon	Gyűjtemény
 Satış	Értékesítés
 İlişki	Kapcsolatok
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Új üzleteket talál és rendeléseket hoz: keresleti hatás ×1,5, kétnaponta új szerződés.

@@ -8,8 +8,8 @@ namespace KuryeTycoon
     /// "Krem" oyun içi arayüzü (Erman'ın 24.12'de onayladığı taslak): toon garajla birlikte açılır, lacivert toon arayüzün
     /// (UiOyunToon.cs) yerine geçer. Açık temayı (HudV2.uss) ve U.Acik paletini kullanır; üstüne OyunKrem.uss, Comic Relief yazı
     /// tipi ve çokgen modellerden çizilmiş simgeler (Resources/UI/Ikonlar/Krem) gelir.
-    ///  • Sol altta menü: simgeler krem tepsinin üstünde durur. Sağ üstte kasa + itibar, araç sayıları, yuvarlak saat ve üç hız
-    ///    düğmesi. Sağda Haberler (kart sütunu ve son olaylar buradan açılır; acil kartlar kapalıyken de görünür), sağ altta
+    ///  • Sol altta menü: simgeler krem tepsinin üstünde durur. Sol üstte en yakın hedef ve sıradaki alım (Krem/HudKrem.cs). Sağ üstte
+    ///    kasa, günlük kâr, itibar; altında araçlar, çevrimiçi kurye, pazar payı; yuvarlak saat ve üç hız düğmesi. Sağda Haberler (kart sütunu ve son olaylar buradan açılır; acil kartlar kapalıyken de görünür), sağ altta
     ///    Harita (harita araçları buradan açılır).
     ///  • Pencereler ekranın ortasında; sekmeler başlık satırında.
     ///  • Kasa domuzu: çevresindeki para kasaya göre 7 kademe (<see cref="KasaKademesi"/>); boş ya da borçtayken yalnız fatura.
@@ -113,10 +113,13 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ kurulum
 
-        VisualElement kremPara, kremArac, kremHiz, kremHaber, kremHarita, kremKarart, kremKasa, kremKasaAnim, kremHizli, kremOynat, kremDur, kremEk;
+        VisualElement kremPara, kremArac, kremHiz, kremHaber, kremHarita, kremKarart, kremKasa, kremKasaAnim, kremHizli, kremOynat, kremDur, kremPayKutu;
         PazarPastasi kremPasta;
         Label kremPay, kremCevrim, kremGunKar, kremKar, kremItibar, kremSaatYazi, kremTarih, kremFatura, kremHaberRozet, kremHizYazi, kremGun;
+        VisualElement kremKarOk, kremFaturaKutu;
         readonly Label[] kremAracSayi = new Label[3];
+        readonly VisualElement[] kremAracSimge = new VisualElement[3];
+        string kremFaturaIpucu;
         KremSaat kremSaat;
         bool kremHaberAcik, kremHaritaAcik;
         int kremKademe = -1;
@@ -161,45 +164,53 @@ namespace KuryeTycoon
             var ky = U.Gecirgen(kasa, "krem-kasa-yazi");
             KremTasi(v2Kasa, ky);
             v2Kasa.AddToClassList("krem-kasa-deger");
-            kremKar = U.Kalin(ky, "", "krem-kar");
+            // günlük kâr (7 günün ortalaması); altında, kasadan farklıysa harcanabilir para
+            var gk = U.Tikla(U.El(ky, "krem-gun-kar"), () => SekmeyeGit(Tab.Istatistik));
+            Ipucu(gk, () => gKar.ipucu());
+            kremKarOk = K.Simge(gk, "yukari", 17f);
+            kremGunKar = K.Yazi(gk, "", "k-orta");
+            kremKar = K.Yazi(ky, "", "krem-kar");
             U.Gecirgen(kremPara, "krem-ayrac");
             var it = U.El(kremPara, "krem-itibar");
             Ipucu(it, gItibar.ipucu);
             V2Simge(it, "itibar", "krem-yildiz");
             kremItibar = U.Kalin(it, "", "krem-itibar-deger");
 
-            // ---- araçlar
-            kremArac = U.Tikla(U.El(katHud, "krem-kutu", "krem-arac"), () => SekmeyeGit(Tab.Kuryeler));
-            Ipucu(kremArac, () => gKurye.ipucu());
+            // ---- araçlar, çevrimiçi kurye, pazar payı: tek kutu
+            kremArac = U.El(katHud, "krem-kutu", "krem-arac");
+            var gr = U.Tikla(U.El(kremArac, "krem-arac-grup"), () => SekmeyeGit(Tab.Kuryeler));
+            Ipucu(gr, () => gKurye.ipucu());
             string[] adlar = { "ag_bisiklet", "motor", "ag_araba" };
             for (int i = 0; i < 3; i++)
             {
-                var g = U.Gecirgen(kremArac, "krem-arac-oge");
-                V2Simge(g, adlar[i], "krem-arac-simge");
-                kremAracSayi[i] = U.Kalin(g, "0", "krem-arac-sayi");
+                var g = U.Gecirgen(gr, "krem-arac-oge");
+                kremAracSimge[i] = V2Simge(g, adlar[i], "krem-arac-simge");
+                kremAracSayi[i] = K.Yazi(g, "0", "k-orta", "krem-arac-sayi");
             }
+            U.Gecirgen(kremArac, "krem-ayrac");
+            var cv = U.Tikla(U.El(kremArac, "krem-arac-grup"), () => SekmeyeGit(Tab.Kuryeler));
+            Ipucu(cv, () => gKurye.ipucu());
+            K.Simge(cv, "tik", 23f);
+            kremCevrim = K.Yazi(cv, "", "k-orta", "krem-arac-sayi");
+            kremPayKutu = U.Tikla(U.El(kremArac, "krem-arac-grup", "krem-pay"), () => SekmeyeGit(Tab.Rakipler));
+            Ipucu(kremPayKutu, PazarIpucu);
+            U.Gecirgen(kremPayKutu, "krem-ayrac");
+            kremPasta = new PazarPastasi(); kremPasta.AddToClassList("krem-pasta"); kremPayKutu.Add(kremPasta);
+            kremPay = K.Yazi(kremPayKutu, "", "k-orta", "krem-arac-sayi");
 
-            // ---- günlük kâr, pazar payı, çevrimiçi kurye
-            kremEk = U.El(katHud, "krem-kutu", "krem-arac", "krem-ek");
-            var ek1 = KremGosterge(() => SekmeyeGit(Tab.Istatistik), () => gKar.ipucu(), out var y1);
-            V2Simge(ek1, "kar", "krem-ek-simge").SendToBack();
-            kremGunKar = U.Kalin(y1, "", "krem-ek-deger"); U.Yazi(y1, Dil.L("günlük kâr"), "krem-ek-alt");
-            var ek2 = KremGosterge(() => SekmeyeGit(Tab.Dukkanlar), PazarIpucu, out var y2);
-            kremPasta = new PazarPastasi(); kremPasta.AddToClassList("krem-ek-simge"); ek2.Insert(0, kremPasta);
-            kremPay = U.Kalin(y2, "", "krem-ek-deger"); U.Yazi(y2, Dil.L("pazar payı"), "krem-ek-alt");
-            var ek3 = KremGosterge(() => SekmeyeGit(Tab.Kuryeler), () => gKurye.ipucu(), out var y3);
-            V2Simge(ek3, "kurye", "krem-ek-simge").SendToBack();
-            kremCevrim = U.Kalin(y3, "", "krem-ek-deger"); U.Yazi(y3, Dil.L("çevrimiçi"), "krem-ek-alt");
+            KremHedefKur();   // sol üst: en yakın hedef ve sıradaki alım (Krem/HudKrem.cs)
 
             // ---- saat
             kremSaat = new KremSaat();
             kremSaat.AddToClassList("krem-saat");
             katHud.Add(kremSaat);
-            Ipucu(kremSaat, () => gZaman.ipucu());
+            Ipucu(kremSaat, () => gZaman.ipucu() + (WeatherSystem.I != null ? "\n" + WeatherSystem.I.Name : ""));
             kremSaatYazi = U.Kalin(kremSaat, "", "krem-saat-yazi");
-            kremTarih = U.Kalin(kremSaat, "", "krem-tarih");
-            kremFatura = U.Kalin(kremSaat, "", "krem-fatura");
-            U.Tikla(kremFatura, () => FaturaKagidiniAc());
+            kremTarih = K.Yazi(kremSaat, "", "k-soluk", "krem-tarih");
+            kremFaturaKutu = U.Tikla(U.El(kremSaat, "krem-fatura"), () => FaturaKagidiniAc());
+            Ipucu(kremFaturaKutu, () => kremFaturaIpucu);
+            K.Simge(kremFaturaKutu, "fis", 20f);
+            kremFatura = K.Yazi(kremFaturaKutu, "");
 
             // ---- hız: ayarlar, duraklat, normal, hızlı (her basışta bir kademe; 1–8 tuşları aynen çalışır)
             kremHiz = U.Gecirgen(katHud, "krem-hiz");
@@ -231,14 +242,6 @@ namespace KuryeTycoon
             KremTasi(sekmeSerit, pencereBaslikSatir, pencereBaslikSatir.IndexOf(pencereSag));
         }
 
-        VisualElement KremGosterge(System.Action tik, System.Func<string> ipucu, out VisualElement yazi)
-        {
-            var g = U.Tikla(U.El(kremEk, "krem-ek-oge"), tik);
-            Ipucu(g, ipucu);
-            yazi = U.Gecirgen(g, "kolon");
-            return g;
-        }
-
         VisualElement KremDaire(string simge, System.Action tik, string ipucu)
         {
             var e = U.Tikla(U.El(kremHiz, "krem-daire"), tik);
@@ -261,7 +264,7 @@ namespace KuryeTycoon
         {
             if (krem) UiKremKur();
             if (kremPara == null) return;
-            foreach (var e in new VisualElement[] { kremPara, kremArac, kremEk, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart }) U.Goster(e, krem);
+            foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremHedef, kremAlim }) U.Goster(e, krem);
             if (krem) { U.Goster(v2Durum, false); return; }
             for (int i = kremTasinan.Count - 1; i >= 0; i--)
             {
@@ -269,7 +272,7 @@ namespace KuryeTycoon
                 if (ust != null) ust.Insert(Mathf.Min(sira, ust.childCount), e);
             }
             kremTasinan.Clear();
-            foreach (var e in new VisualElement[] { kremPara, kremArac, kremEk, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremGun }) e.RemoveFromHierarchy();
+            foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremGun, kremHedef, kremAlim }) e.RemoveFromHierarchy();
             foreach (var k in durumKok.Children()) k.style.visibility = StyleKeyword.Null;
             kremPara = null; kasaSimge = null; kremKademe = -1;
             pencereKok.style.left = StyleKeyword.Null; pencereKok.style.top = StyleKeyword.Null;
@@ -289,8 +292,7 @@ namespace KuryeTycoon
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
             float dockH = V2Olcu(dockKok.layout.height, 106f), dockW = V2Olcu(dockKok.layout.width, 730f);
             v2PencereAlt = 18f + dockH + 38f;   // menü simgeleri tepsinin üstünden taşar
-            if (hedefKok.style.left != 18f) hedefKok.style.left = 18f;
-            v2TelSigmaz = false;
+                        v2TelSigmaz = false;
             v2SagKartAlt = sh - 142f;
             bool sagKart = SagKartGenisligi > 0f;
 
@@ -307,7 +309,6 @@ namespace KuryeTycoon
             }
             // araç sayıları pencerenin altında kalmasın; sağdaki kart açılınca haberler kapanır
             U.Goster(kremArac, !panelOpen);
-            U.Goster(kremEk, !panelOpen);
             U.Goster(kremHaber, !sagKart);
 
             // harita araçları: Harita düğmesinin solunda, yalnız açıkken
@@ -359,7 +360,7 @@ namespace KuryeTycoon
         {
             bool sagKart = SagKartGenisligi > 0f;
             kremHaberSayi = durumGoster.Count + uyarilar.Count;
-            if (!kremHaberAcik) durumGoster.RemoveAll(o => o.renk != U.Kotu);
+            if (!kremHaberAcik) KremKartlariKisalt();   // en önemli iki kart (Krem/HudKrem.cs)
             bool gor = durumGoster.Count > 0 && !panelOpen && !sagKart;
             U.Goster(durumKok, gor);
             if (gor)
@@ -412,19 +413,25 @@ namespace KuryeTycoon
                 kremKasa.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             }
             long kar = Buyume.OrtalamaNet(7);
-            U.Metin(kremKar, gKasa.alt.text);   // "harcanabilir ..."
-            U.Renk(kremKar, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
-            U.Metin(kremGunKar, gKar.deger.text);
-            U.Renk(kremGunKar, kar < 0 ? V2KirmiziYazi : V2Yesil);
-            var karSimge = kremEk[0][0];
-            V2Resim(karSimge, kar < 0 ? "kar_eksi" : "kar");
-            U.Metin(kremCevrim, gKurye.deger.text);
+            bool ayri = eco.FreeCash != eco.money;
+            U.Goster(kremKar, ayri);
+            U.Sinif(kremPara, "uc", ayri);
+            if (ayri)
+            {
+                U.Metin(kremKar, gKasa.alt.text);   // "harcanabilir ..."
+                K.Ton(kremKar, eco.FreeCash < 0 ? "k-kotu" : "k-soluk");
+            }
+            K.SimgeAyarla(kremKarOk, kar < 0 ? "dusus" : "yukari");
+            U.Metin(kremGunKar, Dil.F("{0}/gün", (kar >= 0 ? "+" : "−") + Ft(System.Math.Abs(kar))));
+            K.Ton(kremGunKar, kar < 0 ? "k-kotu" : "k-iyi");
+            U.Metin(kremCevrim, cm.OnlineCount + "/" + cm.Couriers.Count);
+            K.Ton(kremCevrim, UpgradeManager.I != null && UpgradeManager.I.CourierCapFull ? "k-vur" : null);
             var rv = RivalCompany.I;
-            U.Goster(kremEk[1], rv != null);
+            U.Goster(kremPayKutu, rv != null);
             if (rv != null)
             {
-                U.Metin(kremPay, gPazar.deger.text);
                 bool veri = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0;
+                U.Metin(kremPay, veri ? $"%{rv.MarketShare * 100f:0}" : "–");
                 v2PastaDilim.Clear();
                 if (veri) foreach (var r in rv.Rakipler) if (!r.satinAlindi) v2PastaDilim.Add(new PazarPastasi.Dilim { renk = r.renk, oran = rv.PayiOf(r) });
                 kremPasta.Ayarla(veri ? rv.MarketShare : -1f, CompanyProfile.Primary, veri ? v2PastaDilim : null);
@@ -440,23 +447,25 @@ namespace KuryeTycoon
                 else if (c.vehicle == VehicleKind.Araba) a++;
                 else m++;
             U.Metin(kremAracSayi[0], b.ToString()); U.Metin(kremAracSayi[1], m.ToString()); U.Metin(kremAracSayi[2], a.ToString());
-            foreach (var g in kremArac.Children()) if (g.childCount > 0 && g[0].userData is string ad) KremRenk(g[0], ad);
+            foreach (var g in kremAracSimge) if (g != null && g.userData is string ad) KremRenk(g, ad);
             foreach (var o in dockOgeleri) if (o.disk3d != null && o.disk3d.userData is string ad) KremRenk(o.disk3d, ad);
             if (pencere3d.userData is string pad) KremRenk(pencere3d, pad);
 
             U.Metin(kremSaatYazi, $"{clock.Hour:00}:{clock.Minute:00}");
-            U.Metin(kremTarih, gZaman.alt.text);   // gün, tarih · hava
+            U.Metin(kremTarih, clock.DayOfMonth + " " + KisaAy(clock.MonthName) + " · " + KisaGun(clock.DayName));   // havanın adı ipucunda
             kremSaat.Ayarla(DayNight.HourF, WeatherSystem.I != null ? WeatherSystem.I.Current : WeatherKind.Gunesli);
             var fat = Faturalar.I;
             var fs = fat != null && Faturalar.Etkin ? fat.Siradaki : null;
-            U.Goster(kremFatura, fs != null);
+            U.Goster(kremFaturaKutu, fs != null);
             if (fs != null)
             {
                 int gun = fat.KalanGun(fs);
-                U.Metin(kremFatura, Dil.F("Fatura: {0} gün", Mathf.Max(0, gun)));
-                U.Renk(kremFatura, gun <= 1 ? V2KirmiziYazi : V2Murekkep);
+                U.Metin(kremFatura, Dil.F("{0} gün", gun));
+                kremFaturaIpucu = fs.ad + " · " + Ft(fs.Kalan);
+                K.Ton(kremFatura, gun <= 1 ? "k-kotu" : null);
             }
             U.Metin(kremGun, Dil.F("{0}. gün", clock.CompanyDay) + (U.Gorunur(gSeri.kok) ? " · " + Dil.L("Seri ") + gSeri.deger.text : ""));
+            KremHedefYenile();
 
             bool dur = clock.Paused;
             float hiz = clock.SpeedMultiplier;
@@ -547,18 +556,7 @@ namespace KuryeTycoon
                 float g = r - 10f;
                 p.fillColor = Gok(saat, hava);
                 p.BeginPath(); p.Arc(o, g, 194f, 346f); p.ClosePath(); p.Fill();
-                // güneş 6–20 arası soldan sağa; gece ay
-                bool gece = saat < 6f || saat >= 20f;
-                float u = gece ? Mathf.Repeat(saat - 20f, 24f) / 10f : (saat - 6f) / 14f;
-                float ac = Mathf.Lerp(208f, 332f, Mathf.Clamp01(u)) * Mathf.Deg2Rad;
-                var gn = o + new Vector2(Mathf.Cos(ac), Mathf.Sin(ac)) * (g * 0.74f);
-                Daire(gn, r * 0.135f, Murekkep);
-                Daire(gn, r * 0.135f - 2.5f, gece ? new Color32(236, 236, 250, 255) : (Color32)Sari);
-                bool bulut = hava != WeatherKind.Gunesli && hava != WeatherKind.Sicak;
-                var bl = o + new Vector2(u < 0.5f ? r * 0.3f : -r * 0.36f, -r * 0.36f);
-                var bc = bulut ? new Color32(232, 232, 240, 255) : new Color32(255, 255, 255, 255);
-                float bb = r * (bulut ? 0.13f : 0.10f);
-                Daire(bl, bb, bc); Daire(bl + new Vector2(bb * 1.1f, bb * 0.25f), bb * 0.75f, bc); Daire(bl + new Vector2(-bb * 1.1f, bb * 0.3f), bb * 0.7f, bc);
+                KremGokyuzu.Ciz(p, o, r, g, saat, hava, Gok(saat, hava));
                 // gün halkası: 14 dilim, soldan sağa (alt yay); 24 saatin geçen kısmı dolu
                 p.lineWidth = r * 0.10f;
                 p.lineCap = LineCap.Butt;

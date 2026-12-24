@@ -1,1 +1,36 @@
 /* Krem arayüz: Ekip › Başvurular ve kuralları (Ornek 3, 11). Ortak sınıflar: KremOrtak.uss */
+.krem .kb2-pano { align-items: flex-start; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; }
+.krem .kb2-sutun { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 11px; }
+.krem .kb2-sutun.son { margin-right: 0; }
+.krem .kb2-baslik { height: 42px; padding: 0 10px 0 11px; margin-bottom: 8px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 13px; flex-shrink: 0; }
+.krem .kb2-baslik.mavi { background-color: rgb(207, 224, 240); }
+.krem .kb2-baslik.sari { background-color: rgb(255, 225, 154); }
+.krem .kb2-baslik.yesil { background-color: rgb(185, 223, 191); }
+.krem .kb2-aday { flex-direction: row; align-items: center; height: 61px; padding: 0 8px 0 6px; margin-bottom: 7px; border-radius: 13px; flex-shrink: 0; }
+.krem .kb2-aday-yazi { margin-left: 8px; }
+.krem .kb2-aday-yazi .k-orta { margin: -3px 0 -3px 0; }
+.krem .kb2-fazla { align-self: stretch; height: 36px; }
+.krem .kb2-bos { margin-top: 14px; }
+.krem .kb2-hepsi { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.krem .kb2-alt { flex-shrink: 0; margin-top: 10px; }
+.krem .kb2-duyuru { flex-direction: row; align-items: center; height: 70px; padding: 0 11px 0 11px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 11px; }
+.krem .kb2-duyuru.son { margin-right: 0; }
+.krem .kb2-duyuru-yazi { margin: 0 8px 0 9px; }
+.krem .kb2-duyuru-yazi > .k-orta { margin-bottom: -4px; }
+
+.krem .kb2-genel { flex-grow: 1; flex-shrink: 0; }
+.krem .kb2-gunler { margin-top: 8px; height: 24px; }
+.krem .kb2-bolum { width: 74px; height: 32px; -unity-text-align: middle-left; flex-shrink: 0; border-radius: 8px; }
+.krem .kb2-bolum.tiklanir:hover { background-color: rgb(255, 238, 192); }
+.krem .kb2-bolum.secili { background-color: rgb(255, 195, 31); }
+.krem .k-yazi.kb2-gun { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 14.5px; }
+.krem .kb2-kapsama { height: 37px; }
+.krem .k-yazi.kb2-hucre { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 32px; margin-left: 4px; border-width: 2px; border-color: rgb(43, 29, 58); border-radius: 8px; background-color: rgb(236, 225, 199); }
+.krem .k-yazi.kb2-hucre.tamam { background-color: rgb(185, 223, 191); }
+.krem .k-yazi.kb2-hucre.az { background-color: rgb(255, 225, 154); }
+.krem .k-yazi.kb2-hucre.eksik { background-color: rgb(240, 170, 160); }
+.krem .kb2-eksik { flex-shrink: 0; margin-top: 10px; }
+.krem .kb2-beceri { height: 30px; }
+.krem .kb2-kimler { margin-bottom: 7px; }
+.krem .kb2-araclar { flex-shrink: 0; }
+.krem .kb2-arac { flex-direction: row; align-items: center; height: 60px; padding: 0 12px 0 12px; margin-right: 10px; flex-grow: 1; flex-basis: 0; }

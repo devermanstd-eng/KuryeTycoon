@@ -1,4 +1,201 @@
 # Kurye Tycoon · ru (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Süz	Фильтр
+Form	Анкета
+Belge	Документы
+kayıt +%60 · 7 gün	регистрации +60% · 7 дней
+öğrenci ×2 · 7 gün	студенты ×2 · 7 дней
+Sv {0}	Ур. {0}
+hazır	готов
+yakında	скоро
+{0:0} saat	{0:0} ч
+{0:0.#} gün	{0:0.#} дн.
+Bu hafta bu aşamada vazgeçen: {0}	Отказались на этом этапе за неделю: {0}
+kayıt / gün	заявок / день
+hesap	аккаунты
+Kim ne zaman çalışıyor?	Кто когда работает?
+{0}: kurye yok	{0}: нет курьеров
+{0}: kurye az	{0}: мало курьеров
+{0} aday göster	Показать: {0}
+Geri	Назад
+var	есть
+Başvuru kuralları	Правила приёма
+Kimler başvurabilir?	Кто может подать заявку?
+Belge kontrolü	Проверка документов
+Hoş geldin primi	Приветственный бонус
+ilk {0} paket	первые {0} заказов
+Tavsiye ödülü	Награда за друга
+arkadaş getirene	за приведённого друга
+En düşük puan	Минимальная оценка
+altı askıya alınır	ниже — блокировка
+Aylık iptal sınırı	Лимит отмен в месяц
+Selfie kontrolü	Проверка селфи
+birkaç saat	несколько часов
+0,5–1,5 gün	0,5–1,5 дня
+1,5–3 gün	1,5–3 дня
+Hesaplar dolu, {0} kişi seni bekliyor	Аккаунты заняты, ждут: {0}
++{0} hesap	аккаунты: +{0}
+{0} kuryenin hesabını başkası kullanıyor olabilir	Возможно, чужие руки: {0} акк.
+Bak	Смотреть
+Hesabı askıda: {0} kurye	Заблокировано аккаунтов: {0}
++{0} kişi	ещё {0}
+Bugün şikayetlere kim bakıyor?	Кто сегодня отвечает на жалобы?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Поддержки пока нет. Наймите кандидата справа.
+aylık maaş	зарплаты в месяц
+bu ay çözülen	решено за месяц
+kazandırdı	сэкономлено
+çözdüğü {0} · kazandırdığı {1}	решено {0} · сэкономлено {1}
+{0} çözdü	решено: {0}
+Başvurular	Заявки
+yetenek	навык
+ikna	убеждение
+ertelemez	надёжность
+Operasyon kuralları	Правила операций
+Hangi ekipmanları hatırlatsın?	О каком снаряжении напоминать?
+Yıpranan çantayı yenile	Менять изношенные сумки
+{0}, şirket öder	{0}, платит компания
+Kirli çantayı uyar	Напоминать о грязной сумке
+ücretsiz, moral biraz düşer	бесплатно, мораль чуть падает
+Yeni kuryeye ne zaman?	Когда новичку?
+kaç teslimattan sonra	после скольких доставок
+Ay sonu maaşına kasa yetmiyor	Не хватает на зарплаты в конце месяца
+{0} / 24 saat	{0} / 24 ч
+ekipmanı senin yerine hatırlatır	напоминает о снаряжении за вас
+{0} aday	кандидатов: {0}
+{0:0} saat kaldı	осталось {0:0} ч
+{0} ne zaman çalışsın?	Когда работает {0}?
+aylık maaşlar {0} olur	зарплаты станут {0} в месяц
+karda yavaşlamaz	не замедляется в снег
+yağmurda yavaşlamaz	не замедляется в дождь
+sıcakta yavaşlamaz	не замедляется в жару
+yemek sıcak kalır	еда остаётся горячей
+kaza riski −%60	риск аварии −60%
+telefonu kapanmaz	телефон не садится
+eksik	не хватает
+depoda	на складе
+tanesi	за штуку
+Kirli olanları uyar	Напомнить всем
+Herkeste var.	Есть у всех.
+Mevsimi	Сезон
+tamam	готово
+hatırlatıldı	напомнили
+{0} eksik · Hatırlat	Нет у {0} · Напомнить
+Yenile ({0})	Заменить ({0})
+Hepsine hatırlat	Напомнить всем
+Hazırlan	Готовиться
+Bu haftanın hedefleri	Цели недели
+Pazartesi 6 yeni hedef gelir	В понедельник 6 новых целей
++{0} tecrübe puanı	+{0} очков опыта
+Yakın	Близко
+Taşlar	Вехи
+Kilometre taşları	Вехи
+ödül alındı: {0}	награда получена: {0}
+ödül: {0}	награда: {0}
+Efsane kuryeler	Легендарные курьеры
+Başvurular arasında çok nadir çıkar	Очень редко среди заявок
+Sv {0}+	Ур. {0}+
+ekipte	в команде
+henüz görülmedi	ещё не встречен
+En tecrübeli: {0}, seviye {1}	Самый опытный: {0}, уровень {1}
+{0} olunca:	На ранге «{0}»:
+{0} seviye kaldı	осталось уровней: {0}
+Haftalık hedefler · {0} gün kaldı	Цели недели · осталось {0} дн.
+{0} teslimat yap	Доставок: {0}
+{0} kez 4,5+ puan al	Оценка 4,5+: {0} раз
+{0} gün iptalsiz geçir	Дней без отмен: {0}
+{0} sıcak yemek ulaştır	Горячих блюд: {0}
+{0} dükkanla anlaş	Договоров с заведениями: {0}
+Yeni bir dükkanla anlaş	Новый договор с заведением
+Boost'ta {0} teslimat	Доставок в буст: {0}
+{0} yeni kurye katılsın	Новых курьеров: {0}
+Yeni bir kurye katılsın	Новый курьер в команде
+{0} uzak teslimat	Дальних доставок: {0}
+{0} market siparişi	Заказов из магазина: {0}
+Gece {0} teslimat	Ночных доставок: {0}
+Yağmurda {0} teslimat	Доставок в дождь: {0}
+{0} bahşiş toplansın	Чаевые: {0}
+{0} teslimat kârı	Прибыль с доставок: {0}
+{0} toplu teslimat	Групповых доставок: {0}
+{0} zamanında teslimat	Доставок вовремя: {0}
+Bu haftanın hedefleri bitti	Цели недели выполнены
+Haftanın hedefi {0}/{1}	Цель недели {0}/{1}
+ödül {0}	награда {0}
+en üst	максимум
+sonra	после
+En çok	Макс.
+Enerji	Энергия
+puan	оценка
+teslimat	доставки
+hesabında	на счету
+Beceriler	Навыки
+Eksikleri hatırlat	Напомнить о нехватке
+Performans	Показатели
+Özel eğitimler	Спецкурсы
+Çanta kullanımı: {0} / {1}	Износ сумки: {0} / {1}
+Hatırlat	Напомнить
+Taşır: 	Перевозит: 
+motor ya da araba	мотоцикл или авто
+Neden?	Почему?
+Tüm saatler	Все часы
+bugün teslimat	доставок сегодня
+kazancı	заработок
+Kartını aç	Открыть карту
+Moral %{0:0} · yorgunluk %{1:0}	Мораль {0:0}% · усталость {1:0}%
+Seviye {0}	Уровень {0}
+{0}. seviye: hız +%4	Уровень {0}: скорость +4%
+Başkası kullanıyor olabilir	Возможно, чужой человек
+Moral düşük, bırakabilir	Мораль низкая, может уйти
+Çantası yıprandı	Сумка износилась
+moral %{0:0}	мораль {0:0}%
+Hesap {0} / {1}	Аккаунты {0} / {1}
+Hepsi {0}	Все {0}
+daha yüksek puan	оценки выше
+daha hızlı	быстрее
+daha az hasar	меньше повреждений
+eczane siparişleri	заказы из аптек
+ofis siparişleri	офисные заказы
+Biten	Готово
+Otomatik dağıtım	Автораспределение
+şirket geliri	доход компании
+mesafe	расстояние
+Kime verelim?	Кому отдать?
+Ücret	Плата
+Adres	Адрес
+Ekspres	Экспресс
+Araba gerekir	Нужна машина
+Planlı	Ко времени
+Dolaba	В постамат
+Kurye yok	Нет курьера
+reddetti	отказ
+beğenmeyebilir	может не понравиться
+{0} uygun	подходят: {0}
+Daha az	Меньше
+{0} ürün	товаров: {0}
+Dükkanda sıra	Очередь в заведении
+{0} · {1} kişi	{0} · {1} чел.
+{0} / {1} paket	{0} / {1} заказов
+{0:0} dk geç	опоздание {0:0} мин
+Şu an yolda kurye yok.	Сейчас никого в пути.
+bugün teslim edilen	доставлено сегодня
+toplu teslimat	групповые
+kaybedilen sipariş	потеряно заказов
+müşteriye ulaşılamadı	клиент недоступен
+Toplu	Групповой
+Bugün henüz teslimat yok.	Сегодня доставок ещё нет.
+Sipariş kuralları	Правила заказов
+Kârı öncele	Сначала прибыль
+kapalıysa en hızlı kurye	выкл.: самый быстрый
+İade politikası	Политика возвратов
+Kara liste	Чёрный список
+şaka sipariş veren adresler	адреса ложных заказов
+{0} sipariş bekliyor, {1} kurye boşta	Ждут заказов: {0}, свободны: {1}
+Prim aç	Включить премию
+{0} / {1} teslimat	{0} / {1} доставок
+{0} / {1} kurye	{0} / {1} курьеров
+{0}/gün	{0}/день
+Rakipler	Конкуренты
+Büyük hedefler	Большие цели
+Kendi işlerin	Свой бизнес
+Koleksiyon	Коллекция
 Satış	Продажи
 İlişki	Отношения
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Находит новые заведения и приносит заказы: влияние на спрос ×1,5, новый контракт раз в два дня.

@@ -121,7 +121,7 @@ namespace KuryeTycoon
             Ekle(aracKok);
             Ekle(durumKok);
             if (HudV2) { Ekle(v2Durum); Ekle(dockKok); Ekle(ustMarka); Ekle(v2Mesaj); }
-            if (kremPara != null) { Ekle(kremPara); Ekle(kremArac); Ekle(kremEk); Ekle(kremSaat); Ekle(kremHiz); Ekle(kremHaber); Ekle(kremHarita); }
+            if (kremPara != null) { Ekle(kremPara); Ekle(kremArac); Ekle(kremHedef); Ekle(kremAlim); Ekle(kremSaat); Ekle(kremHiz); Ekle(kremHaber); Ekle(kremHarita); }
             if (heatMenuOpen) Ekle(katmanMenu);
             Ekle(telKok);        // kurye telefonu (kayarken de)
             Ekle(binaKok);       // bina kartı
@@ -280,7 +280,7 @@ namespace KuryeTycoon
 
         void UiHedefYenile(bool agir)
         {
-            bool gor = TrackerVisible;
+            bool gor = TrackerVisible && kremPara == null;   // krem: kendi hedef kartı (Krem/HudKrem.cs)
             U.Goster(hedefKok, gor);
             if (!gor || !agir) return;
             var gm = GoalManager.I;

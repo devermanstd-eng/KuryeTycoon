@@ -668,7 +668,8 @@ namespace KuryeTycoon
                 return;
             }
             float sol = Mathf.Max(MapLeftGui, panelOpen && !OyunKrem ? WindowRect(sh).xMax : 0f) + 12f;
-            if (hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f) sol = Mathf.Max(sol, hedefKok.worldBound.xMax + 12f);
+            var hk = HedefKutusu;
+            if (hk != null && U.Gorunur(hk) && hk.worldBound.width > 1f) sol = Mathf.Max(sol, hk.worldBound.xMax + 12f);
             sol += 30f;   // maskot kartın solundan taşar
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
             float sag = (durumVar ? durumKok.worldBound.x : sw - SagKartGenisligi) - 12f;

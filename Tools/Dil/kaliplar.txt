@@ -1,4 +1,201 @@
 # dosya<TAB>kalıp (dil_sar.py yazar; elle düzenleme)
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Süz
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Form
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Belge
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	kayıt +%60 · 7 gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	öğrenci ×2 · 7 gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Sv {0}
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	hazır
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	yakında
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0:0} saat
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0:0.#} gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Bu hafta bu aşamada vazgeçen: {0}
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	kayıt / gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	hesap
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Kim ne zaman çalışıyor?
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0}: kurye yok
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0}: kurye az
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0} aday göster
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Geri
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	var
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Başvuru kuralları
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Kimler başvurabilir?
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Belge kontrolü
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Hoş geldin primi
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	ilk {0} paket
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Tavsiye ödülü
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	arkadaş getirene
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	En düşük puan
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	altı askıya alınır
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Aylık iptal sınırı
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Selfie kontrolü
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	birkaç saat
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	0,5–1,5 gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	1,5–3 gün
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Hesaplar dolu, {0} kişi seni bekliyor
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	+{0} hesap
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	{0} kuryenin hesabını başkası kullanıyor olabilir
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Bak
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	Hesabı askıda: {0} kurye
+Scripts/UI/Arayuz/Krem/BasvurularKrem.cs	+{0} kişi
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Bugün şikayetlere kim bakıyor?
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	aylık maaş
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	bu ay çözülen
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	kazandırdı
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	çözdüğü {0} · kazandırdığı {1}
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0} çözdü
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Başvurular
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	yetenek
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	ikna
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	ertelemez
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Operasyon kuralları
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Hangi ekipmanları hatırlatsın?
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Yıpranan çantayı yenile
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0}, şirket öder
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Kirli çantayı uyar
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	ücretsiz, moral biraz düşer
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Yeni kuryeye ne zaman?
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	kaç teslimattan sonra
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	Ay sonu maaşına kasa yetmiyor
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0} / 24 saat
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	ekipmanı senin yerine hatırlatır
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0} aday
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0:0} saat kaldı
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	{0} ne zaman çalışsın?
+Scripts/UI/Arayuz/Krem/DestekKrem.cs	aylık maaşlar {0} olur
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	karda yavaşlamaz
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	yağmurda yavaşlamaz
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	sıcakta yavaşlamaz
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	yemek sıcak kalır
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	kaza riski −%60
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	telefonu kapanmaz
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	eksik
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	depoda
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	tanesi
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	Kirli olanları uyar
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	Herkeste var.
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	Mevsimi
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	tamam
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	hatırlatıldı
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	{0} eksik · Hatırlat
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	Yenile ({0})
+Scripts/UI/Arayuz/Krem/EkipmanKrem.cs	Hepsine hatırlat
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Hazırlan
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Bu haftanın hedefleri
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Pazartesi 6 yeni hedef gelir
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	+{0} tecrübe puanı
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Yakın
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Taşlar
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Kilometre taşları
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	ödül alındı: {0}
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	ödül: {0}
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Efsane kuryeler
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Başvurular arasında çok nadir çıkar
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	Sv {0}+
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	ekipte
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	henüz görülmedi
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	En tecrübeli: {0}, seviye {1}
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} olunca:
+Scripts/UI/Arayuz/Krem/HedeflerKrem.cs	{0} seviye kaldı
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Haftalık hedefler · {0} gün kaldı
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} teslimat yap
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} kez 4,5+ puan al
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} gün iptalsiz geçir
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} sıcak yemek ulaştır
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} dükkanla anlaş
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Yeni bir dükkanla anlaş
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Boost'ta {0} teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} yeni kurye katılsın
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Yeni bir kurye katılsın
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} uzak teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} market siparişi
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Gece {0} teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Yağmurda {0} teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} bahşiş toplansın
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} teslimat kârı
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} toplu teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	{0} zamanında teslimat
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Bu haftanın hedefleri bitti
+Scripts/UI/Arayuz/Krem/HudKrem.cs	Haftanın hedefi {0}/{1}
+Scripts/UI/Arayuz/Krem/HudKrem.cs	ödül {0}
+Scripts/UI/Arayuz/Krem/KremBilesen.cs	en üst
+Scripts/UI/Arayuz/Krem/KremBilesen.cs	sonra
+Scripts/UI/Arayuz/Krem/KremBilesen.cs	En çok
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Enerji
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	puan
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	teslimat
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	hesabında
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Beceriler
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Eksikleri hatırlat
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Performans
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Özel eğitimler
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Çanta kullanımı: {0} / {1}
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Hatırlat
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Taşır: 
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	motor ya da araba
+Scripts/UI/Arayuz/Krem/KuryeKartiKrem.cs	Neden?
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Tüm saatler
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	bugün teslimat
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	kazancı
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Kartını aç
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Moral %{0:0} · yorgunluk %{1:0}
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Seviye {0}
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	{0}. seviye: hız +%4
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Başkası kullanıyor olabilir
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Moral düşük, bırakabilir
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Çantası yıprandı
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	moral %{0:0}
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Hesap {0} / {1}
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	Hepsi {0}
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	daha yüksek puan
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	daha hızlı
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	daha az hasar
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	eczane siparişleri
+Scripts/UI/Arayuz/Krem/KuryelerKrem.cs	ofis siparişleri
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Biten
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Otomatik dağıtım
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	şirket geliri
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	mesafe
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Kime verelim?
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Ücret
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Adres
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Ekspres
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Araba gerekir
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Planlı
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Dolaba
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Kurye yok
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	reddetti
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	beğenmeyebilir
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} uygun
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Daha az
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} ürün
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Dükkanda sıra
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} · {1} kişi
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} / {1} paket
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0:0} dk geç
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Şu an yolda kurye yok.
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	bugün teslim edilen
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	toplu teslimat
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	kaybedilen sipariş
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	müşteriye ulaşılamadı
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Toplu
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Bugün henüz teslimat yok.
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Sipariş kuralları
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Kârı öncele
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	kapalıysa en hızlı kurye
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	İade politikası
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Kara liste
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	şaka sipariş veren adresler
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} sipariş bekliyor, {1} kurye boşta
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Prim aç
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} / {1} teslimat
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	{0} / {1} kurye
+Scripts/UI/Arayuz/UiOyunKrem.cs	{0}/gün
+Scripts/UI/GameUI.cs	Rakipler
+Scripts/UI/GameUI.cs	Büyük hedefler
+Scripts/UI/GameUI.cs	Kendi işlerin
+Scripts/UI/MenuGroups.cs	Koleksiyon
 Scripts/Staff/BolgeMudurleri.cs	Satış
 Scripts/Staff/BolgeMudurleri.cs	İlişki
 Scripts/Staff/BolgeMudurleri.cs	Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.

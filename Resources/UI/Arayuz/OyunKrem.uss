@@ -75,31 +75,14 @@
 .krem-kasa-anim { position: absolute; }
 .krem-kasa-yazi { margin-left: 118px; flex-shrink: 1; min-width: 0; }
 .krem.hud-v2 .krem-kasa-deger { font-size: 36px; margin: 0; padding: 0; color: rgb(43, 29, 58); }
-.krem-kar { font-size: 14.5px; margin: -4px 0 0 1px; padding: 0; white-space: nowrap; }
 .krem-ayrac { width: 2.5px; height: 56px; background-color: rgb(217, 204, 176); margin: 0 10px 0 8px; flex-shrink: 0; }
 .krem-itibar { flex-direction: row; align-items: center; flex-shrink: 0; }
 .krem-yildiz { width: 52px; height: 52px; }
 .krem-itibar-deger { font-size: 27px; margin: 0 0 0 6px; padding: 0; min-width: 42px; }
-.krem-arac { position: absolute; top: 122px; right: 238px; height: 64px; width: 416px; flex-direction: row; align-items: center; justify-content: space-around; }
-.krem-arac:hover { background-color: rgb(255, 238, 192); }
-.krem-arac-oge { flex-direction: row; align-items: center; }
-.krem-arac-simge { width: 58px; height: 58px; margin-top: -10px; }
-.krem-arac-sayi { font-size: 26px; margin: 0 0 0 8px; padding: 0; }
-
-.krem-ek { top: 194px; }
-.krem-ek:hover { background-color: rgb(247, 238, 219); }
-.krem-ek-oge { flex-direction: row; align-items: center; height: 100%; padding: 0 8px 0 6px; border-radius: 13px; }
-.krem-ek-oge:hover { background-color: rgb(255, 238, 192); }
-.krem-ek-simge { width: 36px; height: 36px; margin-right: 7px; flex-shrink: 0; }
-.krem-ek-deger { font-size: 18px; margin: 0; padding: 0; white-space: nowrap; }
-.krem-ek-alt { font-size: 12.5px; margin: -3px 0 0 0; padding: 0; color: rgb(111, 98, 128); white-space: nowrap; }
 .krem-canta-arma { position: absolute; left: 27.8%; top: 65.8%; width: 9.4%; height: 9.4%; rotate: 2deg; }
 
 .krem-saat { position: absolute; top: 18px; right: 18px; width: 208px; height: 214px; align-items: center; }
 .krem-saat-yazi { position: absolute; left: 0; right: 0; top: 78px; font-size: 45px; margin: 0; padding: 0; -unity-text-align: middle-center; }
-.krem-tarih { position: absolute; left: 0; right: 0; top: 131px; font-size: 13.5px; margin: 0; padding: 0; color: rgb(111, 98, 128); -unity-text-align: middle-center; }
-.krem-fatura { position: absolute; left: 40px; right: 40px; top: 151px; font-size: 14px; margin: 0; padding: 0; -unity-text-align: middle-center; }
-.krem-fatura:hover { color: rgb(181, 87, 31); }
 
 .krem-hiz { position: absolute; top: 240px; right: 18px; width: 208px; flex-direction: row; justify-content: space-between; }
 .krem-daire,

@@ -34,6 +34,7 @@ namespace KuryeTycoon
 
         static bool TabOpen(Tab t)
         {
+            if (t == Tab.BuyukHedefler && (!Faturalar.Etkin || Faturalar.I == null)) return false;   // büyük hedefler fatura döngüsünün parçası
             var f = FeatureOf(t);
             return f == null || Guide.I == null || Guide.I.IsOpen(f.Value);
         }
