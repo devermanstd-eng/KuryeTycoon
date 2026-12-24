@@ -380,9 +380,9 @@ namespace KuryeTycoon
                 var key = Vector2Int.RoundToInt(c.Position);
                 stack.TryGetValue(key, out int n);
                 stack[key] = n + 1;
-                Vector2 sp = ToGui(cam, CityMap.ToWorld(c.Position));
-                Vector2 lp = ToGui(cam, CityMap.ToWorld(c.Position) + CourierLabelOffset(n));
-                Vector2 mp = ToGui(cam, CityMap.ToWorld(c.Position) + MapCamera.LabelOffset(0f, 0.18f)); // karakterin gövdesi
+                Vector2 sp = ToGui(cam, CityMap.ToWorld(c.GorunenYer));
+                Vector2 lp = ToGui(cam, CityMap.ToWorld(c.GorunenYer) + CourierLabelOffset(n));
+                Vector2 mp = ToGui(cam, CityMap.ToWorld(c.GorunenYer) + MapCamera.LabelOffset(0f, 0.18f)); // karakterin gövdesi
                 float d = float.MaxValue;
                 float ds = Mathf.Min(Vector2.Distance(m, sp), Vector2.Distance(m, mp));
                 if (ds < 20f) d = ds;

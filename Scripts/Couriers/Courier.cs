@@ -132,6 +132,9 @@ namespace KuryeTycoon
 
         public CourierState State { get; private set; }
         public Vector2 Position { get; private set; }
+        /// <summary>u404: haritada göründüğü yer (kapıda binanın önü, yeni şehirde sürüş şeridi). Etiket, seçim halkası, tıklama ve far
+        /// ışığı buradan; yol, süre ve ücret hesabı hep <see cref="Position"/> ile.</summary>
+        public Vector2 GorunenYer => transform.position;
         /// <summary>Şu an gittiği durağın siparişi (dükkan ya da müşteri).</summary>
         public Order CurrentOrder => current;
         /// <summary>Hedefteki dışındaki tüm siparişleri (toplanacak + çantadaki).</summary>

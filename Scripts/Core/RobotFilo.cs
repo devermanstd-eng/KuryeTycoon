@@ -34,7 +34,8 @@ namespace KuryeTycoon
         public class Robot
         {
             public int no;
-            public Vector2 pos;
+            public Vector2 yolYeri;         // yol hesabındaki konum
+            public Vector2 pos;             // haritada göründüğü yer (u404: kapıda binanın önü); isim etiketi buradan
             public Durum durum;
             public Order order;
             public List<Vector2Int> path;
@@ -112,9 +113,10 @@ namespace KuryeTycoon
                 if (r.tr == null) continue;
                 bool dukkanda = r.durum == Durum.Dukkana || r.durum == Durum.Dukkanda;
                 bool binaVar = r.order != null && (!dukkanda || r.order.shop != null);
-                r.tr.position = CityMap.ToWorld(r.kapida.Guncelle(r.pos, r.pos, binaVar, dukkanda,
+                r.pos = r.kapida.Guncelle(r.yolYeri, r.yolYeri, binaVar, dukkanda,
                     !binaVar ? default : dukkanda ? r.order.shop.tile : r.order.customerTile,
-                    !binaVar ? default : dukkanda ? r.order.shop.door : r.order.customerDoor, 1f, Time.deltaTime));
+                    !binaVar ? default : dukkanda ? r.order.shop.door : r.order.customerDoor, 1f, Time.deltaTime);
+                r.tr.position = CityMap.ToWorld(r.pos);
                 bool iceride = r.durum == Durum.Bosta;   // merkezde şarjda
                 r.govde.enabled = !iceride;
                 r.halka.enabled = !iceride;
@@ -125,7 +127,7 @@ namespace KuryeTycoon
 
         void Ekle(bool drone)
         {
-            var r = new Robot { no = Robotlar.Count + 1, pos = CityMap.I.HQDoor, durum = Durum.Bosta, drone = drone };
+            var r = new Robot { no = Robotlar.Count + 1, yolYeri = CityMap.I.HQDoor, pos = CityMap.I.HQDoor, durum = Durum.Bosta, drone = drone };
             var go = new GameObject(r.Ad);
             go.transform.SetParent(kok, false);
             r.tr = go.transform;
@@ -136,7 +138,7 @@ namespace KuryeTycoon
 
         void Git(Robot r, Vector2Int hedef)
         {
-            r.path = CityMap.Yumusat(CityMap.I.FindPath(Vector2Int.RoundToInt(r.pos), hedef));
+            r.path = CityMap.Yumusat(CityMap.I.FindPath(Vector2Int.RoundToInt(r.yolYeri), hedef));
             r.pathIndex = 0;
         }
 
@@ -147,10 +149,10 @@ namespace KuryeTycoon
             while (kalan > 0f && r.pathIndex < r.path.Count)
             {
                 Vector2 t = r.path[r.pathIndex];
-                Vector2 d = t - r.pos;
+                Vector2 d = t - r.yolYeri;
                 float m = d.magnitude;
-                if (m <= kalan) { r.pos = t; kalan -= m; r.pathIndex++; }
-                else { r.pos += d / m * kalan; kalan = 0f; }
+                if (m <= kalan) { r.yolYeri = t; kalan -= m; r.pathIndex++; }
+                else { r.yolYeri += d / m * kalan; kalan = 0f; }
             }
             return r.pathIndex >= r.path.Count;
         }
@@ -200,7 +202,7 @@ namespace KuryeTycoon
             var bekleyen = OrderManager.I.Pending;
             Order sec = null;
             int secUzaklik = int.MaxValue;
-            var konum = Vector2Int.RoundToInt(r.pos);
+            var konum = Vector2Int.RoundToInt(r.yolYeri);
             for (int i = 0; i < bekleyen.Count; i++)
             {
                 var o = bekleyen[i];

@@ -181,7 +181,7 @@ namespace KuryeTycoon
                 stack[key] = n + 1;
                 bool hi = c == popupCourier || c == hoverCourier;
                 if (kalabalik && !hi) continue;
-                QueueLabel(cam, CityMap.ToWorld(c.Position) + CourierLabelOffset(n),
+                QueueLabel(cam, CityMap.ToWorld(c.GorunenYer) + CourierLabelOffset(n),
                     c.ShortName, hi ? new Color(1f, 0.85f, 0.2f) : Color.white, false, Icons.Of(c.vehicle), hi);
             }
 
@@ -212,7 +212,7 @@ namespace KuryeTycoon
             if (RivalFleet.I != null && MapCamera.I != null && MapCamera.I.ShowModels)
                 foreach (var a in RivalFleet.I.Agents)
                     if (a != null && a.Visible)
-                        QueueLabel(cam, CityMap.ToWorld(a.Position) + MapCamera.LabelOffset(0.5f, 0.55f), a.label,
+                        QueueLabel(cam, CityMap.ToWorld(a.transform.position) + MapCamera.LabelOffset(0.5f, 0.55f), a.label,
                                    Color.Lerp(a.renk, Color.white, 0.4f));
 
             // 4b) Teslimat robotları: sadece yakındayken
@@ -465,7 +465,7 @@ namespace KuryeTycoon
             bool yakin = mc != null && mc.ShowModels;
             if (popupCourier != null)
             {
-                SecimHalkasi.Goster(popupCourier.Position, yakin ? 0.17f : 0.34f);
+                SecimHalkasi.Goster(popupCourier.GorunenYer, yakin ? 0.17f : 0.34f);
                 return;
             }
             if (InfoOpen)

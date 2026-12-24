@@ -115,7 +115,7 @@ namespace KuryeTycoon
                 if (model == null || !model.activeInHierarchy || !yolda) continue;
                 if (iz.arac < 0) iz.arac = model.GetComponentInChildren<AracAnimasyon>() != null ? 1 : 0;
                 Olcu(c.vehicle, out float boy, out float en, out float on);
-                Ciz(CityMap.ToWorld(c.Position), iz.yon, boy, en, on, iz.arac == 1);
+                Ciz(CityMap.ToWorld(c.GorunenYer), iz.yon, boy, en, on, iz.arac == 1);
             }
             // Ayrılan kuryelerin izi silinir
             if (izler.Count > cm.Couriers.Count + 8)
