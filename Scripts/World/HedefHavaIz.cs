@@ -248,6 +248,7 @@ namespace KuryeTycoon
         Mesh kolMesh;
         Material kolMat;
         float kolFaz;
+        readonly Dictionary<Transform, bool> aracMi = new Dictionary<Transform, bool>();
 
         void Silecekler(MapCamera mc)
         {
@@ -263,8 +264,9 @@ namespace KuryeTycoon
             foreach (Transform a in tr.Kok)
             {
                 if (n + 2 > kollar.Length) break;
-                if (!a.gameObject.activeInHierarchy || (a.name != "Araba" && a.name != "Otobüs")) continue;
-                if (((Vector2)a.position - odak).sqrMagnitude > menzil * menzil || a.childCount == 0) continue;
+                if (((Vector2)a.position - odak).sqrMagnitude > menzil * menzil || a.childCount == 0 || !a.gameObject.activeInHierarchy) continue;
+                if (!aracMi.TryGetValue(a, out bool arac)) { string ad = a.name; aracMi[a] = arac = ad == "Araba" || ad == "Otobüs"; }
+                if (!arac) continue;
                 var model = a.GetChild(0);
                 var mf = model.childCount > 0 ? model.GetChild(0).GetComponent<MeshFilter>() : null;     // LOD0
                 if (mf == null || mf.sharedMesh == null) continue;

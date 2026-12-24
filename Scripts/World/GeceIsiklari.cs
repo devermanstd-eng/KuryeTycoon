@@ -275,7 +275,7 @@ namespace KuryeTycoon
                 case VWarm: c = Warm; k = 2.2f; break;
                 case VWarm2: c = Warm2; k = 1.9f; break;
                 case VTv0: case VTv1: case VTv2: c = Tv; k = 1.0f; break;
-                case VOffice: c = OfficeC; k = 1.2f; break;
+                case VOffice: c = HedefSehir.Acik ? new Color(1f, 0.85f, 0.60f) : OfficeC; k = 1.2f; break;     // hedef şehirde ofis de sıcak
                 case VShop: c = ShopC; k = 2.0f; break;
                 case VSign:
                 {

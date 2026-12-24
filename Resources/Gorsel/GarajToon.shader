@@ -161,6 +161,7 @@ Shader "KuryeTycoon/GarajToon"
     // u364 (C4-3): gece kararması (0 gündüz, 1 tam gece). Kademeler yüzdelikten bulunduğu için gece de yüzeylerin üçte biri "aydınlık"
     // kademede kalıyor, binalar beyazımsı görünüyordu. GarajStil yalnız yeni şehirde yazar; yazılmazsa 0 (eski davranış).
     float _GT_Gece;
+    float4 _HH_Gece;          // hedef şehirde gecenin çarpanı (HedefHava.cs), a: 1 geçerli
 
     // AnimeToon.shader > AT_Salinim ile aynı (yukarı dünya −Z; eski şehrin düzeni). Yeni şehir Y-yukarı olursa iki yerde birlikte değişmeli.
     float3 GT_Salinim(float3 pw)
@@ -526,7 +527,7 @@ Shader "KuryeTycoon/GarajToon"
                 half3 s = a * (golge * (1.0h - w1) + ara * (w1 - w2) + orta * (w2 - w3) + acik * w3);
                 s = saturate(s);
                 // u364: gece kararması (ek ışıklar ve ışıma etkilenmez): ay ışığı serinliği
-                s *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.30h, 0.34h, 0.50h), (half)saturate(_GT_Gece));
+                s *= lerp(half3(1.0h, 1.0h, 1.0h), _HH_Gece.w > 0.5 ? (half3)_HH_Gece.rgb : half3(0.30h, 0.34h, 0.50h), (half)saturate(_GT_Gece));
 
                 // ek ışıklar: kendi renginde sert bir kademe
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -542,7 +543,13 @@ Shader "KuryeTycoon/GarajToon"
                 #endif
 
                 s = s + (1.0h - s) * _Taban.rgb;
-                s += _EmissionColor.rgb;
+                half3 isima = _EmissionColor.rgb;
+                if (_HH_Gece.w > 0.5)      // hedef şehir: ışık beyaza patlamasın, rengi sıcak kalsın
+                {
+                    half im = max(isima.r, max(isima.g, isima.b));
+                    if (im > 0.01h) { half3 ir = isima / im; isima = ir * ir * min(im, 1.05h); }
+                }
+                s += isima;
                 s = MixFog(s, i.fogCoord);
                 return half4(s, alfa);
             }

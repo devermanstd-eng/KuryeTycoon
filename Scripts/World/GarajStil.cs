@@ -306,24 +306,36 @@ namespace KuryeTycoon
             foreach (var r in rs)
             {
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
-                var ms = r.sharedMaterials;
+                // on binlerce parça 1,5 sn'de bir taranır: dizi ve gölgelendirici adı her seferinde yeniden ayrılmasın
+                r.GetSharedMaterials(taramaMs);
                 bool konturVar = false;
-                for (int i = 0; i < ms.Length; i++)
+                for (int i = 0; i < taramaMs.Count; i++)
                 {
-                    var m = ms[i];
-                    if (m == null) continue;
-                    if (m.shader != null && Kontur.Contains(m.shader.name)) { konturVar = true; continue; }
-                    if (!islenmis.Add(m)) continue;
+                    var m = taramaMs[i];
+                    if (m == null || islenmis.Contains(m)) continue;
+                    if (KonturMu(m)) { konturVar = true; continue; }
+                    islenmis.Add(m);
                     Donustur(m);
                 }
                 if (!konturVar) continue;
                 // kontur yuvalarını çıkar; yalnız konturdan oluşan renderer kapanır
-                yeni ??= new List<Material>(ms.Length);
+                yeni ??= new List<Material>(taramaMs.Count);
                 yeni.Clear();
-                foreach (var m in ms) if (m == null || m.shader == null || !Kontur.Contains(m.shader.name)) yeni.Add(m);
+                foreach (var m in taramaMs) if (m == null || !KonturMu(m)) yeni.Add(m);
                 if (yeni.Count == 0) r.enabled = false;
                 else r.sharedMaterials = yeni.ToArray();
             }
+        }
+
+        readonly List<Material> taramaMs = new List<Material>(16);
+        readonly HashSet<Material> konturMs = new HashSet<Material>();
+
+        bool KonturMu(Material m)
+        {
+            if (konturMs.Contains(m)) return true;
+            if (m.shader == null || !Kontur.Contains(m.shader.name)) return false;
+            konturMs.Add(m);
+            return true;
         }
 
         void Donustur(Material m)

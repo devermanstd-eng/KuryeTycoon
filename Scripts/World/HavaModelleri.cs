@@ -349,6 +349,102 @@ namespace KuryeTycoon
             return ag;
         }
 
+        // ---------------------------------------------------------------- hazır bulutlar
+
+        /// <summary>
+        /// Önceden üretilmiş bulut mesh'leri (Tools/HavaBulut~/uret.py → Resources/YeniSehir/hava_bulut.bytes): açılışta hesap yok, okuma
+        /// arka planda. Köşe 16 bayt: konum SNorm16 ×4, normal SNorm8 ×4, renk UNorm8 ×4 (HavaBulut.shader'ın okuduğu kadar).
+        /// </summary>
+        public class HazirBulut
+        {
+            public byte[] kose;            // bütün mesh'ler arka arkaya
+            public ushort[] ucgen;
+            public int[] koseBas, koseSay, ucBas, ucSay;
+
+            /// <summary>Dosyayı çözer (arka plan iş parçacığında çağrılabilir). Biçim tutmazsa hata fırlatır.</summary>
+            public static HazirBulut Coz(byte[] gz)
+            {
+                byte[] d;
+                using (var g = new System.IO.MemoryStream(gz))
+                using (var ac = new System.IO.Compression.GZipStream(g, System.IO.Compression.CompressionMode.Decompress))
+                using (var c = new System.IO.MemoryStream(4 * 1024 * 1024)) { ac.CopyTo(c); d = c.ToArray(); }
+                if (d.Length < 8 || d[0] != 'H' || d[1] != 'V' || d[2] != 'B' || d[3] != '1') throw new System.Exception("bulut dosyası imzası");
+                int say = System.BitConverter.ToInt32(d, 4);
+                if (say != BulutSayi * LodSayi) throw new System.Exception("bulut sayısı");
+                var r = new HazirBulut { koseBas = new int[say], koseSay = new int[say], ucBas = new int[say], ucSay = new int[say] };
+                int p = 8, kt = 0, ut = 0;
+                for (int i = 0; i < say; i++)
+                {
+                    int n = System.BitConverter.ToInt32(d, p), t = System.BitConverter.ToInt32(d, p + 4);
+                    r.koseBas[i] = kt; r.koseSay[i] = n; r.ucBas[i] = ut; r.ucSay[i] = t;
+                    kt += n; ut += t;
+                    p += 8 + n * 12 + t * 2;
+                }
+                if (p != d.Length) throw new System.Exception("bulut dosyası boyu");
+                r.kose = new byte[kt * 16];
+                r.ucgen = new ushort[ut];
+                p = 8;
+                for (int i = 0; i < say; i++)
+                {
+                    int n = r.koseSay[i], t = r.ucSay[i];
+                    p += 8;
+                    unchecked
+                    {
+                        for (int k = 0; k < 3; k++)                     // konum: alt ve üst bayt düzlemi, fark
+                        {
+                            short son = 0;
+                            for (int j = 0; j < n; j++)
+                            {
+                                int z = d[p + j] | d[p + n + j] << 8;
+                                son += (short)((z >> 1) ^ -(z & 1));
+                                int h = (r.koseBas[i] + j) * 16 + k * 2;
+                                r.kose[h] = (byte)son; r.kose[h + 1] = (byte)(son >> 8);
+                            }
+                            p += n * 2;
+                        }
+                        for (int k = 0; k < 6; k++)                     // normal (3), renk (3)
+                        {
+                            byte son = 0;
+                            for (int j = 0; j < n; j++) { son += d[p + j]; r.kose[(r.koseBas[i] + j) * 16 + (k < 3 ? 8 + k : 9 + k)] = son; }
+                            p += n;
+                        }
+                        ushort s = 0;
+                        for (int j = 0; j < t; j++)
+                        {
+                            int z = d[p + j] | d[p + t + j] << 8;
+                            s += (ushort)((z >> 1) ^ -(z & 1));
+                            r.ucgen[r.ucBas[i] + j] = s;
+                        }
+                        p += t * 2;
+                    }
+                }
+                return r;
+            }
+
+            static readonly VertexAttributeDescriptor[] Duzen =
+            {
+                new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.SNorm16, 4),
+                new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+                new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4)
+            };
+
+            /// <summary>i. mesh (tur × 3 + lod). Ana iş parçacığında.</summary>
+            public Mesh Kur(int i, string ad)
+            {
+                const MeshUpdateFlags B = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+                var m = new Mesh { name = ad, hideFlags = HideFlags.HideAndDontSave };
+                m.SetVertexBufferParams(koseSay[i], Duzen);
+                m.SetVertexBufferData(kose, koseBas[i] * 16, 0, koseSay[i] * 16, 0, B);
+                m.SetIndexBufferParams(ucSay[i], IndexFormat.UInt16);
+                m.SetIndexBufferData(ucgen, ucBas[i], 0, ucSay[i], B);
+                m.subMeshCount = 1;
+                m.SetSubMesh(0, new SubMeshDescriptor(0, ucSay[i]), B);
+                m.bounds = new Bounds(new Vector3(0f, 0f, -0.35f), new Vector3(1.2f, 1.2f, 0.9f));
+                m.UploadMeshData(true);
+                return m;
+            }
+        }
+
         static int KoseNo(int q, int i, int nx, int ny) { return q + (i & 1) + ((i >> 1) & 1) * nx + ((i >> 2) & 1) * nx * ny; }
 
         static void DortYonlu(Ag ag, int a, int b, int c, int d)
