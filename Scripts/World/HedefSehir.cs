@@ -911,9 +911,12 @@ namespace KuryeTycoon
             var r1 = Parca(go.transform, "LOD1", s.orta, s.ortaMat);
             var r2 = Parca(go.transform, "LOD2", uzak, s.uzakMat);
 
-            // tek alt mesh'li modelin gölge kopyası gerekmez
-            var gm = uzak;
-            if (uzak.subMeshCount > 1)
+            // çatısı uzak modelinkinden farklı olan yapı: gölgeyi düzeltilmiş kopya düşürür. Araç ve ağaçta gerekmez; tek alt mesh'li
+            // modelin de ayrı kopyası gerekmez
+            var gm = Arac(s.ad) || s.ad.StartsWith("agac") ? null : GolgeModeli(s, cozum);
+            if (gm != null) { }
+            else if (uzak.subMeshCount == 1) gm = uzak;
+            else
             {
                 gm = new Mesh { name = uzak.name + "_Golge" };
                 gm.SetVertices(cozum.v, 0, cozum.n);
@@ -949,6 +952,58 @@ namespace KuryeTycoon
         }
 
         static int[] golgeUcgen = new int[0];
+
+        // Gölge modelinde: bundan alçaktaki yüzeyler (zemin, kaldırım) uzak modelden kalır (m); normali bundan dik olan yüzey çatı sayılır;
+        // uzak modelin bundan alçak yan yüzleri (saçak kutusu, sundurma yanı) atılır (m)
+        const float GolgeCatiAlt = 1f, GolgeCatiEgim = 0.35f, GolgeKutuBoy = 0.7f;
+
+        /// <summary>
+        /// Yakın ve orta modelin gölgesini düşüren model: uzak modelin duvarları + orta modelin çatıları. Uzak modelde düz çatı parapetin
+        /// üstünde (gerçeğinden ~0,9 m yukarıda), sundurma da eğimsiz bir kutu: gölgeyi o düşürünce gerçek çatı bütünüyle gölgede kalıyor,
+        /// sapmanın yüksekliğe denk geldiği uzaklıkta zebra ve testere dişi çıkıyordu. m: çözülmüş uzak model; sonuna orta model eklenir.
+        /// Orta modelde çatı yoksa null.
+        /// </summary>
+        static Mesh GolgeModeli(Sablon s, MeshVeri m)
+        {
+            int n0 = m.n;
+            var say0 = new int[AltSayi];
+            Array.Copy(m.ucgenSay, say0, AltSayi);
+            Coz(veri, s.lod[1], m);
+            int hepsi = 0, say = 0, cati = 0, n = 0;
+            for (int g = 0; g < AltSayi; g++) hepsi += m.ucgenSay[g];
+            MeshVeri.Buyut(ref golgeUcgen, hepsi);
+            var yeni = new int[m.n];        // eski köşe → yeni köşe + 1
+            var v = new List<Vector3>();
+            var nr = new List<Vector3>();
+            for (int g = 0; g < AltSayi; g++)
+            {
+                var t = m.ucgen[g];
+                for (int i = 0; i < m.ucgenSay[g]; i += 3)
+                {
+                    float y0 = m.v[t[i]].y, y1 = m.v[t[i + 1]].y, y2 = m.v[t[i + 2]].y;
+                    float alt = Mathf.Min(y0, Mathf.Min(y1, y2)), ust = Mathf.Max(y0, Mathf.Max(y1, y2));
+                    bool catiMi = ust > GolgeCatiAlt && m.nr[t[i]].y > GolgeCatiEgim, orta = i >= say0[g];
+                    if (orta != catiMi || (!orta && alt > GolgeCatiAlt && ust - alt < GolgeKutuBoy)) continue;
+                    if (orta) cati++;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int e = t[i + k];
+                        if (yeni[e] == 0) { v.Add(m.v[e]); nr.Add(m.nr[e]); yeni[e] = ++n; }
+                        golgeUcgen[say++] = yeni[e] - 1;
+                    }
+                }
+            }
+            m.n = n0;                       // eklenen orta model bırakılır: çağıran uzak modeli görür
+            Array.Copy(say0, m.ucgenSay, AltSayi);
+            if (cati == 0) return null;
+            var gm = new Mesh { name = s.ad + "_UzakBina_Golge" };
+            if (n > 65000) gm.indexFormat = IndexFormat.UInt32;
+            gm.SetVertices(v);
+            gm.SetNormals(nr);
+            gm.SetTriangles(golgeUcgen, 0, say, 0, false);
+            gm.RecalculateBounds();
+            return gm;
+        }
 
         static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] ms)
         {
