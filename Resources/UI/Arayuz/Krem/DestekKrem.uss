@@ -1,1 +1,19 @@
 /* Krem arayüz: Ekip › Destek (Ornek 13). Ortak sınıflar: KremOrtak.uss */
+.krem .kd-kapsama { padding: 8px 16px 6px 16px; margin-bottom: 10px; flex-shrink: 0; }
+.krem .kd-kapsama > .k-saat { margin-top: 5px; }
+.krem .kd-personel { flex-direction: row; align-items: center; height: 77px; padding: 0 12px 0 10px; margin-bottom: 10px; flex-shrink: 0; }
+.krem .kd-personel-ad { width: 156px; margin: 0 11px 0 11px; flex-shrink: 0; }
+.krem .kd-maas { width: 92px; margin-left: 10px; flex-shrink: 0; }
+.krem .kd-bos { margin: 6px 4px 12px 4px; }
+.krem .kd-sayilar { padding: 10px 20px 0 20px; }
+.krem .kd-bas { min-height: 34px; margin-bottom: 7px; }
+.krem .kd-aday { flex-direction: row; align-items: center; height: 61px; padding: 0 11px 0 7px; margin-bottom: 9px; border-radius: 13px; flex-shrink: 0; }
+.krem .kd-aday-ad { margin: 0 8px 0 10px; }
+.krem .kd-aday-ad > .k-orta { margin-top: -4px; }
+.krem .kd-not { margin-bottom: 7px; }
+.krem .kd-secenek { margin-top: 9px; }
+.krem .kd-dugmeler { flex-shrink: 0; margin-top: 10px; }
+.krem .kd-dugmeler > .k-al > .k-dg > .k-yazi { font-size: 16.7px; }
+.krem .k-dg.kd-red { margin-left: 10px; font-size: 16.7px; padding: 0 14px 2px 14px; }
+.krem .kd-gerecler { margin-bottom: 8px; }
+.krem .kd-gerec { flex-direction: row; align-items: center; height: 50px; padding: 0 10px 0 10px; margin-right: 10px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }

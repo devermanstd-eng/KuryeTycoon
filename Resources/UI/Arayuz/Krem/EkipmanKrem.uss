@@ -3,8 +3,8 @@
 .krem .ke-ad > .k-yazi { margin-bottom: -4px; margin-top: -4px; }
 .krem .ke-ad > .k-yazi.k-etiket { margin: 0 0 0 9px; }
 .krem .ke-cubuk { width: 118px; margin-top: 2px; }
-.krem .ke-dg { width: 176px; padding: 0 6px 1px 6px; }
-.krem .ke-satir .k-satir-sag { width: 176px; justify-content: flex-end; }
+.krem .ke-dg { width: 188px; padding: 0 6px 1px 6px; }
+.krem .ke-satir .k-satir-sag { width: 188px; justify-content: flex-end; }
 .krem .ke-kisiler { min-height: 120px; }
 .krem .ke-kisi { height: 50px; }
 .krem .ke-kisi-ad { margin: 0 8px 0 11px; }
