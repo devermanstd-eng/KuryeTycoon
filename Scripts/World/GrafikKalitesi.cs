@@ -174,7 +174,7 @@ namespace KuryeTycoon
         static bool orijinalAlindi, uygulandi;
         static float oShadowDistance, oRenderScale;
         static int oCascades, oShadowRes, oMsaa;
-        static bool oHdr, oSsao;
+        static bool oHdr, oSsao, oSsaoYarim;
 
         static UniversalRenderPipelineAsset Asset =>
             (QualitySettings.renderPipeline ?? GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
@@ -186,6 +186,32 @@ namespace KuryeTycoon
             foreach (var f in data.rendererFeatures)
                 if (f != null && f.GetType().Name.Contains("AmbientOcclusion")) return f;
             return null;
+        }
+
+        // Ortam gölgesinin yarım çözünürlüğü: ayar nesnesi URP'de dışarı kapalı (m_Settings.Downsample), yansımayla yazılır. Alan
+        // bulunamazsa bir şey değişmez.
+        static FieldInfo SsaoAlani(ScriptableRendererFeature f, out object ayar)
+        {
+            const BindingFlags B = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            ayar = f != null ? f.GetType().GetField("m_Settings", B)?.GetValue(f) : null;
+            var alan = ayar?.GetType().GetField("Downsample", B);
+            return alan != null && alan.FieldType == typeof(bool) ? alan : null;
+        }
+
+        static bool SsaoYarimMi(ScriptableRendererFeature f)
+        {
+            var alan = SsaoAlani(f, out var ayar);
+            return alan != null && (bool)alan.GetValue(ayar);
+        }
+
+        /// <summary>
+        /// SSAO yarım çözünürlükte hesaplanır, kaliteli (çift yönlü) yayma ile büyütülür: çok pikselli ekranda dörtte bir piksel. Ayar
+        /// nesnesi sınıf olduğu için doğrudan ona yazılır; oyundan çıkınca geri alınır.
+        /// </summary>
+        static void SsaoYarim(ScriptableRendererFeature f, bool yarim)
+        {
+            var alan = SsaoAlani(f, out var ayar);
+            if (alan != null && !ayar.GetType().IsValueType) alan.SetValue(ayar, yarim);
         }
 
         /// <summary>Seçili seviyeyi uygular (render ayarı, güneş gölgesi, ışıma, kamera). Gorsel3D açılışta ve ayar değişince çağırır.</summary>
@@ -205,6 +231,7 @@ namespace KuryeTycoon
                     oShadowRes = Oku(a, "mainLightShadowmapResolution", 4096);
                     var s0 = Ssao();
                     oSsao = s0 != null && s0.isActive;
+                    oSsaoYarim = SsaoYarimMi(s0);
                     Application.quitting += GeriAl;
                 }
                 int sv = Seviye;
@@ -241,7 +268,7 @@ namespace KuryeTycoon
                     a.supportsHDR = false;
                 }
                 var ssao = Ssao();
-                if (ssao != null) ssao.SetActive(OrtamGolgesi);
+                if (ssao != null) { ssao.SetActive(OrtamGolgesi); SsaoYarim(ssao, retina); }
                 uygulandi = true;
             }
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
@@ -356,7 +383,7 @@ namespace KuryeTycoon
                 a.supportsHDR = oHdr;
             }
             var ssao = Ssao();
-            if (ssao != null) ssao.SetActive(oSsao);
+            if (ssao != null) { ssao.SetActive(oSsao); SsaoYarim(ssao, oSsaoYarim); }
             uygulandi = false;
         }
 
