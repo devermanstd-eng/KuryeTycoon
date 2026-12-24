@@ -25,6 +25,8 @@ namespace KuryeTycoon
         readonly List<Object> kaynaklar = new List<Object>();   // kapanınca yok edilecek malzeme ve meshler
         readonly Dictionary<Color, Material> malzemeler = new Dictionary<Color, Material>();
         float ibre;
+        Material camMalzeme;
+        int camSayisi;
 
         public readonly VehicleKind tur;
 
@@ -187,6 +189,13 @@ namespace KuryeTycoon
             Kutu(k, new Vector3(orta, 0.37f, 0.36f), new Vector3(1.60f, 0.06f, 0.50f), Tavan);
             foreach (float x in new[] { 0.02f, -0.76f })
                 Kutu(k, new Vector3(x, 0.310f, 0.53f), new Vector3(0.40f, 0.075f, 0.016f), Kumas, new Vector3(-20f, 0f, 0f));
+            Camlar(new Vector3(-1.18f, -0.31f, 1.045f), new Vector3(0.44f, -0.31f, 1.045f), new Vector3(0.39f, 0.36f, 0.56f), new Vector3(-1.13f, 0.36f, 0.56f), true);
+            Camlar(new Vector3(0.44f, -0.29f, 1.02f), new Vector3(0.44f, -0.29f, -0.30f), new Vector3(0.39f, 0.36f, -0.30f), new Vector3(0.39f, 0.36f, 0.55f), false);
+            Camlar(new Vector3(-1.18f, -0.29f, -0.30f), new Vector3(-1.18f, -0.29f, 1.02f), new Vector3(-1.13f, 0.36f, 0.55f), new Vector3(-1.13f, 0.36f, -0.30f), false);
+            // ön camın alt fitili ve silecekler
+            Boru(k, new Vector3(-1.18f, -0.315f, 1.05f), new Vector3(0.44f, -0.315f, 1.05f), 0.012f, Siyah);
+            Boru(k, new Vector3(0.24f, -0.300f, 1.055f), new Vector3(-0.38f, -0.225f, 1.000f), 0.007f, Siyah);
+            Boru(k, new Vector3(-0.50f, -0.300f, 1.055f), new Vector3(-1.08f, -0.225f, 1.000f), 0.007f, Siyah);
             // dikiz aynası ve yan aynalar
             Kutu(k, new Vector3(orta, 0.20f, 0.62f), new Vector3(0.25f, 0.075f, 0.03f), Siyah);
             Kutu(k, new Vector3(orta, 0.20f, 0.602f), new Vector3(0.23f, 0.058f, 0.005f), Ayna);
@@ -302,6 +311,58 @@ namespace KuryeTycoon
             go.transform.SetParent(ust, false);
             Hazirla(go.GetComponent<MeshRenderer>(), renk, isikli);
             return go.transform;
+        }
+
+        /// <summary>
+        /// Cam yüzeyi (köşeler: sol alt, sağ alt, sağ üst, sol üst): hafif mavi-yeşil ton, iki eğik ışık yansıması;
+        /// ön camda (on) üstte koyu güneş bandı ve altta ön panelin solgun yansıması.
+        /// </summary>
+        void Camlar(Vector3 solAlt, Vector3 sagAlt, Vector3 sagUst, Vector3 solUst, bool on)
+        {
+            Vector3 N(float u, float v) => Vector3.Lerp(Vector3.Lerp(solAlt, sagAlt, u), Vector3.Lerp(solUst, sagUst, u), v);
+            void Parca(float u0, float u1, float v0, float v1, float kayma, Color alt, Color ust) =>
+                CamParca(N(u0, v0), N(u1, v0), N(u1 + kayma, v1), N(u0 + kayma, v1), alt, ust);
+
+            var ton = new Color(0.62f, 0.84f, 0.88f, on ? 0.13f : 0.20f);
+            Parca(0f, 1f, 0f, 1f, 0f, ton, ton);
+            var isikAlt = new Color(1f, 1f, 1f, 0.04f);
+            var isikUst = new Color(1f, 1f, 1f, 0.22f);
+            Parca(on ? 0.60f : 0.30f, on ? 0.68f : 0.42f, 0f, 1f, 0.16f, isikAlt, isikUst);
+            Parca(on ? 0.70f : 0.45f, on ? 0.725f : 0.49f, 0f, 1f, 0.16f, isikAlt, isikUst);
+            if (!on) return;
+            Parca(0.14f, 0.24f, 0f, 1f, 0.16f, isikAlt, isikUst);
+            Parca(0f, 1f, 0.76f, 1f, 0f, new Color(0.10f, 0.30f, 0.36f, 0f), new Color(0.10f, 0.30f, 0.36f, 0.55f));
+            Parca(0f, 1f, 0f, 0.30f, 0f, new Color(0.85f, 0.82f, 0.76f, 0.22f), new Color(0.85f, 0.82f, 0.76f, 0f));
+        }
+
+        /// <summary>Saydam dörtgen; saydamlık köşe renginde (Sprites/Default: iki yüzlü, derinliğe yazmaz).</summary>
+        void CamParca(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color alt, Color ust)
+        {
+            var mesh = new Mesh
+            {
+                name = "Kurye gözü cam",
+                vertices = new[] { a, b, c, d },
+                colors = new[] { alt, alt, ust, ust },
+                uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) },
+                triangles = new[] { 0, 2, 1, 0, 3, 2 }
+            };
+            mesh.RecalculateBounds();
+            kaynaklar.Add(mesh);
+            if (camMalzeme == null)
+            {
+                var sh = Shader.Find("Sprites/Default");
+                if (sh == null) return;
+                camMalzeme = new Material(sh) { name = "Kurye gözü cam" };
+                kaynaklar.Add(camMalzeme);
+            }
+            var go = new GameObject("Cam");
+            go.transform.SetParent(kok.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = camMalzeme;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.sortingOrder = 100 + camSayisi++;   // dünyadaki saydam şeylerin (su, halkalar) üstünde, ekleniş sırasıyla
         }
 
         /// <summary>Halka (lastik, direksiyon): xy düzleminde.</summary>
