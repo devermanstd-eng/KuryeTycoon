@@ -150,7 +150,7 @@ namespace KuryeTycoon
             yakinVeri = Acilan(YakinKaynak);
             if (cevreVeri == null || yakinVeri == null) { veri = null; return; }
             int p = 0;
-            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '6') throw new Exception("imza");
+            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '7') throw new Exception("imza");
             p = 4;
             arsaSayisi = I32(ref p);
             var s = new Sablon[I32(ref p)];
@@ -982,7 +982,9 @@ namespace KuryeTycoon
                 {
                     float y0 = m.v[t[i]].y, y1 = m.v[t[i + 1]].y, y2 = m.v[t[i + 2]].y;
                     float alt = Mathf.Min(y0, Mathf.Min(y1, y2)), ust = Mathf.Max(y0, Mathf.Max(y1, y2));
-                    bool catiMi = ust > GolgeCatiAlt && m.nr[t[i]].y > GolgeCatiEgim, orta = i >= say0[g];
+                    // üçgenin kendi eğimi: köşe normali yumuşatılmış pahta duvarı da çatı gösterebilir
+                    Vector3 yuz = Vector3.Cross(m.v[t[i + 1]] - m.v[t[i]], m.v[t[i + 2]] - m.v[t[i]]);
+                    bool catiMi = ust > GolgeCatiAlt && yuz.y > GolgeCatiEgim * yuz.magnitude, orta = i >= say0[g];
                     if (orta != catiMi || (!orta && alt > GolgeCatiAlt && ust - alt < GolgeKutuBoy)) continue;
                     if (orta) cati++;
                     for (int k = 0; k < 3; k++)

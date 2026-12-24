@@ -8,7 +8,7 @@ Klasör adı `~` ile biter: Unity içe aktarmaz (`.cpp` dosyaları derlemeye gir
 - `arazi.h`: tepeler ve zemin bölme; `yol.h`: kavşak, şerit, ok, ışık, kaldırım eşyası; `donel.h`: dönel kavşaklar; `buyuk.h`: havalimanı, çevre yolu, bölünmüş yollar.
 - `trafik.h`: canlı trafiğin şerit ağı (yollar, kavşak bağlantıları, çatışmalar, ışıklar, park cepleri); oyunda `Scripts/World/HedefTrafik.cs`.
 - `uret.cpp > tasmaDuzelt()`: yola taşan binayı geri çeker / küçültür; `tasmaDenet()` sonunda kaç yapının taştığını yazar (0 olmalı).
-- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: araç modelleri (kurgusal markalar), `arac_hizmet.h`: taksi, uygulama aracı, polis.
+- `dolgu.h`: boşluk doldurma (bina, otopark, avlu); `park.h`: yapıların otoparkına gerçek araç; `arac.h`: araç modelleri (kurgusal markalar), `arac_hizmet.h`: taksi, uygulama aracı, polis, `arac_otobus.h`, `arac_ambulans.h`.
 - `dukkan.h`, `anit.h`, `sokak.h`: restoran / market, büyük yapılar, sokak eşyası.
 - `uret.cpp > yerlesimler()`: şehirden uzaktaki köy ve kasabalar; `kir()`: tarla, otlak, koru.
 - `uret.cpp`: şablon listesi, arsalara yerleşim, sabit çevre (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan), dosya yazımı.
@@ -49,7 +49,7 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Lambalar: sinyal şablonları (`sokak.h`) merceklerini `mercek()` ile bildirir; yerleri veriye yazılır, oyunda tek mesh çizilir.
 - Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
 - Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
-- `hedef_sehir.bytes` imzası `HDS6` (u420: yolların türü; u423: taksi, uygulama aracı ve polis listeleri); eski kodla okunmaz.
+- `hedef_sehir.bytes` imzası `HDS7` (u420: yolların türü; u423–u425: taksi, uygulama aracı, polis, otobüs, körüklü parçaları ve ambulans listeleri); eski kodla okunmaz.
 
 ## Şirket garajı, kültür evi, çiçek bahçeleri (u412)
 
@@ -62,6 +62,8 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `yolson.h` (trafik ağı kurulduktan sonra): `yolAlanSon` köşe açar ve kopuk yolu birleştirir, `bordurCiz` sınırı izler, `cizgiKirp` asfalt dışına taşan boyayı keser, `esyaDuzelt` bordüre basan direği / aracı kaydırır, `yolUcgenle` + `yolYaz` → `hedef_yol.bytes` (oyunda `OrganikSehir3D.HedefYollar`).
 - Boya katmanları: yama 9,4 cm, renkli şerit 9,95, beyaz 10,5, sarı 11. Yeni boya `YB2`'de olsun; asfalt 8,4 cm.
 - `denet.h` her üretimde yazar: `YOL DENETİMİ` (oyunun çizdiği yüzeyler 0,5 m ızgarada üst üste: gömülen, havada kalan, titreyen alan) ve `KAVŞAK DENETİMİ`. `DENET=1` en kötü yerleri `@gomuk @hava @titre @cizgi @ust` satırlarıyla, `YERLER=1` `@kaldirimsiz @tasanyay @kopuk` ile döker; `DENET=0` yüzey denetimini atlar.
+- Önizleme oyundaki çizimi taklit eder: yakın plan katmanı, kontur, temas gölgesi, MSAA, yumuşak gölge (`oyunCiz`). `SADE=1` bunları kapatır (önce / sonra), `ESKI=1` onaylanan örneğin eski çizeri.
+- Yüzey türleri `METAL`, `PLASTIK`, `BOYALI` (boyalı ahşap), `TOPRAK`, `KUMAS` (tente gibi, şeritsiz): yakında `HedefDetay.hlsl` işler, uzakta düz renktir. `KUMAS` metre cinsinden uv ister, ötekiler konumdan çizilir.
 - `GOR=liste.txt`: art arda önizleme, satır başına `dosya.ppm x z uzaklık eğim yarıçap`. Önizleme oyunun C# yüzeylerini çizer (`csOturt` = `HedefSehir.AraziyeOturt`; biri değişirse öbürü de değişmeli).
 - Zemine yatan her katman `araziBol`'da 6,5 mm payla bölünür. Pay yükselirse alttaki katman üsttekinin içinden çıkar (üst geçit rampasındaki toprak lekeleri buydu).
 
@@ -97,3 +99,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Tablodaki yeni satırların park sıklığı 0: `arabaSec` zarı ve şehrin geri kalanı değişmez. Park yerleri: `ts_ar(..., 2)` taksi, `pkKayit` türü 52 (otomobil zarı çekip taksi koyar), 12 ambulans, 13 polis.
 - `gorev.h` `gorevKoy` (parkSon'dan hemen önce): sokaktaki polis sivile döner, belediye / meydan / gar / otogar önündeki en yakın araç polis olur. `YERLER=1`: `@polis`. `hizmetYaz` üç listeyi trafik verisine ekler.
 - Polis çubuğunun yeri `HZ_CAKAR`; `HedefTrafik.LambaCiz` aynı sayıyı kullanır.
+
+## Otobüs, ambulans, yumuşak gövde (u424–u425)
+
+- `arac_otobus.h` `ob_govde`: 12 m, midibüs, körüklünün önü ve arkası. Körüklünün parçaları `otobuskoruk` grubundadır, tek başına konmaz; ölçüleri `HedefTrafik.cs` `Koruk*` sabitleriyle aynı olmalı. `OB_LED` gece yanar, `OB_CAM` içi ılık ışıklı görünür (`AracKiri.ParcaTuru` 4 ve 5).
+- `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
+- Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.

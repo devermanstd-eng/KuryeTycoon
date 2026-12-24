@@ -36,6 +36,7 @@ Shader "KuryeTycoon/HedefToon"
     float4 _KuryeMevsimW;     // ilkbahar, yaz, kurak, sonbahar
     float _KuryeMevsimKis;
     #include "HedefToon.hlsl"
+    #include "HedefDetay.hlsl"    // yakın plan katmanı
     #include "HedefKir.hlsl"
     #include "HedefHava.hlsl"     // hava izleri (yağmur, kar, kırağı, yaprak, sis ...)
     ENDHLSL
@@ -149,10 +150,21 @@ Shader "KuryeTycoon/HedefToon"
                 }
 
                 float durt = 0.0;
-                c = HS_Boya(t, c, p, uv, sd, mpp, durt);
+                float3 Nm = float3(N.x, -N.z, N.y);
+                c = HD_Yuzey(t, c, p, Nm, uv, sd, mpp, durt);
                 int parca = (int)(i.aracB.y + 0.5);
+                // yakında: camın ardı ve yansıması, boyalı / plastik / metal yüzeyin parlaklığı (metre düzeninde, y yukarı)
+                float3 goz = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float camIsik = 1.0;
+                {
+                    float3 Vm = float3(goz.x, -goz.z, goz.y);
+                    float3 gok = _HH_Yaprak.w > 0.5 ? float3(_HH_Gok.x, _HH_Gok.y, _HH_Gok.z) : float3(0.62, 0.74, 0.90);
+                    float3 ufuk = _HH_Yaprak.w > 0.5 ? float3(_HH_Ufuk.x, _HH_Ufuk.y, _HH_Ufuk.z) : float3(0.80, 0.83, 0.86);
+                    if (t == HS_CAM && parca == 0) c = HD_Cam(c, p, Nm, Vm, mpp, gok, ufuk, camIsik);
+                    else c = HD_Parla(t, c, Nm, Vm, mpp, gok);
+                }
                 if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
-                    c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
+                    c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca == 5 ? 1 : parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
 
                 float yukari = saturate(-N.z);
                 if (_Kilitli > 0.5h)
@@ -170,7 +182,7 @@ Shader "KuryeTycoon/HedefToon"
                 // gölge: el çizimi titreyen kenar
                 float2 tr = float2(0.0, 0.0);
                 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)
-                    tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0);
+                    tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0) * (1.0 - 0.65 * HD_Pay(mpp));      // yakında kenar düzgün
                 #endif
                 float3 kay = float3(tr.x, tr.y, 0.0);
                 kay -= N * dot(kay, N);
@@ -190,7 +202,6 @@ Shader "KuryeTycoon/HedefToon"
                 }
 
                 // hava: ıslaklık, birikinti, kar, kırağı, yaprak (HedefHava.hlsl); kapalı havada gölgesiz ton, kayan bulut gölgesi
-                float3 goz = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float4 yans = float4(0.0, 0.0, 0.0, 0.0);
                 float islakPay = 0.0;
                 c = HH_Yuzey(t, sd, c, p, uv, yukari, saturate(-goz.z), lit, mpp, yans, islakPay);
@@ -224,7 +235,10 @@ Shader "KuryeTycoon/HedefToon"
                 #endif
 
                 dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);
+                if (t == HS_CAM && max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)) > 0.02h) dogru *= camIsik;      // yanan pencerede perde ve lamba havuzu
                 if (parca == 4) dogru = lerp(dogru, SRGBToLinear((float3)i.color.rgb) * 1.35, saturate(_GT_Gece));      // taksi tabelası gece yanar (u423)
+                if (parca == 5)      // şehir otobüsünün içi gece ılık ışıklı: tavana doğru biraz daha parlak (u424)
+                    dogru += float3(1.00, 0.70, 0.38) * (0.16 + 0.12 * saturate((i.aracYer.y - 1.0) / 1.4)) * saturate(_GT_Gece);
                 if (_CamIsik > 0.001h && parca > 0 && parca < 4)
                 {
                     float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);

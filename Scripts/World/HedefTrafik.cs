@@ -36,6 +36,7 @@ namespace KuryeTycoon
             public int dug, isikDug, faz, sinif;
             public int tur;                                   // u420: 1 sanayi bölgesi, 2 gar yolu
             public bool yolVer, halka, ustte;                 // ustte: bir bölümü üst geçitte
+            public float kurp = 1e6f;                         // u424: dönüş bağlantısının yaklaşık yarıçapı (m)
             public int donus;                                 // kavşak bağlantısı: -1 sola, 1 sağa, 0 düz
             public int[] son, cak;
             public int[] gecNo; public float[] gecS;          // ışıksız yaya geçitleri: numarası, durulacak yer
@@ -68,11 +69,17 @@ namespace KuryeTycoon
         class Arac
         {
             public Transform t;
-            public int yol = -1, onceki = -1, nx = -1, cep = -1;
+            public int yol = -1, onceki = -1, onceki2 = -1, nx = -1, cep = -1;      // onceki2 yalnız onceki varken geçerli
             public float s, v, boy, kat, sayac, bekle, yolculuk, hedefYol, duran;
             public bool agir, isikta, oturdu;
-            public bool polis, cakar;                         // u423: cakar görevde (mavi ışık döner); cakarSure: hâlin bitmesine kalan
-            public float cakarSure;
+            // u423: polis ve ambulans; cakar görevde (mavi ışık döner), cakarSure: hâlin bitmesine kalan, cakarU / cakarV: tavan çubuğunun yeri (kare)
+            public bool gorevli, cakar;
+            public float cakarSure, cakarU, cakarV;
+            // u424 körüklü otobüs: t ön parça, arka ve halkalar onun altında; onBoy: t'nin ortasından burna (kare)
+            public bool midi;
+            public Transform arka;
+            public Transform[] halka;
+            public float onBoy;
             public int filo;                                  // u420: 1 fabrikaların tırı / kamyonu, 2 garın taksisi / otobüsü
             // otobüs: yanaştığı durak (yolun durS sırası), bekleme; kayYol / kayS / kayD: bordüre kayan izi
             public bool otobus;
@@ -93,7 +100,9 @@ namespace KuryeTycoon
         static Sinyal[] sinyaller;
         static Gecit[] gecitler;
         // hizmet araçlarının şablonları (veriden; Tools/HedefSehir~/arac_hizmet.h). Sayıları sabit, rastgele otomobil havuzuna girmezler
-        static int[] taksiler = new int[0], uygulamalar = new int[0], polisler = new int[0];
+        static int[] taksiler = new int[0], uygulamalar = new int[0], polisler = new int[0], ambulanslar = new int[0];
+        // otobüsler (arac_otobus.h): 12 m, midibüs, tur otobüsü; körüklünün önü, arkası (aynı sıra = aynı hat) ve körük halkası
+        static int[] sehirOto = new int[0], midiler = new int[0], turlar = new int[0], korukOn = new int[0], korukArka = new int[0], korukHalka = new int[0];
         static Evre[] evreler;                                // düğüm → evre düzeni (ışıksız null)
         static int dugumSayisi;
         public static bool Var => yollar != null && yollar.Length > 0;
@@ -181,6 +190,7 @@ namespace KuryeTycoon
                 Vector2 u = r.p[1] - r.p[0], w = r.p[r.p.Length - 1] - r.p[r.p.Length - 2];
                 float aciFark = Vector2.SignedAngle(u, w);          // artı: sola
                 r.donus = aciFark > 28f ? -1 : aciFark < -28f ? 1 : 0;
+                if (r.donus != 0) r.kurp = r.L * M / (Mathf.Abs(aciFark) * Mathf.Deg2Rad);
             }
             for (int i = 0; i < y.Length; i++)
                 foreach (int s in y[i].son)
@@ -222,6 +232,7 @@ namespace KuryeTycoon
             }
             int[] Liste() { var l = new int[I()]; for (int i = 0; i < l.Length; i++) l[i] = I(); return l; }
             int[] tk = Liste(), uy = Liste(), po = Liste();
+            sehirOto = Liste(); midiler = Liste(); turlar = Liste(); korukOn = Liste(); korukArka = Liste(); korukHalka = Liste(); ambulanslar = Liste();
             taksiler = tk; uygulamalar = uy; polisler = po;
             p = q;
             yollar = y; cepler = c; sinyaller = g; evreler = ev; gecitler = gc; GecitDolu = new bool[gc.Length];
@@ -249,7 +260,7 @@ namespace KuryeTycoon
         {
             rng = new System.Random(9001);
             var modeller = new List<int>();
-            foreach (var g in new[] { "araba", "ticari", "otobus", "kamyon" }) modeller.AddRange(HedefSehir.Grup(g));
+            foreach (var g in new[] { "araba", "ticari", "otobus", "otobuskoruk", "kamyon" }) modeller.AddRange(HedefSehir.Grup(g));
             HedefSehir.TopluDoldur(modeller);        // yakın modeller birlikte, iş parçacıklarında
             foreach (var y in yollar) { y.ar.Clear(); y.rez.Clear(); }
             for (int i = 0; i < cepler.Length; i++) cepler[i].kim = -1;
@@ -283,15 +294,18 @@ namespace KuryeTycoon
             {
                 float z = R();
                 int hz = n - filo;                                // önce polis, taksi, uygulama aracı; kalanı karışık
-                var hl = hz < Polis ? polisler : hz < Polis + Taksi ? taksiler : hz < Polis + Taksi + Uygulama ? uygulamalar : null;
-                var a = hl != null && hl.Length > 0 ? Yeni("araba", hl[rng.Next(hl.Length)]) : Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : z < 0.97f ? "otobus" : "kamyon");
+                var hl = hz < Polis ? polisler : hz < Polis + Taksi ? taksiler : hz < Polis + Taksi + Uygulama ? uygulamalar : hz < Polis + Taksi + Uygulama + Ambulans ? ambulanslar : null;
+                var a = hl != null && hl.Length > 0 ? Yeni("araba", hl[rng.Next(hl.Length)]) : z >= 0.91f && z < 0.97f ? YeniOtobus(true) : Yeni(z < 0.82f ? "araba" : z < 0.91f ? "ticari" : "kamyon");
                 if (a == null) break;
                 a.hedefYol = (200f + R() * 1500f) / M;
-                if (hl == polisler && polisler.Length > 0)
+                if (hl != null && hl.Length > 0 && (hl == polisler || hl == ambulanslar))
                 {
-                    a.polis = true;
-                    a.hedefYol = float.MaxValue;                  // devriye sokağa park etmez: yoldaki polis sayısı değişmez
-                    a.cakar = hz < 2; a.cakarSure = CakarSuresi(a.cakar);
+                    bool pol = hl == polisler;
+                    a.gorevli = true;
+                    a.cakarU = pol ? -0.08f / M : a.onBoy - 2.15f / M;       // arac_hizmet.h HZ_CAKAR, arac_ambulans.h AM_CUBUK
+                    a.cakarV = (pol ? 0.33f : 0.42f) / M;
+                    a.hedefYol = float.MaxValue;                  // sokağa park etmez: yoldaki sayısı değişmez
+                    a.cakar = hz < 2 || hz == Polis + Taksi + Uygulama; a.cakarSure = CakarSuresi(a.cakar);
                 }
                 for (int d = 0; d < 200 && a.yol < 0; d++)
                 {
@@ -325,10 +339,54 @@ namespace KuryeTycoon
         }
 
         const int SanayiFilo = 26, GarTaksi = 7, GarOtobus = 4;
-        /// <summary>Yoldaki polis, taksi ve uygulama araçları (gar taksileriyle 30 taksi : 20 uygulama). Toplam araç sayısının içinde.</summary>
-        const int Polis = 10, Taksi = 23, Uygulama = 20;
+        /// <summary>Yoldaki polis, taksi, uygulama aracı (gar taksileriyle 30 taksi : 20 uygulama) ve ambulans. Toplam araç sayısının içinde.</summary>
+        const int Polis = 10, Taksi = 23, Uygulama = 20, Ambulans = 3;
 
-        /// <summary>Görev 25-60 sn, sonra 100-260 sn devriye: aynı anda iki üç aracın ışığı döner.</summary>
+        // körüklünün ölçüleri (m; arac_otobus.h ile aynı): burundan ön dingil, orta dingil, eklem, arka dingil; parçaların boyu
+        const float KorukBoy = 17.95f, KorukD1 = 2.72f, KorukD2 = 8.62f, KorukEklem = 10.10f, KorukD3 = 14.59f, KorukOnBoy = 9.65f, KorukArkaBoy = 7.40f, KorukAra = 0.45f;
+        int korukluSay;
+
+        /// <summary>Hat otobüsü: çoğu 12 m, bir kısmı midibüs, en çok 5 körüklü (yalnız genel trafikte; garın dar dönüşüne girmez), tek tük tur otobüsü.</summary>
+        Arac YeniOtobus(bool genel)
+        {
+            float z = R();
+            if (genel && korukluSay < 5 && z < 0.30f && korukOn.Length > 0 && korukArka.Length == korukOn.Length && korukHalka.Length > 0) return YeniKoruklu();
+            if (genel && z > 0.92f && turlar.Length > 0) return Yeni("otobus", turlar[rng.Next(turlar.Length)]);
+            if (z < 0.50f && midiler.Length > 0)
+            {
+                var m = Yeni("otobus", midiler[rng.Next(midiler.Length)]);
+                if (m != null) m.midi = true;
+                return m;
+            }
+            return sehirOto.Length > 0 ? Yeni("otobus", sehirOto[rng.Next(sehirOto.Length)]) : Yeni("otobus");
+        }
+
+        Arac YeniKoruklu()
+        {
+            int k = rng.Next(korukOn.Length);
+            // parçalar kir kaydından önce asılır: AracKiri hepsini tek araç sayar
+            var a = Yeni("otobus", korukOn[k], (kok, arac) =>
+            {
+                arac.arka = Parca(kok, korukArka[k], "Arka");
+                arac.halka = new Transform[3];
+                for (int i = 0; i < 3; i++) arac.halka[i] = Parca(kok, korukHalka[0], "Körük");
+            });
+            if (a == null) return null;
+            korukluSay++;
+            a.boy = KorukBoy / M; a.onBoy = KorukOnBoy * 0.5f / M;
+            return a;
+        }
+
+        static Transform Parca(Transform kok, int sablon, string ad)
+        {
+            var t = new GameObject(ad).transform;
+            t.SetParent(kok, false);
+            HedefSehir.TrafikAraci(sablon, t);
+            AracKiri.Olc(sablon);
+            return t;
+        }
+
+        /// <summary>Görev 25-60 sn, sonra 100-260 sn devriye: aynı anda birkaç aracın ışığı döner.</summary>
         float CakarSuresi(bool gorevde) => gorevde ? 25f + R() * 35f : 100f + R() * 160f;
 
         /// <summary>
@@ -346,7 +404,7 @@ namespace KuryeTycoon
                 int f = k < SanayiFilo ? 1 : 2;
                 if (yer[f].Count == 0) continue;
                 bool taksi = f == 2 && k < SanayiFilo + GarTaksi && taksiler.Length > 0;
-                var a = taksi ? Yeni("araba", taksiler[rng.Next(taksiler.Length)]) : Yeni(f == 1 ? "kamyon" : "otobus");
+                var a = taksi ? Yeni("araba", taksiler[rng.Next(taksiler.Length)]) : f == 1 ? Yeni("kamyon") : YeniOtobus(false);
                 if (a == null) continue;
                 a.filo = f;
                 a.hedefYol = float.MaxValue;              // filo aracı sokağa park etmez
@@ -369,12 +427,12 @@ namespace KuryeTycoon
         readonly Dictionary<string, List<int>> gruplar = new Dictionary<string, List<int>>();
         readonly Queue<int> sonModeller = new Queue<int>();
 
-        Arac Yeni(string grup, int model = -1)
+        Arac Yeni(string grup, int model = -1, Action<Transform, Arac> ek = null)
         {
             if (!gruplar.TryGetValue(grup, out var l))
             {
                 gruplar[grup] = l = HedefSehir.Grup(grup);
-                l.RemoveAll(k => Array.IndexOf(taksiler, k) >= 0 || Array.IndexOf(uygulamalar, k) >= 0 || Array.IndexOf(polisler, k) >= 0);
+                l.RemoveAll(k => Array.IndexOf(taksiler, k) >= 0 || Array.IndexOf(uygulamalar, k) >= 0 || Array.IndexOf(polisler, k) >= 0 || Array.IndexOf(ambulanslar, k) >= 0);
             }
             if (l.Count == 0 && grup != "araba") return Yeni("araba");
             if (l.Count == 0) return null;
@@ -393,10 +451,11 @@ namespace KuryeTycoon
             var go = new GameObject(grup == "otobus" ? "Otobüs" : "Araba");      // FarHuzmeleri adlara bakar
             go.transform.SetParent(transform, false);
             if (!HedefSehir.TrafikAraci(m, go.transform)) { Destroy(go); return null; }
-            AracKiri.TrafikEkle(go.transform, m);
             var bilgi = HedefSehir.SablonBilgisi(m);
             float boy = bilgi.en;
-            var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f, otobus = grup == "otobus", en = bilgi.derin / M, yuk = bilgi.boy / M };
+            var a = new Arac { onBoy = boy * 0.5f / M, t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f, otobus = grup == "otobus", en = bilgi.derin / M, yuk = bilgi.boy / M };
+            ek?.Invoke(go.transform, a);
+            AracKiri.TrafikEkle(go.transform, m);
             araclar.Add(a);
             return a;
         }
@@ -421,8 +480,13 @@ namespace KuryeTycoon
             float s = a.s + fark;
             int y = a.yol;
             if (s > yollar[y].L && a.nx >= 0) { s -= yollar[y].L; y = a.nx; }
-            else if (s < 0f && a.onceki >= 0) { s += yollar[a.onceki].L; y = a.onceki; }
+            else if (s < 0f && a.onceki >= 0)
+            {
+                s += yollar[a.onceki].L; y = a.onceki;
+                if (s < 0f && a.onceki2 >= 0) { s += yollar[a.onceki2].L; y = a.onceki2; }     // körüklünün arkası iki yol geride olabilir
+            }
             var p = Nokta(y, s, out yon, out h);
+            if (s < 0f) p += yon * s;                                                          // yolun başından önce: düz uzatılır
             if (a.kayD > 0f && y == a.kayYol)
             {
                 // durağa yanaşan otobüs: 16 m önceden bordüre kayar, kalkınca 18 m'de şeride döner
@@ -450,7 +514,7 @@ namespace KuryeTycoon
                 int h = yollar[c].son.Length == 0 ? c : yollar[c].son[0];
                 float g = 1f;
                 if (yollar[c].halka || yollar[h].halka) g = 1.6f;
-                else if (yollar[h].sinif == 3) g = a.agir ? 0.04f : 0.22f;
+                else if (yollar[h].sinif == 3) g = a.midi ? 0.18f : a.agir ? 0.04f : 0.22f;
                 else if (yollar[h].sinif == 1) g = 1.3f;
                 float u = yollar[c].hiz * M;
                 if (u < 4f) g *= 0.15f; else if (u < 7f) g *= 0.6f;
@@ -458,6 +522,7 @@ namespace KuryeTycoon
                 if (tr == 1) g *= a.filo == 1 ? 14f : a.agir && !a.otobus ? 0.8f : 0.08f;
                 else if (tr == 2) g *= a.filo == 2 ? 12f : a.agir ? 0.02f : 0.3f;
                 else if (a.filo == 1) g *= yollar[h].hiz * M > 18f ? 3f : 0.4f;             // fabrika kamyonu çevre yolunda kalır
+                if (a.arka != null) g *= yollar[c].kurp < 10f ? 0.03f : yollar[h].sinif == 3 || tr != 0 ? 0.01f : 1f;      // körüklü: geniş dönüş, ana yollar
                 if (c == yikama) g *= 5f;
                 // sıkışık yola az girilir
                 var l = yollar[h].ar;
@@ -590,8 +655,8 @@ namespace KuryeTycoon
             for (int i = 0; i < araclar.Count; i++)
             {
                 var a = araclar[i];
-                // yalnız ışık: görevdeki polis de trafik kurallarına uyar
-                if (a.polis && (a.cakarSure -= dt) <= 0f) { a.cakar = !a.cakar; a.cakarSure = CakarSuresi(a.cakar); }
+                // yalnız ışık: görevdeki araç da trafik kurallarına uyar
+                if (a.gorevli && (a.cakarSure -= dt) <= 0f) { a.cakar = !a.cakar; a.cakarSure = CakarSuresi(a.cakar); }
                 if (a.durum == Durum.Disarida)
                 {
                     a.sayac -= dt;
@@ -802,7 +867,7 @@ namespace KuryeTycoon
                     if (a.nx < 0) { Disari(i, a, 2f + R() * 10f); break; }
                     if (yollar[a.nx].dug >= 0 && !a.rez.Contains(a.nx)) { a.s = yollar[o].L - 0.01f / M; a.v = 0f; break; }
                     yollar[o].ar.Remove(i);
-                    a.onceki = o; a.yol = a.nx; a.s = kalan;
+                    a.onceki2 = a.onceki; a.onceki = o; a.yol = a.nx; a.s = kalan;
                     a.durak = -1;
                     Gir(i, a.yol);
                     a.nx = Sec(a, a.yol);
@@ -823,6 +888,7 @@ namespace KuryeTycoon
         /// <summary>Aracı yoluna koyar: ön ve arka dingilin yerinden yön ve eğim (dönüşte arka teker içten gelir, rampada burnu kalkar).</summary>
         void Yerlestir(Arac a)
         {
+            if (a.arka != null) { YerlestirKoruklu(a); return; }
             Vector2 on, arka;
             float ho = 0f, ha = 0f;
             float yari = a.boy * 0.31f;
@@ -859,11 +925,50 @@ namespace KuryeTycoon
             if (ileri.sqrMagnitude < 1e-8f) return;
             ileri.Normalize();
             // yerel +X ileri, −Z yukarı
-            var yukari = HedefSehir.Egim((on.x + arka.x) * 0.5f, (on.y + arka.y) * 0.5f) * Vector3.back;
-            yukari = Vector3.ProjectOnPlane(ho + ha > 0.01f ? Vector3.back : yukari, ileri).normalized;
             a.yer = (po + pa) * 0.5f;
             a.t.localPosition = a.yer;      // model asfalt yüzeyine göre (şablonda 8,5 cm yukarıda)
-            a.t.localRotation = Quaternion.LookRotation(-yukari, Vector3.Cross(-yukari, ileri));
+            a.t.localRotation = Durus(ileri, (on + arka) * 0.5f, ho + ha > 0.01f);
+        }
+
+        /// <summary>Yerel +X ileri, −Z yukarı duruş; üst geçitte eğim araziden okunmaz.</summary>
+        static Quaternion Durus(Vector3 ileri, Vector2 p, bool ustte)
+        {
+            var yukari = Vector3.ProjectOnPlane(ustte ? Vector3.back : HedefSehir.Egim(p.x, p.y) * Vector3.back, ileri).normalized;
+            return Quaternion.LookRotation(-yukari, Vector3.Cross(-yukari, ileri));
+        }
+
+        /// <summary>
+        /// Körüklü otobüs (u424): ön parçanın iki dingili ve arka parçanın dingili şeridin izinde, arka parça eklemden çekilir; dönemeçte
+        /// kırılır. Körüğün üç halkası iki parçanın arasını açıya göre bölüşür.
+        /// </summary>
+        void YerlestirKoruklu(Arac a)
+        {
+            Vector3 Iz(float burundan, out float h)
+            {
+                var p = Uzak(a, (KorukBoy * 0.5f - burundan) / M, out _, out h);
+                return new Vector3(p.x, p.y, Arazi.Z(p.x, p.y) - h);
+            }
+            Vector3 p1 = Iz(KorukD1, out float h1), p2 = Iz(KorukD2, out float h2), p3 = Iz(KorukD3, out float h3);
+            var u = p1 - p2;
+            if (u.sqrMagnitude < 1e-8f) return;
+            u.Normalize();
+            var eklem = p1 - u * ((KorukEklem - KorukD1) / M);
+            var v = eklem - p3;
+            v = v.sqrMagnitude < 1e-8f ? u : v.normalized;
+            a.yer = p1 - u * ((KorukOnBoy * 0.5f - KorukD1) / M);
+            a.t.localPosition = a.yer;
+            a.t.localRotation = Durus(u, a.yer, h1 + h2 > 0.01f);
+            var ters = Quaternion.Inverse(a.t.localRotation);
+            var orta = eklem - v * ((KorukAra + KorukArkaBoy * 0.5f) / M);
+            var don = ters * Durus(v, orta, h2 + h3 > 0.01f);
+            a.arka.localPosition = ters * (orta - a.yer);
+            a.arka.localRotation = don;
+            var ara = (u + v).normalized;
+            for (int k = 0; k < 3; k++)
+            {
+                a.halka[k].localPosition = ters * (eklem + ara * ((1 - k) * 0.29f / M) - a.yer);
+                a.halka[k].localRotation = Quaternion.Slerp(Quaternion.identity, don, (k + 1) * 0.25f);
+            }
         }
 
         static Vector2 S(Vector2 a, Vector2 b, Vector2 d, float t)
@@ -953,7 +1058,7 @@ namespace KuryeTycoon
                 bool ustte = false;
                 for (int y = a.yol, k = 0; y >= 0 && k < 3 && !ustte; k++) { ustte = yollar[y].ustte; y = Sonraki(a, y); }
                 farArac = a;
-                far.Ekle((Vector2)a.yer + yon * (a.boy * 0.5f - 0.1f / M), yon, a.agir ? 0.8f : 0.62f, Mathf.Max(0.30f, a.en * 2.1f), ustte ? farYuksek : null);
+                far.Ekle((Vector2)a.yer + yon * (a.onBoy - 0.1f / M), yon, a.agir ? 0.8f : 0.62f, Mathf.Max(0.30f, a.en * 2.1f), ustte ? farYuksek : null);
             }
             farArac = null;
         }
@@ -985,7 +1090,6 @@ namespace KuryeTycoon
         readonly List<int> lambaT = new List<int>();
         const float LambaMenzil = 13f;            // kare: kameranın baktığı yerden uzaklık
         static readonly Color32 SinyalRenk = new Color32(255, 150, 24, 255), StopRenk = new Color32(255, 34, 26, 255), CakarRenk = new Color32(44, 112, 255, 255);
-        // polisin tavan çubuğu (arac_hizmet.h HZ_CAKAR, yarı boyu 0,50 m); çubuk aracın en yüksek yeri
 
         void LambaCiz()
         {
@@ -1021,13 +1125,20 @@ namespace KuryeTycoon
                     if (((Vector2)p - odak).sqrMagnitude > LambaMenzil * LambaMenzil) continue;
                     // yerel +X ileri, −Z yukarı; +Y sola
                     Vector3 ileri = a.t.localRotation * Vector3.right, yukari = a.t.localRotation * Vector3.back, sol = a.t.localRotation * Vector3.up;
-                    float uc = a.boy * 0.5f - 0.05f / M, yari = a.en * 0.5f - 0.17f / M;
+                    float uc = a.onBoy - 0.05f / M, yari = a.en * 0.5f - 0.17f / M;
                     float hOn = (a.yuk > 2.4f / M ? 0.85f : 0.70f) / M, hArka = (a.yuk > 2.4f / M ? 1.05f : 0.86f) / M;
+                    // arka lambalar: körüklüde arka parçanın kuyruğu
+                    Vector3 kuyruk = p - ileri * uc, geri = -ileri, solA = sol, yukA = yukari;
+                    if (a.arka != null)
+                    {
+                        var q = a.t.localRotation * a.arka.localRotation;
+                        geri = q * Vector3.left; solA = q * Vector3.up; yukA = q * Vector3.back;
+                        kuyruk = p + a.t.localRotation * a.arka.localPosition + geri * ((KorukArkaBoy * 0.5f - 0.05f) / M);
+                    }
                     if (sinyal)
                     {
-                        var k = sol * (-a.sinyal * yari);
-                        Lamba(p + ileri * uc + k + yukari * hOn, ileri, 0.085f / M, SinyalRenk);
-                        Lamba(p - ileri * uc + k + yukari * hArka, -ileri, 0.085f / M, SinyalRenk);
+                        Lamba(p + ileri * uc + sol * (-a.sinyal * yari) + yukari * hOn, ileri, 0.085f / M, SinyalRenk);
+                        Lamba(kuyruk + solA * (-a.sinyal * yari) + yukA * hArka, geri, 0.085f / M, SinyalRenk);
                     }
                     if (a.cakar)
                     {
@@ -1036,14 +1147,14 @@ namespace KuryeTycoon
                         float yari2 = t < 0.5f ? t : t - 0.5f;
                         if (yari2 < 0.11f || (yari2 > 0.18f && yari2 < 0.29f))
                         {
-                            var k = p + ileri * (-0.08f / M) + sol * ((t < 0.5f ? 0.33f : -0.33f) / M) + yukari * (a.yuk - 0.045f / M);
+                            var k = p + ileri * a.cakarU + sol * (t < 0.5f ? a.cakarV : -a.cakarV) + yukari * (a.yuk - 0.045f / M);
                             Lamba(k + ileri * (0.13f / M), ileri, 0.10f / M, CakarRenk);
                             Lamba(k - ileri * (0.13f / M), -ileri, 0.10f / M, CakarRenk);
                         }
                     }
                     if (a.fren)
                         for (int z = -1; z < 2; z += 2)
-                            Lamba(p - ileri * uc + sol * (z * (yari - 0.17f / M)) + yukari * hArka, -ileri, 0.095f / M, StopRenk);
+                            Lamba(kuyruk + solA * (z * (yari - (a.otobus ? 0f : 0.17f / M))) + yukA * hArka, geri, 0.095f / M, StopRenk);
                 }
             }
             bool dolu = lambaV.Count > 0;
