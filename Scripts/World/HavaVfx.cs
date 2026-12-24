@@ -301,6 +301,7 @@ namespace KuryeTycoon
 
         void LateUpdate()
         {
+            HedefHava.BulutGolgesiModelden = Ciziyor && GolgeAcik;   // yerdeki leke gölge ile bulut modelinin gölgesi üst üste binmesin
             var mc = MapCamera.I;
             kamera = Camera.main;
             if (!Ciziyor || mc == null || kamera == null || CityMap.I == null || HedefSehir.Yerler == null) return;
