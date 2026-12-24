@@ -32,13 +32,15 @@ template<class Pf>void rast(vector<f>&Z,vector<int>*I,int w,int h,Pf proj,bool p
 static inline V3 ray(f x,f y){return fw+rt*((x-SW*.5f)/FL)+up*(-(y-SH*.5f)/FL);}
 static inline f shadowAt(V3 p,f bias){f x=dot(p,lx)*LS+LM/2,y=dot(p,ly)*LS+LM/2;int X=x,Y=y;if(X<0||Y<0||X>=LM||Y>=LM)return 1;return dot(p,SUN)+bias>=sm[(size_t)Y*LM+X]?1.f:0.f;}
 static inline f hAt(f x,f z){int X=x/HR+HM/2,Y=z/HR+HM/2;if(X<0||Y<0||X>=HM||Y>=HM)return 0;return hm[(size_t)Y*HM+X];}
+// gölge haritası çadır süzgeciyle (oyunda URP'nin 5 x 5 yumuşak gölgesi): tek örnek testere dişi bırakıyordu. nl: güneş açısı (eğik yüzde pay büyür)
+static float yumGolge(V3 p,f nl,bool yaprak){nl=min(1.f,max(.12f,nl));f x=dot(p,lx)*LS+LM/2,y=dot(p,ly)*LS+LM/2,d=dot(p,SUN)+(yaprak?.55f:.04f+3/LS*sqrtf(1-nl*nl)/nl),l=0,W=0;int I=floorf(x),J=floorf(y);if(I<4||J<4||I>=LM-4||J>=LM-4)return 1;for(int j=J-3;j<=J+3;j++)for(int i=I-3;i<=I+3;i++){f w=max(0.f,3-fabsf(i+.5f-x))*max(0.f,3-fabsf(j+.5f-y));W+=w;if(d>=sm[(size_t)j*LM+i])l+=w;}return l/W;}
 static V3 shade(int x,int y){size_t q=(size_t)y*SW+x;int id=ib[q];if(id<0)return hx(0x6a6478);Tri&t=T[id];f w=1/zb[q];V3 p=cam+ray(x+.5f,y+.5f)*w;
  // bary
  V3 e0=t.p[1]-t.p[0],e1=t.p[2]-t.p[0],e2=p-t.p[0];f d00=dot(e0,e0),d01=dot(e0,e1),d11=dot(e1,e1),d20=dot(e2,e0),d21=dot(e2,e1),dn=d00*d11-d01*d01;f b1=0,b2=0;if(fabsf(dn)>1e-12){b1=(d11*d20-d01*d21)/dn;b2=(d00*d21-d01*d20)/dn;}f b0=1-b1-b2;
  V3 n=norm(t.n[0]*b0+t.n[1]*b1+t.n[2]*b2);f u=t.uv[0][0]*b0+t.uv[1][0]*b1+t.uv[2][0]*b2,v=t.uv[0][1]*b0+t.uv[1][1]*b1+t.uv[2][1]*b2;
 #ifdef HLSL
- {hl::float3 P(p.x,p.y,p.z);float dy=0;int m=t.m,sdd=(m==PLAIN||m==LINE)?0:t.o%251;hl::float3 C(t.c.x,t.c.y,t.c.z);C=hl::HS_Boya(m,C,P,hl::float2(u,v),sdd,w/FL*S*1.f,dy);hl::float2 tr=hl::HS_Titre(P);V3 ky=lx*tr.x+ly*tr.y;ky=ky-n*dot(ky,n);f li=shadowAt(p+n*(m==LEAF?.25f:.07f)+ky,m==LEAF?.55f:.10f);
-  f oc=0;V3 o=p+n*.6f;for(int i=0;i<8;i++){f a=i*.785f,r=i&1?1.2f:3.f;oc+=clampf((hAt(o.x+cosf(a)*r,o.z+sinf(a)*r)-p.y)/r,0,1.f)/8;}hl::float3 k=hl::HS_Ton(m,dot(n,SUN)+dy,li,oc*.62f,P);C=C*k;return{C.x,C.y,C.z};}
+ {hl::float3 P(p.x,p.y,p.z);float dy=0;int m=t.m,sdd=(m==PLAIN||m==LINE)?0:t.o%251;hl::float3 C(t.c.x,t.c.y,t.c.z);C=hl::HS_Boya(m,C,P,hl::float2(u,v),sdd,w/FL*S*1.f,dy);hl::float2 tr=hl::HS_Titre(P);V3 ky=lx*tr.x+ly*tr.y;ky=ky-n*dot(ky,n);f li=yumGolge(p+n*(m==LEAF?.25f:.07f)+ky,dot(n,SUN),m==LEAF);
+  f oc=0;V3 o=p+n*.6f;for(int i=0;i<8;i++){f a=i*.785f,r=i&1?1.2f:3.f;oc+=clampf((hAt(o.x+cosf(a)*r,o.z+sinf(a)*r)-p.y)/r,0,1.f)/8;}hl::float3 k=hl::HS_TonYakin(m,dot(n,SUN)+dy,li,oc*.62f,P,n.y,w/FL*S);C=C*k;return{C.x,C.y,C.z};}
 #endif
  V3 c=t.c;int sd=t.o;f nudge=0;f sh=0;/*painted extra*/
  f blot=fb2((p.x+p.y*.7f)*.35f+sd*3.1f,(p.z+p.y*.9f)*.35f);
@@ -88,7 +90,7 @@ static V3 shade(int x,int y){size_t q=(size_t)y*SW+x;int id=ib[q];if(id<0)return
  return c;}
 void prepass(){
  if(getenv("PI"))PITCH=atof(getenv("PI"));f P=PITCH*M_PI/180;fw={0,-sinf(P),cosf(P)};up={0,cosf(P),sinf(P)};if(getenv("DI"))DIST=atof(getenv("DI"));cam=fw*-DIST+V3{(f)(getenv("TX")?atof(getenv("TX")):0),0,(f)(getenv("TZ")?atof(getenv("TZ")):0)};FL=SH*.5f/tanf(FOVS*.5f*M_PI/180);
- SUN=norm({-.80f,.74f,-.33f});lx=norm(cross(UP,SUN));ly=cross(SUN,lx);
+ LS=DIST<60?80.f:26.f;/*yakın önizlemede sık göz*/SUN=norm({-.80f,.74f,-.33f});lx=norm(cross(UP,SUN));ly=cross(SUN,lx);
  zb.assign((size_t)SW*SH,0);ib.assign((size_t)SW*SH,-1);sm.assign((size_t)LM*LM,-1e9);hm.assign(HM*HM,0);
  rast(zb,&ib,SW,SH,[&](V3 p){V3 d=p-cam;f w=dot(d,fw);return V3{SW*.5f+dot(d,rt)/w*FL,SH*.5f-dot(d,up)/w*FL,1/w};},true);
  rast(sm,nullptr,LM,LM,[&](V3 p){return V3{dot(p,lx)*LS+LM/2,dot(p,ly)*LS+LM/2,dot(p,SUN)};},false);
