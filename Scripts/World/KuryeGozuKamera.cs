@@ -14,6 +14,7 @@ namespace KuryeTycoon
     ///    Model, çim, yaya ve maket bulanıklığı MapCamera.Zoom'a bağlı olduğundan göze geçmeden en yakına inilir (FocusOn):
     ///    harita kamerası en yakın seviyede kalır (modeller görünür, bulanıklık kapanır); çıkınca harita kuryenin üstünde kalır.
     ///  • Kurye duruyorsa (sipariş bekliyor) kamera yukarıdan izler; yola çıktığı an gözüne geçer (u397).
+    ///  • Kuryenin aracı içeriden görünür: gidon, gösterge, direksiyon (u398, KuryeGozuArac.cs).
     ///  • Kuryenin kendi modeli (ve halkası, çantası) gizlenir; çıkışta eski görünürlük geri verilir.
     ///  • Oyun hızı en çok 4× olur (daha hızlısı baş döndürür); çıkışta eski hıza dönülür (oyuncu o sırada değiştirmediyse).
     ///  • Kurye çevrimdışı olur, hesabı kapanır ya da oyun menüye dönerse mod kendiliğinden biter.
@@ -34,7 +35,8 @@ namespace KuryeTycoon
         const float Fov = 70f;
         const float YakinKesme = 0.01f;      // 10 cm
         const float UzakKesme = 300f;
-        const float AsagiEgim = 0.06f;       // hafif aşağı bakış (yola)
+        const float AsagiEgim = 0.15f;       // gidon da görünsün diye hafif aşağı bakış
+        const float ArabaEgim = 0.06f;
         const float DonusHizi = 5f;          // dönüşlerde yön yumuşatma (1/sn)
         const float MaxHiz = 4f;             // oyun hızı sınırı
 
@@ -55,6 +57,9 @@ namespace KuryeTycoon
         readonly Dictionary<Renderer, bool> gorunumler = new Dictionary<Renderer, bool>();
         GameObject sonModel;
         float yenilemeSayaci;
+
+        KuryeGozuArac arac;                  // gözden görünen gidon / direksiyon (u398)
+        float donus;                         // yumuşatılmış dönüş açısı (derece, + sağ)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; }
@@ -130,6 +135,8 @@ namespace KuryeTycoon
         /// <summary>Gizlenen görünümleri ve oyun hızını eski haline getirir.</summary>
         void Geri()
         {
+            if (arac != null) { arac.YokEt(); arac = null; }
+            donus = 0f;
             foreach (var kv in gorunumler)
                 if (kv.Key != null) kv.Key.enabled = kv.Value;
             gorunumler.Clear();
@@ -167,9 +174,11 @@ namespace KuryeTycoon
             Vector3 d = p - sonDunya;
             d.z = 0f;
             bool hareket = d.sqrMagnitude > 1e-7f;
+            float donusHedef = 0f;
             if (hareket)
             {
                 float hedefAci = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                if (yonVar) donusHedef = Mathf.Clamp(-Mathf.DeltaAngle(aci, hedefAci), -30f, 30f);
                 if (!yonVar) { aci = hedefAci; yonVar = true; }
                 else aci = Mathf.LerpAngle(aci, hedefAci, 1f - Mathf.Exp(-DonusHizi * Time.unscaledDeltaTime));
             }
@@ -191,10 +200,11 @@ namespace KuryeTycoon
 
             float rad = aci * Mathf.Deg2Rad;
             var ileri = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0f);
-            float yuk = hedef.ArabaModeli ? ArabaGozu : GozYuksekligi;
+            bool araba = hedef.vehicle == VehicleKind.Araba;
+            float yuk = araba ? ArabaGozu : GozYuksekligi;
             // Yukarı −Z: göz zeminin −Z yönünde; +Z aşağı bakış demek
             var goz = p + new Vector3(0f, 0f, -yuk + Mathf.Sin(sallanma) * 0.003f * hareketli);
-            var bak = ileri + new Vector3(0f, 0f, AsagiEgim);
+            var bak = ileri + new Vector3(0f, 0f, araba ? ArabaEgim : AsagiEgim);
 
             KuryeyiGizle();
 
@@ -203,6 +213,12 @@ namespace KuryeTycoon
             cam.nearClipPlane = YakinKesme;
             cam.farClipPlane = UzakKesme;
             cam.transform.SetPositionAndRotation(goz, Quaternion.LookRotation(bak, Vector3.back));
+
+            // Kuryenin o an kullandığı araç (değişirse yeniden kurulur); binanın içinde kata çıkarken görünmez
+            if (arac != null && arac.tur != hedef.vehicle) { arac.YokEt(); arac = null; }
+            if (arac == null) arac = new KuryeGozuArac(hedef, transform);
+            donus = Mathf.Lerp(donus, donusHedef, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
+            arac.Guncelle(p + new Vector3(0f, 0f, -yuk), ileri, donus, hareketli, d.magnitude, hedef.State != CourierState.KataCikiyor);
         }
 
         void HiziSinirla()
