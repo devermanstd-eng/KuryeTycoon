@@ -78,6 +78,7 @@ namespace KuryeTycoon
             public bool basUc, sonUc;        // açık hatta uçta durak var: tren orada döner
             public bool ozelDurak;           // tur 1 durak var: hızlı tren yalnız onlarda durur
             public float bekle;              // boş açık hatta yeni sefere kalan (sn)
+            public int hizliSiz;             // son hızlı trenden beri geçen başka tren
             public readonly List<Tren> trenler = new List<Tren>();
         }
 
@@ -428,6 +429,7 @@ namespace KuryeTycoon
                 return 1;
             }
             h.bekle = 3f + (float)rng.NextDouble() * 15f;
+            h.hizliSiz = 1 + Array.IndexOf(hatlar, h) % 2;       // iki hattın hızlı treni aynı anda başlamasın; ilki hemen
             return 0;
         }
 
@@ -441,8 +443,15 @@ namespace KuryeTycoon
         void YeniSefer(Hat h)
         {
             bool don = h.basUc || h.sonUc;
-            float yon = h.basUc ? -1f : h.sonUc ? 1f : rng.Next(2) == 0 ? 1f : -1f;      // açık uçtan girer
-            var t = Yeni(h, h.tramvay ? Tur.Tramvay : AnaTur(don), yon);
+            // açık uçtan girer; çift hatta her hat kendi yönünde (verideki çizgi yönü: sağdan işleyiş), tek hatta iki yönden de
+            int ana = 0;
+            foreach (var o in hatlar) if (!o.tramvay) ana++;
+            float yon = h.basUc ? -1f : h.sonUc ? 1f : ana > 1 || rng.Next(2) == 0 ? 1f : -1f;
+            var tur = h.tramvay ? Tur.Tramvay : AnaTur(don);
+            // u420: hızlı tren en geç her üçüncü seferde gelir (eskiden yalnız zara bağlıydı, uzun süre hiç gelmeyebiliyordu)
+            if (!h.tramvay && h.hizliSiz >= 2 && Olur(Tur.Hizli)) tur = Tur.Hizli;
+            h.hizliSiz = tur == Tur.Hizli ? 0 : h.hizliSiz + 1;
+            var t = Yeni(h, tur, yon);
             t.c = yon > 0f ? -t.yari : h.L + t.yari;
             t.v = Mathf.Min(Hiz[(int)t.tur], KurpHizi(h, yon > 0f ? 0f : h.L)) * 0.9f;
         }
