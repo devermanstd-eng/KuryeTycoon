@@ -233,11 +233,17 @@ namespace KuryeTycoon
         void KremKartlariKisalt()
         {
             kremKartSecim.Clear();
-            if (uyarilar.Count > 0)
+            // elle atama kartı varken "kurye bekliyor" uyarısı aynı şeyi ikinci kez söyler: sıradaki uyarı gelir
+            bool elle = false;
+            foreach (var o in durumGoster) if (o.anahtar == "elle") elle = true;
+            Uyari ilk = null;
+            foreach (var u in uyarilar) if (!(elle && u.bekleyen)) { ilk = u; break; }
+            if (ilk != null)
             {
-                if (kremUyariOge == null) kremUyariOge = new DurumOge { anahtar = "dikkat0", simge = Icons.Kind.Warning, tik = () => { if (uyarilar.Count > 0) UyariyaGit(uyarilar[0]); } };
-                kremUyariOge.baslik = uyarilar[0].metin;
-                kremUyariOge.renk = uyarilar[0].renk == UITheme.Bad ? U.Kotu : Turuncu;
+                if (kremUyariOge == null) kremUyariOge = new DurumOge { anahtar = "dikkat0", simge = Icons.Kind.Warning };
+                kremUyariOge.tik = () => UyariyaGit(ilk);
+                kremUyariOge.baslik = ilk.metin;
+                kremUyariOge.renk = ilk.renk == UITheme.Bad ? U.Kotu : Turuncu;
                 durumGoster.Insert(0, kremUyariOge);
             }
             for (int onem = 0; onem < 3; onem++)

@@ -154,7 +154,7 @@ namespace KuryeTycoon
                 saatDg = K.SimgeliDugme(ust, "saat", Dil.L("Tüm saatler"), SaatMenusu, "k-ara");
                 siraDg = K.SimgeliDugme(ust, "filtre", UiKuryeler.SiraAdlari[0], SiraMenusu, "k-ara");
 
-                kartlar = new K.Sanal<Courier, Courier, Kart>(K.Kaydir(sol), 192f, c => c, KartKur, k => k.kok, KartYenile, 4);
+                kartlar = new K.Sanal<Courier, Courier, Kart>(K.Kaydir(sol), 188f, c => c, KartKur, k => k.kok, KartYenile, 4, 160f);
                 bosYazi = K.BosDurum(sol, "kart", "");
                 bosKutu = bosYazi.kok;
 

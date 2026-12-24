@@ -68,7 +68,7 @@ namespace KuryeTycoon
                 {
                     metin = bekleyen == 1 ? Dil.F("#{0} {1}: {2:0} dk'dır kurye bekliyor", enEski.id, enEski.shop.Name, w)
                                           : Dil.F("{0} sipariş kurye bekliyor (en eskisi {1:0} dk)", bekleyen, w),
-                    renk = UITheme.Warn, yer = enEski.shop.tile, dukkan = enEski.shop,
+                    renk = UITheme.Warn, yer = enEski.shop.tile, dukkan = enEski.shop, bekleyen = true,
                     oncelik = 3f + Mathf.Min(1f, w / 30f),
                 });
             }

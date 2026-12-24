@@ -199,7 +199,7 @@ namespace KuryeTycoon
                 {
                     var r = gomlek ?? Color.clear;
                     if (ad == this.ad && ruh == this.ruh && r == renk && kok.style.backgroundImage.value.texture != null) return;
-                    var t = Portraits.Doku(ad, ruh, gomlek);
+                    var t = Portraits.Doku(ad, ruh, gomlek, true);
                     if (t == null) return;   // bu karede sıra gelmedi: bir sonraki yenilemede
                     this.ad = ad; this.ruh = ruh; renk = r;
                     kok.style.backgroundImage = new StyleBackground(t);
@@ -243,6 +243,7 @@ namespace KuryeTycoon
                 public VisualElement kok;
                 public void Ayarla(int n, int toplam)
                 {
+                    kok.AddToClassList("k-sevler");
                     while (kok.childCount < toplam) U.Gecirgen(kok, "k-sev");
                     while (kok.childCount > toplam) kok.RemoveAt(kok.childCount - 1);
                     for (int i = 0; i < toplam; i++) kok[i].EnableInClassList("dolu", i < n);
@@ -727,6 +728,7 @@ namespace KuryeTycoon
                 var sol = Kolon(iki, "k-sol");
                 var kart = Kart(iki, "k-sag");
                 kart.style.width = sagEn;
+                kart.style.maxWidth = Length.Percent(40f);   // büyük arayüz boyunda sol sütun ezilmesin
                 return (sol, Kaydir(kart).contentContainer);
             }
 
@@ -735,6 +737,17 @@ namespace KuryeTycoon
                 var s = new ScrollView(ScrollViewMode.Vertical);
                 s.AddToClassList("k-kaydir");
                 s.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                // Çubuk yalnız içerik gerçekten sığmıyorsa: Unity'nin kendi ölçüsü hale gibi taşan süsleri de içerik sayıyor
+                s.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+                void Cubuk()
+                {
+                    float ic = s.contentContainer.layout.height, yer = s.contentViewport.layout.height;
+                    if (!(yer > 1f) || float.IsNaN(ic)) return;
+                    var v = ic > yer + 1.5f ? ScrollerVisibility.AlwaysVisible : ScrollerVisibility.Hidden;
+                    if (s.verticalScrollerVisibility != v) s.verticalScrollerVisibility = v;
+                }
+                s.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => Cubuk());
+                s.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => Cubuk());
                 ust?.Add(s);
                 return s;
             }
@@ -743,13 +756,15 @@ namespace KuryeTycoon
             /// Sanal liste / ızgara: yalnız görünen satırlar kurulur ve güncellenir; kaydırınca satırlar yeniden kullanılır. Aynı öğe aynı
             /// satırda kalır (üstüne gelme bozulmaz); fare basılıyken sıra değişmez (tık yanlış satıra gitmez).
             /// Satır, şimdiki öğesini guncelle içinde saklamalı: tıklama o öğeyi kullanır. satirBoy: satır + aralık (hepsi aynı).
+            /// sutun: en çok sütun; enAz verilirse dar pencerede hücre bundan daralmaz, sütun azalır.
             /// </summary>
             internal class Sanal<TAnahtar, TOge, TSatir> where TSatir : class
             {
                 public readonly ScrollView kaydir;
                 readonly VisualElement ic;
-                readonly float boy;
-                readonly int sutun;
+                readonly float boy, enAz;
+                readonly int enCok;
+                int sutun;
                 readonly Func<TOge, TAnahtar> anahtar;
                 readonly Func<TSatir> kur;
                 readonly Func<TSatir, VisualElement> eleman;
@@ -763,13 +778,13 @@ namespace KuryeTycoon
                 int ilkSon = -1;
 
                 public Sanal(ScrollView kaydir, float satirBoy, Func<TOge, TAnahtar> anahtar, Func<TSatir> kur,
-                             Func<TSatir, VisualElement> eleman, Action<TSatir, TOge> guncelle, int sutun = 1)
+                             Func<TSatir, VisualElement> eleman, Action<TSatir, TOge> guncelle, int sutun = 1, float enAz = 0f)
                 {
-                    this.kaydir = kaydir; boy = satirBoy; this.sutun = Mathf.Max(1, sutun);
+                    this.kaydir = kaydir; boy = satirBoy; enCok = this.sutun = Mathf.Max(1, sutun); this.enAz = enAz;
                     this.anahtar = anahtar; this.kur = kur; this.eleman = eleman; this.guncelle = guncelle;
                     ic = U.Gecirgen(kaydir.contentContainer, "k-sanal");
                     kaydir.verticalScroller.valueChanged += _ => Yerlestir(false);
-                    kaydir.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => { ilkSon = -1; Yerlestir(false); });
+                    kaydir.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => { ilkSon = -1; SutunSec(); Yerlestir(false); });
                     kaydir.RegisterCallback<PointerDownEvent>(_ => basildi = Time.unscaledTime, TrickleDown.TrickleDown);
                     kaydir.RegisterCallback<PointerUpEvent>(_ => basildi = -9f, TrickleDown.TrickleDown);
                     kaydir.RegisterCallback<PointerLeaveEvent>(_ => basildi = -9f);
@@ -777,13 +792,30 @@ namespace KuryeTycoon
 
                 public int Sayi => ogeler.Count;
 
+                void BoyYaz()
+                {
+                    float h = (ogeler.Count + sutun - 1) / sutun * boy;
+                    if (ic.style.height != h) ic.style.height = h;
+                }
+
+                /// <summary>Hücreler enAz'dan daralıyorsa sütun azalır.</summary>
+                void SutunSec()
+                {
+                    float w = kaydir.contentViewport.layout.width;
+                    if (enAz <= 0f || !(w > 1f)) return;
+                    int n = Mathf.Clamp(Mathf.FloorToInt(w / enAz), 1, enCok);
+                    if (n == sutun) return;
+                    sutun = n;
+                    foreach (var c in ic.Children()) c.style.width = Length.Percent(100f / sutun);
+                    BoyYaz();
+                }
+
                 public void Esitle(IEnumerable<TOge> yeni)
                 {
                     if (Time.unscaledTime - basildi < 1.5f) return;
                     ogeler.Clear();
                     ogeler.AddRange(yeni);
-                    float h = (ogeler.Count + sutun - 1) / sutun * boy;
-                    if (ic.style.height != h) ic.style.height = h;
+                    BoyYaz();
                     Yerlestir(true);
                 }
 
@@ -831,7 +863,7 @@ namespace KuryeTycoon
                         if (e.parent != ic)
                         {
                             e.style.position = Position.Absolute;
-                            if (sutun > 1) e.style.width = Length.Percent(100f / sutun); else e.style.right = 0f;
+                            if (enCok > 1) e.style.width = Length.Percent(100f / sutun); else e.style.right = 0f;
                             ic.Add(e);
                         }
                         U.Goster(e, true);

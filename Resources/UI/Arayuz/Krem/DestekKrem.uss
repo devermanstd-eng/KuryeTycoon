@@ -7,10 +7,9 @@
 .krem .kd-bos { margin: 6px 4px 12px 4px; }
 .krem .kd-sayilar { padding: 10px 20px 0 20px; }
 .krem .kd-bas { min-height: 34px; margin-bottom: 7px; }
-.krem .kd-aday { flex-direction: row; align-items: center; height: 61px; padding: 0 11px 0 7px; margin-bottom: 9px; border-radius: 13px; flex-shrink: 0; }
+.krem .kd-aday { flex-direction: row; align-items: center; height: 58px; padding: 0 11px 0 7px; margin-bottom: 7px; border-radius: 13px; flex-shrink: 0; }
 .krem .kd-aday-ad { margin: 0 8px 0 10px; }
 .krem .kd-aday-ad > .k-orta { margin-top: -4px; }
-.krem .kd-not { margin-bottom: 7px; }
 .krem .kd-secenek { margin-top: 9px; }
 .krem .kd-dugmeler { flex-shrink: 0; margin-top: 10px; }
 .krem .kd-dugmeler > .k-al > .k-dg > .k-yazi { font-size: 16.7px; }

@@ -1,21 +1,21 @@
 /* Krem arayüz: İşletme › Kampanya (Ornek 17). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
-.krem .kk-izgara { flex-shrink: 0; }
-.krem .kk-kart-sira { flex-direction: row; justify-content: space-between; flex-shrink: 0; }
-.krem .kk-kart { width: 32.2%; height: 122px; padding: 9px 12px 9px 12px; margin-bottom: 10px; justify-content: space-between; flex-shrink: 0; }
-.krem .kk-gun { flex-shrink: 0; margin-top: 8px; }
-.krem .kk-gun-serit { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 37px; margin-left: 12px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 10px; background-color: rgb(230, 218, 189); overflow: hidden; }
-.krem .kk-dilim { position: absolute; top: 0; bottom: 0; align-items: center; justify-content: center; overflow: hidden; border-left-width: 2.5px; border-right-width: 2.5px; border-color: rgb(43, 29, 58); }
-.krem .kk-simdi { position: absolute; top: 0; bottom: 0; width: 4px; background-color: rgb(43, 29, 58); }
-.krem .kk-icerik { flex-shrink: 0; }
-.krem .kk-adim-satir { min-height: 44px; margin-bottom: 5px; flex-shrink: 0; }
-.krem .kk-adim { width: 206px; flex-shrink: 0; margin-bottom: 5px; }
-.krem .kk-icerik > .kk-adim { width: auto; margin-bottom: 14px; }
-.krem .kk-adim-satir > .kk-adim { margin-bottom: 0; }
-.krem .kk-adim > .k-dg { height: 38px; }
-.krem .kk-adim-buyuk { margin: 4px 0 10px 0; }
-.krem .kk-adim-buyuk > .k-dg { width: 53px; height: 48px; }
-.krem .kk-adim-buyuk > .k-adim-orta > .k-orta { font-size: 35px; margin: -6px 0 -7px 0; }
-.krem .kk-pembe { flex-direction: row; align-items: center; min-height: 54px; padding: 4px 13px 4px 13px; margin-bottom: 10px; border-radius: 13px; background-color: rgb(251, 225, 218); flex-shrink: 0; }
-.krem .kk-secenek { margin-bottom: 12px; }
-.krem .kk-secenek > .k-secenek-oge { padding: 0 5px 1px 5px; }
-.krem .kk-kur { margin-top: 16px; }
+.krem .kmp-izgara { flex-shrink: 0; }
+.krem .kmp-kart-sira { flex-direction: row; justify-content: space-between; flex-shrink: 0; }
+.krem .kmp-kart { width: 32.2%; height: 122px; padding: 9px 12px 9px 12px; margin-bottom: 10px; justify-content: space-between; flex-shrink: 0; }
+.krem .kmp-gun { flex-shrink: 0; margin-top: 8px; }
+.krem .kmp-gun-serit { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 37px; margin-left: 12px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 10px; background-color: rgb(230, 218, 189); overflow: hidden; }
+.krem .kmp-dilim { position: absolute; top: 0; bottom: 0; align-items: center; justify-content: center; overflow: hidden; border-left-width: 2.5px; border-right-width: 2.5px; border-color: rgb(43, 29, 58); }
+.krem .kmp-simdi { position: absolute; top: 0; bottom: 0; width: 4px; background-color: rgb(43, 29, 58); }
+.krem .kmp-icerik { flex-shrink: 0; }
+.krem .kmp-adim-satir { min-height: 44px; margin-bottom: 5px; flex-shrink: 0; }
+.krem .kmp-adim { width: 206px; flex-shrink: 0; margin-bottom: 5px; }
+.krem .kmp-icerik > .kmp-adim { width: auto; margin-bottom: 14px; }
+.krem .kmp-adim-satir > .kmp-adim { margin-bottom: 0; }
+.krem .kmp-adim > .k-dg { height: 38px; }
+.krem .kmp-adim-buyuk { margin: 4px 0 10px 0; }
+.krem .kmp-adim-buyuk > .k-dg { width: 53px; height: 48px; }
+.krem .kmp-adim-buyuk > .k-adim-orta > .k-orta { font-size: 35px; margin: -6px 0 -7px 0; }
+.krem .kmp-pembe { flex-direction: row; align-items: center; min-height: 54px; padding: 4px 13px 4px 13px; margin-bottom: 10px; border-radius: 13px; background-color: rgb(251, 225, 218); flex-shrink: 0; }
+.krem .kmp-secenek { margin-bottom: 12px; }
+.krem .kmp-secenek > .k-secenek-oge { padding: 0 5px 1px 5px; }
+.krem .kmp-kur { margin-top: 16px; }

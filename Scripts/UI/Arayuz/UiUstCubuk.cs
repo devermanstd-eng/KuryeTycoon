@@ -293,6 +293,7 @@ namespace KuryeTycoon
         {
             public VisualElement kok, serit, simgeKutu, simge, simge3d, kenar;
             public Label baslik, alt, git;
+            public string ipucu;
             public Action tik;
         }
 
@@ -315,7 +316,9 @@ namespace KuryeTycoon
             var yazi = U.Gecirgen(k.kok, "durum-yazi");
             k.baslik = U.Kalin(yazi, "", "durum-baslik");
             k.alt = U.Yazi(yazi, "", "durum-alt");
-            if (U.Krem) k.git = K.Yazi(k.kok, Dil.L("Bak"), "krem-git");   // krem: kartın çözüm düğmesi (basınca kartın kendisi çalışır)
+            if (!U.Krem) return k;
+            k.git = K.Yazi(k.kok, Dil.L("Bak"), "krem-git");   // krem: kartın çözüm düğmesi (basınca kartın kendisi çalışır)
+            Ipucu(k.kok, () => k.ipucu);                          // krem: açıklama kartta değil ipucunda
             return k;
         }
 
@@ -334,6 +337,10 @@ namespace KuryeTycoon
             U.Metin(k.alt, o.alt ?? "");
             U.Goster(k.alt, !string.IsNullOrEmpty(o.alt));
             if (k.git == null) return;
+            k.ipucu = string.IsNullOrEmpty(o.alt) ? o.baslik : o.baslik + "\n" + o.alt;
+            int ay = o.baslik != null ? o.baslik.IndexOf(" (", StringComparison.Ordinal) : -1;
+            U.Metin(k.baslik, ay > 0 ? o.baslik.Substring(0, ay) : o.baslik);   // "(en eskisi 24 dk)" ipucunda
+            U.Goster(k.alt, false);
             U.Goster(k.git, o.tik != null);
             U.Sinif(k.kok, "acil", DurumOnemi(o) < 2);
         }

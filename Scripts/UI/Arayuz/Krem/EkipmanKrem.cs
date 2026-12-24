@@ -108,6 +108,7 @@ namespace KuryeTycoon
                 r.s = K.Satir(ust, () => { secili = r.e.kind; secildi = true; Yenile(); });
                 r.s.kok.AddToClassList("ke-satir");
                 K.Simge(r.s.sol, K.EkipmanSimgesi(e.kind), 45f);
+                U.Metin(r.s.ad, e.name);
                 U.Metin(r.s.alt, KremEkipmanEtkisi(e.kind));
                 // ad ve "Mevsimi" etiketi yan yana
                 var a = K.Sira(null, "ke-ad");

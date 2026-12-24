@@ -51,7 +51,7 @@ namespace KuryeTycoon
             {
                 var (sol, sag) = K.IkiBolme(kok);
                 var kay = K.Kaydir(sol);
-                var izgara = U.Gecirgen(kay.contentContainer, "kk-izgara");
+                var izgara = U.Gecirgen(kay.contentContainer, "kmp-izgara");
                 KartKur(izgara, Tur.Aksam, "ay", Dil.L("Akşam primi"));
                 KartKur(izgara, Tur.Ogle, "gunes", Dil.L("Öğle primi"));
                 KartKur(izgara, Tur.Hava, "yagmur", Dil.L("Kötü hava"));
@@ -62,17 +62,17 @@ namespace KuryeTycoon
                 KartKur(izgara, Tur.OneCikarma, "megafon", Dil.L("Öne çıkarma"));
                 KartKur(izgara, Tur.Abonelik, "itibar", Dil.L("Abonelik"));
 
-                var g = K.Sira(sol, "kk-gun");
+                var g = K.Sira(sol, "kmp-gun");
                 K.Yazi(g, Dil.L("Bugün"), "k-orta", "k-sabit");
-                gunSerit = U.El(g, "kk-gun-serit");
-                simdiCizgi = U.Gecirgen(gunSerit, "kk-simdi");
+                gunSerit = U.El(g, "kmp-gun-serit");
+                simdiCizgi = U.Gecirgen(gunSerit, "kmp-simdi");
                 ui.Ipucu(gunSerit, GunIpucu);
 
                 bas = KB.Baslik(sag, "ay", 46f);
                 K.Soru(bas.sag, () => soruMetni);
                 basAnahtar = K.Anahtar(bas.sag, () => Acik(secili), v => { Ayarla(secili, v); Hemen(); });
                 K.Cizgi(sag);
-                icerik = K.Kolon(sag, "kk-icerik");
+                icerik = K.Kolon(sag, "kmp-icerik");
                 K.Bosluk(sag);
                 bugunGider = KB.Bilgi(sag, "para", Dil.L("Bugünkü gider"), Dil.L("Kampanyalar şirketin kârından ödenir; müşterinin teslimat ücretine yansımaz. Boost saatinde çevrimdışı kuryeler ") +
                                       Dil.L("çevrimiçi olmaya daha istekli olur, kuryeler sipariş reddetmez ve aynı anda +1 paket alır."));
@@ -86,8 +86,8 @@ namespace KuryeTycoon
             {
                 var k = new Kart { tur = t, simge = simge, ad = ad };
                 // Üçer üçer satır kabı: UI Toolkit sarılan (flex-wrap) satırların yüksekliğini yanlış hesaplayabiliyor
-                if (kartlar.Count % 3 == 0) U.Gecirgen(ust, "kk-kart-sira");
-                k.kok = U.Tikla(K.Kart(ust[ust.childCount - 1], "kk-kart", "tiklanir"), () => { secili = t; Hemen(); });
+                if (kartlar.Count % 3 == 0) U.Gecirgen(ust, "kmp-kart-sira");
+                k.kok = U.Tikla(K.Kart(ust[ust.childCount - 1], "kmp-kart", "tiklanir"), () => { secili = t; Hemen(); });
                 var b = K.Sira(k.kok);
                 K.Simge(b, simge, 34f);
                 K.Bosluk(b);
@@ -199,7 +199,7 @@ namespace KuryeTycoon
 
             void Dilim(int bas0, int bit, float yuzde, Color c)
             {
-                var d = U.Gecirgen(gunSerit, "kk-dilim");
+                var d = U.Gecirgen(gunSerit, "kmp-dilim");
                 d.style.left = Length.Percent(bas0 / 24f * 100f);
                 d.style.width = Length.Percent((bit - bas0) / 24f * 100f);
                 d.style.backgroundColor = c;
@@ -260,7 +260,7 @@ namespace KuryeTycoon
                         {
                             if (aksam) C.aksamPrimiYuzde = Yuzde5(C.aksamPrimiYuzde, d, 0.05f, 0.6f); else C.oglePrimiYuzde = Yuzde5(C.oglePrimiYuzde, d, 0.05f, 0.6f);
                         }, true);
-                        var p = K.Kart(icerik, "kk-pembe");
+                        var p = K.Kart(icerik, "kmp-pembe");
                         K.Yazi(p, Dil.L("Bugün bu saatte iptal"), "k-sar", "k-esnek");
                         var n = K.Yazi(p, "", "k-orta", "k-sabit", "k-ara");
                         yenile.Add(() =>
@@ -349,7 +349,7 @@ namespace KuryeTycoon
                         var rk = RestoranReklam.I;
                         if (rk == null) break;
                         var s = K.Secenek(icerik, RestoranReklam.SeviyeAdlari, () => rk.seviye, v => { rk.SeviyeAyarla(v); Hemen(); });
-                        s.kok.AddToClassList("kk-secenek");
+                        s.kok.AddToClassList("kmp-secenek");
                         yenile.Add(s.Yenile);
                         Bilgi("para", Dil.L("Tahmini günlük gelir"), b => b.Ayarla(Ft(rk.TahminiGelir(Mathf.Max(1, rk.seviye))), rk.seviye > 0 ? "k-iyi" : "k-soluk"));
                         Bilgi("canta", Dil.L("Reklamlı dükkan"), b => b.Ayarla(Dil.F("sipariş +%{0}", 12 * Mathf.Max(1, rk.seviye)), rk.seviye > 0 ? "k-iyi" : "k-soluk"));
@@ -383,7 +383,7 @@ namespace KuryeTycoon
                         Dil.F("Uygulamaya aylık üyelik eklenir: {0} bir kez. Varsayılan ücret aylık {1}; ", Ft(Abonelik.KurulumBedeli), Ft(ab.aylikUcret)) +
                         Dil.F("sonra değiştirebilirsin. Serbest kasan {0}.", Ft(EconomyManager.I.FreeCash)),
                         Dil.F("Evet, kur ({0})", Ft(Abonelik.KurulumBedeli)), () => { ab.Kur(); Hemen(); }), true);
-                    al.kok.AddToClassList("kk-kur");
+                    al.kok.AddToClassList("kmp-kur");
                     yenile.Add(() => al.Ayarla(Abonelik.KurulumBedeli, EconomyManager.I.FreeCash, null, Dil.L("Kur")));
                     return;
                 }
@@ -436,11 +436,11 @@ namespace KuryeTycoon
                 var ust = icerik;
                 if (ad != null)
                 {
-                    ust = K.Sira(icerik, "kk-adim-satir");
+                    ust = K.Sira(icerik, "kmp-adim-satir");
                     K.Yazi(ust, ad, "k-sar", "k-esnek");
                 }
                 var a = K.Adim(ust, alt, () => Dil.Yuzde(oku()), d => { adim(d); Hemen(); });
-                a.kok.AddToClassList(buyuk ? "kk-adim-buyuk" : "kk-adim");
+                a.kok.AddToClassList(buyuk ? "kmp-adim-buyuk" : "kmp-adim");
                 yenile.Add(a.Yenile);
             }
         }

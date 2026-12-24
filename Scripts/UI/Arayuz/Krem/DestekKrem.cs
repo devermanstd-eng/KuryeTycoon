@@ -29,7 +29,7 @@ namespace KuryeTycoon
 
             // sağ: destek başvuruları
             VisualElement basvuru, form;
-            Label sureYazi, soru, etki, not, bos;
+            Label sureYazi, soru, etki, bos;
             U.Liste<SupportCandidate, SupportCandidate, Aday> adaylar;
             K.SecenekP vardiya, gun;
             K.AlP al;
@@ -138,6 +138,7 @@ namespace KuryeTycoon
                 k.ad = K.Yazi(g, "", "k-orta", "k-tek");
                 k.yildiz = K.Yildiz(g, 18f);
                 k.maas = K.Yazi(k.kok, "", "k-sabit");
+                ui.Ipucu(k.kok, () => k.c != null && !string.IsNullOrEmpty(k.c.note) ? "\"" + k.c.note + "\"" : null);
                 return k;
             }
 
@@ -164,7 +165,6 @@ namespace KuryeTycoon
                 bos = K.Yazi(basvuru, Dil.L("Şu an destek başvurusu yok; ertesi gün yenisi gelir."), "k-soluk", "k-sar", "kd-bos");
                 form = K.Kolon(basvuru, "kb2-genel");
                 K.Cizgi(form);
-                not = K.Yazi(form, "", "k-soluk", "k-sar", "kd-not");
                 soru = K.Yazi(form, "", "k-tek");
                 vardiya = K.Secenek(form, new[] { Dil.L("Sabah"), Dil.L("Öğle"), Dil.L("Gece") }, () => secili != null ? (int)secili.chosenShift : 0,
                                     v => { if (secili != null) secili.chosenShift = (SupportShift)v; Yenile(); });
@@ -172,7 +172,8 @@ namespace KuryeTycoon
                 gun = K.Secenek(form, new[] { Dil.L("Pzt–Cum"), Dil.L("Çar–Paz") }, () => secili != null && secili.chosenDays == WorkDays.CarPaz ? 1 : 0,
                                 v => { if (secili != null) secili.chosenDays = v == 0 ? WorkDays.PztCum : WorkDays.CarPaz; Yenile(); });
                 gun.kok.AddToClassList("kd-secenek");
-                etki = K.Yazi(form, "", "k-iyi", "k-sar", "k-alt-ara");
+                etki = K.Yazi(form, "", "k-iyi", "k-tek", "k-alt-ara");
+                ui.Ipucu(etki, () => secili == null ? null : Dil.F("aylık maaşlar {0} olur", Ft(ui.TotalPayroll + secili.monthlySalary)));
                 K.Bosluk(form);
                 var d = K.Sira(form, "kd-dugmeler");
                 al = K.Al(d, IseAl, true);
@@ -340,14 +341,12 @@ namespace KuryeTycoon
                 U.Metin(sureYazi, secili != null ? KalanSaat(secili.expiresAt) : "");
                 if (secili == null) return;
                 var c = secili;
-                U.Goster(not, !string.IsNullOrEmpty(c.note));
-                U.Metin(not, "\"" + c.note + "\"");
                 int b = c.name.IndexOf(' ');
                 U.Metin(soru, Dil.F("{0} ne zaman çalışsın?", b > 0 ? c.name.Substring(0, b) : c.name));
                 vardiya.Yenile();
                 gun.Yenile();
                 long sonra = ui.TotalPayroll + c.monthlySalary;
-                U.Metin(etki, SupportManager.ShiftLabel(c.chosenShift) + "\n" + Dil.F("aylık maaşlar {0} olur", Ft(sonra)));
+                U.Metin(etki, SupportManager.ShiftLabel(c.chosenShift));
                 K.Ton(etki, sonra > eco.FreeCash ? "k-vur" : "k-iyi");
                 al.Ayarla(Dil.L("İşe al") + " · " + Dil.F("{0}/ay", Ft(c.monthlySalary)), K.AlDurum.Alinir);
             }

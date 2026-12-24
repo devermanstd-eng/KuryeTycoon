@@ -1,7 +1,7 @@
 /* Krem arayüz: Ekip › Kuryeler (Ornek 2). Ortak sınıflar: KremOrtak.uss */
 .krem .kk-ust { flex-shrink: 0; margin-bottom: 10px; }
 .krem .kk-hucre { padding-right: 11px; }
-.krem .kk-kart { height: 183px; padding: 27px 10px 0 10px; overflow: hidden; }
+.krem .kk-kart { height: 179px; padding: 27px 10px 0 10px; overflow: hidden; }
 .krem .kk-bant { position: absolute; left: 0; top: 0; right: 0; height: 20px; border-bottom-width: 2.5px; border-color: rgb(43, 29, 58); align-items: center; justify-content: center; }
 .krem .kk-delik { width: 35px; height: 7.5px; border-radius: 4px; background-color: rgb(43, 29, 58); }
 .krem .kk-kart-sag { align-items: center; }

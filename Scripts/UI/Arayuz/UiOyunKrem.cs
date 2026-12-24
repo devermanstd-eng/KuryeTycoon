@@ -259,11 +259,25 @@ namespace KuryeTycoon
             return e;
         }
 
+        /// <summary>Kapat düğmesindeki ince çarpının yerine kalın krem çarpı.</summary>
+        static void KremKapatSimgesi(VisualElement eski, bool krem)
+        {
+            var dg = eski?.parent;
+            if (dg == null) return;
+            VisualElement yeni = null;
+            foreach (var c in dg.Children()) if (c.ClassListContains("krem-kapat")) yeni = c;
+            if (yeni == null && krem) yeni = K.Simge(dg, "kapat", 29f, "krem-kapat");
+            if (yeni != null) U.Goster(yeni, krem);
+            U.Goster(eski, !krem);
+        }
+
         /// <summary>Görünüm açılıp kapanınca: krem parçalar gösterilir / gizlenir, taşınan elemanlar yerine döner.</summary>
         void KremUygula(bool krem)
         {
             if (krem) UiKremKur();
             if (kremPara == null) return;
+            KremKapatSimgesi(pencereKapatSimge, krem);
+            KremKapatSimgesi(binaKapatSimge, krem);
             foreach (var e in new VisualElement[] { kremPara, kremArac, kremSaat, kremHiz, kremHaber, kremHarita, kremKarart, kremHedef, kremAlim }) U.Goster(e, krem);
             if (krem) { U.Goster(v2Durum, false); return; }
             for (int i = kremTasinan.Count - 1; i >= 0; i--)
@@ -430,7 +444,7 @@ namespace KuryeTycoon
             U.Goster(kremPayKutu, rv != null);
             if (rv != null)
             {
-                bool veri = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0;
+                bool veri = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0;   // ilk hafta: Rakipler penceresi de "–" gösterir
                 U.Metin(kremPay, veri ? $"%{rv.MarketShare * 100f:0}" : "–");
                 v2PastaDilim.Clear();
                 if (veri) foreach (var r in rv.Rakipler) if (!r.satinAlindi) v2PastaDilim.Add(new PazarPastasi.Dilim { renk = r.renk, oran = rv.PayiOf(r) });
