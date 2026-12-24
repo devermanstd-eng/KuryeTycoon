@@ -1,8 +1,7 @@
 /* Krem arayüz: İşletme › Dükkanlar (Ornek 14, 15, 23). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
 .krem .dk-serit { flex-direction: row; flex-shrink: 0; margin: 0 -10px 10px 0; }
-.krem .dk-bolge { flex-direction: row; align-items: center; height: 55px; padding: 0 8px 0 10px; margin-right: 10px; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.krem .dk-bolge.acilir { flex-grow: 1.7; }
-.krem .dk-bolge > .kb-kutucuk-yazi { margin: 0 4px 0 8px; }
+.krem .dk-bolge { flex-direction: row; align-items: center; height: 55px; padding: 0 8px 0 10px; margin-right: 10px; flex-grow: 1; flex-shrink: 1; flex-basis: auto; min-width: 0; }
+.krem .dk-bolge > .kb-kutucuk-yazi { flex-basis: auto; margin: 0 4px 0 8px; }   /* en adına göre: uzun bölge adı kesilmez */
 .krem .dk-bolge > .k-al > .k-dg { height: 38px; padding: 0 10px 1px 10px; }
 .krem .dk-ust { flex-shrink: 0; margin-bottom: 9px; }
 .krem .k-yazi.dk-siparis { width: 104px; margin-left: 6px; -unity-text-align: middle-right; }

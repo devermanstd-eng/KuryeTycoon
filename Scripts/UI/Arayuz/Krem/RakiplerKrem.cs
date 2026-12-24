@@ -114,14 +114,15 @@ namespace KuryeTycoon
                 UyarilariTopla(rv);
                 uyari.Ayarla(uyarilar);
 
+                bool veri = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek > 0;   // pay geçen haftanın teslimatından: ilk hafta bilinmez
                 float enCok = 0.6f;
                 foreach (var r in rv.Rakipler) enCok = Mathf.Max(enCok, rv.PayiOf(r));
                 enCok = Mathf.Max(enCok, rv.MarketShare);
                 float trend = rv.ShareTrend * 100f;
                 int dukkan = 0;
                 foreach (var d in CityMap.I.Shops) if (d.contracted && !d.own) dukkan++;
-                Yaz(ben, CompanyProfile.Primary, Dil.L("Sen"), Mathf.Abs(trend) < 0.05f ? Dil.L("geçen haftayla aynı") : Dil.F("geçen haftadan {0}{1:0.#} puan", trend > 0f ? "+" : "−", Mathf.Abs(trend)),
-                    rv.MarketShare, enCok, CompanyProfile.Reputation, CourierManager.I.Couriers.Count, dukkan);
+                Yaz(ben, CompanyProfile.Primary, Dil.L("Sen"), !veri ? Dil.L("ilk haftadan sonra") : Mathf.Abs(trend) < 0.05f ? Dil.L("geçen haftayla aynı") : Dil.F("geçen haftadan {0}{1:0.#} puan", trend > 0f ? "+" : "−", Mathf.Abs(trend)),
+                    veri ? rv.MarketShare : -1f, enCok, CompanyProfile.Reputation, CourierManager.I.Couriers.Count, dukkan);
                 if (rv.shareHistory.Count > 1)
                 {
                     var hs = new System.Text.StringBuilder(Dil.L("Payın son haftalar: "));
@@ -136,7 +137,7 @@ namespace KuryeTycoon
                     if (!v) continue;
                     var r = rv.Rakipler[i];
                     satirlar[i].kok.EnableInClassList("soluk", r.satinAlindi);
-                    Yaz(satirlar[i], r.renk, r.ad, RakipDurumu(rv, i), rv.PayiOf(r), enCok, r.EffectiveReputation, r.couriers, rv.ShopCountOf(i));
+                    Yaz(satirlar[i], r.renk, r.ad, RakipDurumu(rv, i), veri ? rv.PayiOf(r) : -1f, enCok, r.EffectiveReputation, r.couriers, rv.ShopCountOf(i));
                     satirlar[i].ipucu =
                         Dil.F("{0} · {1} · tavrı: {2}{3}\n", r.ad, r.Tanim, r.MoodText, (r.fundingRounds > 0 ? Dil.F(" · yatırım turu {0}", r.fundingRounds) : "")) +
                         Dil.F("~{0} teslimat/hafta · ~{1:0} dk, %{2:0} geç (×{3:0.00})", r.deliveriesLastWeek, r.avgMinutes, r.lateRate * 100f, r.Service) +
@@ -159,8 +160,8 @@ namespace KuryeTycoon
                 int sev = rv.TehditSeviyesi;
                 float sinir = sev == 0 ? rv.TehditEsigi1 : rv.TehditEsigi2;
                 U.Metin(esikAd, sev == 0 ? Dil.F("%{0:0} payda rakipler kızar", sinir * 100f) : sev == 1 ? Dil.F("Rakipler tetikte; %{0:0} payda saldırırlar", sinir * 100f) : Dil.L("Rakipler saldırıda: sık hamle bekle"));
-                esik.Ayarla(rv.MarketShare / Mathf.Max(0.01f, sinir), sev >= 2 ? K.Kirmizi : sev == 1 ? K.Turuncu : K.Sari);
-                U.Metin(esikSol, $"%{rv.MarketShare * 100f:0}");
+                esik.Ayarla(veri ? rv.MarketShare / Mathf.Max(0.01f, sinir) : 0f, sev >= 2 ? K.Kirmizi : sev == 1 ? K.Turuncu : K.Sari);
+                U.Metin(esikSol, veri ? $"%{rv.MarketShare * 100f:0}" : "–");
                 U.Metin(esikSag, $"%{sinir * 100f:0}");
 
                 // Hızlanmanın en kısa yolu: kurye uygulamasının sıradaki seviyesi (ağaçta açıksa)
@@ -182,7 +183,8 @@ namespace KuryeTycoon
                 U.Metin(r.ad, ad);
                 U.Metin(r.alt, alt);
                 r.cubuk.Ayarla(pay / enCok, renk);
-                U.Metin(r.pay, $"%{pay * 100f:0}");
+                U.Metin(r.pay, pay < 0f ? "–" : $"%{pay * 100f:0}");   // eksi: veri yok
+                K.Ton(r.pay, pay < 0f ? "k-soluk" : null);
                 U.Metin(r.itibar, itibar.ToString("0.0", Dil.Kultur));
                 U.Metin(r.kurye, kurye.ToString());
                 U.Metin(r.dukkan, dukkan.ToString());

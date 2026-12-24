@@ -45,6 +45,7 @@ namespace KuryeTycoon
 
             class DukkanSatiri { public K.SatirP s; public VisualElement simge; public Label etiket, siparis, kazanc; public K.RuhP ruh; public K.AlP al; public Shop d; }
             K.Sanal<Shop, Shop, DukkanSatiri> sanal;
+            VisualElement listeKap;
             K.SayiSimgeP bos;
 
             VisualElement anlasmali, yeni, bolgePanel;
@@ -90,7 +91,7 @@ namespace KuryeTycoon
                 K.Bosluk(ust);
                 siraDg = K.SimgeliDugme(ust, "filtre", Dil.L("Kazanç"), SiraMenusu);
 
-                var kaydir = K.Kaydir(sol);
+                var kaydir = KB.TamSatirKaydir(sol, 68f, out listeKap);
                 sanal = new K.Sanal<Shop, Shop, DukkanSatiri>(kaydir, 68f, s => s, SatirKur, r => r.s.kok, SatirYaz);
                 bos = K.BosDurum(sol, "isletme", Dil.L("Bu filtrede dükkan yok."));
 
@@ -224,7 +225,7 @@ namespace KuryeTycoon
                 liste.Sort(Kiyasla);
                 if (secili != null && !liste.Contains(secili)) secili = null;
                 if (secili == null && bolge == 0 && liste.Count > 0) secili = liste[0];
-                U.Goster(sanal.kaydir, liste.Count > 0);
+                U.Goster(listeKap, liste.Count > 0);
                 U.Goster(bos.kok, liste.Count == 0);
                 sanal.Esitle(liste);
             }
@@ -319,6 +320,7 @@ namespace KuryeTycoon
                 aRuh = K.Ruh(aBas.sag, 27f);
                 ui.Ipucu(aRuh.kok, () => secili == null ? null : Dil.F("Memnuniyet {0:0}/100", secili.satisfaction));
                 K.MenuDugmesi(aBas.sag, DukkanMenusu);
+                ui.Ipucu(aBas.alt, () => secili == null || !Normal(secili) ? null : Dil.F("{0} · sözleşme {1} gün", DukkanSadakati.Ad(secili), Mathf.Max(0, secili.contractEndDay - GameClock.I.Day)));
                 aSorun = K.Yazi(p, "", "k-kotu", "k-sar", "dk-sorun");
 
                 aSayilar = K.Sayilar(p);
@@ -348,6 +350,7 @@ namespace KuryeTycoon
                 pazarlik = KB.Kutucuk(p, "grafik", () => { RivalCompany.I.Negotiate(secili); Hemen(); });
                 yalniz = KB.Kutucuk(p, "kilit", YalnizMenusu);
                 oncelik = KB.Kutucuk(p, "saat", OncelikSor);
+                foreach (var k in new[] { pazarlik, yalniz, oncelik }) { k.alt.RemoveFromClassList("k-tek"); k.alt.AddToClassList("k-sar"); }   // uzunsa iki satır
             }
 
             List<K.MenuOge> DukkanMenusu()
@@ -392,7 +395,7 @@ namespace KuryeTycoon
                 var clock = GameClock.I;
                 K.SimgeRenk(aBas.simge, s.def.color);
                 bool normal = Normal(s);
-                aBas.Ayarla(null, s.Name, normal ? Dil.F("{0} · sözleşme {1} gün", DukkanSadakati.Ad(s), Mathf.Max(0, s.contractEndDay - clock.Day)) : s.kargo && !s.isletme ? Dil.L("Kargo teslimatı") : Dil.L("iş ortağı"));
+                aBas.Ayarla(null, s.Name, normal ? Dil.F("sözleşme {0} gün", Mathf.Max(0, s.contractEndDay - clock.Day)) : s.kargo && !s.isletme ? Dil.L("Kargo teslimatı") : Dil.L("iş ortağı"));
                 aRuh.Ayarla(s.satisfaction / 100f);
                 string sorun = Sorun(s);
                 U.Goster(aSorun, sorun != null);

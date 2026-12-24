@@ -7426,3 +7426,9 @@ Kurye hesabı	Аккаунты
 Dağıtım	Диспетчер
 Avantajlar	Бонусы
 İşletmelere	Бизнесу
+Tablet	Планшет
+sözleşme {0} gün	договор {0} дн.
+{0}. günde	на {0}-й день
+değer {0} olunca	при цене {0}
+her gece	по ночам
+ilk haftadan sonra	после 1-й недели

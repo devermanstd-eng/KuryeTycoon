@@ -7426,3 +7426,9 @@ Kurye hesabı	Fiókok
 Dağıtım	Kiosztás
 Avantajlar	Juttatások
 İşletmelere	Cégeknek
+Tablet	Tablet
+sözleşme {0} gün	szerződés {0} nap
+{0}. günde	a(z) {0}. napon
+değer {0} olunca	{0} értéknél
+her gece	minden éjjel
+ilk haftadan sonra	az 1. hét után

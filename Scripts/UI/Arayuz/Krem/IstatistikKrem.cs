@@ -58,7 +58,7 @@ namespace KuryeTycoon
             float lo, hi, adim;
             readonly List<Label> yEtiket = new List<Label>(), xEtiket = new List<Label>();
             readonly Label deger;
-            const float Sol = 100f, Alt = 25f, Ust = 27f, Sag = 8f;
+            const float Sol = 100f, Alt = 25f, Ust = 42f, Sag = 8f;
 
             public KremGrafik()
             {
@@ -215,7 +215,7 @@ namespace KuryeTycoon
 
             // ---- gidişat
             class Olcu { public string ad; public bool cubuk; public Color renk; public Func<StatRow, float> f; public Func<float, string> bicim; public float min = float.NaN, max = float.NaN;
-                         public VisualElement kok; public Label deger; public KremMiniCizgi cizgi; public List<float> v = new List<float>(); }
+                         public Func<float> simdi; public VisualElement kok; public Label ad_, deger; public KremMiniCizgi cizgi; public List<float> v = new List<float>(); }
             readonly List<Olcu> olculer = new List<Olcu>();
             int secili;
             KremGrafik grafik;
@@ -278,9 +278,9 @@ namespace KuryeTycoon
                 olculer.Add(new Olcu { ad = Dil.L("Gider"), cubuk = true, renk = K.Turuncu, f = r => r.expenses, bicim = para });
                 olculer.Add(new Olcu { ad = Dil.L("Teslimat"), cubuk = true, renk = mavi, f = r => r.deliveries, bicim = sayi });
                 olculer.Add(new Olcu { ad = Dil.L("Kaçan sipariş"), cubuk = true, renk = K.Kirmizi, f = r => KacanOrani(r) * 100f, bicim = x => Dil.Yuzde($"%{x:0.#}") });
-                olculer.Add(new Olcu { ad = Dil.L("İtibar"), renk = K.Sari, f = r => r.reputation, bicim = x => x.ToString("0.0", Dil.Kultur), min = 1f, max = 5f });
-                olculer.Add(new Olcu { ad = Dil.L("Kurye"), renk = mavi, f = r => r.couriers, bicim = sayi, min = 0f });
-                olculer.Add(new Olcu { ad = Dil.L("Kasa"), renk = K.Yesil, f = r => r.cash, bicim = isaretli });
+                olculer.Add(new Olcu { ad = Dil.L("İtibar"), renk = K.Sari, f = r => r.reputation, bicim = x => x.ToString("0.0", Dil.Kultur), min = 1f, max = 5f, simdi = () => CompanyProfile.Reputation });
+                olculer.Add(new Olcu { ad = Dil.L("Kurye"), renk = mavi, f = r => r.couriers, bicim = sayi, min = 0f, simdi = () => CourierManager.I.Couriers.Count });
+                olculer.Add(new Olcu { ad = Dil.L("Kasa"), renk = K.Yesil, f = r => r.cash, bicim = isaretli, simdi = () => EconomyManager.I.money });
 
                 bos = K.BosDurum(gidisat, "grafik", Dil.L("Grafikler ilk gün sonundan sonra görünür."));
                 Serit(gidisat, 0);
@@ -307,7 +307,7 @@ namespace KuryeTycoon
                     int n = i;
                     var o = olculer[i];
                     o.kok = U.Tikla(K.Kart(s, "ik-kutu", "tiklanir", i == ilk + 3 ? "kb-son" : ""), () => { secili = n; Hemen(); });
-                    K.Yazi(o.kok, o.ad, "k-soluk", "k-tek");
+                    o.ad_ = K.Yazi(o.kok, o.ad, "k-soluk", "k-tek");
                     var r = K.Sira(o.kok, "ik-kutu-alt");
                     o.deger = K.Yazi(r, "", "k-orta", "k-tek", "k-esnek");
                     o.cizgi = new KremMiniCizgi();
@@ -325,6 +325,14 @@ namespace KuryeTycoon
                 foreach (var o in olculer) U.Goster(o.kok.parent, var1);
                 if (!var1) return;
                 donem.Yenile();
+                // İtibar, kurye ve kasa kutusu şimdiki değeri gösterir (üstteki kasayla aynı); öbürleri biten son dönemi, adıyla
+                foreach (var o in olculer)
+                    if (o.simdi != null)
+                    {
+                        float x = o.simdi();
+                        U.Metin(o.deger, o.bicim(x));
+                        if (o == olculer[7]) K.Ton(o.deger, x < 0f ? "k-kotu" : null);
+                    }
                 // Veri gece bir kez değişir: gün, dönem ya da seçim değişmediyse yeniden çizilmez
                 string yeni = h.Days.Count + "|" + ui.statPeriod + "|" + secili;
                 if (yeni == imza) return;
@@ -339,8 +347,12 @@ namespace KuryeTycoon
                     o.v.Clear();
                     foreach (var r in satirlar) o.v.Add(o.f(r));
                     float son = o.v.Count > 0 ? o.v[o.v.Count - 1] : 0f;
-                    U.Metin(o.deger, o.bicim(son));
-                    K.Ton(o.deger, i == 0 || i == 7 ? KB.ParaTonu((long)son) : null);
+                    if (o.simdi == null)
+                    {
+                        U.Metin(o.ad_, o.ad + " · " + (ui.statPeriod == 0 ? Dil.L("dün") : etiketler.Count > 0 ? etiketler[etiketler.Count - 1] : ""));
+                        U.Metin(o.deger, o.bicim(son));
+                        K.Ton(o.deger, i == 0 ? KB.ParaTonu((long)son) : null);
+                    }
                     o.cizgi.Ayarla(o.v, K.Mavi);
                     o.kok.EnableInClassList("secili", i == secili);
                 }
@@ -349,7 +361,7 @@ namespace KuryeTycoon
                 float top = 0f;
                 int gun = 0, kayip = 0, teslim = 0;
                 foreach (var r in satirlar) { top += s.f(r); gun += r.days; kayip += r.cancelled + r.lost; teslim += r.deliveries; }
-                U.Metin(grafikAlt, secili == 0 ? Dil.F("günde {0} · en iyi {1}", Ft((long)(gun > 0 ? top / gun : 0f)), enIyi != null ? enIyi.label : "")
+                U.Metin(grafikAlt, secili == 0 ? Dil.F("günde {0} · en iyi {1}", s.bicim(gun > 0 ? top / gun : 0f), enIyi != null ? enIyi.label : "")
                                  : secili == 4 ? Dil.F("ortalama %{0:0.#} · {1} sipariş", teslim + kayip > 0 ? kayip * 100f / (teslim + kayip) : 0f, kayip)
                                  : secili < 4 ? Dil.F("günde ~{0}", s.bicim(gun > 0 ? top / gun : 0f)) : Dil.L("dönem sonundaki değer"));
                 grafik.Ayarla(s.v, etiketler, s.cubuk, s.renk, s.bicim, s.min, s.max);
@@ -369,8 +381,11 @@ namespace KuryeTycoon
                                 Dil.L("Kırmızı %15+, sarı %7+. Son satır bütün şehrin ortalama teslim süresi."));
                 K.Bosluk(b);
                 modSec = K.Secenek(b, new[] { Dil.L("Kaçan"), Dil.L("Gelen"), Dil.L("Kurye açığı") }, () => mod, v => { mod = v; sonAnahtar = -1; Hemen(); });
-                K.Dugme(b, Dil.L("Saat saat"), () => ui.KremDokum(Dil.L("Son 7 gün, saat saat"), y => UiAnalitik.Dokum(ui, y)), "k-ara");
-                K.Dugme(b, Dil.L("Haritada"), () => { ui.SetHeat(HeatMode.Kacan); ui.panelOpen = false; }, "k-ara");
+                K.MenuDugmesi(b, () => new List<K.MenuOge>
+                {
+                    new K.MenuOge(Dil.L("Son 7 gün, saat saat"), () => ui.KremDokum(Dil.L("Son 7 gün, saat saat"), y => UiAnalitik.Dokum(ui, y))),
+                    new K.MenuOge(Dil.L("Haritada göster"), () => { ui.SetHeat(HeatMode.Kacan); ui.panelOpen = false; }),
+                }).AddToClassList("k-ara");
                 var h = K.Sira(k, "ik-satir");
                 K.Yazi(h, "", "ik-satir-ad");
                 foreach (var ad in UiAnalitik.DilimAd) K.Yazi(h, ad, "k-soluk", "ik-baslik");

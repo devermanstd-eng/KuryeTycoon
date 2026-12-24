@@ -79,7 +79,7 @@ namespace KuryeTycoon
                 case UpgradeKind.Platform: return Dil.L("Kurye hesabı");
                 case UpgradeKind.Dispatcher: return Dil.L("Dağıtım");
                 case UpgradeKind.Dinlenme: return Dil.L("Avantajlar");
-                case UpgradeKind.Restoran: return Dil.L("Dükkan tableti");
+                case UpgradeKind.Restoran: return Dil.L("Tablet");
                 case UpgradeKind.Reklam: return Dil.L("Reklam");
                 case UpgradeKind.Kargo: return Dil.L("Kargo");
                 case UpgradeKind.Isletme: return Dil.L("İşletmelere");
@@ -104,7 +104,7 @@ namespace KuryeTycoon
         class GelisimKrem : KremSekmeB
         {
             const string GorunumAnahtari = "KuryeTycoon.GelistirmeGorunumu";   // 0 ağaç, 1 liste
-            const float SatirAra = 86f, KartX = 168f, YuvarX = 312f, YuvarAra = 92f, KartEn = 182f, KartBoy = 65f, YuvarBoy = 50f, MerkezBoy = 98f;
+            const float SatirAra = 100f, KartX = 184f, YuvarX = 336f, YuvarAra = 92f, KartEn = 214f, KartBoy = 78f, YuvarBoy = 50f, GizliBoy = 38f, MerkezBoy = 98f;
             const float Orta = 1600f;   // tuvalin ortası (merkez düğüm)
 
             int gorunum;
@@ -193,7 +193,7 @@ namespace KuryeTycoon
                 K.Simge(satKart, "itibar", 28f);
                 K.Yazi(satKart, Dil.L("Şirketi sat"), "gk-sat-ad");
                 satAlt = K.Yazi(satKart, "", "k-soluk", "k-tek", "gk-sat-alt");
-                ui.Ipucu(satKart, () => satAlt.text);
+                ui.Ipucu(satKart, () => { string e = Marka.SatisEngeli; return e.Length > 0 ? Dil.F("Satış için: {0}.", e) : satAlt.text; });
             }
 
             public override void Acildi()
@@ -380,6 +380,7 @@ namespace KuryeTycoon
             {
                 g.hale = U.Gecirgen(tuval, "gk-hale");
                 g.kok = U.El(tuval, "gk-dugum", g.merkez ? "merkez" : g.kart ? "kart" : "yuvar");
+                if (g.gizli) g.kok.AddToClassList("kucuk");
                 g.kok.AddToClassList(GameSounds.TiklanirSinifi);
                 g.kok.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
                 float en = En(g), boy = Boy(g);
@@ -393,17 +394,19 @@ namespace KuryeTycoon
                 }
                 else if (g.kart)
                 {
-                    g.simge = K.Simge(g.kok, GelisimSimgesi(g.d), 38f);
+                    g.simge = K.Simge(g.kok, GelisimSimgesi(g.d), 44f);
                     var k = K.Kolon(g.kok, "gk-kart-yazi");
                     g.ad = K.Yazi(k, GelisimKisaAd(g.d), "k-tek", "gk-kart-ad");
                     var r = K.Sira(k);
                     g.kilit = K.Simge(r, "kilit", 17f);
                     g.alt = K.Yazi(r, "", "k-tek", "gk-kart-alt");
                     g.sev = K.Seviye(r);
+                    g.sev.kok.AddToClassList("kb-sev");
                 }
                 else g.simge = K.Simge(g.kok, GelisimSimgesi(g.d), 30f);
                 if (!g.kart && !g.merkez) g.fiyat = K.Yazi(tuval, "", "gk-fiyat");
-                ui.Ipucu(g.kok, () => g.gizli && g.ust.argeMerkez ? Dil.L("proje seç") : g.gizli ? Dil.F("Önce \"{0}\" al; sonra ne olduğu görünür.", g.ust.Ad) : g.d.Ad);
+                ui.Ipucu(g.kok, () => g.gizli && g.ust.argeMerkez ? Dil.L("proje seç") : g.gizli ? Dil.F("Önce \"{0}\" al; sonra ne olduğu görünür.", g.ust.Ad)
+                                       : g.durum == AgDurum.Kilit && !g.merkez ? g.d.Ad + "\n" + KilitNedeni(g.d) : g.d.Ad);
                 g.kok.RegisterCallback<ClickEvent>(e =>
                 {
                     if (e.button != 0 || surukluyor) return;
@@ -416,8 +419,8 @@ namespace KuryeTycoon
                 efekt.BringToFront();
             }
 
-            static float En(Dugum g) => g.merkez ? MerkezBoy : g.kart ? KartEn : YuvarBoy;
-            static float Boy(Dugum g) => g.merkez ? MerkezBoy : g.kart ? KartBoy : YuvarBoy;
+            static float En(Dugum g) => g.merkez ? MerkezBoy : g.kart ? KartEn : g.gizli ? GizliBoy : YuvarBoy;
+            static float Boy(Dugum g) => g.merkez ? MerkezBoy : g.kart ? KartBoy : g.gizli ? GizliBoy : YuvarBoy;
 
             void Konumla(Dugum g)
             {
@@ -447,7 +450,7 @@ namespace KuryeTycoon
                     son = satir;
                     satir += SatirAra;
                     if (float.IsNaN(ilk)) ilk = son;
-                    DugumAl("?" + d.id, gizli, d, true, false, new Vector2(X(derinlik + 1), son));
+                    DugumAl("?" + d.id, gizli, d, true, false, new Vector2(X(derinlik + 1) - yan * 12f, son));   // küçük "?" karta yakın durur
                 }
                 float y;
                 if (float.IsNaN(ilk)) { y = satir; satir += SatirAra; }
@@ -655,7 +658,7 @@ namespace KuryeTycoon
             void ListeKur(VisualElement ust)
             {
                 listeKap = K.Kolon(ust, "gk-liste");
-                liste = new K.Sanal<string, AgacDugum, ListeSatiri>(K.Kaydir(listeKap), 68f, d => d.id, SatirKur, s => s.s.kok, SatirYaz);
+                liste = new K.Sanal<string, AgacDugum, ListeSatiri>(KB.TamSatirKaydir(listeKap, 68f, out _), 68f, d => d.id, SatirKur, s => s.s.kok, SatirYaz);
             }
 
             public override ScrollView AnaKaydir => gorunum == 1 ? liste.kaydir : null;
@@ -769,6 +772,7 @@ namespace KuryeTycoon
             {
                 bas = KB.Baslik(sag, "cark");
                 basSev = K.Seviye(bas.altSira);
+                basSev.kok.AddToClassList("kb-sev");
                 soru = K.Soru(bas.sag, () => soruMetni);
                 menu = K.MenuDugmesi(bas.sag, MenuOgeleri);
                 K.Cizgi(sag);
@@ -946,8 +950,15 @@ namespace KuryeTycoon
                 }
                 string engel = Marka.SatisEngeli;
                 satKart.EnableInClassList("soluk", engel.Length > 0);
-                U.Metin(satAlt, engel.Length > 0 ? engel : Dil.F("+{0} tecrübe", Marka.SatisTecrubesi));
+                U.Metin(satAlt, engel.Length > 0 ? SatisEngeliKisa(engel) : Dil.F("+{0} tecrübe", Marka.SatisTecrubesi));
                 K.Ton(satAlt, engel.Length > 0 ? "k-soluk" : "k-iyi");
+            }
+
+            /// <summary>Satışın önündeki engelin şeride sığan hali; tamamı ipucunda ve dökümde.</summary>
+            static string SatisEngeliKisa(string engel)
+            {
+                if (TestModu.Aktif || Senaryo.Secili != Senaryo.Tur.Klasik) return engel;
+                return GameClock.I.CompanyDay < Marka.EnErkenSatisGunu ? Dil.F("{0}. günde", Marka.EnErkenSatisGunu) : Dil.F("değer {0} olunca", Ft(Marka.PuanBirimi));
             }
 
             /// <summary>Şirketin değeri, kazancı ve satışı (eski ağaç ekranının sol üstü ile Büyüme kartı).</summary>

@@ -7426,3 +7426,9 @@ Kurye hesabı	Konta
 Dağıtım	Przydział
 Avantajlar	Benefity
 İşletmelere	Dla firm
+Tablet	Tablet
+sözleşme {0} gün	umowa {0} dni
+{0}. günde	w dniu {0}
+değer {0} olunca	przy wartości {0}
+her gece	co noc
+ilk haftadan sonra	po 1. tygodniu

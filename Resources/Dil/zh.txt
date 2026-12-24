@@ -7426,3 +7426,9 @@ Kurye hesabı	账户
 Dağıtım	派单
 Avantajlar	福利
 İşletmelere	企业
+Tablet	平板
+sözleşme {0} gün	合同 {0} 天
+{0}. günde	第 {0} 天
+değer {0} olunca	价值达 {0}
+her gece	每晚
+ilk haftadan sonra	第一周后

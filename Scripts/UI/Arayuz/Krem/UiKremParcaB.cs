@@ -55,7 +55,23 @@ namespace KuryeTycoon
         static class KB
         {
             public static string ParaTonu(long v) => v < 0 ? "k-kotu" : v > 0 ? "k-iyi" : null;
-            public static string Isaretli(long v) => (v < 0 ? "−" : "+") + Ft(Math.Abs(v));
+            public static string Isaretli(long v) => (v < 0 ? "−" : v > 0 ? "+" : "") + Ft(Math.Abs(v));
+
+            /// <summary>Yüksekliği satırın katı olan kaydırma alanı: en altta yarım satır görünmez. satirBoy: satır + aralık (K.Sanal ile aynı).</summary>
+            public static ScrollView TamSatirKaydir(VisualElement ust, float satirBoy, out VisualElement kap)
+            {
+                var k = K.Kolon(ust, "kb-liste-kap");
+                var s = K.Kaydir(k);
+                k.RegisterCallback<GeometryChangedEvent>(_ =>
+                {
+                    float h = k.layout.height;
+                    if (!(h > 1f)) return;
+                    float en = Mathf.Max(1, Mathf.FloorToInt((h + 3f) / satirBoy)) * satirBoy - 3f;   // 3: satırlar arası boşluk
+                    if (s.style.maxHeight != en) s.style.maxHeight = en;
+                });
+                kap = k;
+                return s;
+            }
 
             static readonly string[] kesiciler = { ", ", "、", "،", "，", " · ", " (", " + " };
 

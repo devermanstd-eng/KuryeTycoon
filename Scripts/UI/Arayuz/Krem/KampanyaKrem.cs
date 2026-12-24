@@ -33,7 +33,7 @@ namespace KuryeTycoon
             Tur? kurulan;
             bool kurulanAbonelik;
 
-            VisualElement gunSerit, simdiCizgi;
+            VisualElement gunSerit, gunYazi, simdiCizgi;
             string gunImza = "";
 
             KB.BaslikP bas;
@@ -64,7 +64,11 @@ namespace KuryeTycoon
 
                 var g = K.Sira(sol, "kmp-gun");
                 K.Yazi(g, Dil.L("Bugün"), "k-orta", "k-sabit");
-                gunSerit = U.El(g, "kmp-gun-serit");
+                var gk = K.Kolon(g, "kmp-gun-kol");
+                gunYazi = U.Gecirgen(gk, "kmp-gun-yazi");
+                gunSerit = U.El(gk, "kmp-gun-serit");
+                var saatler = U.Gecirgen(gk, "kmp-gun-saat");
+                for (int h = 0; h <= 24; h += 3) Etiket(saatler, h, h.ToString("00"), "k-soluk");
                 simdiCizgi = U.Gecirgen(gunSerit, "kmp-simdi");
                 ui.Ipucu(gunSerit, GunIpucu);
 
@@ -153,7 +157,7 @@ namespace KuryeTycoon
                     case Tur.OneCikarma:
                         var rk = RestoranReklam.I;
                         var1 = rk != null;
-                        if (rk != null) { alt = RestoranReklam.SeviyeAdlari[rk.seviye]; d = "+" + Ft(rk.seviye > 0 ? rk.TahminiGelir(rk.seviye) : 0L); }
+                        if (rk != null) { alt = RestoranReklam.SeviyeAdlari[rk.seviye]; d = KB.Isaretli(rk.seviye > 0 ? rk.TahminiGelir(rk.seviye) : 0L); }
                         break;
                     case Tur.Abonelik:
                         var ab = Abonelik.I;
@@ -189,21 +193,54 @@ namespace KuryeTycoon
                 {
                     gunImza = imza;
                     for (int i = gunSerit.childCount - 1; i >= 0; i--) if (gunSerit[i] != simdiCizgi) gunSerit.RemoveAt(i);
-                    foreach (var w in liste) Dilim(w.startHour, w.endHour, w.percent, saat >= w.startHour && saat < w.endHour ? SaatSimdi : Saat);
-                    if (hava > 0f) Dilim(saat, saat + 1, hava, HavaRengi);
+                    for (int h = 3; h < 24; h += 3) U.Gecirgen(gunSerit, "kmp-gun-tik").style.left = Length.Percent(h / 24f * 100f);
+                    dilimler.Clear();
+                    float enYuksek = 0f;
+                    foreach (var w in liste)
+                    {
+                        bool su = saat >= w.startHour && saat < w.endHour;
+                        if (su) enYuksek = Mathf.Max(enYuksek, w.percent);
+                        Dilim(w.startHour, w.endHour, su ? SaatSimdi : Saat);
+                        dilimler.Add(((w.startHour + w.endHour) / 2f, w.percent));
+                    }
+                    if (hava > 0f)
+                    {
+                        Dilim(saat, saat + 1, HavaRengi, "kmp-hava");
+                        if (hava > enYuksek) dilimler.Add((saat + 0.5f, hava));   // saat primi daha yüksekse geçerli olan o
+                    }
+                    // Yüzdeler şeridin üstünde: dar dilimde de sığar; yan yana düşenler birbirini iter
+                    gunYazi.Clear();
+                    dilimler.Sort((a, b) => a.orta.CompareTo(b.orta));
+                    float son = -9f;
+                    foreach (var (orta, yuzde) in dilimler)
+                    {
+                        son = Mathf.Max(orta, son + 1.7f);
+                        Etiket(gunYazi, son, Yuzde(yuzde));
+                    }
                     simdiCizgi.BringToFront();
                 }
                 var x = Length.Percent(Mathf.Round((saat + GameClock.I.Minute / 60f) / 24f * 1000f) / 10f);
                 if (simdiCizgi.style.left != x) simdiCizgi.style.left = x;
             }
 
-            void Dilim(int bas0, int bit, float yuzde, Color c)
+            readonly List<(float orta, float yuzde)> dilimler = new List<(float, float)>();
+
+            /// <summary>Şeridin üstünde ya da altında, saate ortalanmış yazı.</summary>
+            static void Etiket(VisualElement ust, float saat, string metin, params string[] s)
+            {
+                var l = K.Yazi(ust, "", s);
+                l.AddToClassList("kmp-gun-etiket");
+                l.style.left = Length.Percent(saat / 24f * 100f);
+                U.Metin(l, metin);
+            }
+
+            void Dilim(int bas0, int bit, Color c, string sinif = null)
             {
                 var d = U.Gecirgen(gunSerit, "kmp-dilim");
+                if (sinif != null) d.AddToClassList(sinif);
                 d.style.left = Length.Percent(bas0 / 24f * 100f);
                 d.style.width = Length.Percent((bit - bas0) / 24f * 100f);
                 d.style.backgroundColor = c;
-                if (bit - bas0 >= 2) U.Metin(K.Yazi(d, ""), Yuzde(yuzde));
             }
 
             string GunIpucu()

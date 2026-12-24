@@ -7426,3 +7426,9 @@ Kurye hesabı	계정
 Dağıtım	배차
 Avantajlar	혜택
 İşletmelere	기업용
+Tablet	태블릿
+sözleşme {0} gün	계약 {0}일
+{0}. günde	{0}일째
+değer {0} olunca	가치 {0}부터
+her gece	매일 밤
+ilk haftadan sonra	첫 주 이후

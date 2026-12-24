@@ -7426,3 +7426,9 @@ Kurye hesabı	Account
 Dağıtım	Assegnazione
 Avantajlar	Vantaggi
 İşletmelere	Aziende
+Tablet	Tablet
+sözleşme {0} gün	contratto {0} giorni
+{0}. günde	al giorno {0}
+değer {0} olunca	a {0} di valore
+her gece	ogni notte
+ilk haftadan sonra	dopo la settimana 1
