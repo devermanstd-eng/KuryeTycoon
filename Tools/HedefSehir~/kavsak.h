@@ -38,7 +38,7 @@ static void durakPlan(){P2 mer={69*M,70*M};struct Ad{f p;Durak d;};vector<Ad> ad
     bool yol=false;for(f t=-8;t<=8;t+=2)if(asfaltta(d.p+d.ile*t+d.sag*(h+1.f)))yol=true;if(yol)continue;
     f sonra=(y*SAG>0?s-e.t0:e.L-e.t1-s);/*kavşaktan sonraki durak yeğlenir*/f p=(d.camli?6.f:0)+(e.s==1?3.f:0)-min(sonra,60.f)*.05f+HSH(i*3+y,(int)s)*1.5f;ad.push_back({p,d});}}}
  sort(ad.begin(),ad.end(),[](const Ad&a,const Ad&b){return a.p>b.p;});int cam=0;f enUzak=0;(void)enUzak;
- for(auto&a:ad){auto&d=a.d;f mr=len(d.p-mer),ara=mr<520?150.f:mr<900?205.f:270.f;bool ok=true;for(auto&o:DR){f u=len(o.p-d.p);if(dot(o.ile,d.ile)>.2f?u<(o.e==d.e?ara:ara*.8f):u<26){ok=false;break;}}if(!ok)continue;DR.push_back(d);cam+=d.camli;}
+ for(auto&a:ad){auto&d=a.d;if(arsaAgziYakin(d.p,13))continue;/*arsa ağzının önünde durak olmaz*/f mr=len(d.p-mer),ara=mr<520?150.f:mr<900?205.f:270.f;bool ok=true;for(auto&o:DR){f u=len(o.p-d.p);if(dot(o.ile,d.ile)>.2f?u<(o.e==d.e?ara:ara*.8f):u<26){ok=false;break;}}if(!ok)continue;DR.push_back(d);cam+=d.camli;}
  fprintf(stderr,"otobüs durağı %zu (camlı %d)\n",DR.size(),cam);}
 // bordür geçidin ucunda alçalır
 static bool rampada(P2 q){for(auto&g:GC){P2 v=q-g.m;if(fabsf(v.x)>10||fabsf(v.z)>10)continue;if(fabsf(dot(v,g.d))<g.b/2+.1f&&fabsf(fabsf(dot(v,perp(g.d)))-g.h)<1.2f)return true;}return false;}

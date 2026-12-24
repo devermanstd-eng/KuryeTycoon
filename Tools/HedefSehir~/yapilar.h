@@ -35,7 +35,8 @@ static void window(const Face&A,f a,f y,f w,f h,int st,V3 trim=TRIM){RsKoru _k;c
  if(LOD){V3 c=em?hx(0xe9b968):cur?mix(g,hx(0xb9b3a8),st==2?.85f:.42f):mix(g,hx(0x9fb0b8),.10f);if(LOD==2){D(a+.05f,a+w-.05f,y,y+h,.15f,mix(c,trim,em?.15f:.28f),gm);return;}
   f e=.12f,v=.1f;D(a+e,a+w-e,y+e,y+h-e,v,c,gm);D(a,a+e,y,y+h,v,trim,LINE);D(a+w-e,a+w,y,y+h,v,trim,LINE);D(a+e,a+w-e,y,y+e,v,trim,LINE);D(a+e,a+w-e,y+h-e,y+h,v,trim,LINE);return;} // LOD1: kasa ve cam aynı düzlemde, üst üste binmez
  pencere0(F,a,y,w,h,st,trim,g,em,cur);}
-static void door(const Face&A,f a,f w,f h,V3 c,bool canopy,V3 trim=TRIM){RsKoru _k;if(!A.vis)return;const Fr&F=A.F;V3 out=F.v3()*-1;auto D=[&](f a0,f a1,f y0,f y1,f v,V3 c,Mat m){quad(F.P(a0,-v,y0),F.P(a1,-v,y0),F.P(a1,-v,y1),F.P(a0,-v,y1),out,c,m);};
+static vector<ParkYer> KPY;/*kapının yeri ve dışa yönü (şablon)*/static void kapiKayit(const Fr&F,f u){if(PKK&&LOD==0)KPY.push_back({F.p(u,0),F.V*-1,0});}
+static void door(const Face&A,f a,f w,f h,V3 c,bool canopy,V3 trim=TRIM){kapiKayit(A.F,a+w/2);RsKoru _k;if(!A.vis)return;const Fr&F=A.F;V3 out=F.v3()*-1;auto D=[&](f a0,f a1,f y0,f y1,f v,V3 c,Mat m){quad(F.P(a0,-v,y0),F.P(a1,-v,y0),F.P(a1,-v,y1),F.P(a0,-v,y1),out,c,m);};
  if(LOD){f v=.1f;D(a-.18f,a,0,h+.5f,v,trim,LINE);D(a+w,a+w+.18f,0,h+.5f,v,trim,LINE);D(a,a+w,h+.4f,h+.5f,v,trim,LINE);D(a,a+w,0,h,v,c,PLAIN);D(a,a+w,h,h+.4f,v,hx(0x6f7a80),GLASS);if(LOD<2)box(F,a-.3f,a+w+.3f,-.95f,0,0,.17f,hx(0xc9bfae),PLAIN);if(canopy)box(F,a-.45f,a+w+.45f,-1.0f,0,h+.5f,h+.72f,trim,LINE);return;}kapi0(F,a,w,h,c,canopy,trim);}
 // arka / servis kapısı: dar basamak, üstte küçük cam
 static void backDoor(const Face&A,f a,f w,f h,V3 c,bool hood,V3 trim=TRIM){const Fr&F=A.F;V3 out=F.v3()*-1;auto D=[&](f a0,f a1,f y0,f y1,f v,V3 c,Mat m){quad(F.P(a0,-v,y0),F.P(a1,-v,y0),F.P(a1,-v,y1),F.P(a0,-v,y1),out,c,m);};
@@ -162,7 +163,7 @@ static void kn_oluk(const Fr&F,f u0,f u1,f vs,f ys,V3 al){kn_b(F,u0,u1,vs+.02f,v
 static void kn_yamacsilme(V3 a,V3 b,V3 y,f d,V3 c,V3 kc={-1,0,0}){V3 t=UP*-.012f,n=norm(cross(b-a,y));if(n.y<0)n=n*-1;if(kc.x>=0){V3 k=y*.05f,i=y*-.13f;V3 q[5]={a+k-n*.05f,a+k*1.25f+n*.015f,a+k*.6f+n*.06f,a+i*.4f+n*.068f,a+i+n*.03f},N[5]={y,norm(y+n*.4f),norm(y*.4f+n),n,n},e=b-a;for(int j=0;j<4;j++)ys_q(q[j],q[j]+e,q[j+1]+e,q[j+1],N[j],N[j],N[j+1],N[j+1],kc,LINE);kn_u(q[0],q[1],q[2],a-b,kc*.85f,LINE);kn_u(q[0],q[2],q[4],a-b,kc*.85f,LINE);}
  V3 o=y*.028f,dn=UP*-d;V3 A=a+o+t,B=b+o+t;quad(A,B,B+dn,A+dn,y,c,LINE);kn_yq(A+dn,B+dn,b+dn-UP*.02f,a+dn-UP*.02f,y,UP*-1,c*.8f);quad(a+dn-UP*.02f,b+dn-UP*.02f,b+dn-UP*.02f-y*.2f,a+dn-UP*.02f-y*.2f,UP*-1,c*.7f,LINE);}
 // kapı. tip: 0 düz sahanlık saçağı 1 gömme ayak + alınlık 2 ahşap direkli sundurma 3 sütunlu revak 4 kemerli derin giriş 5 ince modern saçak + yan cam 6 yalın
-static void kn_kapi(KDuvar&D,f a,f w,f h,V3 c,V3 tas,int tip,int bas,V3 cat,Mat cm,f r=.5f){const Fr&F=D.F;f y=max(1,bas)*.16f-(bas?0:.1f),fan=tip==4?.55f:.42f,H=y+h+fan;
+static void kn_kapi(KDuvar&D,f a,f w,f h,V3 c,V3 tas,int tip,int bas,V3 cat,Mat cm,f r=.5f){const Fr&F=D.F;kapiKayit(F,a+w/2);f y=max(1,bas)*.16f-(bas?0:.1f),fan=tip==4?.55f:.42f,H=y+h+fan;
  if(LOD==2){D.pano(a,a+w,0,H,-.14f,c,PLAIN);if(tip==2||tip==3){f k=tip==3?1.2f:1.05f;kn_b(F,a-.4f,a+w+.4f,-k,0,H+.1f,H+(tip==3?.6f:.45f),tip==3?tas:cat);if(tip==3)for(int s=0;s<2;s++)kn_b(F,s?a+w+.02f:a-.38f,s?a+w+.38f:a-.02f,-k,-k+.36f,0,H+.1f,tas,LINE,KDIK);}return;}
  f d=tip==4?.55f:.2f;D.del(a,a+w,0,H);V3 rc=D.c*.85f;
  if(!LOD){quad(D.P(a,0,0),D.P(a,d,0),D.P(a,d,H),D.P(a,0,H),F.u3(),rc,LINE);quad(D.P(a+w,0,0),D.P(a+w,d,0),D.P(a+w,d,H),D.P(a+w,0,H),F.u3()*-1,rc,LINE);}else d=tip==4?.1f:0;

@@ -1946,6 +1946,12 @@ namespace KuryeTycoon
             catch (System.Exception e) { Debug.LogException(e); }
         }
 
+        /// <summary>
+        /// Kır zemininin z'si (−Z yukarı): 2D nehir, yollar ve kar örtüsünün hemen altında. Hedef şehirde şehir zeminiyle
+        /// (OrganikZemin) aynı düzlem: 17 cm'lik basamak, iki zeminin kare kare sınırında ince kontur çizgisi olarak görünüyordu.
+        /// </summary>
+        public static float KirZeminZ => HedefSehir.Acik ? -0.0006f : 0.012f;
+
         void KirZeminiKur(CityMap map)
         {
             float x0 = -KirPay - 0.5f, y0 = -KirPay - 0.5f;
@@ -1975,7 +1981,7 @@ namespace KuryeTycoon
 
             var go = new GameObject("Kır zemini (3D)");
             go.transform.SetParent(root, false);
-            go.transform.position = new Vector3(0f, 0f, 0.012f);   // 2D nehir, yollar ve kar örtüsünün hemen altında (−Z yukarı)
+            go.transform.position = new Vector3(0f, 0f, KirZeminZ);
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
             var m = new Mesh { name = "KirZemini" };
@@ -1999,10 +2005,16 @@ namespace KuryeTycoon
                 for (int j = 0; j < ny; j++)
                     for (int i = 0; i < nx; i++)
                     {
+                        if (HedefSehir.Acik)
+                        {   // şehir zemininin (OrganikZemin) çizdiği kareler: aynı düzlemde ikinci kat olmasın
+                            int kx = Mathf.RoundToInt(x0 + w * (i + 0.5f) / nx), ky = Mathf.RoundToInt(y0 + h * (j + 0.5f) / ny);
+                            if (kx >= 0 && ky >= 0 && kx < CityMap.Width && ky < CityMap.Height && !SehirPlani.SafKir(kx, ky)) continue;
+                        }
                         int a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
                         tr[k++] = a; tr[k++] = c; tr[k++] = b;
                         tr[k++] = b; tr[k++] = c; tr[k++] = d;
                     }
+                if (k < tr.Length) System.Array.Resize(ref tr, k);
                 HedefSehir.NehirKes(ref v, ref uv, ref tr);      // u406: nehir rıhtımın dibinde, zemin suda kesik
                 m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 m.vertices = v;
@@ -2031,7 +2043,7 @@ namespace KuryeTycoon
             if (!CityMap.Organik) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = -20;
-            if (CityMap.Organik) MeshBol.Bol(go, m.vertices, m.normals, m.uv, m.triangles);
+            if (CityMap.Organik) { var kv = m.vertices; MeshBol.Bol(go, kv, HedefSehir.ZeminNormal(kv, m.normals), m.uv, m.triangles); }
             map.Kir3DZemin();   // 2D çayır ve tarlalar gizlenir (sadece kar yağınca beyaz örtü olarak görünür)
         }
 

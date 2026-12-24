@@ -115,3 +115,11 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Yazılar: `ar_yazi` yuvarlak harf (`harf.h`, dükkân tabelalarıyla aynı takım), `ar_led` çizgi harf (yalnız plaka ve LED). Tur otobüsü `ObO.tur` ile aynı gövdeden çıkar.
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.  Araçlarda `box` ve `frus` da `ar_yf` ile yuvarlanır (`core.h` `YUVF`, yalnız `ar_son` içinde açık); 6,5 cm'den ince çıta olduğu gibi kalır.
+
+## Arsa ve yapı yerleşimi (u425)
+
+- `arsason.h`: oyunun arsasına bağlı olmayan (`a0 < 0`) dolgu yapıları. `arsaBagla`: dükkân kaldırıma en çok 6 m, ön yüzü sokağa dönük; büyük blok düz ya da dolanan yolla (`ABG`, tur 0-3) sokağa bağlanır, bağlanamayan yapı konmaz. Yol ev bahçesinden (`BAH`) geçmez. `girisKur`: hazır arsaların otopark ağzından yola asfalt (`AGY`); ağızlar şablonun ön kenarından okunur (`agizlar`), bordür orada alçalır, önüne durak gelmez.
+- `bahcecit.h`: arka bahçe sıra sıra bulunan kapalı alandır (`bahceBul`); zemin (`bahceZemin`) ve çit (`citCiz`) aynı kenarı izler, evin gerçek duvarına değer (`duvarMi`), 0,9 m'den yakın koşut çit ortaktır ve bir kez çizilir. Ön kapıların yeri şablondan gelir (`Sablon::kapi`); çit ve bitki kapının önünü kapatmaz.
+- `arsadenet.h`: `evOnuSon` ev önündeki aracı duvardan ve çitten 0,4 m açar, sığmazsa kısa modele çevirir ya da kaldırır; araç yerine giren ağacı siler. `yolaBagla` yola ulaşmayan arsasız yapıya (köy ve kır evleri dahil) yaya yolu çizer.
+- Günlükte `ARSA DENETİMİ` ve `BAHÇE DENETİMİ`; `YERLER=1`: `@bagsiz @ters_dukkan @taban @girissiz @evonu @kapali @acikcit @kapikapali`.
+- Araç şablonu ortalıdır: `Yer` aracın orta noktasıdır (`pkIz`, `aracIz`). Bina şablonunda ise ön kenarın ortasıdır.
