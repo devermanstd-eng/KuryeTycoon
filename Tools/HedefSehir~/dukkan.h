@@ -520,7 +520,7 @@ static void market_sira(const Fr&F,f w,f d,int k){k%=4;OBJ++;
  // buz dolabı, tüp kafesi, gazetelik, araba sırası, direk
  if(LOD<2){if(LOD)box(F,w-1.75f,w-.35f,DKV-.85f,DKV-.1f,DKK,1.05f,DK_KREM,LINE,hx(0xa9c6d0),GLASS);else dk_buzluk(F,w-1.75f,w-.35f,DKV-.85f,DKV-.1f,DKK);if(!LOD)dk_gazetelik(F,.35f,1.45f,DKV-.6f,DKV-.1f,mix(s.b,DK_KREM,.4f));
   if(k==1||k==2)for(int i=0;i<(LOD?1:4);i++){f x=2.f+i*.32f+(k==2?5:0),z=.45f;if(LOD){frus(F,x,x+.75f,z,z+.45f,.6f,x-.06f,x+.8f,z-.05f,z+.5f,1.0f,hx(0xc4c4c8),LINE,hx(0x8b8d95),LINE);continue;}dk_sepetAraba(F,x,z,s.b);}
-  dk_apano(F,s.kapi==0?w/2+2.3f:w/2+1.35f,.75f,s.b,s.ik);dk_bisiklet(F,k==2?3.9f:w-3.4f,.65f,2);for(int i=0;i<3;i++){f bu=w*(i+.5f)/3+.3f;if(fabsf(bu-dk_kapiU(s,w))>.85f)dk_baba(F,bu,.42f);}}}
+  dk_apano(F,s.kapi==0?w/2+2.3f:s.kapi==1?w/2-.45f:w/2+1.35f,.75f,s.b,s.ik);dk_bisiklet(F,k==2?3.9f:w-3.4f,.65f,2);for(int i=0;i<3;i++){f bu=w*(i+.5f)/3+.3f;if(fabsf(bu-dk_kapiU(s,w))>.85f)dk_baba(F,bu,.42f);}}}
 // ------------------------------------------------------------------ balıkçı 14 x 12 (fish & chips): karo cepheli, yanında avlulu oturma
 static void balikci(const Fr&F,f w,f d,int k){OBJ++;static const V3 A[]={hx(0x2f6f8c),hx(0x3b8a86)};V3 a=A[k&1];DkV s{a,hx(0xe9dfc8),DKI_BALIK,"FISH & CHIPS",1,1,a,false,2,hx(0xf6edd4)};f bw=8.8f,v1=d-1.8f;dk_sahanlik(F,w,DKV+.3f,dk_kapiU(s,bw));box(F,0,w,DKV+.3f,d,0,DKY+.05f,OZ_KERB,LINE,DK_BET,PAVE);
  DkU u{2,hx(0xe8e0cc),STUCCO,0,4,k&1?hx(0x69707d):hx(0x865648),k&1?SLATE:TILE,TRIM,hx(0x4f8fb0),2,false};dk_vitrin(oz_yuz(F,0,bw,DKV,v1,0),bw,s,u.c,u.m);dk_ustkat(F,bw,DKV,v1,u);dk_ic(F,0,bw,DKV,DKV+5,3.1f,0,a,hx(0xe0b04c));dk_arka(F,bw,v1,d,DKG+3.05f,u.c,u.m,a,true,DKV);

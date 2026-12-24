@@ -105,3 +105,13 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `arac_otobus.h` `ob_govde`: 12 m, midibüs, körüklünün önü ve arkası. Körüklünün parçaları `otobuskoruk` grubundadır, tek başına konmaz; ölçüleri `HedefTrafik.cs` `Koruk*` sabitleriyle aynı olmalı. `OB_LED` gece yanar, `OB_CAM` içi ılık ışıklı görünür (`AracKiri.ParcaTuru` 4 ve 5).
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.
+
+## Dükkân cepheleri ve yakın ayrıntı takımı (vt_)
+
+- `vitrin.h` (`vt_*`, yalnız LOD0): kabartma tabela yazısı, tente (`vt_tente`, `vt_etek`), spot, teşhir malları (`vt_teshir`: tür `VT_FIRIN` … `VT_HIRDAVAT`), sandalye / masa, meyve sandığı, pazar tezgâhı, kemerli kapı, çatı ünitesi. Eğim ve pah araçları kendi içinde; `ys_*` için `yumusak.h`.
+- `harf.h` harf çokgenleri, `harf_uret.py` ile üretilir (elle düzenlenmez). `dk_yaz`, `ts_yaz`, `anit_yazi`, `kn_yazi` hepsi `vt_yaz`'a gider; yazı eni eski blok yazıyı aşmaz. Küçük `i o u c s g e` = İ Ö Ü Ç Ş Ğ É. `DK_ST=1` tırnaklı biçim.
+- `ozel.h` … `garaj.h` arasında `box`, `kn_b`, `kn_cb` yakında yuvarlak kenarlı sürüme (`vt_box`, `vt_knb`, `vt_cubuk`) çevrilir; `garaj.h` sonunda kalkar. Duvar türleri (tuğla, sıva, taş), zemin ve yaprak eski hâliyle çizilir.
+- `kn_vitrin`: cam arkası gerçek kutudur; dükkân türü ve adı `VT_AD`'dan, yapının tohumuyla seçilir. Tabela dışarıdan yazılıyorsa önce `VT_ZOR` türe eşitlenir.
+- Işıklı vitrinde (`VTM=EMIT`) gölge renge işlenir (`vt_r` yuvarlakta yalnız eğime, `vt_rk` kutuda yüze göre).
+- İş yeri camı `vt_iscam` ile hafif yeşile çalar: `HD_Cam` bu camda ev perdesi yerine salon ve yansıma çizer.
+- `dk_sahanlik`: dükkân önü taş sahanlık; kapı hizasındaki basamaklar düz arsada toprağın altında kalır, yokuşta görünür.
