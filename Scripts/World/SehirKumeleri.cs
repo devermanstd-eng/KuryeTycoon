@@ -21,6 +21,12 @@ namespace KuryeTycoon
     ///  • Gece: kümenin camları altı kovaya bölünür (her bina bir kovada); gece ışıkları her kovayı ayrı saatte yakar.
     ///  • Kar kabuğu: kar yağmışsa yeni kurulan kümeye de eklenir; küme kapalıyken kabuğu da çizilmez.
     ///  • Yükselme (kamera eğimi, Tilt01): küme kökü z'de ölçeklenir, binalar gibi.
+    ///  • Hız (24.12, hedef şehir): kümenin uzağa geçişi en büyük üyesine bağlı olduğu için içinde tek bir büyük yapı (hastane, okul, AVM;
+    ///    <see cref="TekBoy"/>) olan küme bütün şehir görünümünde bile yakın sayılıyor, ~3.800 bina ve eşya tek tek çiziliyordu (16.900
+    ///    çağrı). Büyük yapı artık kendi başına bir küme (Kume.tek): yalnız kendisi ayrıntılı kalır, komşuları birleşik çizilir.
+    ///  • Hedef şehirde gündüz bütün yüzeyler aynı malzeme (tür köşede): hiç ışık yanmıyorken küme tek alt mesh'li düz modeliyle çizilir
+    ///    (Kume.duz; aynı model gölgeyi de düşürür). Işık yanınca cam kovalı modele geçer; geometri aynı, görüntü değişmez.
+    ///  • Köşe hesabı iş parçacıklarında (KumeIs.Hesapla); ana iş parçacığı yalnız kaynakları toplar ve mesh'i yükler.
     /// Karede en çok <see cref="KumeKareButcesiMs"/> ms kurulum ve <see cref="KumeGecisKare"/> küme geçişi.
     /// </summary>
     public partial class City3D
@@ -30,6 +36,8 @@ namespace KuryeTycoon
         const float KumeKareButcesiMs = 3f;
         const int KumeGecisKare = 6;
         const int CamKovaSayisi = 6;
+        /// <summary>Hedef şehirde bu boydan (kare; 2 ≈ 28 m) büyük yapı kendi başına küme olur.</summary>
+        const float TekBoy = 2f;
 
         /// <summary>Kümeler açık mı (hata ayıklama için kapatılabilir).</summary>
         public static bool KumelerAcik = true;
@@ -53,6 +61,7 @@ namespace KuryeTycoon
             public bool kirli = true;
             public GameObject go;
             public MeshRenderer mr;
+            public Mesh golge;          // u404: hedef şehirde tek alt mesh'li gölge kopyası
             public Mesh mesh;
             public Bounds sinir;
             public float oran;              // üyelerin en büyük boy / geçiş oranı
@@ -60,6 +69,12 @@ namespace KuryeTycoon
             public float rel;               // son hesaplanan ekran payı / geçiş payı (1'in altı: hepsi LOD2'de; sıralama için)
             public float sonUye = -99f;     // u138: son üyenin eklendiği an (şehir kurulurken küme sakinleşince kurulur)
             public bool somutBekliyor;      // u150: sanal binaları kurulma kuyruğunda
+            public bool tek;                // tek büyük yapı: kumeler dizininde yok, yalnız listede
+            public Vector3 merkez;          // birleşik modelin kökü (z = 0)
+            public MeshRenderer duz;        // hedef şehir: gölge ve gündüz modeli (tek alt mesh; kilitli bina varsa iki)
+            public Material[] duzTam, duzUzak;  // düz modelin malzemeleri: tamamı / yalnız kalın üçgenler (alt mesh sırasıyla)
+            public bool ince;               // çok uzakta: ince üçgenler çizilmiyor
+            public bool duzVar;             // düz model görüntü için de kullanılabilir (bütün malzemeler hedef şehrin)
             public float zTaban;            // u188: üyelerin en yüksekteki tabanı (−Z yukarı: en küçük z); basılırken buna göre
         }
 
@@ -85,20 +100,17 @@ namespace KuryeTycoon
             t.localScale = new Vector3(1f, 1f, s);
         }
 
-        // birleştirme tamponları (tekrar kullanılır)
+        // KaynakAl okuma tamponları
         static readonly List<Vector3> tV = new List<Vector3>(), tN = new List<Vector3>(), tU1 = new List<Vector3>();
         static readonly List<Color32> tC = new List<Color32>();
         static readonly List<Vector4> tU0 = new List<Vector4>();
-        static readonly List<Vector3> kV = new List<Vector3>(), kN = new List<Vector3>(), kU1 = new List<Vector3>();
-        static readonly List<Color32> kC = new List<Color32>();
-        static readonly List<Vector4> kU0 = new List<Vector4>();
         static readonly List<int> tI = new List<int>();
 
         /// <summary>
         /// u161: kümeye giren kaynak mesh'in köşe verisi (bir kez okunur). Aynı şablonun uzak modeli yüzlerce kümede, yüzlerce üyede
         /// kullanılıyor; eskiden her üye için GetVertices / GetNormals / GetColors / GetUVs / GetTriangles yeniden kopyalanıyordu
-        /// (yüklemede kümeler ~1–2 sn). Yükleme ekranı kapanınca bırakılır (KumeOnbellekBirak); oyun sırasında gelen tek tük
-        /// küme yenilemesi için tutulmaz.
+        /// (yüklemede kümeler ~1–2 sn). Yükleme ekranı kapanınca (KumeOnbellekBirak) ve oyun sırasında yenilenecek küme kalmayınca
+        /// bırakılır.
         /// </summary>
         sealed class KaynakMesh
         {
@@ -119,15 +131,12 @@ namespace KuryeTycoon
             k.ucgen = new int[m.subMeshCount][];
             for (int s = 0; s < m.subMeshCount; s++)
                 if (m.GetTopology(s) == MeshTopology.Triangles) { m.GetTriangles(tI, s); k.ucgen[s] = tI.ToArray(); }
-            if (AcilisHizli) kaynakOnbellek[m] = k;
+            kaynakOnbellek[m] = k;
             return k;
         }
 
-        /// <summary>Yükleme ekranı kapanınca: kümelerin kaynak mesh önbelleği bırakılır (bellek).</summary>
-        public static void KumeOnbellekBirak() => kaynakOnbellek.Clear();
-        static readonly Dictionary<Material, List<int>> kAlt = new Dictionary<Material, List<int>>();
-        static readonly List<Material> kMalzeme = new List<Material>();
-        static readonly Stack<List<int>> kListeHavuzu = new Stack<List<int>>();
+        /// <summary>Yükleme ekranı kapanınca: kümelerin kaynak mesh önbelleği ve hesap tamponları bırakılır (bellek).</summary>
+        public static void KumeOnbellekBirak() { kaynakOnbellek.Clear(); isHavuzu.Clear(); HedefSehir.TamponlariBirak(); }
         static readonly Dictionary<(Material, int), Material> camKovaMalzeme = new Dictionary<(Material, int), Material>();
 
         /// <summary>u138 (Performans Ölçümü): küme sayısı, uzakta çizilen, ortalama alt mesh ve en sık malzeme önekleri.</summary>
@@ -162,13 +171,16 @@ namespace KuryeTycoon
         /// <summary>Kümeleri sıfırlar (şehir yeniden kurulurken; kökle birlikte birleşik modeller de silinir).</summary>
         void KumeleriSifirla()
         {
-            foreach (var k in kumeListe) if (k.mesh != null) Destroy(k.mesh);
+            foreach (var k in kumeListe) { if (k.mesh != null) Destroy(k.mesh); if (k.golge != null) Destroy(k.golge); }
             kumeler.Clear();
             kumeListe.Clear();
             kumeKoku = null;
             kumeTint = int.MinValue;
             foreach (var m in camKovaMalzeme.Values) if (m != null) Destroy(m);
             camKovaMalzeme.Clear();
+            foreach (var m in hedefKova.Values) if (m != null) Destroy(m);
+            hedefKova.Clear();
+            malzemeBilgi.Clear();
             somutKuyruk.Clear();    // u150
             kumeGecisYapildi = false;
         }
@@ -220,20 +232,28 @@ namespace KuryeTycoon
             float boy = lg.size * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
             // kümenin uzak modeline geçiş: binada LOD1 → LOD2, parkta LOD0 → LOD1 (kümedeki model parkın hafif modeli)
             float oran = boy / Mathf.Max(0.0005f, lods[park ? 0 : 1].screenRelativeTransitionHeight);
-            KumeyeEkle(holder, new KumeUye { holder = holder, lodlar = lodlar.ToArray(), uzak = uzak.ToArray(), oran = oran, agac = agac, boyCarpani = boyCarpani });
+            KumeyeEkle(holder, new KumeUye { holder = holder, lodlar = lodlar.ToArray(), uzak = uzak.ToArray(), oran = oran, agac = agac, boyCarpani = boyCarpani }, boy);
         }
 
         /// <summary>u159: atölye parkı mı (Bolge_park_..._atolye_...; kopyanın adı "(Clone)" ile biter).</summary>
         static bool ParkMi(string ad) => ad != null && ad.StartsWith("Bolge_park") && AtolyeAyari.AtolyeMi(ad);
 
-        /// <summary>Üyeyi tutucusunun kümesine ekler (cam kovası tutucunun yerinden).</summary>
-        void KumeyeEkle(Transform holder, KumeUye uye)
+        /// <summary>Üyeyi tutucusunun kümesine ekler (cam kovası tutucunun yerinden). boy: en büyük ölçüsü (kare).</summary>
+        void KumeyeEkle(Transform holder, KumeUye uye, float boy)
         {
             var p = holder.position;
+            if (HedefSehir.Acik && boy >= TekBoy)
+            {
+                var t = new Kume { tek = true, anahtar = new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y)), merkez = new Vector3(p.x, p.y, 0f), sonUye = Time.unscaledTime };
+                uye.kova = -1;      // camları kendi üç grubunda kalır: gece yakın ve uzak modelin pencereleri aynı saatte yanar
+                t.uyeler.Add(uye);
+                kumeListe.Add(t);
+                return;
+            }
             var anahtar = new Vector2Int(Mathf.FloorToInt(p.x / KumeBoyu), Mathf.FloorToInt(p.y / KumeBoyu));
             if (!kumeler.TryGetValue(anahtar, out var k))
             {
-                k = new Kume { anahtar = anahtar };
+                k = new Kume { anahtar = anahtar, merkez = new Vector3((anahtar.x + 0.5f) * KumeBoyu, (anahtar.y + 0.5f) * KumeBoyu, 0f) };
                 kumeler[anahtar] = k;
                 kumeListe.Add(k);
             }
@@ -248,6 +268,7 @@ namespace KuryeTycoon
         {
             var anahtar = new Vector2Int(Mathf.FloorToInt(p.x / KumeBoyu), Mathf.FloorToInt(p.y / KumeBoyu));
             if (kumeler.TryGetValue(anahtar, out var k)) k.kirli = true;
+            foreach (var t in kumeListe) if (t.tek && Mathf.Abs(t.merkez.x - p.x) < 0.01f && Mathf.Abs(t.merkez.y - p.y) < 0.01f) t.kirli = true;
         }
 
         // u150: yükleme ekranı bütün kümelerin kurulmasını ve yakındaki sanal binaların kurulmasını bekler (sanal binanın kümesi
@@ -319,14 +340,20 @@ namespace KuryeTycoon
                 int kurulan = 0;
                 float simdi = Time.unscaledTime;
                 double butceMs = AcilisHizli ? AcilisButcesiMs : kurulmamisSanal ? 20.0 : kuruluyor ? KumeKareButcesiMs * 0.5 : KumeKareButcesiMs;
+                // yükleme ekranında 48'lik demetler: kaynaklar burada toplanır, köşe hesabı bütün çekirdeklerde, mesh'ler yine burada
+                int demet = AcilisHizli ? 48 : 1;
+                kurulacak.Clear();
                 foreach (var k in kumeListe)
                 {
                     if (sw.Elapsed.TotalMilliseconds >= butceMs) break;
                     if (!k.kirli) continue;
                     if (kuruluyor && !AcilisHizli && k.mr != null && simdi - k.sonUye < 4f) continue;
-                    KumeKur(k, g);
+                    kurulacak.Add(k);
+                    if (kurulacak.Count >= demet) { KumeleriKur(kurulacak); kurulacak.Clear(); }
                     kurulan++;
                 }
+                if (kurulacak.Count > 0) { KumeleriKur(kurulacak); kurulacak.Clear(); }
+                if (kurulan == 0 && !AcilisHizli && kaynakOnbellek.Count > 0) KumeOnbellekBirak();      // yenilenecek küme kalmadı
                 if (kurulan > 0 && !kuruluyor && Time.unscaledTime - kumeSonLog > 30f)
                 {
                     bool hepsi = true;
@@ -341,6 +368,14 @@ namespace KuryeTycoon
                 }
             }
 
+            // hiç ışık yanmıyorsa düz modeller (GeceIsiklari)
+            bool duz = GeceIsiklari.HepsiGunduz;
+            if (duz != kumeDuz)
+            {
+                kumeDuz = duz;
+                foreach (var k in kumeListe) if (k.duzVar && k.uzakta) KumeGorunum(k);
+            }
+
             // geçişler
             var cam = Camera.main;
             if (cam == null) return;
@@ -348,6 +383,7 @@ namespace KuryeTycoon
             var kamPos = cam.transform.position;
             float bias = Mathf.Max(0.01f, QualitySettings.lodBias);
             float tanCarpan = cam.orthographic ? 0f : 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float pikselBirim = HedefCevre.PikselMetre(cam, 1f);
             yakinaGecen.Clear();
             uzagaGecen.Clear();
             foreach (var k in kumeListe)
@@ -366,21 +402,28 @@ namespace KuryeTycoon
                 if (cam.orthographic) rel = boy * 0.5f / Mathf.Max(0.01f, cam.orthographicSize);
                 else rel = boy / (Mathf.Max(0.01f, Mathf.Sqrt(b.SqrDistance(kamPos))) * tanCarpan);
                 k.rel = gorunur ? rel : -1f;
+                if (k.duzUzak != null)
+                {
+                    float pm = cam.orthographic ? pikselBirim : pikselBirim * Mathf.Sqrt(b.SqrDistance(kamPos));
+                    bool ince = pm > (k.ince ? HedefSehir.IncePiksel * 0.92f : HedefSehir.IncePiksel);
+                    if (ince != k.ince) { k.ince = ince; k.duz.sharedMaterials = ince ? k.duzUzak : k.duzTam; }
+                }
                 bool uzak = !gorunur || (k.uzakta ? rel < 1f : rel < 0.85f);
                 if (uzak == k.uzakta) continue;
                 (uzak ? uzagaGecen : yakinaGecen).Add(k);
             }
-            int butce = AcilisHizli ? int.MaxValue : KumeGecisKare;
-            if (yakinaGecen.Count > 1) yakinaGecen.Sort((a, c) => c.rel.CompareTo(a.rel));   // en büyük görünen önce
+            int butce = AcilisHizli ? int.MaxValue : KumeGecisKare * 5;     // tek büyük yapı beşte bir sayılır
+            if (yakinaGecen.Count > 1) yakinaGecen.Sort(BuyukOnce);   // en büyük görünen önce
             foreach (var k in yakinaGecen)
             {
-                if (butce-- <= 0) break;
+                if (butce <= 0) break;
+                butce -= k.tek ? 1 : 5;
                 // u150: sanal binası olan küme önce binalarını kurar (bu arada uzak modeliyle görünür), sonra yakına geçer
                 if (SanalKalan(k) > 0) { if (g > 0.05f) SomutKuyrugaEkle(k); continue; }
                 KumeDurum(k, false);
             }
-            if (uzagaGecen.Count > 1) uzagaGecen.Sort((a, c) => a.rel.CompareTo(c.rel));     // en küçük / ekran dışı önce
-            foreach (var k in uzagaGecen) { if (butce-- <= 0) break; KumeDurum(k, true); }
+            if (uzagaGecen.Count > 1) uzagaGecen.Sort(KucukOnce);     // en küçük / ekran dışı önce
+            foreach (var k in uzagaGecen) { if (butce <= 0) break; butce -= k.tek ? 1 : 5; KumeDurum(k, true); }
             bool hepsiKurulu = true;
             foreach (var k in kumeListe) if (k.kirli && k.uyeler.Count > 0) { hepsiKurulu = false; break; }
             if (hepsiKurulu) kumeGecisYapildi = true;
@@ -400,9 +443,29 @@ namespace KuryeTycoon
                 if (u.holder == null) { k.kirli = true; continue; }
                 KumeUyeDurum(u, uzak);
             }
-            if (k.go != null)
-                foreach (var r in k.go.GetComponentsInChildren<Renderer>(true))   // birleşik model ve kar kabukları
-                    if (r.enabled != uzak) r.enabled = uzak;
+            KumeGorunum(k);
+        }
+
+        static bool kumeDuz;
+        static readonly List<Renderer> gorunumR = new List<Renderer>();
+        static readonly List<Kume> kurulacak = new List<Kume>();
+        static readonly System.Comparison<Kume> BuyukOnce = (a, c) => c.rel.CompareTo(a.rel), KucukOnce = (a, c) => a.rel.CompareTo(c.rel);
+
+        /// <summary>Kümenin modellerini durumuna göre açar: birleşik model (kar kabuklarıyla) ya da hiç ışık yanmıyorken düz model.</summary>
+        static void KumeGorunum(Kume k)
+        {
+            if (k.go == null) return;
+            bool uzak = k.uzakta, duzle = uzak && k.duzVar && kumeDuz;
+            k.go.GetComponentsInChildren(true, gorunumR);
+            foreach (var r in gorunumR)
+            {
+                bool ac = r == k.duz ? uzak : uzak && !duzle;
+                if (r.enabled != ac) r.enabled = ac;
+            }
+            gorunumR.Clear();
+            if (k.duz == null) return;
+            var golge = duzle ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            if (k.duz.shadowCastingMode != golge) k.duz.shadowCastingMode = golge;
         }
 
         static void KumeUyeDurum(KumeUye u, bool uzak)
@@ -412,73 +475,204 @@ namespace KuryeTycoon
                 if (go != null && go.activeSelf == uzak) go.SetActive(!uzak);
         }
 
-        /// <summary>Kümenin üyelerinin en uzak modellerini tek mesh'te birleştirir (aynı malzeme tek alt mesh).</summary>
-        void KumeKur(Kume k, float g)
+        // ---------------------------------------------------------------- kurulum
+
+        /// <summary>Kümeye giren malzemenin bilgisi (ad her üye için yeniden okunmasın: her okuma çöp ayırır).</summary>
+        struct MalzemeBilgi { public int cam; public bool hedef, kilitli; }      // cam: 0 cam değil, 1–3 Pastel_Cam_ / Cam2_ / Cam3_
+        static readonly Dictionary<Material, MalzemeBilgi> malzemeBilgi = new Dictionary<Material, MalzemeBilgi>();
+        static readonly Dictionary<(bool kilitli, int kova), Material> hedefKova = new Dictionary<(bool, int), Material>();
+
+        static MalzemeBilgi Bilgi(Material m)
+        {
+            if (malzemeBilgi.TryGetValue(m, out var b)) return b;
+            string ad = m.name;
+            b.cam = ad.StartsWith("Pastel_Cam_", System.StringComparison.Ordinal) ? 1 : ad.StartsWith("Pastel_Cam2_", System.StringComparison.Ordinal) ? 2
+                  : ad.StartsWith("Pastel_Cam3_", System.StringComparison.Ordinal) ? 3 : 0;
+            b.hedef = HedefSehir.MalzemeMi(m);
+            b.kilitli = m.HasProperty(KilitliId) && m.GetFloat(KilitliId) > 0.5f;
+            malzemeBilgi[m] = b;
+            return b;
+        }
+
+        sealed class KumeGrup { public Material mat; public MalzemeBilgi b; public int say, bas; }
+
+        struct KumeParca
+        {
+            public KaynakMesh km; public Matrix4x4 M; public bool agac; public float cesit; public int kose;
+            public int altBas, altSay;      // KumeIs.altlar'da
+        }
+
+        /// <summary>
+        /// Bir kümenin birleştirme işi: önce ana iş parçacığında parçalar ve malzeme grupları toplanır, sonra <see cref="Hesapla"/> (herhangi
+        /// bir iş parçacığı) köşeleri ve indeksleri yazar. Diziler büyüyerek yeniden kullanılır.
+        /// </summary>
+        sealed class KumeIs
+        {
+            public Kume k;
+            public readonly List<KumeParca> parcalar = new List<KumeParca>();
+            public readonly List<(int[] ucgen, int grup)> altlar = new List<(int[], int)>();
+            public readonly List<KumeGrup> gruplar = new List<KumeGrup>();
+            public readonly List<KumeGrup> sirali = new List<KumeGrup>();
+            public int nV, nI;
+            public float oran;
+            public bool hedef;
+            public Vector3[] v = new Vector3[0], n = new Vector3[0], u1;
+            public Color32[] c = new Color32[0];
+            public Vector4[] u0;
+            public Vector2[] h0, h1;        // hedef şehir: iki sayı yeter
+            public int[] t = new int[0];
+            int[] yaz = new int[0];
+            public int[] duzT = new int[0];                     // düz modelin üçgenleri: kalın açık, kalın kilitli, ince açık, ince kilitli
+            public readonly int[] duzSay = new int[4];
+            public Vector3 min, max;
+
+            public void Temizle()
+            {
+                k = null; parcalar.Clear(); altlar.Clear(); gruplar.Clear(); sirali.Clear();
+                nV = nI = 0; oran = 0f; hedef = true;
+            }
+
+            static void Buyut<T>(ref T[] d, int n) { if (d == null || d.Length < n) d = new T[Mathf.Max(n, d == null ? 0 : d.Length * 3 / 2)]; }
+
+            public void Hesapla()
+            {
+                Buyut(ref v, nV); Buyut(ref n, nV); Buyut(ref c, nV); Buyut(ref t, nI); Buyut(ref yaz, gruplar.Count);
+                if (hedef) { Buyut(ref h0, nV); Buyut(ref h1, nV); } else { Buyut(ref u0, nV); Buyut(ref u1, nV); }
+                // gruplar sırayla: önce açık semtin hedef malzemeleri, sonra kilitlininkiler, sonra başkaları (düz model ardışık aralık kullansın)
+                for (int s = 0; s < 3; s++)
+                    foreach (var g in gruplar) if ((g.b.hedef ? g.b.kilitli ? 1 : 0 : 2) == s) sirali.Add(g);
+                int bas = 0;
+                foreach (var g in sirali) { g.bas = bas; bas += g.say; }
+                for (int i = 0; i < gruplar.Count; i++) yaz[i] = gruplar[i].bas;
+
+                min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                foreach (var p in parcalar)
+                {
+                    var km = p.km; var M = p.M;
+                    var MN = M.inverse.transpose;
+                    Vector3[] sV = km.v, sN = km.n, sU1 = km.u1; var sC = km.c; var sU0 = km.u0;
+                    for (int i = 0, o = p.kose; i < sV.Length; i++, o++)
+                    {
+                        var q = M.MultiplyPoint3x4(sV[i]);
+                        v[o] = q;
+                        if (q.x < min.x) min.x = q.x; if (q.x > max.x) max.x = q.x;
+                        if (q.y < min.y) min.y = q.y; if (q.y > max.y) max.y = q.y;
+                        if (q.z < min.z) min.z = q.z; if (q.z > max.z) max.z = q.z;
+                        n[o] = i < sN.Length ? MN.MultiplyVector(sN[i]).normalized : Vector3.back;
+                        var renk = i < sC.Length ? sC[i] : new Color32(255, 255, 255, 255);
+                        if (p.agac) renk.a = 255;   // köşe animasyonu kapalı (model uzayına göre; birleşik mesh'te uzay farklı)
+                        c[o] = renk;
+                        var uv0 = i < sU0.Length ? sU0[i] : Vector4.zero;
+                        // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
+                        var w1 = i < sU1.Length ? sU1[i] : sV[i];
+                        if (p.agac) w1 = M.MultiplyPoint3x4(w1);
+                        if (hedef) { h0[o] = new Vector2(uv0.x, uv0.y); h1[o] = new Vector2(w1.x, w1.y); }
+                        else
+                        {
+                            if (renk.a == 255 && uv0.w == 0f) uv0.w = p.cesit;   // animasyonsuz köşede w boş (Pastel.shader: PastelKoseMevsim)
+                            u0[o] = uv0; u1[o] = w1;
+                        }
+                    }
+                    for (int a = p.altBas; a < p.altBas + p.altSay; a++)
+                    {
+                        var (ucg, grup) = altlar[a];
+                        int o = yaz[grup];
+                        for (int i = 0; i < ucg.Length; i++) t[o + i] = p.kose + ucg[i];
+                        yaz[grup] = o + ucg.Length;
+                    }
+                }
+                if (hedef) DuzUcgenler();
+            }
+
+            /// <summary>Bütün malzemeleri hedef şehrin olan kümede düz modelin dört dilimi (yarım pikselden ince üçgenler sonda).</summary>
+            void DuzUcgenler()
+            {
+                Buyut(ref duzT, nI);
+                int acik = 0, o = 0;
+                foreach (var g in sirali) if (!g.b.kilitli) acik += g.say;
+                for (int d = 0; d < 4; d++)
+                {
+                    int bas = (d & 1) == 0 ? 0 : acik, son = (d & 1) == 0 ? acik : nI, ilk = o;
+                    for (int i = bas; i + 2 < son; i += 3)
+                    {
+                        int a = t[i], b = t[i + 1], c = t[i + 2];
+                        if (HedefSehir.InceMi(v[a], v[b], v[c]) != (d >= 2)) continue;
+                        duzT[o++] = a; duzT[o++] = b; duzT[o++] = c;
+                    }
+                    duzSay[d] = o - ilk;
+                }
+            }
+        }
+
+        static readonly List<KumeIs> isHavuzu = new List<KumeIs>();
+
+        /// <summary>Kümeleri kurar: toplama ve yükleme burada, köşe hesabı birden çok kümede iş parçacıklarında.</summary>
+        void KumeleriKur(List<Kume> liste)
+        {
+            int say = 0;
+            foreach (var k in liste)
+            {
+                if (isHavuzu.Count <= say) isHavuzu.Add(new KumeIs());
+                var ki = isHavuzu[say];
+                ki.Temizle();
+                if (KumeTopla(k, ki)) say++;
+            }
+            if (say == 0) return;
+            if (say == 1) isHavuzu[0].Hesapla();
+            else System.Threading.Tasks.Parallel.For(0, say, i => isHavuzu[i].Hesapla());
+            for (int i = 0; i < say; i++) { KumeYukle(isHavuzu[i]); isHavuzu[i].Temizle(); }
+        }
+
+        /// <summary>Kümenin eski modelini siler, üyelerinin en uzak modellerini ve malzeme gruplarını toplar. Çizilecek bir şey yoksa false.</summary>
+        bool KumeTopla(Kume k, KumeIs ki)
         {
             k.kirli = false;
             k.uyeler.RemoveAll(u => u.holder == null);
             if (k.go != null) Destroy(k.go);
             if (k.mesh != null) Destroy(k.mesh);
-            k.go = null; k.mr = null; k.mesh = null;
-            if (k.uyeler.Count == 0) { if (k.uzakta) KumeDurum(k, false); return; }
-
-            var merkez = new Vector3((k.anahtar.x + 0.5f) * KumeBoyu, (k.anahtar.y + 0.5f) * KumeBoyu, 0f);
-            kV.Clear(); kN.Clear(); kC.Clear(); kU0.Clear(); kU1.Clear();
-            foreach (var l in kAlt.Values) { l.Clear(); kListeHavuzu.Push(l); }
-            kAlt.Clear();
-            kMalzeme.Clear();
-            var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-            var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-            float oran = 0f;
+            if (k.golge != null) Destroy(k.golge);
+            k.go = null; k.mr = null; k.mesh = null; k.golge = null; k.duz = null; k.duzVar = false; k.duzTam = k.duzUzak = null; k.ince = false;
+            ki.k = k;
+            var kaydir = Matrix4x4.Translate(new Vector3(-k.merkez.x, -k.merkez.y, 0f));
 
             // u150: kümenin modeli yükselme oranından bağımsız (g = 1) kurulur: tutucunun z ölçeği boy çarpanına alınır, küme kökü z'de
             // g ile ölçeklenir. Eskiden tutucunun o anki ölçeği g'ye bölünüyordu (2D haritada kurulamıyordu).
-            void ParcaEkle(Mesh m, Matrix4x4 W, Material[] mats, int kova, bool agac)
+            void Parca(Mesh m, Matrix4x4 W, Material[] mats, bool mevsim, int kova, bool agac)
             {
-                var M = Matrix4x4.Translate(new Vector3(-merkez.x, -merkez.y, 0f)) * W;
-                var MN = M.inverse.transpose;
                 var km = KaynakAl(m);   // u161: köşe verisi mesh başına bir kez
-                var sV = km.v; var sN = km.n; var sC = km.c; var sU0 = km.u0; var sU1 = km.u1;
-                int n = sV.Length, taban = kV.Count;
+                if (km.v.Length == 0) return;
                 // u138: parçanın sonbahar çeşidi (City3D.SehirMevsimTak ile aynı formül): birleşik bitki malzemesi köşeden okur
-                Vector3 rp = W.GetColumn(3);
-                float cesitW = 1f + Mathf.Abs(Mathf.RoundToInt(rp.x * 3.1f) * 7 + Mathf.RoundToInt(rp.y * 2.3f) * 13) % 3;
-                for (int i = 0; i < n; i++)
-                {
-                    var v = M.MultiplyPoint3x4(sV[i]);
-                    kV.Add(v);
-                    min = Vector3.Min(min, v); max = Vector3.Max(max, v);
-                    kN.Add(i < sN.Length ? MN.MultiplyVector(sN[i]).normalized : Vector3.back);
-                    var renk = i < sC.Length ? sC[i] : new Color32(255, 255, 255, 255);
-                    if (agac) renk.a = 255;   // köşe animasyonu kapalı (model uzayına göre; birleşik mesh'te uzay farklı)
-                    kC.Add(renk);
-                    var uv0 = i < sU0.Length ? sU0[i] : Vector4.zero;
-                    if (renk.a == 255 && uv0.w == 0f) uv0.w = cesitW;   // animasyonsuz köşede w boş (Pastel.shader: PastelKoseMevsim)
-                    kU0.Add(uv0);
-                    // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
-                    var u1 = i < sU1.Length ? sU1[i] : sV[i];
-                    kU1.Add(agac ? M.MultiplyPoint3x4(u1) : u1);
-                }
+                int cesit = Mathf.Abs(Mathf.RoundToInt(W.m03 * 3.1f) * 7 + Mathf.RoundToInt(W.m13 * 2.3f) * 13) % 3;
+                var p = new KumeParca { km = km, M = kaydir * W, agac = agac, cesit = 1f + cesit, kose = ki.nV, altBas = ki.altlar.Count };
                 for (int s = 0; s < km.ucgen.Length && s < mats.Length; s++)
                 {
                     var mat = GeceIsiklari.Gunduz(mats[s]);
                     if (mat == null || km.ucgen[s] == null) continue;
-                    if (mat.name.StartsWith("Pastel_Cam_")) mat = CamKovasi(mat, kova);
-                    if (!kAlt.TryGetValue(mat, out var liste))
+                    if (mevsim) mat = SehirMalzemesi(mat, cesit);
+                    var b = Bilgi(mat);
+                    if (kova >= 0)
                     {
-                        liste = kListeHavuzu.Count > 0 ? kListeHavuzu.Pop() : new List<int>();
-                        kAlt[mat] = liste;
-                        kMalzeme.Add(mat);
+                        // hedef şehrin üç camı aynı malzeme: üçü de kovalara dağılır (bina başına yine üç ayrı kova)
+                        if (b.hedef && b.cam > 0) { mat = HedefKovasi(mat, b.kilitli, (kova + (b.cam - 1) * 2) % CamKovaSayisi); b = Bilgi(mat); }
+                        else if (b.cam == 1) { mat = CamKovasi(mat, kova); b = Bilgi(mat); }
                     }
-                    var ucg = km.ucgen[s];
-                    for (int t = 0; t < ucg.Length; t++) liste.Add(taban + ucg[t]);
+                    int g = -1;
+                    for (int i = 0; i < ki.gruplar.Count; i++) if (ReferenceEquals(ki.gruplar[i].mat, mat)) { g = i; break; }
+                    if (g < 0) { g = ki.gruplar.Count; ki.gruplar.Add(new KumeGrup { mat = mat, b = b }); if (!b.hedef) ki.hedef = false; }
+                    ki.gruplar[g].say += km.ucgen[s].Length;
+                    ki.nI += km.ucgen[s].Length;
+                    ki.altlar.Add((km.ucgen[s], g));
+                    p.altSay++;
                 }
+                ki.nV += km.v.Length;
+                ki.parcalar.Add(p);
             }
 
             var map = CityMap.I;
             foreach (var u in k.uyeler)
             {
-                oran = Mathf.Max(oran, u.oran);
+                ki.oran = Mathf.Max(ki.oran, u.oran);
                 var hs = u.holder.localScale;
                 var tutucu = u.holder.parent.localToWorldMatrix *
                              Matrix4x4.TRS(u.holder.localPosition, u.holder.localRotation, new Vector3(hs.x, hs.y, u.boyCarpani));
@@ -488,12 +682,7 @@ namespace KuryeTycoon
                     var W0 = tutucu * Matrix4x4.TRS(sv.yerelPoz, sv.yerelRot, Vector3.one * sv.olcek);
                     bool karanlik = map != null && !map.IsUnlocked(sv.tile);
                     foreach (var (um, rel, orig) in sv.bilgi.uzak)
-                    {
-                        var W = W0 * rel;
-                        var mats = (Material[])BoyaDizisi(orig, karanlik, sv.seed).Clone();
-                        MevsimDizisi(mats, W.GetColumn(3));
-                        ParcaEkle(um, W, mats, u.kova, sv.bilgi.agac);   // u157: ağaç da sanal
-                    }
+                        Parca(um, W0 * rel, BoyaDizisi(orig, karanlik, sv.seed), true, u.kova, sv.bilgi.agac);   // u157: ağaç da sanal
                     continue;
                 }
                 var tersH = u.holder.worldToLocalMatrix;
@@ -503,40 +692,61 @@ namespace KuryeTycoon
                     var mf = r.GetComponent<MeshFilter>();
                     var m = mf != null ? mf.sharedMesh : null;
                     if (m == null || !m.isReadable) continue;
-                    ParcaEkle(m, tutucu * tersH * r.localToWorldMatrix, r.sharedMaterials, u.kova, u.agac);
+                    Parca(m, tutucu * tersH * r.localToWorldMatrix, r.sharedMaterials, false, u.kova, u.agac);
                 }
             }
-            if (kV.Count == 0 || kMalzeme.Count == 0) { if (k.uzakta) KumeDurum(k, false); return; }
+            if (ki.nV > 0 && ki.nI > 0) return true;
+            if (k.uzakta) KumeDurum(k, false);
+            return false;
+        }
 
-            var mesh = new Mesh { name = $"Kume_{k.anahtar.x}_{k.anahtar.y}" };
-            if (kV.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.SetVertices(kV);
-            mesh.SetNormals(kN);
-            mesh.SetColors(kC);
-            mesh.SetUVs(0, kU0);
-            mesh.SetUVs(1, kU1);
-            mesh.subMeshCount = kMalzeme.Count;
-            for (int i = 0; i < kMalzeme.Count; i++) mesh.SetTriangles(kAlt[kMalzeme[i]], i, false);
+        static Mesh KumeMeshi(string ad, KumeIs ki)
+        {
+            var m = new Mesh { name = ad };
+            if (ki.nV > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.SetVertices(ki.v, 0, ki.nV);
+            m.SetNormals(ki.n, 0, ki.nV);
+            return m;
+        }
+
+        static void KumeRenkleri(Mesh m, KumeIs ki)
+        {
+            m.SetColors(ki.c, 0, ki.nV);
+            if (ki.hedef) { m.SetUVs(0, ki.h0, 0, ki.nV); m.SetUVs(1, ki.h1, 0, ki.nV); }
+            else { m.SetUVs(0, ki.u0, 0, ki.nV); m.SetUVs(1, ki.u1, 0, ki.nV); }
+        }
+
+        /// <summary>Hesabı biten kümenin mesh'lerini ve nesnesini kurar.</summary>
+        void KumeYukle(KumeIs ki)
+        {
+            var k = ki.k;
+            var mesh = KumeMeshi($"Kume_{k.anahtar.x}_{k.anahtar.y}", ki);
+            KumeRenkleri(mesh, ki);
+            mesh.subMeshCount = ki.sirali.Count;
+            var mats = new Material[ki.sirali.Count];
+            for (int i = 0; i < mats.Length; i++) { var g = ki.sirali[i]; mats[i] = g.mat; mesh.SetTriangles(ki.t, g.bas, g.say, i, false); }
             mesh.RecalculateBounds();
 
-            var go = new GameObject($"Küme {k.anahtar.x},{k.anahtar.y}");
+            // ad "Küme" ile başlar: gece ışıkları kümeyi ayrı sayar; tek büyük yapı bina gibi yanar (GeceIsiklari.Kaydet)
+            var go = new GameObject(k.tek ? "Büyük yapı" : $"Küme {k.anahtar.x},{k.anahtar.y}");
             go.transform.SetParent(kumeKoku, false);
-            go.transform.localPosition = merkez;
+            go.transform.localPosition = k.merkez;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = kMalzeme.ToArray();
+            mr.sharedMaterials = mats;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             mr.receiveShadows = true;
             mr.enabled = false;
             k.go = go; k.mr = mr; k.mesh = mesh;
+            if (HedefSehir.Acik) KumeDuzModeli(k, ki, go.transform);
             float zt = 0f; bool ilk = true;
             foreach (var u in k.uyeler)
                 if (u.holder != null) { float z = u.holder.position.z; if (ilk || z < zt) { zt = z; ilk = false; } }
             k.zTaban = zt;
             KumeBas(k);
-            k.oran = Mathf.Max(oran, 0.1f);
+            k.oran = Mathf.Max(ki.oran, 0.1f);
             k.sinir = new Bounds();
-            k.sinir.SetMinMax(min + merkez, max + merkez);   // g = 1 hâlinde dünya sınırı
+            k.sinir.SetMinMax(ki.min + k.merkez, ki.max + k.merkez);   // g = 1 hâlinde dünya sınırı
 
             // kar yağmışsa birleşik modele de kabuk (binaların kabukları kendi LOD'larıyla kapanır)
             if (karKuruldu && karKuyruk == null)
@@ -548,6 +758,65 @@ namespace KuryeTycoon
             }
             if (GeceIsiklari.I != null) GeceIsiklari.I.KumeEkle(mr);
             KumeDurum(k, k.uzakta);
+        }
+
+        /// <summary>
+        /// u404: hedef şehirde küme ~11 malzemeli; gölge geçişi her katmanda malzeme başına bir çağrı yapıyordu. Gölgeyi bütün üçgenleri
+        /// tek alt mesh'te toplayan kopya düşürür. Bütün malzemeler hedef şehrinse aynı kopya, hiç ışık yanmıyorken kümenin görüntüsü de
+        /// olur (KumeGorunum): çağrı sayısı ~10'da bire iner. İşlemcideki kopyası bırakılır.
+        /// </summary>
+        void KumeDuzModeli(Kume k, KumeIs ki, Transform ust)
+        {
+            Material yapi = HedefSehir.YapiMalzemesi, kilitli = null;
+            bool duzVar = ki.hedef && yapi != null && (ki.duzSay[1] + ki.duzSay[3] == 0 || KoseKilitli(yapi, out kilitli));
+            var m = KumeMeshi("Kume_Duz", ki);
+            Material[] mats;
+            if (duzVar)
+            {
+                KumeRenkleri(m, ki);
+                int say = 0, kalin = 0;
+                for (int d = 0; d < 4; d++) if (ki.duzSay[d] > 0) { say++; if (d < 2) kalin++; }
+                m.subMeshCount = say;
+                mats = new Material[say];
+                for (int d = 0, i = 0, bas = 0; d < 4; bas += ki.duzSay[d++])
+                {
+                    if (ki.duzSay[d] == 0) continue;
+                    m.SetTriangles(ki.duzT, bas, ki.duzSay[d], i, false);
+                    mats[i++] = (d & 1) == 0 ? yapi : kilitli;
+                }
+                if (kalin > 0 && kalin < say)
+                {
+                    k.duzTam = mats;
+                    k.duzUzak = new Material[kalin];
+                    System.Array.Copy(mats, k.duzUzak, kalin);
+                }
+            }
+            else
+            {
+                m.SetTriangles(ki.t, 0, ki.nI, 0, false);
+                mats = new[] { yapi != null ? yapi : ki.sirali[0].mat };
+            }
+            m.RecalculateBounds();
+            m.UploadMeshData(true);
+            var go = new GameObject("Golge");
+            go.transform.SetParent(ust, false);
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            r.receiveShadows = true;
+            r.enabled = false;
+            k.mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            k.golge = m; k.duz = r; k.duzVar = duzVar;
+        }
+
+        /// <summary>Hedef şehir camının kova malzemesi: bütün hedef camlar aynı değerlerde, kilitli semt ayrı.</summary>
+        static Material HedefKovasi(Material m, bool kilitli, int kova)
+        {
+            if (hedefKova.TryGetValue((kilitli, kova), out var c) && c != null) return c;
+            c = new Material(m) { name = ((kova % 3) == 0 ? "Pastel_Cam_" : (kova % 3) == 1 ? "Pastel_Cam2_" : "Pastel_Cam3_") + "Kose_Hedef" };
+            hedefKova[(kilitli, kova)] = c;
+            return c;
         }
 
         /// <summary>Cam malzemesinin kova kopyası: gece ışıkları üç cam grubuna (Cam_, Cam2_, Cam3_) ve kova sırasına bakar.</summary>

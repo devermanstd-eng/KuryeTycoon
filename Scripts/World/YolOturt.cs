@@ -7,8 +7,8 @@ namespace KuryeTycoon
     /// Mantık konumu (CityMap kare yolu, FindPath, Yumusat) hiç değişmez; yalnız transform'a yazılan nokta kayar.
     ///  • Konumun karesinden aday kenarlar (oyun.json dizin_bas / dizin_k) → her birinin orta çizgisine izdüşüm, en yakını.
     ///    Önceki kenar en yakından en çok <see cref="Gecikme"/> uzaksa o kalır (kavşakta titremesin).
-    ///  • Soldan akış: hareket yönü kenarın a → b yönüyle aynıysa +ofset, değilse −ofset (siniflar[s].ileri; ilk değer en sol şerit:
-    ///    kurye ve yavaş araç). Hareket yoksa ya da kenara dikse önceki yön kalır.
+    ///  • Sağdan akış (u411): veri (siniflar[s].ileri) soldan akışa göre "sol" ofset tutar, burada işareti çevrilir. İlk değer en dış
+    ///    (kaldırım yanındaki) şerit: kurye ve yavaş araç. Hareket yoksa ya da kenara dikse önceki yön kalır.
     ///  • Şerit noktası menzilden (oyun.json menzil, 1,6 kare) uzaksa oturtulmaz.
     /// Yeni şehir kapalıyken (<see cref="YeniSehir.Acik"/> false) hiçbir şey yapmaz: çağıranlar eski satırı aynen çalıştırır.
     /// Python karşılığı (aynı kural, sınama): Tools/YeniSehir/c4_oyun.py > Oturt.
@@ -31,7 +31,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Mantık konumu p için şerit noktası (yumuşatmasız). Bulunamazsa ya da menzil dışındaysa false (nokta = p).
-        /// hareket: bu karedeki hareket (sıfır olabilir). serit: 0 en sol şerit. teget: şeridin hareket yönündeki birim yönü.
+        /// hareket: bu karedeki hareket (sıfır olabilir). serit: 0 kaldırım yanındaki şerit. teget: şeridin hareket yönündeki birim yönü.
         /// </summary>
         public static bool Nokta(Vector2 p, Vector2 hareket, ref Durum d, int serit, out Vector2 nokta, out Vector2 teget)
         {
@@ -68,12 +68,13 @@ namespace KuryeTycoon
             else if (hl < 1e-6f) isaret = d.isaret != 0f ? d.isaret : 1f;
             else isaret = dot >= 0f ? 1f : -1f;
             var il = v.siniflar[v.kenar_s[enK]].ileri;
-            float o = il[Mathf.Clamp(serit, 0, il.Length - 1)] * isaret;
+            float o = -il[Mathf.Clamp(serit, 0, il.Length - 1)] * isaret;      // eksi: sağdan akış
             var lane = enQ + new Vector2(-enU.y, enU.x) * o;            // sol normal × ofset
             if ((lane - p).magnitude > v.menzil) return false;
             d.kenar = enK; d.kenarVar = true; d.isaret = isaret;
             nokta = lane;
             teget = enU * isaret;
+            HedefSehir.DonelIt(ref nokta, ref teget);   // u404: dönel kavşakta adanın çevresinden
             return true;
         }
 

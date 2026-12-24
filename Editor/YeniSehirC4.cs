@@ -37,6 +37,7 @@ namespace KuryeTycoon.EditorTools
             bool ac = PlayerPrefs.GetInt(YeniSehir.Anahtar, 0) == 0;
             PlayerPrefs.SetInt(YeniSehir.Anahtar, ac ? 1 : 0);
             PlayerPrefs.Save();
+            if (!ac && HedefSehir.AyarAcik) Debug.LogWarning("Hedef şehir görünümü açık olduğu için yeni şehir yine kurulur. Eski şehre dönmek için onu da kapat: Kurye Tycoon > Yeni şehir > Hedef şehir görünümü.");
             Debug.Log("Yeni şehir görüntüsü (C4-3): " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli" +
                       (EditorApplication.isPlaying ? " (oyundaysan şehri yeniden kurmak için Play'den çıkıp yeniden gir)." : "."));
         }
@@ -45,6 +46,23 @@ namespace KuryeTycoon.EditorTools
         static bool YeniSehirDegistirDogrula()
         {
             Menu.SetChecked("Kurye Tycoon/Yeni şehir/C4: yeni şehir görüntüsü (aç - kapat)", PlayerPrefs.GetInt(YeniSehir.Anahtar, 0) == 1);
+            return true;
+        }
+
+        /// <summary>u401: hedef şehir görünümü (HedefSehir.cs; varsayılan açık, yeni şehri de açar). Kapanınca C4-3 ayarı geçerli.</summary>
+        [MenuItem("Kurye Tycoon/Yeni şehir/Hedef şehir görünümü (aç - kapat)")]
+        static void HedefSehirDegistir()
+        {
+            bool ac = !HedefSehir.AyarAcik;
+            PlayerPrefs.SetInt(HedefSehir.Anahtar, ac ? 1 : 0);
+            PlayerPrefs.Save();
+            Debug.Log("Hedef şehir görünümü: " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
+        }
+
+        [MenuItem("Kurye Tycoon/Yeni şehir/Hedef şehir görünümü (aç - kapat)", true)]
+        static bool HedefSehirDegistirDogrula()
+        {
+            Menu.SetChecked("Kurye Tycoon/Yeni şehir/Hedef şehir görünümü (aç - kapat)", HedefSehir.AyarAcik);
             return true;
         }
 

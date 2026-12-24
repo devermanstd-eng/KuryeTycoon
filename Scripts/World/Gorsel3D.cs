@@ -176,7 +176,13 @@ namespace KuryeTycoon
         /// <summary>Grafik kalitesi değişince: güneş gölgesi yumuşak/sert, ışıma açık/kapalı, kamera ayarı yeniden.</summary>
         public void KaliteyeUy()
         {
-            if (sun != null) sun.shadows = GrafikKalitesi.YumusakGolge ? LightShadows.Soft : LightShadows.Hard;
+            if (sun != null)
+            {
+                sun.shadows = GrafikKalitesi.YumusakGolge ? LightShadows.Soft : LightShadows.Hard;
+                // Piksel başına 16 yerine 9 gölge okuması. Hedef şehirde gölge kenarı zaten eşikle kesiliyor (HS_Ton): yumuşaklığın
+                // eni neredeyse görünmez
+                sun.GetUniversalAdditionalLightData().softShadowQuality = SoftShadowQuality.Medium;
+            }
             if (bloom != null) bloom.active = GrafikKalitesi.Isima;
             lastCam = null;
         }

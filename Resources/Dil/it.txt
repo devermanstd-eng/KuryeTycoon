@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku
@@ -6918,3 +6918,49 @@ SAYFA	PAGINA
 EK · KISAYOLLAR	ALLEGATO · SCORCIATOIE
 KAPAT	CHIUDI
 ŞİRKET KURULUŞ DOSYASI	FASCICOLO DI COSTITUZIONE
+Çisenti	Pioviggine
+Sağanak	Pioggia forte
+Tipi	Bufera di neve
+Dolu	Grandine
+Sisli	Nebbia
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Scala di risoluzione: la città viene disegnata a questa dimensione, poi ingrandita e resa più nitida. Una scala minore alleggerisce la scheda grafica; interfaccia e testi restano sempre a piena risoluzione.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	La qualità grafica scelta disegna la città a una scala massima del {0}%.
+Fincan Kahve	Caffè Tazzina
+Güne bir fincan mola	Una tazza di pausa al giorno
+Dost Pati	Zampa Amica
+Mamalar burada, kuyruklar havada	Pappa qui, code all'insù
+Filiz Bahçe	Giardino Germoglio
+Balkonuna bahar gelsin	La primavera sul tuo balcone
+Kapı Komşu Emlak	Immobiliare Porta Accanto
+Aradığın ev bir sokak ötede	La tua casa è a una via da qui
+Pırıl Mücevher	Gioielleria Brillio
+Işıltın hep seninle	Il tuo splendore, sempre con te
+Rota Tatil	Viaggi Rotta
+Valizini hazırla, gerisi bizde	Fai la valigia, al resto pensiamo noi
+Günebakan Enerji	Energia Girasole
+Çatın çalışsın, faturan küçülsün	Il tetto lavora, la bolletta cala
+Pedal Bisiklet	Biciclette Pedale
+Trafiği geç, şehri gör	Salta il traffico, guarda la città
+Kıvılcım Elektronik	Elettronica Scintilla
+Şarjın bitmesin, keyfin kaçmasın	Batteria carica, buonumore pieno
+Mavi Hat	Linea Blu
+Uzaklar bir telefon kadar yakın	Lontano quanto una telefonata
+Siper Sigorta	Assicurazioni Scudo
+Sen yola bak, aklın kalmasın	Guarda la strada, stai sereno
+Tıkır Saat	Orologi Tic Tac
+Zamanın tadını çıkar	Goditi il tuo tempo
+Perde Arası Sineması	Cinema Intervallo
+Bu akşam ışıklar sönüyor	Stasera si spengono le luci
+Köz Ocakbaşı	Griglieria Brace
+Ateşin başında yerin hazır	Il tuo posto accanto al fuoco è pronto
+Dakikalar içinde kapında	Alla tua porta in pochi minuti
+Özenle taşır, gülerek getirir	Con cura e con un sorriso
+Cebini yormayan teslimat	Consegne leggere per il portafoglio
+Şehrin yeni kuryesi	Il nuovo corriere della città
+Sağlığın için yanı başında	Vicino a te per la tua salute
+Dolabın boşsa biz varız	Frigo vuoto? Ci siamo noi
+Sıcak sıcak, tam vaktinde	Caldo e puntuale
+Bir mola hepimize iyi gelir	Una pausa fa bene a tutti
+BU PANO KİRALIK	CARTELLONE IN AFFITTO
+Senin reklamın da burada görünsün	Qui può esserci la tua pubblicità
+Siparişin emin ellerde	Il tuo ordine è in buone mani

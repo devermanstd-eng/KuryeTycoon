@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku
@@ -6918,3 +6918,49 @@ SAYFA	页码
 EK · KISAYOLLAR	附件 · 快捷键
 KAPAT	关闭
 ŞİRKET KURULUŞ DOSYASI	公司设立档案
+Çisenti	毛毛雨
+Sağanak	大雨
+Tipi	暴风雪
+Dolu	冰雹
+Sisli	有雾
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	分辨率缩放：城市按此比例绘制，再锐化放大。较小的比例可减轻显卡负担；界面和文字始终保持全分辨率。
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	所选画质最多以 {0}% 的比例绘制城市。
+Fincan Kahve	小杯咖啡
+Güne bir fincan mola	给一天一杯休息
+Dost Pati	友爪宠物
+Mamalar burada, kuyruklar havada	美食在此，尾巴翘起
+Filiz Bahçe	新芽花园
+Balkonuna bahar gelsin	让春天来到阳台
+Kapı Komşu Emlak	邻家房产
+Aradığın ev bir sokak ötede	理想的家就在隔壁街
+Pırıl Mücevher	闪耀珠宝
+Işıltın hep seninle	光彩常伴你
+Rota Tatil	航线度假
+Valizini hazırla, gerisi bizde	收拾行李，其余交给我们
+Günebakan Enerji	向日葵能源
+Çatın çalışsın, faturan küçülsün	屋顶发电，账单变小
+Pedal Bisiklet	踏板单车
+Trafiği geç, şehri gör	绕过拥堵，看见城市
+Kıvılcım Elektronik	火花电子
+Şarjın bitmesin, keyfin kaçmasın	电量满满，心情满满
+Mavi Hat	蓝线通信
+Uzaklar bir telefon kadar yakın	再远也只隔一通电话
+Siper Sigorta	盾牌保险
+Sen yola bak, aklın kalmasın	安心看路，不必担忧
+Tıkır Saat	滴答钟表
+Zamanın tadını çıkar	享受时光
+Perde Arası Sineması	幕间影院
+Bu akşam ışıklar sönüyor	今晚，灯光暗下
+Köz Ocakbaşı	炭火烤肉
+Ateşin başında yerin hazır	炉火旁为你留座
+Dakikalar içinde kapında	几分钟送到家门
+Özenle taşır, gülerek getirir	用心运送，微笑送达
+Cebini yormayan teslimat	轻松负担的配送
+Şehrin yeni kuryesi	城市新骑手
+Sağlığın için yanı başında	守护健康，就在身边
+Dolabın boşsa biz varız	冰箱空了？有我们
+Sıcak sıcak, tam vaktinde	热气腾腾，准时送达
+Bir mola hepimize iyi gelir	歇一歇，对谁都好
+BU PANO KİRALIK	此广告牌招租
+Senin reklamın da burada görünsün	你的广告也能在这里
+Siparişin emin ellerde	你的订单，放心交给我们

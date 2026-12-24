@@ -11,8 +11,8 @@ namespace KuryeTycoon
     ///  • Her kare: yol, köprü, su, park ya da yapı arsası; bölge türü (eski şehir, kule, ev, çarşı, kampüs, park …); semt (1–5).
     ///    Sürüm 2'de plan dikdörtgeninin içinde kır kareleri de var ('.' bölgesi): şehir lekesi düzensiz, kenarı kıra karışır.
     ///  • Sürüm 2 kırsalı da verir (KirPlanli): şehir dışı yollar, nehrin kolları, tarla çokgenleri, çiftlikler, köy ve yol boyu evler.
-    ///  • u65 (büyük şehir, 144 × 134): demiryolu hattı (Demiryolu: çizgi; karelerde 'D' bölgesi, yol değil), mezarlık çokgenleri
-    ///    (Mezarlik; karelerde 'G'), adı yazan yerler (Yerler: mahalle merkezleri, istasyonlar, parklar, okullar). Hepsi isteğe bağlı:
+    ///  • u65 (büyük şehir, 144 × 134): demiryolu hattı (Demiryolu: çizgi; karelerde 'D' bölgesi, yol değil), bahçe çokgenleri
+    ///    (Bahceler; karelerde 'G'), adı yazan yerler (Yerler: mahalle merkezleri, istasyonlar, parklar, okullar). Hepsi isteğe bağlı:
     ///    eski planlarda yoktur, boş liste döner.
     ///  • Açık/kapalı: PlayerPrefs "KuryeTycoon.OrganikSehir" (editörde Kurye Tycoon > Organik Şehir menüsü). Kapalıyken eski ızgara şehir.
     /// Koordinat: 1 kare = 1 dünya birimi; x doğuya, y kuzeye artar.
@@ -58,12 +58,12 @@ namespace KuryeTycoon
             public float[] x;
             public float[] y;
             public float[] aci;           // yalnız kır evlerinde: evin baktığı yön (City3D açı kuralı)
-            public int[] tur;             // yalnız kır evlerinde: 0 yol boyu ev, 1 köy evi, 2 köy kilisesi
+            public int[] tur;             // yalnız kır evlerinde: 0 yol boyu ev, 1 köy evi, 2 köyün orta evi
             public int Sayi => x != null && y != null ? Mathf.Min(x.Length, y.Length) : 0;
         }
 
         /// <summary>Adı yazan yer: tur 0 mahalle merkezi, 1 istasyon (aci: hattın yönü, derece, +x'ten saat yönünün tersine),
-        /// 2 mezarlık, 3 park, 4 okul / kampüs.</summary>
+        /// 2 çiçek bahçesi, 3 park, 4 okul / kampüs.</summary>
         [System.Serializable]
         public class Yer
         {
@@ -73,7 +73,7 @@ namespace KuryeTycoon
             public float aci;
             public Vector2 Konum => new Vector2(x, y);
         }
-        public const int YerMahalle = 0, YerIstasyon = 1, YerMezarlik = 2, YerPark = 3, YerOkul = 4;
+        public const int YerMahalle = 0, YerIstasyon = 1, YerBahce = 2, YerPark = 3, YerOkul = 4;
 
         [System.Serializable]
         class Veri
@@ -102,7 +102,7 @@ namespace KuryeTycoon
             // u106: çiftlik avlularının yapıları (tur 0 çiftlik evi, 1 ahır, 2 ambar / samanlık, 3 sundurma; aci: baktığı yön). Yoksa null:
             // oyun eskisi gibi çiftlik noktasına iki yapı koyar
             public Noktalar ciftlikYapilari;
-            // u65: demiryolu, mezarlıklar, adı yazan yerler (yoksa null)
+            // u65: demiryolu, bahçeler (json alanı "mezarlik"), adı yazan yerler (yoksa null)
             public Cizgi[] demiryolu;
             public Cizgi[] mezarlik;
             public Yer[] yerler;
@@ -181,14 +181,14 @@ namespace KuryeTycoon
         public static Noktalar CiftlikYapilari => v?.ciftlikYapilari;   // u106
         /// <summary>Demiryolu hatları (terminalden kıra uzanan çizgi). Yol değildir: kurye ve trafik gitmez; yalnız görsel ve yapısız şerit.</summary>
         public static IReadOnlyList<Cizgi> Demiryolu => v?.demiryolu ?? BosCizgi;
-        /// <summary>Mezarlık çokgenleri (karelerde 'G' bölgesi).</summary>
-        public static IReadOnlyList<Cizgi> Mezarlik => v?.mezarlik ?? BosCizgi;
-        /// <summary>Adı yazan yerler: mahalle merkezleri, istasyonlar, mezarlıklar, parklar, okullar.</summary>
+        /// <summary>Çiçek bahçesi çokgenleri (karelerde 'G' bölgesi).</summary>
+        public static IReadOnlyList<Cizgi> Bahceler => v?.mezarlik ?? BosCizgi;
+        /// <summary>Adı yazan yerler: mahalle merkezleri, istasyonlar, bahçeler, parklar, okullar.</summary>
         public static IReadOnlyList<Yer> Yerler => v?.yerler ?? BosYer;
         /// <summary>Kare demiryolu şeridinde mi ('D': balast ve raylar; yapı ve çim yok)?</summary>
         public static bool RayKaresi(int x, int y) => Icinde(x, y) && zone[x, y] == 'D';
-        /// <summary>Kare mezarlıkta mı ('G')?</summary>
-        public static bool MezarlikKaresi(int x, int y) => Icinde(x, y) && zone[x, y] == 'G';
+        /// <summary>Kare çiçek bahçesinde mi ('G')?</summary>
+        public static bool BahceKaresi(int x, int y) => Icinde(x, y) && zone[x, y] == 'G';
 
         static Vector2Int V2(int[] a) => a != null && a.Length >= 2 ? new Vector2Int(a[0], a[1]) : Vector2Int.zero;
 

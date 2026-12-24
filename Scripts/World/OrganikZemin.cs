@@ -18,7 +18,9 @@ namespace KuryeTycoon
     {
         static int PikselKare = 24;     // bir kare (10 m) dokuda 24 piksel; büyük planda 20, çok büyük planda (u65: 144 × 134) 16:
                                         // doku 2304 × 2144 (≈ 4,9 milyon piksel; sınır 4096)
-        const int MeshAdim = 4;          // mesh: kare başına 4×4 hücre (nehir kıyısı eğimi için)
+        // mesh: kare başına 4×4 hücre (nehir kıyısı eğimi için). Hedef şehirde yükseklik ızgarası yarım kare ve köşegeni aynı: 2×2 hücre
+        // birebir aynı yüzeyi dörtte bir üçgenle verir (nehir kıyısını HedefSehir.NehirKes ayrıca böler)
+        static int MeshAdim => HedefSehir.Acik ? 2 : 4;
 
         enum Desen { Cim, Bahce, Kaldirim, Plaka, Beton, Kum, Toprak }
         const int DesenSayi = 7;         // u335: Toprak (yeşilsiz) eklendi; ağırlık dizileri bu boyda
@@ -67,13 +69,14 @@ namespace KuryeTycoon
             o.taban = TabanHesapla(W, H, o.pk, out o.tw, out o.th);
             // Mesh: şehir dikdörtgeni, nehir yatağında çukur
             float x0 = -0.5f, y0 = -0.5f;
-            int nx = W * MeshAdim, ny = H * MeshAdim;
+            int adim = MeshAdim;
+            int nx = W * adim, ny = H * adim;
             var v = new Vector3[(nx + 1) * (ny + 1)];
             var uv = new Vector2[v.Length];
             for (int j = 0; j <= ny; j++)
                 for (int i = 0; i <= nx; i++)
                 {
-                    float x = x0 + (float)i / MeshAdim, y = y0 + (float)j / MeshAdim;
+                    float x = x0 + (float)i / adim, y = y0 + (float)j / adim;
                     // Zemin 2D karelerin hemen üstünde (−Z yukarı), yolların altında
                     v[j * (nx + 1) + i] = new Vector3(x, y, Arazi.Z(x, y) - 0.0006f);
                     uv[j * (nx + 1) + i] = new Vector2((float)i / nx, (float)j / ny);
@@ -84,8 +87,8 @@ namespace KuryeTycoon
             for (int j = 0; j < ny; j++)
                 for (int i = 0; i < nx; i++)
                 {
-                    int kx = Mathf.Clamp(Mathf.RoundToInt(x0 + (i + 0.5f) / MeshAdim), 0, W - 1);
-                    int ky = Mathf.Clamp(Mathf.RoundToInt(y0 + (j + 0.5f) / MeshAdim), 0, H - 1);
+                    int kx = Mathf.Clamp(Mathf.RoundToInt(x0 + (i + 0.5f) / adim), 0, W - 1);
+                    int ky = Mathf.Clamp(Mathf.RoundToInt(y0 + (j + 0.5f) / adim), 0, H - 1);
                     if (SehirPlani.SafKir(kx, ky)) continue;
                     int a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
                     // Yüz −Z (yukarı) baksın
@@ -126,10 +129,12 @@ namespace KuryeTycoon
             if (malzeme.HasProperty("_BaseMap")) malzeme.SetTexture("_BaseMap", doku);
 
             // Mesh: şehir dikdörtgeni, nehir yatağında çukur (diziler ön hesapta)
-            var t = o.t;
+            var t = (int[])o.t.Clone();
+            var kv = o.v; var ku = o.uv;
+            HedefSehir.NehirKes(ref kv, ref ku, ref t);      // u406
             var mesh = new Mesh { name = "OrganikZemin", indexFormat = IndexFormat.UInt32 };
-            mesh.vertices = o.v;
-            mesh.uv = o.uv;
+            mesh.vertices = kv;
+            mesh.uv = ku;
             mesh.triangles = t;
             mesh.RecalculateNormals();
             var nr = mesh.normals;
@@ -148,10 +153,11 @@ namespace KuryeTycoon
             nesne.transform.SetParent(parent, false);
             nesne.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = nesne.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = malzeme;
+            mr.sharedMaterial = HedefSehir.Zemin("KirZemin") ?? malzeme;   // u402
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = 0;
+            MeshBol.Bol(nesne, kv, HedefSehir.ZeminNormal(kv, mesh.normals), ku, t);
             sonKilit = sonKar = sonIslak = -1;
             if (CityMap.I != null) Renkle(CityMap.I);
             return nesne;

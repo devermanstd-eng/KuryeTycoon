@@ -224,8 +224,8 @@ namespace KuryeTycoon
             GostergeAyarla(gKurye, $"{cm.OnlineCount} / {cm.Couriers.Count}", dolu ? Dil.L("çevrimiçi · hesaplar dolu") : Dil.L("çevrimiçi"), prim, null,
                            dolu ? Turuncu : (Color?)null);
             PazarYenile();
-            GostergeAyarla(gZaman, $"{clock.Hour:00}:{clock.Minute:00}", $"{KisaGun(clock.DayName)} {clock.DayOfMonth} {KisaAy(clock.MonthName)} · {weather.Name}",
-                           WeatherTint(weather.Current), null, null, WeatherIcon(weather.Current));
+            GostergeAyarla(gZaman, $"{clock.Hour:00}:{clock.Minute:00}", $"{KisaGun(clock.DayName)} {clock.DayOfMonth} {KisaAy(clock.MonthName)} · {HedefHava.Ad(weather)}",
+                           HedefHava.ArayuzRengi(WeatherTint(weather.Current)), null, null, WeatherIcon(weather.Current));
 
             // Yer yetmezse yazı kesilmez, gösterge gizlenir: önce şirket adı, sonra pazar payı
             float sw = UiEkranGenisligi;

@@ -74,7 +74,6 @@ namespace KuryeTycoon
             new[] { 2, 3 }, new[] { 3, 2 }, new[] { 1, 2, 2 }, new[] { 2, 1, 2 }, new[] { 2, 2, 1 }, new[] { 1, 3, 1 },
             new[] { 3, 1, 1 }, new[] { 1, 1, 3 }, new[] { 1, 2, 1, 1 }, new[] { 2, 1, 1, 1 }, new[] { 1, 1, 2, 1 }, new[] { 3, 2 }, new[] { 2, 3 },
         };
-        int kiliseSayisi;                                    // bu kurulumda yerleşen kilise (şehirde en çok iki)
         readonly Dictionary<string, GameObject> bolgeSon = new Dictionary<string, GameObject>();
         /// <summary>Dükkan adı → kendi binasının ad parçası (FastFood_burger_queen_1_1 gibi).</summary>
         static readonly Dictionary<string, string> ShopModel = new Dictionary<string, string>
@@ -254,6 +253,7 @@ namespace KuryeTycoon
                 all.Clear();
             }
             ownAll = own.ToArray();
+            foreach (var kv in bolgeTmp) kv.Value.RemoveAll(p => p.name.Contains("_kilise_"));      // u411: şehirde ve köyde dinî yapı yok
             bolgeHavuz = new Dictionary<string, GameObject[]>();
             foreach (var kv in bolgeTmp) bolgeHavuz[kv.Key] = kv.Value.ToArray();
             modulHavuz = new Dictionary<string, Dictionary<Vector2Int, GameObject[]>>();
@@ -611,6 +611,7 @@ namespace KuryeTycoon
             Bolum("paket");   // u142
             // u362 (C4-3): yeni şehir görüntüsü (ayar + oyun.json); arka plan yol hesabı (OnHesapBaslat) bayrağı buradan okur
             YeniSehir.Yenile();
+            HedefSehir.Yenile();   // u401: yeni şehrin hedef görünümü (Arazi'den önce: şehrin içi düz)
             bool yeni = YeniSehir.Acik;
             if (yeni) Bolum(Dil.L("yeni şehir verisi"));
             DenemeAyariUyarisi(yeni);   // u363
@@ -619,7 +620,6 @@ namespace KuryeTycoon
             bool ownPark = UsePack && parkTiles.Length > 0;
             bool packTreesOk = UsePack && packTrees.Length > 0;
             kamuKalan = ownKamu != null ? new List<GameObject>(ownKamu) : new List<GameObject>();
-            kiliseSayisi = 0;
             atlikarincaSayisi = hobiSayisi = 0;
             bolgeSon.Clear();
             temelli.Clear();
@@ -710,7 +710,8 @@ namespace KuryeTycoon
                     if (zone == Zone.River) continue;
                     // u362 (C4-3): yeni şehirde binalar, dükkânlar ve merkez ofis arsalara kurulur (YeniSehirBinalari); bu döngüde
                     // yalnız park ve meydan kalır (C4-6 yeniden yapacak)
-                    if (yeni && ((zone != Zone.Park && zone != Zone.Plaza) || tile == map.HQTile || shopTiles.ContainsKey(tile))) continue;
+                    // u401: hedef şehirde parklar ve meydan da sabit çevreden (HedefSehir.CevreKur)
+                    if (yeni && (HedefSehir.Acik || (zone != Zone.Park && zone != Zone.Plaza) || tile == map.HQTile || shopTiles.ContainsKey(tile))) continue;
 
                     if (simgeBlok != null && simgeBlok.Count > 0 && !frontageRoadOnly(map, x, y))
                     {
@@ -974,7 +975,8 @@ namespace KuryeTycoon
             Refresh(true);
             foreach (var p in pieces) p.t.gameObject.SetActive(false);
             Bolum("boyama");
-            Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})");   // u138
+            SonKurulum = $"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})";   // dil:yok
+            Debug.Log(SonKurulum);   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
         }
@@ -1019,6 +1021,7 @@ namespace KuryeTycoon
             Bolum(Dil.L("zemin 3D"));
             OrganikSehir3D.Kur(root, ornek);
             Bolum(Dil.L("yol ağı"));
+            if (HedefSehir.Acik) { HedefHavaIz.Kur(root); HedefSehir.CevreKur(root); Bolum(Dil.L("hedef şehir çevresi")); }   // u401
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
@@ -1127,7 +1130,7 @@ namespace KuryeTycoon
             anahtar != null && bolgeHavuz != null && bolgeHavuz.TryGetValue(anahtar, out var a) && a.Length > 0 ? a : null;
 
         /// <summary>
-        /// Bölgeye özel bina seç (yoksa null). Aynı model art arda gelmez; kilise şehirde en çok iki kez ve seyrek çıkar.
+        /// Bölgeye özel bina seç (yoksa null). Aynı model art arda gelmez. u411: dinî yapı kurulmaz (BolgeHavuzu ayıklar).
         /// </summary>
         GameObject BolgeSec(string anahtar, System.Random rng)
         {
@@ -1137,15 +1140,8 @@ namespace KuryeTycoon
             for (int deneme = 0; deneme < 6; deneme++)
             {
                 b = h[rng.Next(h.Length)];
-                bool kilise = b.name.Contains("_kilise_");
-                if (kilise && (kiliseSayisi >= 2 || rng.NextDouble() < 0.85)) continue;
                 if (bolgeSon.TryGetValue(anahtar, out var son) && son == b && h.Length > 1) continue;
                 break;
-            }
-            if (b.name.Contains("_kilise_"))
-            {
-                if (kiliseSayisi >= 2) return null;
-                kiliseSayisi++;
             }
             bolgeSon[anahtar] = b;
             return b;
@@ -1575,10 +1571,19 @@ namespace KuryeTycoon
         {
             KirZeminiKur(map);
             Bolum(Dil.L("kır zemini"));
+            if (HedefSehir.Acik)
+            {
+                // u402: tarla, çit, köy, çiftlik, koru hedef şehir verisinden (HedefSehir çevresi ve yerleşimi, HedefOrman)
+                kirParseller.Clear(); koyNoktalari.Clear(); banliyoEvleri.Clear();
+                HedefOrman.Kur(root);
+                ReklamPanolari.Kur(root); BacaDumani.Kur(root);   // yalnız görüntü; veri dosyası yoksa kapalı
+                Bolum(Dil.L("hedef kır"));
+                return;
+            }
             KirParselleriKur(map);
             Bolum(Dil.L("kır parselleri"));
             KirCimenKur(map);
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             // Plan kırsalı veriyorsa (sürüm 2) şehir dışı yollar eğri: OrganikSehir3D çizer, kare parça döşenmez
             if (UsePack && UseRoads && roadStraight != null && !CityMap.KirPlanli)
             {
@@ -1674,7 +1679,7 @@ namespace KuryeTycoon
         {
             var cy = SehirPlani.CiftlikYapilari;
             if (!CityMap.KirPlanli || !UsePack || cy == null || cy.Sayi == 0 || cy.tur == null) return false;
-            var anchor = CityMap.I != null ? CityMap.I.HQTile : Vector2Int.zero;
+            var anchor = CityMap.I != null ? CityMap.I.MerkezKare : Vector2Int.zero;
             int n = 0;
             for (int i = 0; i < cy.Sayi && i < cy.tur.Length; i++)
             {
@@ -1704,7 +1709,7 @@ namespace KuryeTycoon
         {
             var evler = ownHousesTum != null && ownHousesTum.Length > 0 ? ownHousesTum : ownHouses;
             if (!UsePack || evler == null || evler.Length == 0) return;
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             int w = CityMap.Width, h = CityMap.Height;
             float B = CityMap.Banliyo;
             var dolu = new HashSet<Vector2Int>();
@@ -1802,7 +1807,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Köyler: şehirden uzağa giden caddelerin (kır yolları) üstünde, çevre yolunun ötesinde birer küçük köy.
-        /// Yolun iki yanına dizili köy evleri, ortada bir kilise ya da büyük yapı, evlerin arkasında ağaçlar.
+        /// Yolun iki yanına dizili köy evleri, evlerin arkasında ağaçlar.
         /// Kırın boş görünmemesi için; süs: sipariş gelmez, kararmaz.
         /// </summary>
         void KoyleriKur(CityMap map, System.Random rng, bool packTreesOk)
@@ -1811,17 +1816,12 @@ namespace KuryeTycoon
             var evler = BolgeHavuzu("banliyo");
             if (evler == null || evler.Length == 0) evler = ownHousesTum != null && ownHousesTum.Length > 0 ? ownHousesTum : ownHouses;
             if (!UsePack || evler == null || evler.Length == 0) return;
-            // Köy kilisesi: bölge modelleri arasındaki kiliseler (şehirdeki iki kilise sınırı köyleri saymaz)
-            var kiliseler = new List<GameObject>();
-            if (bolgeHavuz != null)
-                foreach (var kv in bolgeHavuz) foreach (var b in kv.Value) if (b != null && b.name.Contains("_kilise_") && !kiliseler.Contains(b)) kiliseler.Add(b);
-            var buyuk = kiliseler.ToArray();
-            var anchor = map.HQTile;
+            var anchor = map.MerkezKare;
             int w = CityMap.Width, h = CityMap.Height;
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (w - 1)), Mathf.Max(-p.y, p.y - (h - 1)));
             var dolu = new HashSet<Vector2Int>();
             int koy = 0, ev = 0;
-            // Plan kırsalı veriyorsa (sürüm 2): köy evleri (tur 1) ve köy kilisesi (tur 2) plandaki yerlerinde, yola dönük
+            // Plan kırsalı veriyorsa (sürüm 2): köy evleri (tur 1; u411: tur 2 de köy evi) plandaki yerlerinde, yola dönük
             if (CityMap.KirPlanli)
             {
                 var pe = SehirPlani.KirEvleri;
@@ -1832,16 +1832,15 @@ namespace KuryeTycoon
                     var q = new Vector2(pe.x[i], pe.y[i]);
                     if (CityMap.KirNehirYakin(q, 0.6f)) continue;
                     float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
-                    bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
+                    bool koyOrtasi = pe.tur[i] == 2;
                     // u106: köy evleri köy havuzundan (taş kulübe, Tudor, beyaz, tuğla ikiz, büyük taş ev); arada kır evi
                     var koyHavuz = BolgeHavuzu("koy");
-                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)])
-                               : koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
-                    AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
+                    var prefab = koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
+                    AddPrefab(prefab, anchor, OwnFootprint(prefab, 0.82f), aci, null, q - anchor, 0f, false, true);
                     koyNoktalari.Add(q);
                     banliyoEvleri.Add(q);
                     ev++;
-                    if (kilise) koy++;
+                    if (koyOrtasi) koy++;
                     // Arka bahçede bir ağaç (evin arkası: baktığı yönün tersi)
                     if (packTreesOk && rng.NextDouble() < 0.6)
                     {
@@ -1887,9 +1886,8 @@ namespace KuryeTycoon
                         if (CityMap.KirNehirYakin(q, 0.6f) || !dolu.Add(t)) continue;
                         var bak = -new Vector2(-d.y, d.x) * k;
                         float aci = (Mathf.Atan2(-bak.x, bak.y) * Mathf.Rad2Deg + 360f) % 360f;
-                        bool kilise = i == 0 && k == 1 && buyuk != null && buyuk.Length > 0;
-                        var prefab = kilise ? buyuk[rng.Next(buyuk.Length)] : evler[rng.Next(evler.Length)];
-                        AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.85f - uzaklik * 0.1f), aci, null, q - anchor, 0f, false, true);
+                        var prefab = evler[rng.Next(evler.Length)];
+                        AddPrefab(prefab, anchor, OwnFootprint(prefab, 0.85f - uzaklik * 0.1f), aci, null, q - anchor, 0f, false, true);
                         koyNoktalari.Add(q);
                         ev++;
                         // Arka bahçede bir iki ağaç
@@ -1949,6 +1947,12 @@ namespace KuryeTycoon
             catch (System.Exception e) { Debug.LogException(e); }
         }
 
+        /// <summary>
+        /// Kır zemininin z'si (−Z yukarı): 2D nehir, yollar ve kar örtüsünün hemen altında. Hedef şehirde şehir zeminiyle
+        /// (OrganikZemin) aynı düzlem: 17 cm'lik basamak, iki zeminin kare kare sınırında ince kontur çizgisi olarak görünüyordu.
+        /// </summary>
+        public static float KirZeminZ => HedefSehir.Acik ? -0.0006f : 0.012f;
+
         void KirZeminiKur(CityMap map)
         {
             float x0 = -KirPay - 0.5f, y0 = -KirPay - 0.5f;
@@ -1978,14 +1982,16 @@ namespace KuryeTycoon
 
             var go = new GameObject("Kır zemini (3D)");
             go.transform.SetParent(root, false);
-            go.transform.position = new Vector3(0f, 0f, 0.012f);   // 2D nehir, yollar ve kar örtüsünün hemen altında (−Z yukarı)
+            go.transform.position = new Vector3(0f, 0f, KirZeminZ);
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
             var m = new Mesh { name = "KirZemini" };
             if (CityMap.Organik)
             {
                 // Tepeli kır: kare başına bir köşe; şehirden uzaklaştıkça yükselen tepeler (Arazi.Tepe), yollar vadide
-                int nx = Mathf.CeilToInt(w), ny = Mathf.CeilToInt(h);
+                // u404: hedef şehirde hücreler yükseklik ızgarasıyla aynı (yarım kare): tarla ve yollar gömülmez
+                int kat = HedefSehir.Acik ? 2 : 1;
+                int nx = Mathf.CeilToInt(w) * kat, ny = Mathf.CeilToInt(h) * kat;
                 var v = new Vector3[(nx + 1) * (ny + 1)];
                 var uv = new Vector2[v.Length];
                 for (int j = 0; j <= ny; j++)
@@ -2000,10 +2006,17 @@ namespace KuryeTycoon
                 for (int j = 0; j < ny; j++)
                     for (int i = 0; i < nx; i++)
                     {
+                        if (HedefSehir.Acik)
+                        {   // şehir zemininin (OrganikZemin) çizdiği kareler: aynı düzlemde ikinci kat olmasın
+                            int kx = Mathf.RoundToInt(x0 + w * (i + 0.5f) / nx), ky = Mathf.RoundToInt(y0 + h * (j + 0.5f) / ny);
+                            if (kx >= 0 && ky >= 0 && kx < CityMap.Width && ky < CityMap.Height && !SehirPlani.SafKir(kx, ky)) continue;
+                        }
                         int a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
                         tr[k++] = a; tr[k++] = c; tr[k++] = b;
                         tr[k++] = b; tr[k++] = c; tr[k++] = d;
                     }
+                if (k < tr.Length) System.Array.Resize(ref tr, k);
+                HedefSehir.NehirKes(ref v, ref uv, ref tr);      // u406: nehir rıhtımın dibinde, zemin suda kesik
                 m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 m.vertices = v;
                 m.uv = uv;
@@ -2027,10 +2040,11 @@ namespace KuryeTycoon
             }
             m.RecalculateBounds();
             mf.sharedMesh = m;
-            mr.sharedMaterial = kirMalzeme;
+            mr.sharedMaterial = HedefSehir.Zemin("KirZemin") ?? kirMalzeme;   // u402: hedef şehirde aynı çim
             if (!CityMap.Organik) mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
             mr.sortingOrder = -20;
+            if (CityMap.Organik) { var kv = m.vertices; MeshBol.Bol(go, kv, HedefSehir.ZeminNormal(kv, m.normals), m.uv, m.triangles); }
             map.Kir3DZemin();   // 2D çayır ve tarlalar gizlenir (sadece kar yağınca beyaz örtü olarak görünür)
         }
 
@@ -2527,18 +2541,19 @@ namespace KuryeTycoon
         // sarı-turuncu-kızıl, kışın soluk kahve.
         static readonly Dictionary<(Material, int), Material> mevsimKopya = new Dictionary<(Material, int), Material>();
         static readonly HashSet<Material> mevsimKopyalari = new HashSet<Material>();
+        static readonly HashSet<Material> mevsimsiz = new HashSet<Material>();   // mevsimle değişmeyenler: adları her parça için yeniden ayrılmasın
         static readonly List<(Material m, string etiket, Color asil, int tohum)> mevsimBoyali = new List<(Material, string, Color, int)>();
         float sehirSonGuncelleme = -99f;
 
         static Material SehirMalzemesi(Material m, int cesit)
         {
-            if (m == null || mevsimKopyalari.Contains(m)) return m;
+            if (m == null || mevsimsiz.Contains(m) || mevsimKopyalari.Contains(m)) return m;
             var adParca = m.name.Split('_');
             // "Pastel_Yaprak_8fbf7a" (Bina Atölyesi): etiket ikinci parça; yaprak mevsimle değişir, çatı ve taş kar tutar
             string etiket = adParca[0] == "Pastel" && adParca.Length > 2 ? adParca[1] : adParca[0];
-            if (etiket.StartsWith("Kir")) return m;
+            if (etiket.StartsWith("Kir")) { mevsimsiz.Add(m); return m; }
             bool bitki = SehirMevsim.Bitki(etiket);
-            if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) return m;
+            if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) { mevsimsiz.Add(m); return m; }
             // u138: birleşik bitki malzemesi (renk köşede) mevsimi ve sonbahar çeşidini gölgelendiricide hesaplar: tek kopya yeter
             bool kose = m.name.Contains("_Kose_");
             int anahtar = bitki && !kose ? cesit : 0;
@@ -2647,8 +2662,12 @@ namespace KuryeTycoon
         static bool KarTutmaz(Material m)
         {
             if (m == null) return true;
+            // Hedef şehrin yolu, kaldırımı, çimi ve nehri de (adları "Organik...", "KirZemin"): karı kendi gölgelendiricisinde. Kabuk
+            // takılınca hepsi tek düz beyaza boyanıyor, nehir ve tekerlek izi altında kalıyordu.
+            if (m.shader != null && m.shader.name == "KuryeTycoon/HedefToon") return true;
             string n = m.name;
-            return n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
+            return n.StartsWith("Pastel_Hedef") ||   // u401: hedef şehirde kar gölgelendiricide
+                   n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
                    n.StartsWith("Simsek") || n.StartsWith("Bulut") || n.StartsWith("Yazi") || n.StartsWith("Su_") || n.StartsWith("PSu") ||
                    n.StartsWith("KirSu") || n.StartsWith("OfisCam") || n.StartsWith("Kar_") || n.StartsWith("Reklam") || n.StartsWith("Pano") ||
                    // Yollar: trafik karı eritir, kuryeler yolu görebilsin (yol yalnızca hafif beyazlar)
@@ -2910,7 +2929,7 @@ namespace KuryeTycoon
                 if (!bekleyenler.TryGetValue(prefab, out var bl)) bekleyenler[prefab] = bl = new List<Bekleyen>();
                 if (bekleyenler.Count == 1 && bl.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
                 bl.Add(new Bekleyen { tile = tile, footprint = footprint, face = faceAngle, targetHeight = targetHeight, offset = offset,
-                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop, yeni = yeniOlcu });
+                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop, yeni = yeniOlcu, ek = hedefEk });
                 ertelenenHazir++;
                 return;
             }
@@ -3019,6 +3038,7 @@ namespace KuryeTycoon
             // Kendi binalarımızın önü hep +Z (Blender'da −Y): paket için olan cephe düzeltmesi uygulanmaz
             float duzeltme = ownModel ? 0f : FrontOffset;
             var yerelRot = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
+            if (HedefSehir.AracMi(prefab)) yerelRot = HedefSehir.Egim(tile.x + offset.x, tile.y + offset.y) * yerelRot;   // u404: park etmiş araç yokuşa yatar
             // u150: dükkân olmayan atölye binası sanal kurulur: nesnesi yok, uzaktan şehir kümesinde şablonun en uzak modeliyle
             // çizilir; küme kameraya yaklaşınca asıl nesne kurulur (SanalBinalar.cs). Ölçüler şablondan, nesneyle aynı hesapla.
             // u156: ölçüler tek parça sürümü kurulmadan şablondan (SablonBilgisiTek); tek parça sürüm bina kurulunca yapılır.
@@ -3087,7 +3107,9 @@ namespace KuryeTycoon
                     : prefab.name.StartsWith("Blok_") ? footprint * 0.1f : bolge ? footprint / (!yeniOlcu && AtolyeSehirOlcegi(prefab.name) ? 12.5f : 14f) : footprint / Mathf.Max(0.001f, horiz);
             if (sanal) sanalOlcek = s; else inst.transform.localScale = Vector3.one * s;
             b = Sinir();
-            var kay = bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
+            // u404: hedef şehir modelinin kökü zemindir (duvarların altı yokuş için aşağı uzar), kaydırılmaz
+            bool hedefModel = HedefSehir.SablonMu(prefab);
+            var kay = hedefModel ? Vector3.zero : bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
             // Kendi binalarımızın arsa levhasının üstü, yol kaldırımıyla aynı seviyede olsun (bina ne gömük ne havada)
             if (ownModel && !bolge) kay += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
             if (sanal) yerelPoz += holder.InverseTransformVector(kay); else inst.transform.position += kay;
@@ -3096,7 +3118,8 @@ namespace KuryeTycoon
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
             if (CityMap.Organik)
             {
-                if (ownModel)
+                if (hedefModel) holder.position += new Vector3(0f, 0f, Arazi.Z(holder.position.x, holder.position.y) - hedefEk);
+                else if (ownModel)
                 {
                     // u124: yokuşta bina arsanın EN YÜKSEK noktasına oturur (eskiden en alçak köşeye iniyordu: yokuş yukarı tarafta
                     // giriş katı, kapılar, bahçe toprağın altında kalıyordu). Yokuş aşağı açılan boşluğu taş istinat temeli doldurur:
@@ -3205,6 +3228,7 @@ namespace KuryeTycoon
             foreach (var m in mevsimKopyalari) if (m != null) Destroy(m);
             mevsimKopya.Clear();
             mevsimKopyalari.Clear();
+            mevsimsiz.Clear();
             mevsimBoyali.Clear();
         }
 
@@ -3633,6 +3657,7 @@ namespace KuryeTycoon
             public Shop shop;   // u142: dükkân binası da ertelenebilir
             public bool bitti;  // u143: model kuruldu (geçici kutu kuyruktaysa artık kurulmaz)
             public bool yeni;   // u362: yeni şehir arsasındaki bina (AddPrefabIc yeniOlcu)
+            public float ek;    // u406: hedef yapının zeminden ek yüksekliği (hedefEk)
         }
         readonly Dictionary<GameObject, List<Bekleyen>> bekleyenler = new Dictionary<GameObject, List<Bekleyen>>();
         int arkaPlanKurulan;
@@ -3648,7 +3673,7 @@ namespace KuryeTycoon
         void YerTutucu(GameObject prefab, Vector2Int tile, float footprint, float face, Vector2 offset, float targetHeight, bool registerHeight, bool own,
                        Shop shop = null, bool yeni = false)
         {
-            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop, yeni = yeni };
+            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop, yeni = yeni, ek = hedefEk };
             if (!bekleyenler.TryGetValue(prefab, out var l)) bekleyenler[prefab] = l = new List<Bekleyen>();
             if (bekleyenler.Count == 1 && l.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
             l.Add(e);
@@ -3683,6 +3708,8 @@ namespace KuryeTycoon
 
         /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
         public static bool AcilisHizli;
+        /// <summary>Son şehir kurulumunun bölüm süreleri (YuklemePerdesi raporu).</summary>
+        public static string SonKurulum = "";
 
         /// <summary>
         /// u156: yükleme ekranındaki şehir işlerinin süreleri (ms), YuklemePerdesi kapanınca Console'a yazar: hangi iş yüklemeyi uzatıyor.
@@ -3840,7 +3867,9 @@ namespace KuryeTycoon
                         AcOlcSay(10);
                     }
                     sonSanal = false;
-                    AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own, e.yeni);
+                    hedefEk = e.ek;
+                    try { AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own, e.yeni); }
+                    finally { hedefEk = 0f; }
                     AcOlcSay(sonSanal ? 8 : 9);
                     if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
                     else degisti = true;

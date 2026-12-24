@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku
@@ -6918,3 +6918,49 @@ SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
 ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
+Çisenti	رذاذ
+Sağanak	أمطار غزيرة
+Tipi	عاصفة ثلجية
+Dolu	برد
+Sisli	ضبابي
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	مقياس الدقة: تُرسم المدينة بهذه النسبة ثم تُكبَّر مع زيادة الحدة. المقياس الأصغر يخفف الحمل عن بطاقة الرسومات؛ وتبقى الواجهة والنصوص دائمًا بالدقة الكاملة.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	جودة الرسومات المختارة ترسم المدينة بمقياس لا يتجاوز {0}%.
+Fincan Kahve	قهوة الفنجان
+Güne bir fincan mola	فنجان راحة ليومك
+Dost Pati	كفّ الصديق
+Mamalar burada, kuyruklar havada	الطعام هنا والذيول مرفوعة
+Filiz Bahçe	حديقة البرعم
+Balkonuna bahar gelsin	ليأتِ الربيع إلى شرفتك
+Kapı Komşu Emlak	عقارات الجار
+Aradığın ev bir sokak ötede	بيتك المنشود على بُعد شارع
+Pırıl Mücevher	مجوهرات بريق
+Işıltın hep seninle	بريقك معك دائمًا
+Rota Tatil	رحلات المسار
+Valizini hazırla, gerisi bizde	جهّز حقيبتك والباقي علينا
+Günebakan Enerji	طاقة عبّاد الشمس
+Çatın çalışsın, faturan küçülsün	سقفك يعمل وفاتورتك تصغر
+Pedal Bisiklet	دراجات الدوّاسة
+Trafiği geç, şehri gör	تجاوز الزحام وشاهد المدينة
+Kıvılcım Elektronik	إلكترونيات الشرارة
+Şarjın bitmesin, keyfin kaçmasın	شحن لا ينتهي ومزاج لا يتعكّر
+Mavi Hat	الخط الأزرق
+Uzaklar bir telefon kadar yakın	البعيد على بُعد مكالمة
+Siper Sigorta	تأمين الدرع
+Sen yola bak, aklın kalmasın	انظر إلى الطريق واطمئن
+Tıkır Saat	ساعات تكتكة
+Zamanın tadını çıkar	استمتع بوقتك
+Perde Arası Sineması	سينما الاستراحة
+Bu akşam ışıklar sönüyor	الليلة تنطفئ الأضواء
+Köz Ocakbaşı	مشاوي الجمر
+Ateşin başında yerin hazır	مكانك جاهز قرب النار
+Dakikalar içinde kapında	عند بابك خلال دقائق
+Özenle taşır, gülerek getirir	يحمل بعناية ويوصل بابتسامة
+Cebini yormayan teslimat	توصيل لا يرهق جيبك
+Şehrin yeni kuryesi	ساعي المدينة الجديد
+Sağlığın için yanı başında	بجانبك من أجل صحتك
+Dolabın boşsa biz varız	ثلاجتك فارغة؟ نحن هنا
+Sıcak sıcak, tam vaktinde	ساخن وفي وقته تمامًا
+Bir mola hepimize iyi gelir	الاستراحة تفيدنا جميعًا
+BU PANO KİRALIK	هذه اللوحة للإيجار
+Senin reklamın da burada görünsün	ليظهر إعلانك هنا أيضًا
+Siparişin emin ellerde	طلبك في أيدٍ أمينة

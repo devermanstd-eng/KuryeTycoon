@@ -75,7 +75,8 @@ namespace KuryeTycoon
         /// <summary>Yeni şehir görüntüsü açık mı (ayar açık ve veri bu planla uyumlu). Ana iş parçacığında <see cref="Yenile"/> ile okunur.</summary>
         public static bool Acik => acik;
         /// <summary>Ayar açık mı (veri yüklenmemiş olabilir).</summary>
-        public static bool AyarAcik => PlayerPrefs.GetInt(Anahtar, 0) == 1;
+        /// <remarks>u401: hedef şehir görünümü (varsayılan açık) yeni şehri de açar.</remarks>
+        public static bool AyarAcik => HedefSehir.AyarAcik || PlayerPrefs.GetInt(Anahtar, 0) == 1;
         public static Veri V => acik ? veri : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

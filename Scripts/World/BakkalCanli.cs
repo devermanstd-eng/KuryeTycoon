@@ -314,7 +314,7 @@ namespace KuryeTycoon
             var clk = GameClock.I;
             bool durdu = clk == null || clk.Paused || clk.EventPause;
             float gercek = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-            float dt = durdu ? 0f : gercek * Mathf.Clamp(clk.EffectiveSpeed, 1f, 2.5f);
+            float dt = durdu ? 0f : gercek * GameClock.DunyaHizi(GameClock.CanliHizSiniri);
 
             InsanlariGuncelle(dt);
             ParcalariGuncelle(gercek);

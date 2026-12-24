@@ -11,7 +11,7 @@ namespace KuryeTycoon
     ///  • Köprülerde iki yanda korkuluk duvarı. Plan kırsalı veriyorsa şehir dışı yollar da buradan (asfalt ana yol, çakıl köy yolu).
     ///  • Nehir: su konturları (kulak kesme üçgenleme), yumuşak kıyı.
     ///  • u65: demiryolu (çift hat: balast, traversler, raylar; yolu hemzemin geçer), terminal ve banliyö durağı (peronlar, gar
-    ///    binası, peron çatısı), mezarlıklar (duvar, mezar taşı sıraları). Hepsi plan çizgilerinden basit mesh; model kullanılmaz.
+    ///    binası, peron çatısı), çiçek bahçeleri (alçak duvar). Hepsi plan çizgilerinden basit mesh; model kullanılmaz.
     /// Dünyada yukarı −Z; zemin z = 0. Izgara şehirde kullanılmaz.
     /// </summary>
     public static partial class OrganikSehir3D
@@ -215,7 +215,8 @@ namespace KuryeTycoon
             // Şehir dışı yollar (plan kırsalı veriyorsa): banket + asfalt (ana / ikincil) ya da çakıl (köy yolu)
             var banket = new MeshKurucu();
             var cakil = new MeshKurucu();
-            foreach (var c in SehirPlani.KirYollari)
+            var kirYollari = HedefSehir.YolVar ? new SehirPlani.Cizgi[0] : SehirPlani.KirYollari;     // u412: hedef şehirde kır yolları da hedef_yol.bytes'tan
+            foreach (var c in kirYollari)
             {
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
@@ -224,7 +225,7 @@ namespace KuryeTycoon
                 if (sinif == SehirPlani.Ana || sinif == SehirPlani.Cadde) Serit(asf, c, g * 0.5f, ZAsfalt);
                 else Serit(cakil, c, g * 0.5f, ZAsfalt + 0.0005f);
             }
-            foreach (var c in SehirPlani.KirYollari)
+            foreach (var c in kirYollari)
             {
                 if (c == null || c.Sayi < 2) continue;
                 if (c.Sinif == SehirPlani.Ana) YanCizgi(cizgi, c, 0f, 0.007f, ZCizgi, true);      // ana yol: kesik orta çizgi
@@ -248,9 +249,9 @@ namespace KuryeTycoon
             var korkuluk = yv.korkuluk; var derz = yv.derz; var izgaraM = yv.izgaraM; var rogar = yv.rogar; var yama = yv.yama;
             var banket = yv.banket; var cakil = yv.cakil;
             City3D.Bolum(Dil.L("yol ağı: veri"));
-            sonuc.Add(Nesne(Dil.L("Kaldırımlar (organik)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
-            sonuc.Add(Nesne(Dil.L("Bordürler (organik)"), parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
-            sonuc.Add(Nesne(Dil.L("Yollar (organik)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
+            if (kal.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kaldırımlar (organik)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
+            if (bordur.v.Count > 0) sonuc.Add(Nesne(Dil.L("Bordürler (organik)"), parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
+            if (asf.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yollar (organik)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
             if (cizgi.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri (organik)"), parent, cizgi, Malzeme("OrganikCizgi", CizgiRenk)));
             if (sari.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri sarı (organik)"), parent, sari, Malzeme("OrganikSariCizgi", SariRenk)));
             if (ara.v.Count > 0) sonuc.Add(Nesne(Dil.L("Ara sokaklar (organik)"), parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));
@@ -276,13 +277,19 @@ namespace KuryeTycoon
             if (park.v.Count > 0) sonuc.Add(Nesne(Dil.L("Parklar (organik)"), parent, park, Malzeme("OrganikPark", ParkRenk)));
 
             City3D.Bolum(Dil.L("yol ağı: nesneler, park"));
-            DemiryoluKur(parent, sonuc);
-            MezarlikKur(parent, sonuc);
-            City3D.Bolum(Dil.L("yol ağı: demiryolu, mezarlık"));
+            if (!HedefSehir.Acik) DemiryoluKur(parent, sonuc);      // u419: hedef şehirde demiryolu, gar ve duraklar üretilmiş veride (yer tutucu kutular çizilmez)
+            BahceDuvariKur(parent, sonuc);
+            City3D.Bolum(Dil.L("yol ağı: demiryolu, bahçeler"));
 
             var su = new MeshKurucu();
             duz = true;                // su yüzeyi düz
-            foreach (var c in SehirPlani.Su)
+            // u406: hedef şehirde su, zeminin kesildiği maskeden (planın çokgeni uçlarında delik bırakıyordu; eskiden zemin örtüyordu)
+            if (HedefSehir.Acik) HedefSehir.SuKur((x0, y0, x1, y1) =>
+            {
+                float z = ZSu + HedefSehir.SuInis;
+                su.Dortgen(new Vector3(x0, y0, z), new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z));
+            });
+            else foreach (var c in SehirPlani.Su)
             {
                 if (c.Sayi < 3) continue;
                 var pts = new List<Vector2>(c.Sayi);
@@ -295,13 +302,13 @@ namespace KuryeTycoon
                 var suMat = SuMalzemesi();
                 sonuc.Add(Nesne(Dil.L("Swan River (organik)"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
             }
-            KirNehirKur(parent, sonuc);
+            if (!HedefSehir.Acik) KirNehirKur(parent, sonuc);      // u406: hedef şehirde su maskeden, rıhtım ve köprüler hedef veride
             duz = false;
             IslakUygula();          // şehir yeniden kurulunca yağmurdaki ıslaklık kaybolmasın
             return sonuc;
         }
 
-        // ------------------------------------------------------------------ demiryolu, istasyonlar, mezarlık (u65)
+        // ------------------------------------------------------------------ demiryolu, istasyonlar, bahçeler (u65)
 
         static readonly Color BalastRenk = new Color(0.52f, 0.48f, 0.43f);
         static readonly Color RayRenk = new Color(0.27f, 0.27f, 0.30f);
@@ -309,7 +316,7 @@ namespace KuryeTycoon
         static readonly Color PeronRenk = new Color(0.74f, 0.72f, 0.68f);
         static readonly Color GarRenk = new Color(0.62f, 0.36f, 0.28f);          // tuğla
         static readonly Color GarCatiRenk = new Color(0.36f, 0.40f, 0.44f);      // arduvaz / cam çatı
-        static readonly Color MezarTasiRenk = new Color(0.80f, 0.80f, 0.77f);
+        static readonly Color BahceDuvariRenk = new Color(0.80f, 0.80f, 0.77f);
         // Balast kaldırımın ve bordürün üstünde, asfaltın altında: hemzemin geçitte asfalt balastı ve traversleri örter, raylar
         // asfaltın ve yol çizgilerinin üstünde kalır
         const float ZBalast = -0.0045f, ZTravers = -0.0052f, ZRay = -0.009f;
@@ -424,7 +431,7 @@ namespace KuryeTycoon
             var n = new Vector2(-yon.y, yon.x);
             Vector2 p0 = merkez - yon * yariBoy - n * yariEn, p1 = merkez + yon * yariBoy - n * yariEn;
             Vector2 p2 = merkez + yon * yariBoy + n * yariEn, p3 = merkez - yon * yariBoy + n * yariEn;
-            float zc = Arazi.Z(merkez.x, merkez.y);
+            float zc = HedefSehir.Acik ? 0f : Arazi.Z(merkez.x, merkez.y);   // u404: hedef şehirde yükseklik Nesne() içinde eklenir
             float zu = zc - ustY;                                  // −Z yukarı
             float za = alt > 0f ? zc - alt : zc + 0.02f;
             ust.Dortgen(new Vector3(p0.x, p0.y, zu), new Vector3(p1.x, p1.y, zu), new Vector3(p2.x, p2.y, zu), new Vector3(p3.x, p3.y, zu));
@@ -439,12 +446,12 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Mezarlıklar: plan çokgeninin çevresinde alçak taş duvar; içinde en uzun kenara paralel sıralar hâlinde mezar taşları
-        /// (yerde taş levha + dik baş taşı). Ortada haç biçiminde boş yürüyüş yolu kalır. Zemin çimen (OrganikZemin).
+        /// Çiçek bahçeleri (plandaki 'mezarlik' çokgenleri; u411'e kadar mezarlıktı, alan adı veri uyumu için kaldı): çevresinde alçak
+        /// taş duvar. İçi (yollar, tarhlar, köşk) hedef şehir verisinde; zemin çimen (OrganikZemin).
         /// </summary>
-        static void MezarlikKur(Transform parent, List<GameObject> sonuc)
+        static void BahceDuvariKur(Transform parent, List<GameObject> sonuc)
         {
-            var alanlar = SehirPlani.Mezarlik;
+            var alanlar = SehirPlani.Bahceler;
             if (alanlar == null || alanlar.Count == 0) return;
             var tas = new MeshKurucu();
             foreach (var c in alanlar)
@@ -455,44 +462,17 @@ namespace KuryeTycoon
                 if ((p[0] - p[p.Count - 1]).sqrMagnitude < 1e-4f) p.RemoveAt(p.Count - 1);
                 int n = p.Count;
                 if (n < 3) continue;
-                // duvar ve en uzun kenar
-                Vector2 uzun = Vector2.right, agirlik = Vector2.zero;
-                float enUzun = 0f;
                 for (int i = 0; i < n; i++)
                 {
                     Vector2 a = p[i], b = p[(i + 1) % n];
-                    agirlik += a;
                     float L = (b - a).magnitude;
-                    if (L > enUzun) { enUzun = L; uzun = (b - a) / L; }
                     if (L < 1e-4f) continue;
                     tas.IkiYuz(V(a, 0.004f), V(b, 0.004f), V(b, -0.028f), V(a, -0.028f));
                     var kn = new Vector2(-(b - a).y, (b - a).x) / L * 0.012f;
                     tas.Dortgen(V(a + kn, -0.028f), V(b + kn, -0.028f), V(b - kn, -0.028f), V(a - kn, -0.028f));
                 }
-                agirlik /= n;
-                var dik = new Vector2(-uzun.y, uzun.x);
-                float yari = 0f;
-                for (int i = 0; i < n; i++) yari = Mathf.Max(yari, (p[i] - agirlik).magnitude);
-                // sıralar: uzun kenar boyunca 0,26, sıralar arası 0,42 kare
-                for (float v = -yari; v <= yari; v += 0.42f)
-                    for (float u = -yari; u <= yari; u += 0.26f)
-                    {
-                        if (Mathf.Abs(v) < 0.2f || Mathf.Abs(u) < 0.16f) continue;       // ortadaki haç biçimli yol
-                        var o = agirlik + uzun * u + dik * v;
-                        if (!CokgenIci(p, o, 0.3f)) continue;
-                        // tek düze dizilmesin: taşların bir kısmı eksik, boyları farklı
-                        int hx = Mathf.RoundToInt(o.x * 31f), hy = Mathf.RoundToInt(o.y * 17f);
-                        uint hsh = unchecked((uint)(hx * 73856093) ^ (uint)(hy * 19349663));
-                        if (hsh % 7u == 0u) continue;
-                        float boy = 0.032f + (hsh % 5u) * 0.005f;
-                        // yerdeki levha
-                        tas.Dortgen(V(o - uzun * 0.035f - dik * 0.08f, -0.0022f), V(o + uzun * 0.035f - dik * 0.08f, -0.0022f),
-                                    V(o + uzun * 0.035f + dik * 0.08f, -0.0022f), V(o - uzun * 0.035f + dik * 0.08f, -0.0022f));
-                        // baş taşı: küçük dik kutu (üstü ve yanları görünsün)
-                        KutuMesh(tas, tas, o + dik * 0.085f, uzun, 0.036f, 0.012f, 0f, boy);
-                    }
             }
-            if (tas.v.Count > 0) sonuc.Add(Nesne(Dil.L("Mezarlıklar (organik)"), parent, tas, Malzeme("OrganikMezarTasi", MezarTasiRenk)));
+            if (tas.v.Count > 0) sonuc.Add(Nesne(Dil.L("Bahçe duvarları (organik)"), parent, tas, Malzeme("OrganikBahceDuvari", BahceDuvariRenk)));
         }
 
         /// <summary>Nokta çokgenin içinde ve kenarlarına en az `pay` uzak mı (ışın sayma; çokgen içbükey olabilir)?</summary>
@@ -523,6 +503,7 @@ namespace KuryeTycoon
         public static void Islat(float deger, float parlaklik, float koyuluk)
         {
             islak = Mathf.Clamp01(deger);
+            Shader.SetGlobalFloat("_HS_Islak", islak);   // u401
             islakParlak = parlaklik;
             islakKoyu = koyuluk;
             IslakUygula();
@@ -849,6 +830,8 @@ namespace KuryeTycoon
         /// <summary>Canlı su: KuryeTycoon/Su (dalga, parıltı, akıntı). Bulunamazsa null (düz renk malzeme kullanılır).</summary>
         static Material SuMalzemesi()
         {
+            var hedefSu = HedefSehir.Zemin("OrganikSuCanli");   // u401
+            if (hedefSu != null) return hedefSu;
             if (malzemeler.TryGetValue("OrganikSuCanli", out var m) && m != null) return m;
             var sh = Shader.Find("KuryeTycoon/Su");
             if (sh == null) return null;
@@ -897,7 +880,7 @@ namespace KuryeTycoon
         static void UcgenBol(MeshKurucu m, Vector2 a, Vector2 b, Vector2 c, float z, int derinlik = 0)
         {
             float enUzun = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
-            if (duz || enUzun < 0.64f || derinlik > 6) { m.Ucgen(V(a, z), V(b, z), V(c, z)); return; }
+            if (duz || HedefSehir.Acik || enUzun < 0.64f || derinlik > 6) { m.Ucgen(V(a, z), V(b, z), V(c, z)); return; }
             Vector2 ab = (a + b) * 0.5f, bc = (b + c) * 0.5f, ca = (c + a) * 0.5f;
             UcgenBol(m, a, ab, ca, z, derinlik + 1);
             UcgenBol(m, ab, b, bc, z, derinlik + 1);
@@ -916,12 +899,15 @@ namespace KuryeTycoon
 
         // Kara üstündeki her köşe arazinin yüksekliğine oturur (yollar tepeye çıkar, vadiye iner); su yüzeyi düz kalır (duz = true)
         static bool duz;
-        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz ? 0f : Arazi.Z(p.x, p.y)));
+        // u401: hedef şehrin yolları (köprü tablası) nehir yatağına çökmez
+        static bool yatakYok;
+        static Vector3 V(Vector2 p, float z) => new Vector3(p.x, p.y, z + (duz || HedefSehir.Acik ? 0f : yatakYok ? Mathf.Min(0f, Arazi.Z(p.x, p.y)) : Arazi.Z(p.x, p.y)));
 
         static GameObject Nesne(string ad, Transform parent, MeshKurucu k, Material mat, bool golgeAl = true)
         {
             var go = new GameObject(ad);
             go.transform.SetParent(parent, false);
+            if (HedefSehir.Acik && !duz) HedefSehir.AraziyeOturt(k.v, k.t);   // u404 (duz: su yüzeyi)
             var mesh = new Mesh { name = ad };
             if (k.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(k.v);
@@ -936,6 +922,7 @@ namespace KuryeTycoon
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = golgeAl;
             mr.sortingOrder = 1;
+            MeshBol.Bol(go, k.v, nr, null, k.t);
             return go;
         }
 
@@ -944,6 +931,8 @@ namespace KuryeTycoon
 
         static Material Malzeme(string ad, Color c)
         {
+            var hedef = HedefSehir.Zemin(ad);   // u401: hedef şehirde yol, kaldırım, küp taş, park
+            if (hedef != null) return hedef;
             var sh = ornekShader;
             if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
             if (sh == null) sh = Shader.Find("Standard");

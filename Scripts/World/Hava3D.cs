@@ -18,7 +18,7 @@ namespace KuryeTycoon
         const string Folder = "SehirPaketi/Hava";
 
         /// <summary>3D hava şu an çiziliyor mu (WeatherFx aynı şeyleri ekrana ikinci kez çizmesin).</summary>
-        public static bool Showing => I != null && I.showing;
+        public static bool Showing => I != null && I.showing;   // hedef şehirde hep false: hava HedefHava / HavaVfx'te
 
         GameObject[] whiteClouds, stormClouds;
         GameObject boltPrefab;
@@ -300,7 +300,9 @@ namespace KuryeTycoon
             }
             // Neden çizilmiyor: Console'a bir kez yazılır (sorun ararken işe yarar)
             string reason = !initDone ? "Resources/" + Folder + Dil.L(" içinde Hava_ prefabı yok (prefab aracını çalıştırın)")
+                : HavaVfx.Ciziyor ? Dil.L("hedef şehrin havasını HavaVfx çiziyor")
                 : !Gorsel3D.Active ? Dil.L("3D ışık kapalı (Kurye Tycoon > 3D Işık ve Gölge Kurulumu)")
+                : HedefHava.Acik ? "hedef şehrin kendi havası var (HedefHava, HavaVfx)"
                 : !WeatherFx.Enabled ? Dil.L("hava efektleri ayarlardan kapalı")
                 : fx == null || mc == null || cam == null || CityMap.I == null ? Dil.L("oyun henüz hazır değil")
                 : GameBootstrap.I == null || !GameBootstrap.I.Started ? Dil.L("oyun başlamadı")
@@ -328,7 +330,7 @@ namespace KuryeTycoon
 
             bool paused = GameClock.I == null || GameClock.I.Paused;
             float dt = paused ? 0f : Time.unscaledDeltaTime;
-            float speed = GameClock.I != null && !paused ? Mathf.Clamp(Mathf.Sqrt(Mathf.Max(1f, GameClock.I.SpeedMultiplier)), 1f, 3f) : 0f;
+            float speed = GameClock.I != null && !paused ? Mathf.Clamp(Mathf.Sqrt(Mathf.Max(1f, GameClock.DunyaHizi(GameClock.CanliHizSiniri))), 1f, 4f) : 0f;      // yağış düşüşü gerçek kalır
 
             // Ekranın ortasının ve köşesinin zemindeki karşılığı: yağış ekranın gördüğü alana düşsün
             var center = new Vector2(CityMap.Width / 2f, CityMap.Height / 2f);

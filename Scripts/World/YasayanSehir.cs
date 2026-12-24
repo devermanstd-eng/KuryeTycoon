@@ -214,7 +214,7 @@ namespace KuryeTycoon
             if (etkinler.Count == 0) return;
             var clk = GameClock.I;
             bool durdu = clk == null || clk.Paused || clk.EventPause;
-            float dt = durdu ? 0f : gercek * Mathf.Clamp(clk.EffectiveSpeed, 1f, 2.5f);
+            float dt = durdu ? 0f : gercek * GameClock.DunyaHizi(GameClock.CanliHizSiniri);
             for (int i = 0; i < etkinler.Count; i++) FigurleriGuncelle(etkinler[i], dt);
         }
 

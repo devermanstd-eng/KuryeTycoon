@@ -34,9 +34,11 @@ namespace KuryeTycoon
             ayarCache = -2;
             otoCache = -2;
             orijinalAlindi = false;
+            baskaKamera = -99f;
             uygulandi = false;
             lodAlindi = false;
             tiltCache = ssaoCache = -2;
+            olcekCache = -1;
         }
 
         /// <summary>Oyuncunun seçimi: −1 otomatik, 0–2 sabit.</summary>
@@ -156,14 +158,55 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Ortam gölgesi açık mı? Kaliteye göre: yalnız Yüksek'te.</summary>
+        /// <summary>Ortam gölgesi açık mı? Kaliteye göre: Yüksek'te; hedef şehirde (ucuz temas gölgesi) Orta'da da.</summary>
         public static bool OrtamGolgesi
         {
             get
             {
                 int s = OrtamGolgesiSecimi;
-                return s == SecimAcik || (s == SecimKaliteyeGore && Seviye == Yuksek);
+                return s == SecimAcik || (s == SecimKaliteyeGore && (Seviye == Yuksek || (HedefSehir.Acik && Seviye >= Orta)));
             }
+        }
+
+        // ---------------------------------------------------------------- çözünürlük ölçeği (Ayarlar > Grafik)
+        // 3B şehir bu oranda çizilir, URP'nin keskin büyütme süzgeciyle (FSR 1) ekran boyuna getirilir. Arayüz ve harita yazıları (UI
+        // Toolkit) ekrana ayrıca, tam çözünürlükte çizilir. STP kullanılmaz: zamansal kenar yumuşatma ister, trafikte iz bırakır.
+
+        const string OlcekKey = "KuryeTycoon.CozunurlukOlcegi";
+        /// <summary>Seçilebilen ölçekler (yüzde), arayüzdeki sırayla.</summary>
+        public static readonly int[] Olcekler = { 100, 90, 75 };
+        static int olcekCache = -1;
+
+        /// <summary>
+        /// Çok piksel çizilen ekran (2560×1440 ve üstü). 24.12: ekranın dpi'ına değil çizilen piksele bakar: Retina'da 1920×1080 Game
+        /// penceresi de çok pikselli sayılıyor, MSAA kapanıyor, şehir %90 ölçekte çiziliyor ve kenarlar basamak basamak kalıyordu.
+        /// </summary>
+        static bool CokPiksel => (long)Screen.width * Screen.height > 3000000L;
+
+        /// <summary>Çözünürlük ölçeği (100, 90, 75). Seçilmediyse çok pikselli ekranda 75, ötekilerde 100 (24.12: M1 ölçümü, yük pikselde).</summary>
+        public static int CozunurlukOlcegi
+        {
+            get
+            {
+                if (olcekCache < 0) olcekCache = PlayerPrefs.GetInt(OlcekKey, 0);
+                return System.Array.IndexOf(Olcekler, olcekCache) >= 0 ? olcekCache : CokPiksel ? 75 : 100;
+            }
+            set
+            {
+                olcekCache = value;
+                PlayerPrefs.SetInt(OlcekKey, value);
+                PlayerPrefs.Save();
+                Uygula();
+            }
+        }
+
+        /// <summary>Şehrin şu an çizildiği oran (yüzde): seçilen ölçek ile kalitenin kendi sınırının küçüğü.</summary>
+        public static int GecerliOlcek => Mathf.RoundToInt(CizimOlcegi(CokPiksel) * 100f);
+
+        static float CizimOlcegi(bool retina)
+        {
+            float kalite = Seviye == Yuksek ? (orijinalAlindi ? oRenderScale : 1f) : Seviye == Orta ? (retina ? 0.85f : 1f) : 0.7f;
+            return Mathf.Min(kalite, CozunurlukOlcegi / 100f);
         }
 
         // ---------------------------------------------------------------- render ayarı
@@ -173,7 +216,8 @@ namespace KuryeTycoon
         static bool orijinalAlindi, uygulandi;
         static float oShadowDistance, oRenderScale;
         static int oCascades, oShadowRes, oMsaa;
-        static bool oHdr, oSsao;
+        static bool oHdr, oSsao, oSsaoYarim;
+        static UpscalingFilterSelection oSuzgec;
 
         static UniversalRenderPipelineAsset Asset =>
             (QualitySettings.renderPipeline ?? GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
@@ -187,6 +231,32 @@ namespace KuryeTycoon
             return null;
         }
 
+        // Ortam gölgesinin yarım çözünürlüğü: ayar nesnesi URP'de dışarı kapalı (m_Settings.Downsample), yansımayla yazılır. Alan
+        // bulunamazsa bir şey değişmez.
+        static FieldInfo SsaoAlani(ScriptableRendererFeature f, out object ayar)
+        {
+            const BindingFlags B = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            ayar = f != null ? f.GetType().GetField("m_Settings", B)?.GetValue(f) : null;
+            var alan = ayar?.GetType().GetField("Downsample", B);
+            return alan != null && alan.FieldType == typeof(bool) ? alan : null;
+        }
+
+        static bool SsaoYarimMi(ScriptableRendererFeature f)
+        {
+            var alan = SsaoAlani(f, out var ayar);
+            return alan != null && (bool)alan.GetValue(ayar);
+        }
+
+        /// <summary>
+        /// SSAO yarım çözünürlükte hesaplanır, kaliteli (çift yönlü) yayma ile büyütülür: çok pikselli ekranda dörtte bir piksel. Ayar
+        /// nesnesi sınıf olduğu için doğrudan ona yazılır; oyundan çıkınca geri alınır.
+        /// </summary>
+        static void SsaoYarim(ScriptableRendererFeature f, bool yarim)
+        {
+            var alan = SsaoAlani(f, out var ayar);
+            if (alan != null && !ayar.GetType().IsValueType) alan.SetValue(ayar, yarim);
+        }
+
         /// <summary>Seçili seviyeyi uygular (render ayarı, güneş gölgesi, ışıma, kamera). Gorsel3D açılışta ve ayar değişince çağırır.</summary>
         public static void Uygula()
         {
@@ -198,16 +268,18 @@ namespace KuryeTycoon
                     orijinalAlindi = true;
                     oShadowDistance = a.shadowDistance;
                     oRenderScale = a.renderScale;
+                    oSuzgec = a.upscalingFilter;
                     oCascades = a.shadowCascadeCount;
                     oMsaa = a.msaaSampleCount;
                     oHdr = a.supportsHDR;
                     oShadowRes = Oku(a, "mainLightShadowmapResolution", 4096);
                     var s0 = Ssao();
                     oSsao = s0 != null && s0.isActive;
+                    oSsaoYarim = SsaoYarimMi(s0);
                     Application.quitting += GeriAl;
                 }
                 int sv = Seviye;
-                bool retina = Screen.dpi > 150f || Screen.height > 1500;
+                bool retina = CokPiksel;
                 if (sv == Yuksek)
                 {
                     a.shadowDistance = golgeUst = oShadowDistance;
@@ -217,8 +289,7 @@ namespace KuryeTycoon
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", oShadowRes);
                     // Retina'da MSAA yok: kenar yumuşatma zaten SMAA (KenarYumusatma). İkisi birden ~4,3 milyon pikselde M2 Air'i
                     // boğuyordu (25.11: Yüksek, efektler kapalı 22 FPS; Orta 44 FPS). Retina'da piksel küçük, SMAA yeter.
-                    a.msaaSampleCount = retina ? 1 : oMsaa;
-                    a.renderScale = oRenderScale;
+                    a.msaaSampleCount = retina ? 1 : Mathf.Min(oMsaa, Screen.height > 900 ? 2 : 4);      // 1080p: 2x + SMAA, 4x'e yakın
                     a.supportsHDR = oHdr;
                 }
                 else if (sv == Orta)
@@ -226,8 +297,7 @@ namespace KuryeTycoon
                     a.shadowDistance = golgeUst = Mathf.Min(oShadowDistance, 110f);
                     a.shadowCascadeCount = Mathf.Min(oCascades, 2);
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 2048));
-                    a.msaaSampleCount = 1;
-                    a.renderScale = retina ? 0.85f : 1f;
+                    a.msaaSampleCount = retina ? 1 : Mathf.Min(oMsaa, 2);
                     a.supportsHDR = oHdr;
                 }
                 else
@@ -236,17 +306,35 @@ namespace KuryeTycoon
                     a.shadowCascadeCount = 1;
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 1024));
                     a.msaaSampleCount = 1;
-                    a.renderScale = 0.7f;
                     a.supportsHDR = false;
                 }
+                a.renderScale = CizimOlcegi(retina);
+                // küçük çizilen görüntü keskin büyütülür; tam boyda süzgeç hiç çalışmaz
+                a.upscalingFilter = a.renderScale < 0.999f ? UpscalingFilterSelection.FSR : oSuzgec;
                 var ssao = Ssao();
-                if (ssao != null) ssao.SetActive(OrtamGolgesi);
+                if (ssao != null) { ssao.SetActive(OrtamGolgesi && !HedefSehir.Acik); SsaoYarim(ssao, retina); }
                 uygulandi = true;
             }
+            YakinPlanUygula();
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
             if (City3D.I != null) City3D.I.ApplyQuality();
             if (!lodAlindi) { lodAlindi = true; oLodBias = QualitySettings.lodBias; Application.quitting += () => QualitySettings.lodBias = oLodBias; }
             QualitySettings.lodBias = LodBiasDegeri;
+        }
+
+        // ---------------------------------------------------------------- hedef şehrin yakın planı (HedefDetay.hlsl)
+        static readonly int AyrintiId = Shader.PropertyToID("_HD_Ayrinti"), TemasId = Shader.PropertyToID("_HD_Temas");
+        static bool ssaoHedef;
+
+        /// <summary>
+        /// Hedef şehirde temas gölgesini kontur geçişi çizer (HedefCizgi.shader > HD_Temas); URP'nin SSAO'su kapalıdır: opaktan sonra siyahla
+        /// çarptığı için duvar diplerinde benekli kara haleler bırakıyordu. Seçim aynı ayar (OrtamGolgesi). Yakın plan malzeme katmanı Düşük'te kapalı.
+        /// </summary>
+        public static void YakinPlanUygula()
+        {
+            ssaoHedef = HedefSehir.Acik;
+            Shader.SetGlobalFloat(AyrintiId, Seviye >= Orta ? 1f : 0f);
+            Shader.SetGlobalFloat(TemasId, OrtamGolgesi ? 1f : 0f);
         }
 
         static bool lodAlindi;
@@ -257,8 +345,8 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- gölge mesafesi kameraya göre (u74)
         // Gölge mesafesi 70–140 birimdi: şehrin tamamı (144 birim). Her bina 1–4 gölge kademesinde yeniden çiziliyordu
-        // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~2,2 katı (en az 15), en çok
-        // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi.
+        // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~1,65 katı (en az 6), en çok
+        // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi. 24.12: 2,2 → 1,65 kat (en az 6).
         static float golgeUst = 140f;
 
         /// <summary>Gölge mesafesini kameranın uzaklığına uydurur (GrafikOlcer her karede çağırır).</summary>
@@ -267,10 +355,44 @@ namespace KuryeTycoon
             if (!uygulandi || cam == null || MapCamera.I == null) return;
             var a = Asset;
             if (a == null) return;
+            if (ssaoHedef != HedefSehir.Acik) Uygula();      // şehir türü ayar uygulandıktan sonra belli oldu: SSAO ya da temas gölgesi
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
-            float hedef = Mathf.Clamp(d * 2.2f, 15f, golgeUst);
+            // Bütün ekran gölgenin eriştiği yerin ötesindeyse gölge geçişi hiç çalışmaz. Başka kamera da
+            // çiziyorsa (dükkân kartının pencere görüntüsü) mesafe olduğu gibi kalır.
+            if (Camera.allCamerasCount > 1) baskaKamera = Time.unscaledTime;
+            if (Time.unscaledTime - baskaKamera > 1f && EnYakinGorunen(cam) >= golgeUst * GolgeErisimi(cam))
+            {
+                if (a.shadowDistance > 0f) a.shadowDistance = 0f;
+                return;
+            }
+            // Ekranın en uzak köşesi (50° eğimde ~1,68 d) kademe küresinin içinde kalan en kısa mesafe ~1,47 d; ötesi hiç görünmüyordu
+            // ama atlası ve üçgen işini paylaşıyordu. %10'luk eşik aşağı kaysa da köşe içeride kalsın diye 1,65.
+            float hedef = Mathf.Clamp(d * 1.65f, 6f, golgeUst);
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
+        }
+
+        static float baskaKamera = -99f;
+
+        /// <summary>
+        /// Gölge, gölge mesafesinden uzağa da erişir: URP son kademeyi görüş kesitini çevreleyen küreyle sınırlar (Conservative Enclosing
+        /// Sphere) ve hedef şehrin gölgelendiricisi sınırda söndürmez. Kürenin görüş ekseninde ulaştığı yer: mesafe × (1 + tan²); 30° ve
+        /// 16:9'da ~1,31.
+        /// </summary>
+        static float GolgeErisimi(Camera cam)
+        {
+            float t = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            return 1f + t * t * (1f + cam.aspect * cam.aspect);
+        }
+
+        /// <summary>Ekranda görünebilecek en yakın noktanın kameraya uzaklığı: alt kenarın ortasından, en yüksek çatı ve tepelerin üstünden geçen düzleme.</summary>
+        static float EnYakinGorunen(Camera cam)
+        {
+            const float Tepe = 8f;       // kare: tepe + en yüksek yapı (−Z yukarı)
+            var kam = cam.transform.position;
+            if (cam.orthographic || -kam.z <= Tepe) return 0f;
+            var yon = cam.ViewportPointToRay(new Vector3(0.5f, 0f, 0f)).direction;
+            return yon.z > 1e-3f ? (-Tepe - kam.z) / yon.z : 0f;
         }
 
         // ---------------------------------------------------------------- kare sınırı (Ayarlar > Harita)
@@ -319,10 +441,11 @@ namespace KuryeTycoon
                 Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", oShadowRes);
                 a.msaaSampleCount = oMsaa;
                 a.renderScale = oRenderScale;
+                a.upscalingFilter = oSuzgec;
                 a.supportsHDR = oHdr;
             }
             var ssao = Ssao();
-            if (ssao != null) ssao.SetActive(oSsao);
+            if (ssao != null) { ssao.SetActive(oSsao); SsaoYarim(ssao, oSsaoYarim); }
             uygulandi = false;
         }
 

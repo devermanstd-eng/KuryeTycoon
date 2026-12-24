@@ -149,8 +149,11 @@ namespace KuryeTycoon
             float now = GameClock.I.TotalMinutes;
 
             // Süresi dolan kararlar: kurye kendi karar verir
-            foreach (var m in Messages.ToArray())
-                if (m.Pending && now >= m.expiresAt) Answer(m, m.defaultOption, true);
+            bool dolan = false;
+            foreach (var m in Messages) if (m.Pending && now >= m.expiresAt) { dolan = true; break; }
+            if (dolan)      // cevap listeyi değiştirebilir: kopya yalnız gerekince
+                foreach (var m in Messages.ToArray())
+                    if (m.Pending && now >= m.expiresAt) Answer(m, m.defaultOption, true);
 
             if (now < nextCheck) return;
             nextCheck = now + Random.Range(25f, 45f);

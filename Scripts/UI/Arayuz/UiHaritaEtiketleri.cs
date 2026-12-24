@@ -27,14 +27,14 @@ namespace KuryeTycoon
         {
             public VisualElement kok, simge;
             public Label yazi;
-            public string anahtar;          // genişlik önbelleği için (yer adı / simgeli / metin)
+            public string metin; public int tur;      // genişlik önbelleği için (0 metin, 1 simgeli, 2 yer adı); metin null: hiç yazılmadı
             public Vector2 konum = new Vector2(float.NaN, float.NaN);
         }
 
         readonly List<Etiket> etiketler = new List<Etiket>();
         readonly List<Etiket> ucanlar = new List<Etiket>();
         /// <summary>Ekranda ölçülen genişlikler (bir kare sonra düzenden okunur). İlk karede tahmin kullanılır.</summary>
-        readonly Dictionary<string, float> etiketGenislik = new Dictionary<string, float>();
+        readonly Dictionary<(int tur, string metin), float> etiketGenislik = new Dictionary<(int, string), float>();
 
         // ------------------------------------------------------------------ kurulum
 
@@ -172,7 +172,8 @@ namespace KuryeTycoon
 
             // 1) Kuryeler (aynı karedekiler üst üste dizilir). Kalabalık ekipte bütün şehre bakarken isim yazılmaz
             //    (sadece fare üstündeki / seçili kurye): etiketler birbirine girmesin
-            var stack = new Dictionary<Vector2Int, int>();
+            var stack = kareSayac;
+            stack.Clear();
             bool kalabalik = CourierManager.I.Couriers.Count > 8 && zoom < 0.18f;
             foreach (var c in CourierManager.I.Couriers)
             {
@@ -187,8 +188,9 @@ namespace KuryeTycoon
 
             // 2) Merkez ofis
             float hqTop = BuildingTop(CityMap.I.HQTile);
-            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(0f, hqTop + 0.05f), CompanyProfile.Initial, CompanyProfile.Secondary, false, null, true);
-            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), Dil.L("Merkez"), Color.white, false, null, true);
+            Vector2 hqYer = City3D.I != null ? City3D.I.MerkezYeri : (Vector2)CityMap.I.HQTile;      // u411: garajın kendisi
+            QueueLabel(cam, CityMap.ToWorld(hqYer) + MapCamera.LabelOffset(0f, hqTop + 0.05f), CompanyProfile.Initial, CompanyProfile.Secondary, false, null, true);
+            QueueLabel(cam, CityMap.ToWorld(hqYer) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), Dil.L("Merkez"), Color.white, false, null, true);
 
             // 3) Dükkanlar (uzaktayken sözleşmesizler gizlenir: harita kalabalık olmasın)
             foreach (var s in CityMap.I.Shops)
@@ -196,7 +198,7 @@ namespace KuryeTycoon
                 if (!CityMap.I.IsUnlocked(s.tile)) continue;
                 if (!s.contracted && zoom < 0.3f && infoShop != s) continue;
                 if (heatMode == HeatMode.DukkanKari && !s.contracted) continue;   // kârlılık katmanında yalnızca sözleşmeli dükkanlar
-                if (ShopProfitLabel(s, out string karYazi, out Color karRenk))
+                if (KarYazisi(s, out string karYazi, out Color karRenk))
                 {
                     QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f), karYazi, karRenk);
                     continue;
@@ -204,7 +206,7 @@ namespace KuryeTycoon
                 bool batti = DukkanSagligi.Kapali(s);
                 bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
                 QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
-                    batti ? s.Name + Dil.L(" · Kapandı") : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : Dil.L(" · Kapalı")),
+                    DukkanYazisi(s, batti, shopOpen),
                     !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : AnlasRengi);
             }
 
@@ -220,7 +222,7 @@ namespace KuryeTycoon
                 foreach (var rb in RobotFilo.I.Robotlar)
                     if (rb.durum != RobotFilo.Durum.Bosta)
                         QueueLabel(cam, CityMap.ToWorld(rb.pos) + MapCamera.LabelOffset(0.5f, 0.35f),
-                                   rb.order != null ? $"{rb.Ad} · #{rb.order.id}" : rb.Ad, RobotFilo.RobotHalka);
+                                   RobotYazisi(rb), RobotFilo.RobotHalka);
 
             // 5) Yer adları: kilitli bölgedekiler soluk
             if (ShowLandmarks)
@@ -235,11 +237,11 @@ namespace KuryeTycoon
             // etiket önce onların yanına kaymayı dener (kutunun altında kalan etiket zaten görünmez).
             labelPlaced.Clear();
             UiHaritaUstuDolu(labelPlaced);
-            float[] shifts = { 0f, -19f, 19f, -38f, 38f };
+            var shifts = EtiketKayma;
             for (int i = 0; i < labelReqs.Count; i++)
             {
                 var q = labelReqs[i];
-                float tw = Genislik(Anahtar(q), q);
+                float tw = Genislik(q);
                 var baseR = new Rect(q.p.x - tw / 2f, q.p.y - 9f, tw, 18f);
                 q.r = baseR;
                 q.skip = false;
@@ -272,12 +274,55 @@ namespace KuryeTycoon
             for (int i = kullanilan; i < etiketler.Count; i++) U.Goster(etiketler[i].kok, false);
         }
 
-        static string Anahtar(in LabelReq q) => (q.landmark ? "Y|" : q.hasIcon ? "S|" : "E|") + q.text;
+        static int EtiketTuru(in LabelReq q) => q.landmark ? 2 : q.hasIcon ? 1 : 0;
+
+        static readonly float[] EtiketKayma = { 0f, -19f, 19f, -38f, 38f };
+        readonly Dictionary<Vector2Int, int> kareSayac = new Dictionary<Vector2Int, int>();      // aynı karedeki kuryeler (CourierAt da kullanır)
+
+        // Etiket yazıları her karede yeniden birleştirilmez: durum değişince hemen, değişmezse saniyede bir (ad, dil, para birimi) yenilenir
+        class YaziOnbellek { public int durum = -1; public float bitis; public string yazi; public Color renk; }
+        readonly Dictionary<object, YaziOnbellek> yaziOnbellek = new Dictionary<object, YaziOnbellek>();
+
+        /// <summary>Saklı yazı geçerliyse true; değilse durum ve süre yenilenir, yazıyı çağıran doldurur.</summary>
+        bool YaziSakli(object sahip, int durum, out YaziOnbellek y)
+        {
+            if (!yaziOnbellek.TryGetValue(sahip, out y))
+            {
+                if (yaziOnbellek.Count > 1000) yaziOnbellek.Clear();      // yeniden başlayan oyunun eski dükkanları birikmesin
+                yaziOnbellek[sahip] = y = new YaziOnbellek();
+            }
+            else if (y.durum == durum && Time.unscaledTime < y.bitis) return true;
+            y.durum = durum;
+            y.bitis = Time.unscaledTime + 1f;
+            return false;
+        }
+
+        string DukkanYazisi(Shop s, bool batti, bool acik)
+        {
+            if (!YaziSakli(s, (batti ? 1 : 0) | (acik ? 2 : 0) | (s.contracted ? 4 : 0), out var y))
+                y.yazi = batti ? s.Name + Dil.L(" · Kapandı") : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (acik ? "" : Dil.L(" · Kapalı"));
+            return y.yazi;
+        }
+
+        bool KarYazisi(Shop s, out string yazi, out Color renk)
+        {
+            yazi = null; renk = Color.white;
+            if (heatMode != HeatMode.DukkanKari || !s.contracted) return false;
+            if (!YaziSakli(s, 8, out var y) && !ShopProfitLabel(s, out y.yazi, out y.renk)) { y.durum = -1; return false; }
+            yazi = y.yazi; renk = y.renk;
+            return true;
+        }
+
+        string RobotYazisi(RobotFilo.Robot rb)
+        {
+            if (!YaziSakli(rb, rb.order != null ? rb.order.id : -2, out var y)) y.yazi = rb.order != null ? $"{rb.Ad} · #{rb.order.id}" : rb.Ad;
+            return y.yazi;
+        }
 
         /// <summary>Etiketin genişliği: daha önce ekranda ölçüldüyse o, yoksa harf sayısından tahmin.</summary>
-        float Genislik(string anahtar, in LabelReq q)
+        float Genislik(in LabelReq q)
         {
-            if (etiketGenislik.TryGetValue(anahtar, out float w)) return w;
+            if (etiketGenislik.TryGetValue((EtiketTuru(q), q.text), out float w)) return w;
             return q.landmark ? q.text.Length * 7.4f + 6f : q.text.Length * 6.6f + 14f + (q.hasIcon ? 18f : 0f);
         }
 
@@ -301,10 +346,10 @@ namespace KuryeTycoon
         {
             // Önceki yazının genişliğini sakla (düzen bir önceki karede hesaplandı)
             OlcuSakla(e);
-            string anahtar = Anahtar(q);
-            if (e.anahtar != anahtar)
+            int tur = EtiketTuru(q);
+            if (e.tur != tur || e.metin != q.text)
             {
-                e.anahtar = anahtar;
+                e.tur = tur; e.metin = q.text;
                 U.Metin(e.yazi, q.text);
                 U.Sinif(e.kok, "yer-adi", q.landmark);
                 U.Goster(e.simge, q.hasIcon);
@@ -318,9 +363,9 @@ namespace KuryeTycoon
 
         void OlcuSakla(Etiket e)
         {
-            if (string.IsNullOrEmpty(e.anahtar) || !U.Gorunur(e.kok)) return;
+            if (string.IsNullOrEmpty(e.metin) || !U.Gorunur(e.kok)) return;
             float w = e.kok.resolvedStyle.width;
-            if (w > 1f && !float.IsNaN(w)) etiketGenislik[e.anahtar] = w;
+            if (w > 1f && !float.IsNaN(w)) etiketGenislik[(e.tur, e.metin)] = w;
             if (etiketGenislik.Count > 4000) etiketGenislik.Clear();   // uzun oyunda sınırsız büyümesin (dükkan kârı yazıları değişir)
         }
 
@@ -338,7 +383,7 @@ namespace KuryeTycoon
         {
             var pops = MapFx.Pops;
             float now = Time.unscaledTime;
-            pops.RemoveAll(q => now - q.born > MapFx.Life);
+            for (int i = pops.Count - 1; i >= 0; i--) if (now - pops[i].born > MapFx.Life) pops.RemoveAt(i);
             int kullanilan = 0;
             var cam = Camera.main;
             ucanYerler.Clear();
@@ -404,7 +449,7 @@ namespace KuryeTycoon
 
         Etiket YeniUcan()
         {
-            var e = new Etiket { anahtar = "U" };
+            var e = new Etiket();
             e.kok = U.Gecirgen(katUcan, "ucan-yazi");
             // u178: rozetin solunda küçük altın para (yalnız v2; yazı tura parasının ön yüzü)
             e.simge = U.Gecirgen(e.kok, "ucan-para");

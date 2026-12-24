@@ -74,7 +74,7 @@ namespace KuryeTycoon
             public float angle;
             // u362 (C4-3): yeni şehirde araba ve otobüs sürüş şeridine oturur (YolOturt; yalnız görüntü)
             public YolOturt.Durum oturt;
-            public int serit;           // 0 en sol şerit (ana yolda iki şerit: sıraya göre 0 / 1)
+            public int serit;           // 0 kaldırım yanındaki şerit (ana yolda iki şerit: sıraya göre 0 / 1)
             public Vector2 teget;       // oturtulan şeridin hareket yönü (sıfır: oturtulmadı)
             public Animator anim;
         }
@@ -135,6 +135,11 @@ namespace KuryeTycoon
             int arabaSayisi = Mathf.RoundToInt(carCount * olcek);
             int otobusSayisi = Mathf.RoundToInt(busCount * olcek);
             int yayaSayisi = Mathf.RoundToInt(pedestrianCount * olcek);
+
+            // u405: hedef şehirde araçları HedefTrafik sürer (gerçek şerit ağı, ışık, takip, park); burada yalnız yayalar kalır
+            if (HedefSehir.Acik && HedefTrafik.Var) { HedefTrafik.Kur(root); arabaSayisi = otobusSayisi = 0; }
+            // Pakette insan modeli yoksa yaya düz renkli kutudur; hedef şehirde kaldırımda ve suda renkli kare gibi duruyordu.
+            if (HedefSehir.Acik && (!usePack || packPeople.Length == 0)) yayaSayisi = 0;
 
             for (int i = 0; i < arabaSayisi; i++)
             {
@@ -230,6 +235,7 @@ namespace KuryeTycoon
             a.t.rotation = rot;
 
             a.prefab = true;
+            if (byHeight) CharacterVisuals.GorunmezkenHesaplama(inst, renderers, Bounds(renderers));      // yaya ekran dışındayken iskeleti hesaplanmaz
             a.anim = inst.GetComponentInChildren<Animator>();
             if (a.anim != null)
             {
@@ -251,11 +257,14 @@ namespace KuryeTycoon
             return b;
         }
 
+        readonly List<Vector2Int> secenekler = new List<Vector2Int>();
+
         /// <summary>Kavşakta sonraki kare: geri dönmez (çıkmaz sokak hariç), çoğunlukla düz devam eder.</summary>
         Vector2Int NextTile(Vector2Int cur, Vector2Int prev)
         {
             var dir = cur - prev;
-            var options = new List<Vector2Int>();
+            var options = secenekler;
+            options.Clear();
             Vector2Int straight = cur + dir;
             bool hasStraight = false;
             foreach (var d in Dirs)
@@ -278,7 +287,7 @@ namespace KuryeTycoon
             dir.Normalize();
             if (YeniSehir.Acik && a.kind != Kind.Walker)
             {
-                // u362 (C4-3): soldan akış, en yakın sürüş şeridi (yaya eskisi gibi kare yolunun yanında)
+                // u362 (C4-3), u411: sağdan akış, en yakın sürüş şeridi (yaya eskisi gibi kare yolunun yanında)
                 var p = Vector2.Lerp(f, t, a.progress);
                 if (YolOturt.Nokta(p, dir, ref a.oturt, a.serit, out var serit, out var teget)) { a.teget = teget; return serit; }
                 a.teget = Vector2.zero;
@@ -299,7 +308,7 @@ namespace KuryeTycoon
             if (agents.Count == 0 || CityMap.I == null) return;
             var clock = GameClock.I;
             bool paused = clock == null || clock.Paused;
-            float gs = clock != null ? Mathf.Clamp(Mathf.Sqrt(clock.SpeedMultiplier), 1f, 3f) : 1f;
+            float gs = clock != null ? GameClock.DunyaHizi(GameClock.AracHizSiniri) : 1f;
             float dt = paused ? 0f : Time.deltaTime * gs;
 
             float tilt = MapCamera.I != null ? MapCamera.I.Tilt01 : 0f;

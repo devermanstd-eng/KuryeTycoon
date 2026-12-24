@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Plaques d'égout (organique)
 Asfalt yamaları (organik)	Rapiéçages d'asphalte (organique)
 Parklar (organik)	Parcs (organique)
 yol ağı: nesneler, park	réseau routier : objets, parc
-yol ağı: demiryolu, mezarlık	réseau routier : voie ferrée, cimetière
+yol ağı: demiryolu, bahçeler	réseau routier : voie ferrée, cimetière
 Swan River (organik)	Swan River (organique)
 Demiryolu balastı (organik)	Ballast de voie ferrée (organique)
 Demiryolu traversleri (organik)	Traverses de voie ferrée (organique)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Rails (organique)
 Peronlar (organik)	Quais (organique)
 İstasyon binaları (organik)	Bâtiments de gare (organique)
 İstasyon çatıları (organik)	Toits de gare (organique)
-Mezarlıklar (organik)	Cimetières (organique)
+Bahçe duvarları (organik)	Cimetières (organique)
 Swan River · şehir dışı	Swan River · hors de la ville
 Swan River kıyısı · şehir dışı	Rive de la Swan River · hors de la ville
 zemin: doku	sol : texture
@@ -6918,3 +6918,49 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEXE · RACCOURCIS
 KAPAT	FERMER
 ŞİRKET KURULUŞ DOSYASI	DOSSIER DE CRÉATION D'ENTREPRISE
+Çisenti	Bruine
+Sağanak	Forte pluie
+Tipi	Blizzard
+Dolu	Grêle
+Sisli	Brouillard
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Échelle de résolution : la ville est dessinée à cette taille, puis agrandie et rendue plus nette. Une échelle plus petite soulage la carte graphique ; l'interface et les textes restent toujours en pleine résolution.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	La qualité graphique choisie dessine la ville à une échelle de {0} % au maximum.
+Fincan Kahve	Café La Tasse
+Güne bir fincan mola	Une tasse de pause dans la journée
+Dost Pati	Patte Amie
+Mamalar burada, kuyruklar havada	Croquettes ici, queues en l'air
+Filiz Bahçe	Jardin La Pousse
+Balkonuna bahar gelsin	Le printemps sur votre balcon
+Kapı Komşu Emlak	Immobilier d'à Côté
+Aradığın ev bir sokak ötede	Votre maison est à une rue d'ici
+Pırıl Mücevher	Bijouterie Éclat
+Işıltın hep seninle	Votre éclat, toujours avec vous
+Rota Tatil	Vacances Cap
+Valizini hazırla, gerisi bizde	Faites la valise, on s'occupe du reste
+Günebakan Enerji	Énergie Tournesol
+Çatın çalışsın, faturan küçülsün	Le toit travaille, la facture baisse
+Pedal Bisiklet	Vélos Pédale
+Trafiği geç, şehri gör	Doublez les bouchons, voyez la ville
+Kıvılcım Elektronik	Électronique Étincelle
+Şarjın bitmesin, keyfin kaçmasın	Batterie pleine, bonne humeur
+Mavi Hat	Ligne Bleue
+Uzaklar bir telefon kadar yakın	Le lointain à portée d'appel
+Siper Sigorta	Assurance Bouclier
+Sen yola bak, aklın kalmasın	Regardez la route, l'esprit libre
+Tıkır Saat	Montres Tic-Tac
+Zamanın tadını çıkar	Savourez votre temps
+Perde Arası Sineması	Cinéma L'Entracte
+Bu akşam ışıklar sönüyor	Ce soir, les lumières s'éteignent
+Köz Ocakbaşı	Grill La Braise
+Ateşin başında yerin hazır	Votre place près du feu est prête
+Dakikalar içinde kapında	À votre porte en quelques minutes
+Özenle taşır, gülerek getirir	Porté avec soin, livré avec le sourire
+Cebini yormayan teslimat	La livraison qui ménage votre budget
+Şehrin yeni kuryesi	Le nouveau coursier de la ville
+Sağlığın için yanı başında	Tout près, pour votre santé
+Dolabın boşsa biz varız	Frigo vide ? Nous voilà
+Sıcak sıcak, tam vaktinde	Bien chaud, pile à l'heure
+Bir mola hepimize iyi gelir	Une pause fait du bien à tous
+BU PANO KİRALIK	PANNEAU À LOUER
+Senin reklamın da burada görünsün	Votre publicité pourrait être ici
+Siparişin emin ellerde	Votre commande est entre de bonnes mains

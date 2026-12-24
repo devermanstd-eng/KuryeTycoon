@@ -126,6 +126,7 @@ namespace KuryeTycoon
         /// <summary>Tepelerin yüksekliği (kare, artı = yukarı). Kır yollarının çevresi düzlenir.</summary>
         public static float Tepe(float x, float y)
         {
+            if (HedefSehir.Acik) return HedefSehir.Yukseklik(x, y);   // u404: şehir ve kır tek yükseklik ızgarasından (hedef_sehir.bytes)
             float u = DisUzaklik(x, y);
             if (u <= TepeBas) return 0f;
             float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TepeBas, TepeTam, u));
@@ -162,6 +163,7 @@ namespace KuryeTycoon
         /// </summary>
         public static float SehirTepe(float x, float y)
         {
+            if (HedefSehir.Acik) return 0f;   // u404: hedef şehirde yüksekliğin hepsi Tepe() içinde
             if (suUzak == null || kirUzak == null || !AtolyeAyari.SehirYukseltisi) return 0f;
             if (x < -0.5f || y < -0.5f || x > sw - 0.5f || y > sh - 0.5f) return 0f;
             float d = SuUzakligi(x, y);
@@ -174,7 +176,8 @@ namespace KuryeTycoon
         }
 
         /// <summary>Dünya z ofseti (−Z yukarı): tepelerde eksi, nehir yatağında (su altında) artı.</summary>
-        public static float Z(float x, float y) => NehirYatak(x, y) * NehirDerinlik - Tepe(x, y) - SehirTepe(x, y);
+        public static float Z(float x, float y) => HedefSehir.Acik ? -HedefSehir.Yukseklik(x, y)      // u412: tek yüzey; nehir maskeyle kesik, kare yatağı kıyıdaki yolun altını boşaltmasın
+            : NehirYatak(x, y) * NehirDerinlik - Tepe(x, y) - SehirTepe(x, y);
         public static float Z(Vector2 p) => Z(p.x, p.y);
     }
 }

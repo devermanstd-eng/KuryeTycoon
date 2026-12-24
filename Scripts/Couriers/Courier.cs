@@ -97,6 +97,7 @@ namespace KuryeTycoon
         public bool insured;                   // kendi parasıyla sigortalı mı
         public long insurancePaid;             // bugüne kadar ödediği prim
         public int repairDays;                 // aracı tamirde (gün)
+        public float aracKiri;                 // aracının kiri 0–1 (AracKiri; yalnız görüntü, eski kayıtta 0: temiz)
         public VehicleKind repairingVehicle;
 
         public VehicleKind dreamVehicle;       // parası olursa almak istediği araç (kendisininkiyle aynıysa hiç yükseltmez)
@@ -151,15 +152,31 @@ namespace KuryeTycoon
         {
             get
             {
-                var parts = courierName.Split(' ');
-                string first = parts[0];
+                // harita etiketi her karede sorar: sonuç bir saniye (ad ya da kurye sayısı değişmedikçe) saklanır
                 var cm = CourierManager.I;
-                if (cm != null && parts.Length > 1)
-                    foreach (var o in cm.Couriers)
-                        if (o != this && o.courierName.Split(' ')[0] == first)
-                            return $"{first} {parts[1][0]}.";
-                return first;
+                int say = cm != null ? cm.Couriers.Count : -1;
+                if (kisaAd != null && ReferenceEquals(kisaKaynak, courierName) && kisaSay == say && Time.unscaledTime < kisaBitis) return kisaAd;
+                kisaKaynak = courierName; kisaSay = say; kisaBitis = Time.unscaledTime + 1f;
+                return kisaAd = KisaAdBul(cm);
             }
+        }
+        [System.NonSerialized] string kisaAd, kisaKaynak;
+        [System.NonSerialized] int kisaSay;
+        [System.NonSerialized] float kisaBitis;
+
+        string KisaAdBul(CourierManager cm)
+        {
+            int n = courierName.IndexOf(' ');
+            if (n < 0) return courierName;
+            string first = courierName.Substring(0, n);
+            if (cm != null && n + 1 < courierName.Length)
+                foreach (var o in cm.Couriers)
+                {
+                    string a = o.courierName;
+                    if (o == this || a.Length < n || (a.Length > n && a[n] != ' ')) continue;
+                    if (string.CompareOrdinal(a, 0, courierName, 0, n) == 0) return $"{first} {courierName[n + 1]}.";
+                }
+            return first;
         }
         public bool IsOnline => State != CourierState.Cevrimdisi && State != CourierState.Izinli;
 
@@ -1176,7 +1193,7 @@ namespace KuryeTycoon
                 }
             }
 
-            // u362 (C4-3): yeni şehirde görüntü en yakın sürüş şeridine oturur (soldan akış); mantık konumu (Position) aynı
+            // u362 (C4-3): yeni şehirde görüntü en yakın sürüş şeridine oturur (sağdan akış); mantık konumu (Position) aynı
             if (YeniSehir.Acik) transform.position = YolOturt.Dunya(Position, Position - lastModelPos, ref oturt, Time.deltaTime);
             else transform.position = CityMap.ToWorld(Position);
             ring.color = IsOnline ? CompanyProfile.Secondary : new Color(0.5f, 0.5f, 0.5f, 0.35f);

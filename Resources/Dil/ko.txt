@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku
@@ -6918,3 +6918,49 @@ SAYFA	쪽
 EK · KISAYOLLAR	별첨 · 단축키
 KAPAT	닫기
 ŞİRKET KURULUŞ DOSYASI	회사 설립 서류철
+Çisenti	이슬비
+Sağanak	폭우
+Tipi	눈보라
+Dolu	우박
+Sisli	안개
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	해상도 배율: 도시를 이 비율로 그린 뒤 선명하게 확대합니다. 배율을 낮추면 그래픽 카드의 부담이 줄어듭니다. 인터페이스와 글자는 항상 전체 해상도로 표시됩니다.
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	선택한 그래픽 품질에서는 도시를 최대 {0}% 배율로 그립니다.
+Fincan Kahve	찻잔 커피
+Güne bir fincan mola	하루에 한 잔의 쉼
+Dost Pati	다정한 발바닥
+Mamalar burada, kuyruklar havada	사료는 여기, 꼬리는 위로
+Filiz Bahçe	새싹 정원
+Balkonuna bahar gelsin	발코니에 봄을
+Kapı Komşu Emlak	이웃집 부동산
+Aradığın ev bir sokak ötede	찾던 집이 한 골목 옆에
+Pırıl Mücevher	반짝 주얼리
+Işıltın hep seninle	당신의 빛은 늘 함께
+Rota Tatil	루트 여행사
+Valizini hazırla, gerisi bizde	짐만 싸세요, 나머지는 저희가
+Günebakan Enerji	해바라기 에너지
+Çatın çalışsın, faturan küçülsün	지붕은 일하고 요금은 줄고
+Pedal Bisiklet	페달 자전거
+Trafiği geç, şehri gör	막히는 길은 지나고 도시를 보세요
+Kıvılcım Elektronik	스파크 전자
+Şarjın bitmesin, keyfin kaçmasın	배터리도 기분도 가득
+Mavi Hat	블루 라인
+Uzaklar bir telefon kadar yakın	먼 곳도 전화 한 통 거리
+Siper Sigorta	방패 보험
+Sen yola bak, aklın kalmasın	길만 보세요, 걱정은 저희가
+Tıkır Saat	똑딱 시계
+Zamanın tadını çıkar	시간을 즐기세요
+Perde Arası Sineması	막간 시네마
+Bu akşam ışıklar sönüyor	오늘 밤, 불이 꺼집니다
+Köz Ocakbaşı	숯불 그릴
+Ateşin başında yerin hazır	불 앞에 자리가 준비됐어요
+Dakikalar içinde kapında	몇 분이면 문 앞에
+Özenle taşır, gülerek getirir	정성껏 옮기고 웃으며 전해요
+Cebini yormayan teslimat	지갑이 편한 배달
+Şehrin yeni kuryesi	도시의 새 배달원
+Sağlığın için yanı başında	건강을 위해 바로 곁에
+Dolabın boşsa biz varız	냉장고가 비었나요? 저희가 있어요
+Sıcak sıcak, tam vaktinde	따끈따끈, 제시간에
+Bir mola hepimize iyi gelir	잠깐의 쉼은 모두에게 좋아요
+BU PANO KİRALIK	이 광고판 임대 중
+Senin reklamın da burada görünsün	당신의 광고도 여기에
+Siparişin emin ellerde	주문은 믿을 수 있는 손에

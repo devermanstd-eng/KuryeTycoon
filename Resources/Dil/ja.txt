@@ -4701,7 +4701,7 @@ Rögar kapakları (organik)	Rögar kapakları (organik)
 Asfalt yamaları (organik)	Asfalt yamaları (organik)
 Parklar (organik)	Parklar (organik)
 yol ağı: nesneler, park	yol ağı: nesneler, park
-yol ağı: demiryolu, mezarlık	yol ağı: demiryolu, mezarlık
+yol ağı: demiryolu, bahçeler	yol ağı: demiryolu, bahçeler
 Swan River (organik)	Swan River (organik)
 Demiryolu balastı (organik)	Demiryolu balastı (organik)
 Demiryolu traversleri (organik)	Demiryolu traversleri (organik)
@@ -4709,7 +4709,7 @@ Raylar (organik)	Raylar (organik)
 Peronlar (organik)	Peronlar (organik)
 İstasyon binaları (organik)	İstasyon binaları (organik)
 İstasyon çatıları (organik)	İstasyon çatıları (organik)
-Mezarlıklar (organik)	Mezarlıklar (organik)
+Bahçe duvarları (organik)	Bahçe duvarları (organik)
 Swan River · şehir dışı	Swan River · şehir dışı
 Swan River kıyısı · şehir dışı	Swan River kıyısı · şehir dışı
 zemin: doku	zemin: doku
@@ -6918,3 +6918,49 @@ SAYFA	ページ
 EK · KISAYOLLAR	別紙 · ショートカット
 KAPAT	閉じる
 ŞİRKET KURULUŞ DOSYASI	会社設立ファイル
+Çisenti	霧雨
+Sağanak	大雨
+Tipi	吹雪
+Dolu	ひょう
+Sisli	霧
+Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	解像度スケール：街をこの割合で描画し、シャープにして拡大します。小さくするとグラフィックカードの負荷が下がります。画面表示と文字は常にフル解像度のままです。
+Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	選択中の画質では、街は最大{0}%のスケールで描画されます。
+Fincan Kahve	カフェ・カップ
+Güne bir fincan mola	一日に一杯のひと休み
+Dost Pati	なかよし肉球
+Mamalar burada, kuyruklar havada	ごはんはここ、しっぽはピン
+Filiz Bahçe	新芽ガーデン
+Balkonuna bahar gelsin	ベランダに春を
+Kapı Komşu Emlak	おとなり不動産
+Aradığın ev bir sokak ötede	探していた家は一本先の通りに
+Pırıl Mücevher	きらめき宝飾
+Işıltın hep seninle	輝きはいつもあなたと
+Rota Tatil	ルート旅行社
+Valizini hazırla, gerisi bizde	荷造りだけ、あとはおまかせ
+Günebakan Enerji	ひまわりエナジー
+Çatın çalışsın, faturan küçülsün	屋根が働き、請求は小さく
+Pedal Bisiklet	ペダル自転車
+Trafiği geç, şehri gör	渋滞を抜けて街を見よう
+Kıvılcım Elektronik	スパーク電器
+Şarjın bitmesin, keyfin kaçmasın	充電満タン、気分も満タン
+Mavi Hat	ブルーライン
+Uzaklar bir telefon kadar yakın	遠くも電話一本の近さ
+Siper Sigorta	シールド保険
+Sen yola bak, aklın kalmasın	前だけ見て、安心して
+Tıkır Saat	チクタク時計店
+Zamanın tadını çıkar	時間を楽しもう
+Perde Arası Sineması	幕間シネマ
+Bu akşam ışıklar sönüyor	今夜、灯りが落ちる
+Köz Ocakbaşı	炭火グリル「熾」
+Ateşin başında yerin hazır	火のそばに席をご用意
+Dakikalar içinde kapında	数分であなたの玄関へ
+Özenle taşır, gülerek getirir	ていねいに運び、笑顔で届ける
+Cebini yormayan teslimat	お財布にやさしい配達
+Şehrin yeni kuryesi	街の新しい宅配便
+Sağlığın için yanı başında	健康のためにすぐそばに
+Dolabın boşsa biz varız	冷蔵庫が空なら私たちに
+Sıcak sıcak, tam vaktinde	あつあつを時間ぴったりに
+Bir mola hepimize iyi gelir	ひと休みはみんなにいい
+BU PANO KİRALIK	この看板、募集中
+Senin reklamın da burada görünsün	あなたの広告もここに
+Siparişin emin ellerde	ご注文は確かな手に

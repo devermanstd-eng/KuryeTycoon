@@ -201,6 +201,7 @@ namespace KuryeTycoon
                         Dil.L("Sınırsız: ekran kartı hep tam güçte çalışır (dizüstü ısınır)."));
                 y.Secim(new[] { "30", "60", Dil.F("Ekran ({0})", GrafikKalitesi.EkranHz), Dil.L("Sınırsız") }, KareIndeksi(GrafikKalitesi.KareSiniriSecimi),
                         v => GrafikKalitesi.KareSiniriSecimi = KareSecimi(v));
+                OlcekAyari(y);      // çözünürlük ölçeği (UiAyarlarGorunum.cs)
                 if (Gorsel3D.Active)
                 {
                     int ts = GrafikKalitesi.TiltShiftModu;

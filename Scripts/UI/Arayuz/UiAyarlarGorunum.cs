@@ -20,6 +20,17 @@ namespace KuryeTycoon
         static string[] _FircaSiddetAdlari_d; static int _FircaSiddetAdlari_s;
         static string[] FircaSiddetAdlari => Dil.Kur(ref _FircaSiddetAdlari_d, ref _FircaSiddetAdlari_s, () => new string[] { Dil.L("Hafif"), Dil.L("Orta"), Dil.L("Güçlü") });
 
+        static readonly string[] OlcekAdlari = System.Array.ConvertAll(GrafikKalitesi.Olcekler, o => "%" + o);   // yüzde işaretinin yeri: Dil.Yuzde
+
+        /// <summary>Çözünürlük ölçeği (%100 / %90 / %80): ana menüdeki ve oyun içindeki Ayarlar > Grafik bölümlerinde aynı satır.</summary>
+        static void OlcekAyari(Yazici y)
+        {
+            y.Kucuk(Dil.L("Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır."));
+            y.Secim(OlcekAdlari, System.Array.IndexOf(GrafikKalitesi.Olcekler, GrafikKalitesi.CozunurlukOlcegi), v => GrafikKalitesi.CozunurlukOlcegi = GrafikKalitesi.Olcekler[v]);
+            int gecerli = GrafikKalitesi.GecerliOlcek;
+            if (gecerli < GrafikKalitesi.CozunurlukOlcegi) y.Not(Dil.F("Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.", gecerli));
+        }
+
         /// <summary>Ayarlar ekranının Grafik bölümünün sonunda: "Görünüm" başlığı altında çizim tarzı ve fırça efekti.</summary>
         static void GorunumAyari(Yazici y)
         {

@@ -150,9 +150,10 @@ namespace KuryeTycoon
             float altin = Mathf.Max(Mathf.Exp(-g1 * g1), Mathf.Exp(-g2 * g2)) * (1f - gece) * (1f - bulut * 0.6f);
             var t = DioramaAyari.Ton.Lerp(a.gunduz, a.altinSaat, altin);
             t = DioramaAyari.Ton.Lerp(t, a.gece, gece);
-            t.sicaklik -= bulut * a.bulutluSerinlik;
+            t.sicaklik -= bulut * a.bulutluSerinlik * (HedefHava.Acik ? 0.35f : 1f);     // hedef şehirde havanın tonu HedefHava.IsikTonu'nda
             t.isimaGucu *= 1f - 0.4f * bulut * (1f - gece);
             MevsimHavasi(ref t, gece);
+            if (HedefHava.Acik) t = HedefTon(altin, gece, t);
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);
             t.pozlama = Mathf.Max(-0.25f, t.pozlama);
@@ -174,6 +175,32 @@ namespace KuryeTycoon
                 isima.scatter.Override(0.62f);
                 isima.clamp.Override(8f);                  // tek parlak piksel (güneş parıltısı) ekranı yakmasın
             }
+        }
+
+        /// <summary>
+        /// Hedef şehrin renk derecelendirmesi: nötre yakın. Saatin ve havanın rengi zaten gölgelendiricide (HedefHava.IsikTonu, _HH_Gece);
+        /// buradaki soğuk beyaz ayarı ve mavi gölge tonu üstüne binince gece tek renk laciverte, öğlen turuncuya kayıyordu. Mevsimin
+        /// sıcaklık farkından küçük bir pay kalır.
+        /// </summary>
+        static DioramaAyari.Ton HedefTon(float altin, float gece, in DioramaAyari.Ton eski)
+        {
+            var gun = new DioramaAyari.Ton
+            {
+                sicaklik = 0f, renkKaymasi = 0f, doygunluk = 9f, kontrast = 11f, pozlama = 0.20f, tonDengesi = -15f,
+                golgeTonu = new Color(0.46f, 0.44f, 0.58f), parlakTonu = new Color(0.51f, 0.505f, 0.495f),
+                isimaEsigi = 1.05f, isimaGucu = 0.20f, isimaRengi = new Color(1f, 0.94f, 0.86f)
+            };
+            var aksam = gun;
+            aksam.sicaklik = 7f; aksam.parlakTonu = new Color(0.57f, 0.52f, 0.45f); aksam.pozlama = 0.14f;
+            var g = new DioramaAyari.Ton
+            {
+                sicaklik = 0f, renkKaymasi = 2f, doygunluk = 2f, kontrast = 9f, pozlama = 0.12f, tonDengesi = -20f,
+                golgeTonu = new Color(0.47f, 0.45f, 0.55f), parlakTonu = new Color(0.54f, 0.51f, 0.47f),
+                isimaEsigi = 0.80f, isimaGucu = 0.45f, isimaRengi = new Color(1f, 0.80f, 0.55f)
+            };
+            var t = DioramaAyari.Ton.Lerp(DioramaAyari.Ton.Lerp(gun, aksam, altin), g, gece);
+            t.sicaklik += Mathf.Clamp(eski.sicaklik, -20f, 20f) * 0.08f;
+            return t;
         }
 
         /// <summary>
@@ -203,9 +230,11 @@ namespace KuryeTycoon
         {
             var fx = WeatherFx.I;
             float ruzgar = fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.WindAmt + fx.StormAmt * 0.6f) : 0.15f;
+            if (HedefHava.Acik) ruzgar = Mathf.Max(ruzgar, HedefHava.Ruzgar);     // tipi de sallar
             Shader.SetGlobalFloat(SalinimId, Mathf.Lerp(a.salinimSakin, a.salinimFirtina, ruzgar));
             Shader.SetGlobalFloat(RuzgarId, ruzgar);
-            Shader.SetGlobalVector(RuzgarYonId, new Vector4(0.94f, 0.34f, 0f, 0f));   // ekranda soldan sağa (yağmur da öyle eğik)
+            Vector2 yon = HedefHava.Acik ? HedefHava.RuzgarYon : new Vector2(0.94f, 0.34f);
+            Shader.SetGlobalVector(RuzgarYonId, new Vector4(yon.x, yon.y, 0f, 0f));   // ekranda soldan sağa (yağmur da öyle eğik)
         }
 
         /// <summary>Islak asfalt: koyulaşır ve parlar (güneş, lamba ve gökyüzü yansır). Saniyede iki kez, değiştiyse.</summary>
