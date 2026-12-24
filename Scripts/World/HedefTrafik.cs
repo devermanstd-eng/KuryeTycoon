@@ -16,6 +16,8 @@ namespace KuryeTycoon
     ///    sonda bütün araçlara kırmızı yaya evresi. Kesişen kollar hiç aynı anda yeşil değil. Araçlar, yayalar ve lambalar aynı yeri okur.
     ///    Zaman trafiğin kendi saatidir: oyun saatiyle başlar, onunla durur; hızlanması araçlarınki kadardır (en çok 3×), yoksa 32×'te
     ///    ışıklar araçların yetişemeyeceği hızda dönerdi. Kuryelerin yolculuk süresi (denge) ışıktan etkilenmez: ışıkta beklemezler.
+    ///  • Sinyal ve stop lambası: dönüşten 30 m önce, park ederken, duraktan kalkarken ve dönel kavşaktan çıkarken sinyal (1,5 Hz); frende ve
+    ///    dururken stop. Kameraya yakın araçların lambaları tek mesh'te toplanır (<see cref="LambaCiz"/>).
     ///  • Otobüsler duraklara yanaşır, kısa süre bekler; ışıksız geçitte yaya varsa araçlar durur (<see cref="GecitDolu"/>).
     ///  • Park: bir süre dolaşan otomobil boş cebe girer, bir süre durur, arkası boşken çıkar.
     ///  • Dünya kenarından çıkan araç başka bir yoldan geri girer. 80 sn kımıldamayan araç görüntü dışındaysa oradan alınır (kilit kalmasın).
@@ -33,6 +35,7 @@ namespace KuryeTycoon
             public float L, hiz;
             public int dug, isikDug, faz, sinif;
             public bool yolVer, halka;
+            public int donus;                                 // kavşak bağlantısı: -1 sola, 1 sağa, 0 düz
             public int[] son, cak;
             public int[] gecNo; public float[] gecS;          // ışıksız yaya geçitleri: numarası, durulacak yer
             public float[] durS, durKay;                      // otobüs durakları: yeri, bordüre kayma
@@ -69,6 +72,9 @@ namespace KuryeTycoon
             public bool agir, isikta, oturdu;
             // otobüs: yanaştığı durak (yolun durS sırası), bekleme; kayYol / kayS / kayD: bordüre kayan izi
             public bool otobus;
+            public float en, yuk;                             // kare; lambaların yeri
+            public int sinyal;                                // -1 sol, 1 sağ, 0 yok
+            public bool fren;
             public int durak = -1, sonDurak = -1, sonDurakYol = -1, kayYol = -1;
             public float durakSure, kayS, kayD;
             public Durum durum;
@@ -160,6 +166,13 @@ namespace KuryeTycoon
                 r.durS = new float[b[q++]]; r.durKay = new float[r.durS.Length];
                 for (int k = 0; k < r.durS.Length; k++) { r.durS[k] = F(); r.durKay[k] = F(); }
                 r.cak = new int[b[q++]]; for (int k = 0; k < r.cak.Length; k++) r.cak[k] = I();
+            }
+            foreach (var r in y)
+            {
+                if (r.dug < 0 || r.halka) continue;
+                Vector2 u = r.p[1] - r.p[0], w = r.p[r.p.Length - 1] - r.p[r.p.Length - 2];
+                float aciFark = Vector2.SignedAngle(u, w);          // artı: sola
+                r.donus = aciFark > 28f ? -1 : aciFark < -28f ? 1 : 0;
             }
             for (int i = 0; i < y.Length; i++)
                 foreach (int s in y[i].son)
@@ -311,8 +324,9 @@ namespace KuryeTycoon
             go.transform.SetParent(transform, false);
             if (!HedefSehir.TrafikAraci(m, go.transform)) { Destroy(go); return null; }
             AracKiri.TrafikEkle(go.transform, m);
-            float boy = HedefSehir.SablonBilgisi(m).en;
-            var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f, otobus = grup == "otobus" };
+            var bilgi = HedefSehir.SablonBilgisi(m);
+            float boy = bilgi.en;
+            var a = new Arac { t = go.transform, boy = boy / M, kat = 0.88f + R() * 0.24f, agir = boy > 6.5f, otobus = grup == "otobus", en = bilgi.derin / M, yuk = bilgi.boy / M };
             araclar.Add(a);
             return a;
         }
@@ -442,6 +456,19 @@ namespace KuryeTycoon
             return true;
         }
 
+        /// <summary>Aracın yakması gereken sinyal. D: şeridin sonuna kalan yol.</summary>
+        int SinyalSec(Arac a, Yol y, float D)
+        {
+            if (a.durum == Durum.Cikiyor) return -1;                                   // park yerinden çıkış
+            if (a.cep >= 0) return 1;                                                  // sağdaki boş yere girecek
+            if (a.durak >= 0) return a.durakSure < 1.6f ? -1 : 1;                      // durağa yanaşan / kalkmak üzere olan otobüs
+            if (a.kayD > 0f && a.kayYol == a.yol && a.s > a.kayS && a.s < a.kayS + 14f / M) return -1;
+            if (y.halka) return a.nx >= 0 && !yollar[a.nx].halka ? 1 : 0;              // dönel kavşaktan çıkış
+            if (y.dug >= 0) return y.donus;
+            if (a.nx < 0 || D > 30f / M) return 0;
+            return yollar[a.nx].donus;
+        }
+
         void RezBirak(int no, Arac a)
         {
             foreach (int c in a.rez) yollar[c].rez.Remove(no);
@@ -452,6 +479,7 @@ namespace KuryeTycoon
         {
             a.durum = Durum.Parkta; a.v = 0f; a.oturdu = false;
             a.t.name = "Park";          // farları sönük
+            a.sinyal = 0; a.fren = false;
         }
 
         void Disari(int no, Arac a, float sure)
@@ -648,6 +676,7 @@ namespace KuryeTycoon
                 }
                 if (a.durum == Durum.ParkaGiriyor)
                 {
+                    a.sinyal = 1; a.fren = true;
                     a.sayac += dt / 3.2f; a.v = 0f;
                     if (a.sayac >= 1f)
                     {
@@ -672,6 +701,8 @@ namespace KuryeTycoon
                 if (dur < 1e8f) e = Mathf.Max(e, Takip(a.v, dur - a.boy * 0.5f + 0.3f / M, 0f, 0.6f / M));
                 float ivme = Mathf.Max(1.9f / M * (Mathf.Max(ac, -3f) - e), -7f / M);
                 a.v = Mathf.Max(0f, a.v + ivme * dt);
+                a.fren = ivme < -0.7f / M || a.v < 0.15f / M;
+                a.sinyal = SinyalSec(a, y, D);
                 float ds = a.v * dt;
                 if (bosluk < 1e8f) ds = Mathf.Min(ds, Mathf.Max(0f, bosluk - 0.3f / M));
                 a.s += ds; a.yolculuk += ds;
@@ -777,6 +808,93 @@ namespace KuryeTycoon
                 }
             }
             IsikCiz();
+            LambaCiz();
+        }
+
+        // ---------------------------------------------------------------- sinyal ve stop lambaları
+
+        Mesh lambaMesh;
+        MeshRenderer lambaCizer;
+        readonly List<Vector3> lambaV = new List<Vector3>(), lambaN = new List<Vector3>(), lambaU1 = new List<Vector3>();
+        readonly List<Vector2> lambaU0 = new List<Vector2>();
+        readonly List<Color32> lambaC = new List<Color32>();
+        readonly List<int> lambaT = new List<int>();
+        const float LambaMenzil = 13f;            // kare: kameranın baktığı yerden uzaklık
+        static readonly Color32 SinyalRenk = new Color32(255, 150, 24, 255), StopRenk = new Color32(255, 34, 26, 255);
+
+        void LambaCiz()
+        {
+            if (!isikGolgelendirici || isikMat == null) return;
+            var cam = Camera.main;
+            bool gorunur = cam != null && (MapCamera.I == null || MapCamera.I.Zoom > 0.4f);
+            if (lambaMesh == null)
+            {
+                if (!gorunur) return;
+                lambaMesh = new Mesh { name = "Araç lambaları" };
+                lambaMesh.MarkDynamic();
+                var go = new GameObject("Araç lambaları");
+                go.transform.SetParent(transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = lambaMesh;
+                lambaCizer = go.AddComponent<MeshRenderer>();
+                lambaCizer.sharedMaterial = isikMat;
+                lambaCizer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lambaCizer.receiveShadows = false;
+            }
+            lambaV.Clear(); lambaN.Clear(); lambaU0.Clear(); lambaU1.Clear(); lambaC.Clear(); lambaT.Clear();
+            if (gorunur)
+            {
+                // bakılan yer: kamera ışınının zemini (z = 0) kestiği nokta
+                Vector3 kp = cam.transform.position, kf = cam.transform.forward;
+                Vector2 odak = Mathf.Abs(kf.z) > 0.05f ? (Vector2)(kp + kf * (-kp.z / kf.z)) : (Vector2)kp;
+                bool yan = zaman * 1.5 % 1.0 < 0.55;                // 1,5 Hz
+                foreach (var a in araclar)
+                {
+                    if (a.durum == Durum.Disarida || a.durum == Durum.Parkta) continue;
+                    bool sinyal = a.sinyal != 0 && yan;
+                    if (!sinyal && !a.fren) continue;
+                    var p = a.t.localPosition;
+                    if (((Vector2)p - odak).sqrMagnitude > LambaMenzil * LambaMenzil) continue;
+                    // yerel +X ileri, −Z yukarı; +Y sola
+                    Vector3 ileri = a.t.localRotation * Vector3.right, yukari = a.t.localRotation * Vector3.back, sol = a.t.localRotation * Vector3.up;
+                    float uc = a.boy * 0.5f - 0.05f / M, yari = a.en * 0.5f - 0.17f / M;
+                    float hOn = (a.yuk > 2.4f / M ? 0.85f : 0.70f) / M, hArka = (a.yuk > 2.4f / M ? 1.05f : 0.86f) / M;
+                    if (sinyal)
+                    {
+                        var k = sol * (-a.sinyal * yari);
+                        Lamba(p + ileri * uc + k + yukari * hOn, ileri, 0.085f / M, SinyalRenk);
+                        Lamba(p - ileri * uc + k + yukari * hArka, -ileri, 0.085f / M, SinyalRenk);
+                    }
+                    if (a.fren)
+                        for (int z = -1; z < 2; z += 2)
+                            Lamba(p - ileri * uc + sol * (z * (yari - 0.17f / M)) + yukari * hArka, -ileri, 0.095f / M, StopRenk);
+                }
+            }
+            bool dolu = lambaV.Count > 0;
+            if (lambaCizer.enabled != dolu) lambaCizer.enabled = dolu;
+            if (!dolu) return;
+            lambaMesh.Clear();
+            lambaMesh.SetVertices(lambaV);
+            lambaMesh.SetNormals(lambaN);
+            lambaMesh.SetUVs(0, lambaU0);
+            lambaMesh.SetUVs(1, lambaU1);
+            lambaMesh.SetColors(lambaC);
+            lambaMesh.SetTriangles(lambaT, 0, false);
+            lambaMesh.bounds = new Bounds(new Vector3(CityMap.Width * 0.5f, CityMap.Height * 0.5f, 0f), new Vector3(400f, 400f, 40f));
+        }
+
+        void Lamba(Vector3 p, Vector3 yon, float r, Color32 c)
+        {
+            for (int h = 0; h < 2; h++)
+            {
+                int b = lambaV.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    lambaV.Add(p); lambaN.Add(yon); lambaC.Add(c);
+                    lambaU0.Add(new Vector2(k == 0 || k == 3 ? -1f : 1f, k < 2 ? -1f : 1f));
+                    lambaU1.Add(new Vector3(r, 0f, h));
+                }
+                lambaT.Add(b); lambaT.Add(b + 1); lambaT.Add(b + 2); lambaT.Add(b); lambaT.Add(b + 2); lambaT.Add(b + 3);
+            }
         }
 
         // ---------------------------------------------------------------- yanan ışıklar
@@ -908,6 +1026,7 @@ namespace KuryeTycoon
         void OnDestroy()
         {
             if (isikMesh != null) Destroy(isikMesh);
+            if (lambaMesh != null) Destroy(lambaMesh);
             if (isikMat != null) Destroy(isikMat);
         }
     }

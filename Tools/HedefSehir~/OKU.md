@@ -50,3 +50,8 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
 - Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
 - `hedef_sehir.bytes` imzası `HDS4` (trafik bölümü değişti); eski kodla okunmaz.
+
+## Şirket garajı, kültür evi, çiçek bahçeleri (u412)
+
+- `garaj.h`: `gr_sirket` (şirketin garajı; yeri `uret.cpp` `merkezYaz` ile `hedef_merkez.json`'a yazılır, `CityMap.HQTile` oradan okur), `gr_kosk` (meydandaki kitap köşkü), `gr_kultur` (kiliselerin yerini alan kültür evi).
+- Plandaki `mezarlik` çokgenleri artık çiçek bahçesidir (`uret.cpp` `kir()`: halka ve çapraz yollar, tarhlar, köşk, çardak). Alan adı veri uyumu için değişmedi.

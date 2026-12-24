@@ -535,6 +535,8 @@ namespace KuryeTycoon
         {
             var v = YeniSehir.V;
             var tile = map.HQTile;
+            garajYeri = null;
+            if (HedefSehir.Acik && HedefSehir.GarajVar) return true;      // u411: şirketin garajı hazır yerleşimde (HedefYerlestir)
             var hq = AtolyeAyari.YalnizAtolye ? MerkezOfisModeli() : null;
             int r = YeniSehir.AdresSatiri(tile);
             if (hq == null || r < 0)

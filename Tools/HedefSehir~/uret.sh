@@ -8,4 +8,5 @@ g++ -O3 -march=native -ffast-math -fopenmp -DHLSL -I"$G" -I. -w render.cpp uret.
 if [ "$1" = resim ]; then TX=$2 TZ=$3 DI=$4 PI=$5 "$G/uret" "$G/veri.txt" - "$G/resim.ppm"; echo "$G/resim.ppm"; exit; fi
 "$G/uret" "$G/veri.txt" "$G/h.ham"
 python3 bol.py "$G/h.ham" ../../Resources/YeniSehir   # sıkıştırır; 9 MB'tan büyükse _2, _3 … parçalarına böler
+cp "$G/h.ham.merkez" ../../Resources/YeniSehir/hedef_merkez.json
 ls -la ../../Resources/YeniSehir/hedef_*.bytes

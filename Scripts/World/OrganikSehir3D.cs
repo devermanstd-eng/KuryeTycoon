@@ -11,7 +11,7 @@ namespace KuryeTycoon
     ///  • Köprülerde iki yanda korkuluk duvarı. Plan kırsalı veriyorsa şehir dışı yollar da buradan (asfalt ana yol, çakıl köy yolu).
     ///  • Nehir: su konturları (kulak kesme üçgenleme), yumuşak kıyı.
     ///  • u65: demiryolu (çift hat: balast, traversler, raylar; yolu hemzemin geçer), terminal ve banliyö durağı (peronlar, gar
-    ///    binası, peron çatısı), mezarlıklar (duvar, mezar taşı sıraları). Hepsi plan çizgilerinden basit mesh; model kullanılmaz.
+    ///    binası, peron çatısı), çiçek bahçeleri (alçak duvar). Hepsi plan çizgilerinden basit mesh; model kullanılmaz.
     /// Dünyada yukarı −Z; zemin z = 0. Izgara şehirde kullanılmaz.
     /// </summary>
     public static partial class OrganikSehir3D
@@ -277,8 +277,8 @@ namespace KuryeTycoon
 
             City3D.Bolum(Dil.L("yol ağı: nesneler, park"));
             DemiryoluKur(parent, sonuc);
-            MezarlikKur(parent, sonuc);
-            City3D.Bolum(Dil.L("yol ağı: demiryolu, mezarlık"));
+            BahceDuvariKur(parent, sonuc);
+            City3D.Bolum(Dil.L("yol ağı: demiryolu, bahçeler"));
 
             var su = new MeshKurucu();
             duz = true;                // su yüzeyi düz
@@ -307,7 +307,7 @@ namespace KuryeTycoon
             return sonuc;
         }
 
-        // ------------------------------------------------------------------ demiryolu, istasyonlar, mezarlık (u65)
+        // ------------------------------------------------------------------ demiryolu, istasyonlar, bahçeler (u65)
 
         static readonly Color BalastRenk = new Color(0.52f, 0.48f, 0.43f);
         static readonly Color RayRenk = new Color(0.27f, 0.27f, 0.30f);
@@ -315,7 +315,7 @@ namespace KuryeTycoon
         static readonly Color PeronRenk = new Color(0.74f, 0.72f, 0.68f);
         static readonly Color GarRenk = new Color(0.62f, 0.36f, 0.28f);          // tuğla
         static readonly Color GarCatiRenk = new Color(0.36f, 0.40f, 0.44f);      // arduvaz / cam çatı
-        static readonly Color MezarTasiRenk = new Color(0.80f, 0.80f, 0.77f);
+        static readonly Color BahceDuvariRenk = new Color(0.80f, 0.80f, 0.77f);
         // Balast kaldırımın ve bordürün üstünde, asfaltın altında: hemzemin geçitte asfalt balastı ve traversleri örter, raylar
         // asfaltın ve yol çizgilerinin üstünde kalır
         const float ZBalast = -0.0045f, ZTravers = -0.0052f, ZRay = -0.009f;
@@ -445,12 +445,12 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Mezarlıklar: plan çokgeninin çevresinde alçak taş duvar; içinde en uzun kenara paralel sıralar hâlinde mezar taşları
-        /// (yerde taş levha + dik baş taşı). Ortada haç biçiminde boş yürüyüş yolu kalır. Zemin çimen (OrganikZemin).
+        /// Çiçek bahçeleri (plandaki 'mezarlik' çokgenleri; u411'e kadar mezarlıktı, alan adı veri uyumu için kaldı): çevresinde alçak
+        /// taş duvar. İçi (yollar, tarhlar, köşk) hedef şehir verisinde; zemin çimen (OrganikZemin).
         /// </summary>
-        static void MezarlikKur(Transform parent, List<GameObject> sonuc)
+        static void BahceDuvariKur(Transform parent, List<GameObject> sonuc)
         {
-            var alanlar = SehirPlani.Mezarlik;
+            var alanlar = SehirPlani.Bahceler;
             if (alanlar == null || alanlar.Count == 0) return;
             var tas = new MeshKurucu();
             foreach (var c in alanlar)
@@ -461,44 +461,17 @@ namespace KuryeTycoon
                 if ((p[0] - p[p.Count - 1]).sqrMagnitude < 1e-4f) p.RemoveAt(p.Count - 1);
                 int n = p.Count;
                 if (n < 3) continue;
-                // duvar ve en uzun kenar
-                Vector2 uzun = Vector2.right, agirlik = Vector2.zero;
-                float enUzun = 0f;
                 for (int i = 0; i < n; i++)
                 {
                     Vector2 a = p[i], b = p[(i + 1) % n];
-                    agirlik += a;
                     float L = (b - a).magnitude;
-                    if (L > enUzun) { enUzun = L; uzun = (b - a) / L; }
                     if (L < 1e-4f) continue;
                     tas.IkiYuz(V(a, 0.004f), V(b, 0.004f), V(b, -0.028f), V(a, -0.028f));
                     var kn = new Vector2(-(b - a).y, (b - a).x) / L * 0.012f;
                     tas.Dortgen(V(a + kn, -0.028f), V(b + kn, -0.028f), V(b - kn, -0.028f), V(a - kn, -0.028f));
                 }
-                agirlik /= n;
-                var dik = new Vector2(-uzun.y, uzun.x);
-                float yari = 0f;
-                for (int i = 0; i < n; i++) yari = Mathf.Max(yari, (p[i] - agirlik).magnitude);
-                // sıralar: uzun kenar boyunca 0,26, sıralar arası 0,42 kare
-                for (float v = -yari; v <= yari; v += 0.42f)
-                    for (float u = -yari; u <= yari; u += 0.26f)
-                    {
-                        if (Mathf.Abs(v) < 0.2f || Mathf.Abs(u) < 0.16f) continue;       // ortadaki haç biçimli yol
-                        var o = agirlik + uzun * u + dik * v;
-                        if (!CokgenIci(p, o, 0.3f)) continue;
-                        // tek düze dizilmesin: taşların bir kısmı eksik, boyları farklı
-                        int hx = Mathf.RoundToInt(o.x * 31f), hy = Mathf.RoundToInt(o.y * 17f);
-                        uint hsh = unchecked((uint)(hx * 73856093) ^ (uint)(hy * 19349663));
-                        if (hsh % 7u == 0u) continue;
-                        float boy = 0.032f + (hsh % 5u) * 0.005f;
-                        // yerdeki levha
-                        tas.Dortgen(V(o - uzun * 0.035f - dik * 0.08f, -0.0022f), V(o + uzun * 0.035f - dik * 0.08f, -0.0022f),
-                                    V(o + uzun * 0.035f + dik * 0.08f, -0.0022f), V(o - uzun * 0.035f + dik * 0.08f, -0.0022f));
-                        // baş taşı: küçük dik kutu (üstü ve yanları görünsün)
-                        KutuMesh(tas, tas, o + dik * 0.085f, uzun, 0.036f, 0.012f, 0f, boy);
-                    }
             }
-            if (tas.v.Count > 0) sonuc.Add(Nesne(Dil.L("Mezarlıklar (organik)"), parent, tas, Malzeme("OrganikMezarTasi", MezarTasiRenk)));
+            if (tas.v.Count > 0) sonuc.Add(Nesne(Dil.L("Bahçe duvarları (organik)"), parent, tas, Malzeme("OrganikBahceDuvari", BahceDuvariRenk)));
         }
 
         /// <summary>Nokta çokgenin içinde ve kenarlarına en az `pay` uzak mı (ışın sayma; çokgen içbükey olabilir)?</summary>

@@ -636,6 +636,7 @@ static void ts_meydan(const Fr&F,f w,f d,V3 c,V3 k,f ara,f W0,f D0){f y=DKY+.03f
  // babalar: küçük meydanda yalnız sokak kenarı
  auto baba=[&](f u,f v){kn_sil(F.P(u,v,DKY),.95f,.1f,.085f,6,DK_KOMUR,PLAIN,r<.1f);};if(r<.1f)for(f u=1.4f;u<w-1;u+=3.3f)baba(u,.35f);else for(int q=0;q<4;q++){f L=q<2?w:d;int m=(int)((L-2*r)/9.f);for(int j=0;j<=m;j++){f t=r+(L-2*r)*j/m;if(q<2)baba(t,q?d-.35f:.35f);else baba(q==2?.35f:w-.35f,t);}}}
 // ---- 46 x 40: üç katlı çeşme, kafe, çiçeklikler
+static bool MEYDAN_KOSK=false;/*merkez meydanında batı kenarı köşke ayrılır*/
 static void ts_meydan_cesme(const Fr&F0,f w,f d,int k){
  const Fr F=ts_orta(F0,w,d,46,40);
  OBJ++;const size_t bi=T.size();const f y=DKY+.03f,cu=23,cv=20.5f;V3 tas=hx(0xd9cfbb),su=TS_SU;ts_meydan(F0,w,d,TS_MT,TS_MK,7.66f,46,40);w=46;d=40;(void)k;
@@ -650,14 +651,14 @@ static void ts_meydan_cesme(const Fr&F0,f w,f d,int k){
    if(!LOD)for(int i=0;i<6;i++){f a=(i+.5f)*1.0472f;V3 t=F.u3()*cosf(a)+F.v3()*sinf(a),s=cross(UP,t)*.05f;V3 A=q+t*4.55f+UP*.64f,B=q+t*4.0f+UP*1.6f,C=q+t*3.4f+UP*1.75f,D=q+t*2.9f+UP*.66f;V3 p[4]={A,B,C,D};for(int j=0;j<3;j++)for(int z=0;z<2;z++)quad(p[j]-s,p[j+1]-s,p[j+1]+s,p[j]+s,(z?-1.f:1.f)*1.f>0?UP+t*.2f:UP*-1,kp,LINE);kn_sil(q+t*4.55f+UP*.6f,.12f,.1f,.07f,6,hx(0xb58a4a));}}}
  // dört köşe: yeşil adalar ve ağaçlar
  for(int i=0;i<4;i++){f u=i&1?w-7.6f:7.6f,v=i&2?d-5.6f:5.f;if(i==0||i==1){dk_ada(F,u-5.f,u+5.f,v-2.6f,v+2.6f,1.6f,OZ_CIM,GRASS,DKC+.1f);for(int j=0;j<2;j++)ts_agac(F,u-2.6f+j*5.2f,v,5.4f+(i+j)%3*.5f,i+j*2,DKC+.05f);if(LOD<2){Fr G{F.p(u,v+3.3f),F.U*-1,F.V*-1};sk_bank(G,k);}}}
- ts_tarh(F,6.4f,8.2f,13.6f,18.4f,y-.03f,hx(0xc9503f),tas*.94f,1);ts_tarh(F,37.8f,39.6f,13.6f,18.4f,y-.03f,hx(0xe0b04c),tas*.94f,3);ts_tarh(F,18.f,28.f,34.4f,36.2f,y-.03f,hx(0xb98aa6),tas*.94f,4);
+ if(!MEYDAN_KOSK)ts_tarh(F,6.4f,8.2f,13.6f,18.4f,y-.03f,hx(0xc9503f),tas*.94f,1);ts_tarh(F,37.8f,39.6f,13.6f,18.4f,y-.03f,hx(0xe0b04c),tas*.94f,3);ts_tarh(F,18.f,28.f,34.4f,36.2f,y-.03f,hx(0xb98aa6),tas*.94f,4);
  // kafe: büfe, teras, şemsiyeler, saksı çiti
  V3 ka=hx(0x7d2f2b),kb=hx(0xeadfc8);ts_bufe(F,6.2f,34.4f,0,"KAFE",ka,hx(0x4a3b34));{OBJ++;if(LOD<2)kn_yer(F,2.2f,11.7f,23.f,32.4f,DKC,mix(TS_MT,DK_AHS,.55f),WOOD);for(int j=0;j<2;j++)for(int i=0;i<3;i++){f u=3.7f+i*3.2f,v=25.4f+j*4.2f;dk_masa(F,u,v,DKC,4,DK_AHS,j+i&1?ka:DK_KOMUR);if((i+j)%2==0)dk_semsiye(F,u,v,DKC,1.45f,ka,kb);else if(LOD==2)kn_b(F,u-.5f,u+.5f,v-.5f,v+.5f,y,.8f,DK_AHS,PLAIN,KO|KU);}for(int i=0;i<4;i++)dk_saksi(mkFace(F.p(0,22.95f),F.U,F.V*-1),2.3f+i*2.35f,4.5f+i*2.35f,.35f,ka);dk_apano(F,10.4f,33.2f,ka,DKI_FINCAN);}
  // sağ arka: dondurma büfesi, satranç masaları, kitaplık
  ts_bufe(F,39.4f,34.6f,0,"DONDURMA",hx(0x3f8f8a),hx(0xe9e2d2),5.f,3.2f);{OBJ++;for(int i=0;i<2;i++){f u=36.4f+i*4.6f,v=28.f;dk_masa(F,u,v,y,4,DK_AHS,hx(0x3f8f8a),false);dk_semsiye(F,u,v,y,1.5f,hx(0x3f8f8a),kb);}}
  // oturma halkası, fenerler
  for(int i=0;i<4;i++){f a=.7854f+i*1.5708f;P2 o={cosf(a),sinf(a)};Fr G;G.o=F.p(cu+o.x*9.9f,cv+o.z*9.9f);G.V=F.U*o.x+F.V*o.z;G.U=perp(G.V)*-1;if(LOD<2)sk_bank(G,k);}
- for(int i=0;i<4;i++)if(LOD<2)ts_fener(F,i&1?33.4f:12.6f,i&2?31.4f:8.8f);for(int i=0;i<2;i++)ts_agacKare(F,16.f+i*14.f,32.f,5.f,i+3,y);for(int i=0;i<2;i++)ts_agacKare(F,i?43.f:3.f,20.4f,5.f,i+1,y);
+ for(int i=0;i<4;i++)if(LOD<2)ts_fener(F,i&1?33.4f:12.6f,i&2?31.4f:8.8f);for(int i=0;i<2;i++)ts_agacKare(F,16.f+i*14.f,32.f,5.f,i+3,y);for(int i=MEYDAN_KOSK;i<2;i++)ts_agacKare(F,i?43.f:3.f,20.4f,5.f,i+1,y);
  if(LOD<2){dk_bisiklet(F,19.4f,3.f,4);dk_kova(F,14.f,3.f,TS_KOMUR);dk_kova(F,32.4f,33.f,TS_KOMUR);}ts_buda(bi,.03f,.35f);}
 // ---- 44 x 38: saat kulesi, basamaklı kaide, bayraklar
 static void ts_meydan_saat(const Fr&F0,f w,f d,int k){

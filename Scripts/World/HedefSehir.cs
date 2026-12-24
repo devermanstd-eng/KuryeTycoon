@@ -80,6 +80,17 @@ namespace KuryeTycoon
         public static Yer[] Yerler => yerler;
         public static Agac[] KirAgaclari => kirAgaclari;
 
+        /// <summary>u411: yerleşimde şirketin garajı var mı (üretici: Tools/HedefSehir~/garaj.h).</summary>
+        public static bool GarajVar
+        {
+            get
+            {
+                if (sablonlar == null || yerler == null) return false;
+                foreach (var y in yerler) if (sablonlar[y.sablon].ad.StartsWith("sirket_garaj", StringComparison.Ordinal)) return true;
+                return false;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi()
         {
@@ -631,7 +642,7 @@ namespace KuryeTycoon
                 case "OrganikKopru": renk = "#BCB09C"; tur = 0; break;
                 case "OrganikGar": renk = "#9F6552"; tur = 0; break;
                 case "OrganikGarCati": renk = "#69707D"; tur = 0; break;
-                case "OrganikMezarTasi": renk = "#B9B2A6"; tur = 0; break;
+                case "OrganikBahceDuvari": renk = "#B9B2A6"; tur = 0; break;
                 case "OrganikTravers": renk = "#6D5546"; tur = 0; break;
                 case "OrganikRay": renk = "#47454F"; tur = 0; break;
                 default: return null;
