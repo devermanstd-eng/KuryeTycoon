@@ -101,5 +101,6 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 ## Otobüs, ambulans, yumuşak gövde (u424–u425)
 
 - `arac_otobus.h` `ob_govde`: 12 m, midibüs, körüklünün önü ve arkası. Körüklünün parçaları `otobuskoruk` grubundadır, tek başına konmaz; ölçüleri `HedefTrafik.cs` `Koruk*` sabitleriyle aynı olmalı. `OB_LED` gece yanar, `OB_CAM` içi ılık ışıklı görünür (`AracKiri.ParcaTuru` 4 ve 5).
+- Yazılar: `ar_yazi` yuvarlak harf (`harf.h`, dükkân tabelalarıyla aynı takım), `ar_led` çizgi harf (yalnız plaka ve LED). Tur otobüsü `ObO.tur` ile aynı gövdeden çıkar.
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.  Araçlarda `box` ve `frus` da `ar_yf` ile yuvarlanır (`core.h` `YUVF`, yalnız `ar_son` içinde açık); 6,5 cm'den ince çıta olduğu gibi kalır.

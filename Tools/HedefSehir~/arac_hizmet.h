@@ -48,7 +48,7 @@ static void hz_polis(const ArEk&e,V3 boya){const Fr&F=e.F;const ArG&g=e.g;const 
   f kp=g.k-e.o.kapi[1];hz_yanYazi(F,g,s,(a+c-.30f)/2,al+(y-al)*.36f,.215f,"POLICE",AR_BEYAZ,.095f);
   /*kapı aralıkları boyanın üstünde de görünür*/for(f d:e.o.kapi){f u=g.k-d;if(u<a||u>c)continue;ar_kapla(F,g,s,u-.006f,u+.006f,u-.006f,u+.006f,al,y+.108f,HZ_KOYU*.8f,.0165f);}(void)kp;}
  // kaput
- if(!LOD){V3 n=F.u3();f q=hz_yon(n,F.v3()),u=g.k-g.ko-.02f;f h=min(.19f,(u-b.uA-.22f)*.5f),W=.80f;h=min(h,W/(anit_yaziEn("POLICE",1)+.3f));f u0=(u+b.uA+.16f)/2+h/2;ar_yazi([&](f x,f d){return hz_kaput(F,g,u0-d,x*q,.013f);},UP,"POLICE",h,HZ_LACI,.095f);}
+ if(!LOD){V3 n=F.u3();f q=hz_yon(n,F.v3()),u=g.k-g.ko-.02f;f h=min(.19f,(u-b.uA-.22f)*.5f),W=.80f;h=min(h,W/4.5f);f u0=(u+b.uA+.16f)/2+h/2;ar_yazi([&](f x,f d){return hz_kaput(F,g,u0-d,x*q,.013f);},UP,"POLICE",h,HZ_LACI,.095f);}
  // arka: tamponda ve kapakta dışa inen şeritler, küçük yazı
  if(LOD<2){f y0=e.b1+.068f,y1=y0+.115f,W=.075f;ar_serit(F,e.tam,-1,g.k,g.w,g.ka,{-1,LOD?.028f:.018f,LOD?mix(HZ_REF,HZ_LACI,.4f):HZ_REF,LINE,{{.40f,y0,y1},{1,y0,y1}}});if(!LOD)for(int i=0;i<4;i++){f v=.40f+i*2*W;ar_serit(F,e.tam,-1,g.k,g.w,g.ka,{-1,.030f,HZ_LACI,LINE,{{v,y1,y1},{min(v+W,1.f),y0,y1},{min(v+2*W,1.f),y0,v+2*W>1?y0+.02f:y0}}});}
   if(!LOD){V3 n=F.u3()*-1.f;f q=hz_yon(n,F.v3()),yy=e.o.camAlt>0?e.o.kuyruk-.250f:e.o.kuyruk-.278f;ar_yazi([&](f x,f d){f v=x*q;return ar_yuzP(F,e.tam,-1,g.k,g.w,g.ka,.042f,fabsf(v)/g.w,yy+d,v<0?-1:1);},n,"POLICE",.080f,HZ_LACI,.10f);}}
