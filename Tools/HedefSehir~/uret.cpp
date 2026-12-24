@@ -41,7 +41,7 @@ static void oku(const char*yol){ifstream g(yol);string w;int n;auto P=[&](int n)
 struct Sablon{string ad;string grup;f w,d,h;int uc;/*0 ara,1 sol uç,2 sağ uç,3 ayrık*/int aile;string tip;vector<ParkYer> park;vector<Mercek> mercek;vector<Tri> lod[3];};
 static f ETEK=0;
 // bina duvarlarının alt kenarı yokuşta toprağa gömülsün diye aşağı uzatılır
-static void etek(){size_t n=T.size();for(size_t i=0;i<n;i++){Tri t=T[i];if(fabsf(t.n[0].y)>.25f||t.m==LEAF)continue;for(int k=0;k<3;k++){V3 a=t.p[k],b=t.p[(k+1)%3];if(a.y>.02f||b.y>.02f||a.y<-.02f||b.y<-.02f)continue;V3 e=b-a;if(e.x*e.x+e.z*e.z<.35f*.35f)continue;V3 dn={0,-ETEK,0};OBJ=t.o;quad(a,b,b+dn,a+dn,t.n[k],t.c*.9f,PLAIN);}}}
+static void etek(){size_t n=T.size();for(size_t i=0;i<n;i++){Tri t=T[i];if(fabsf(t.n[0].y)>.25f||t.m==LEAF)continue;for(int k=0;k<3;k++){V3 a=t.p[k],b=t.p[(k+1)%3];if(a.y>.02f||b.y>.02f||a.y<-.02f||b.y<-.02f)continue;V3 e=b-a;if(e.x*e.x+e.z*e.z<.35f*.35f&&t.cg!=-2)continue;V3 dn={0,-ETEK,0};OBJ=t.o;quad(a,b,b+dn,a+dn,t.n[k],t.c*.9f,PLAIN);}}}
 static vector<Sablon> SB;static map<string,vector<int>> GR;
 template<class Fn>static int sablon(string grup,f w,f d,int uc,int aile,uint64_t tohum,Fn fn){Sablon s;s.grup=grup;s.w=w;s.d=d;s.uc=uc;s.aile=aile;char b[64];sprintf(b,"%s_%02zu",grup.c_str(),GR[grup].size());s.ad=b;
  for(int l=0;l<3;l++){T.clear();obs.clear();if(!l){PKY.clear();MRC.clear();}LOD=l;BLB=0;APT=aile;OBJ=1;rs=tohum*0x9E3779B97F4A7C15ull^88172645463325252ull;for(int i=0;i<20;i++)R();Fr F{{-w/2,0},{1,0},{0,1}};fn(F);if(ETEK>0)etek();s.lod[l]=T;}
@@ -537,7 +537,7 @@ static void kir(){LOD=0;T.clear();const f H=4;const int X0=-44*14,Y0=-44*14;cons
 // ------------------------------------------------------------------ yazma
 static const f OL=200;// 5 mm
 struct Yaz{FILE*g;template<class X>void v(X x){fwrite(&x,sizeof x,1,g);}};
-static int malz(const Tri&t){if(t.m==LEAF)return 5;if(t.m==LAMBA)return 6;if(t.m==EMIT)return 4;if(t.m==GLASS)return 1+((t.o*7+(int)(t.p[0].y/3)*3+(int)floorf(t.p[0].x/2.2f))%3+3)%3;/*x eksi olunca dizin -1'e düşüyordu*/return 0;}
+static int malz(const Tri&t){if(t.m==LEAF)return 5;if(t.m==LAMBA)return 6;if(t.m==EMIT)return 4;if(t.m==GLASS&&t.cg>=0)return 1+t.cg;/*pencere bütünüyle yanar*/if(t.m==GLASS)return 1+((t.o*7+(int)(t.p[0].y/3)*3+(int)floorf(t.p[0].x/2.2f))%3+3)%3;/*x eksi olunca dizin -1'e düşüyordu*/return 0;}
 static void meshYaz(Yaz&w,const vector<Tri>&t,V3 mrk){
  struct K{int16_t p[3];int8_t n[3];uint8_t c[3];int16_t u[2];uint8_t m,s;bool operator==(const K&o)const{return!memcmp(this,&o,sizeof(K));}};struct H{size_t operator()(const K&k)const{const uint8_t*b=(const uint8_t*)&k;size_t h=1469598103934665603ull;for(size_t i=0;i<sizeof(K);i++)h=(h^b[i])*1099511628211ull;return h;}};
  unordered_map<K,int,H> mp;vector<K> v;vector<vector<int>> ix(7);
