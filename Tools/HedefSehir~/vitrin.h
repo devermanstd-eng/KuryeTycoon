@@ -3,19 +3,46 @@
 // Yerel eksen: u sağ, v içeri (−v sokağa bakar), y yukarı. Canlı (insan, hayvan) çizilmez; adlar kurgusaldır.
 #pragma once
 #include "harf.h"
+#include "harf2.h"
 #include "yumusak.h"
 // ------------------------------------------------------------------ kabartma harf
-static const HarfV*vt_hv(int st,int det,char ch){static const HarfV*H[4][256];static bool hazir=false;if(!hazir){hazir=true;for(auto&q:HARF_V)H[q.s][q.c&255]=&q;}auto z=H[st*2+det][ch&255];if(!z)z=H[det][ch&255];return z;}
-static f vt_yaziEn(const char*s,f h,int st=0){f x=0;for(;*s;s++){auto g=vt_hv(st,0,*s);x+=g?g->en+(st?4:8):70;}return x*h/200;}
-// o: yazının alt orta noktası (hiza 0) ya da sol altı (−1); U sağ, W yukarı, n dışarı. kab: kabartma yüksekliği (0 düz). maxEn: sığmazsa önce daralır, sonra küçülür
-static void vt_yaz(V3 o,V3 U,V3 W,V3 n,const char*s,f h,V3 c,Mat m=LINE,int st=0,int det=0,f kab=0,int hiza=0,f maxEn=0,V3 yan={-1,0,0}){
- f L=vt_yaziEn(s,h,st),sx=1;if(maxEn>0&&L>maxEn){sx=max(.84f,maxEn/L);f k=maxEn/(L*sx);if(k<1){o=o+W*(h*(1-k)*.5f);h*=k;L*=k;}L*=sx;}
+// yazı biçimleri. 0-1: eski dar set (araç, tren); YT_*: harf2.h yazı tipleri. st 0/1 ile çağrılan yazı biçimini addan alır (vt_yt); YT_ESKI eski seti zorlar
+enum{YT_ESKI=9,YT_COMIC,YT_LORA,YT_GELASIO,YT_POPPINS,YT_MONT,YT_GELIT,YT_MONTB,YT_SON};
+struct VtHarf2{HarfV h[14][128];bool var[14][128]={};short k[7][128][128]={};VtHarf2(){const int N=sizeof(HARF2_)/2;for(int i=0;i+5<N;){int b=HARF2_[i],c=HARF2_[i+1],v=HARF2_[i+3],q=HARF2_[i+4],t=HARF2_[i+5];auto&g=h[b][c];g.s=b;g.c=c;g.en=HARF2_[i+2];const short*p=HARF2_+i+6;g.v.assign(p,p+2*v);p+=2*v;g.k.assign(p,p+q);p+=q;g.t.assign(p,p+3*t);var[b][c]=true;i+=6+2*v+q+3*t;}for(size_t i=0;i+3<sizeof(HARF2_K)/2;i+=4)k[HARF2_K[i]][HARF2_K[i+1]][HARF2_K[i+2]]=HARF2_K[i+3];}};
+static const VtHarf2&vt_h2(){static const VtHarf2*h=new VtHarf2;return*h;}
+static const HarfV*vt_hv(int st,int det,char ch){if(st>=YT_COMIC){auto&H=vt_h2();int b=(st-YT_COMIC)*2+det,c=ch&127;return H.var[b][c]?&H.h[b][c]:H.var[(YT_POPPINS-YT_COMIC)*2+det][c]?&H.h[(YT_POPPINS-YT_COMIC)*2+det][c]:nullptr;}static const HarfV*H[4][256];static bool hazir=false;if(!hazir){hazir=true;for(auto&q:HARF_V)H[q.s][q.c&255]=&q;}auto z=H[st*2+det][ch&255];if(!z)z=H[det][ch&255];return z;}
+// addan yazı biçimi: resmî yapılar Montserrat kalın, dükkânlar türüne göre
+static int vt_yt(const char*s0){string s;for(;*s0;s0++)s+=toupper(*s0);auto V=[&](std::initializer_list<const char*> l){for(auto q:l)if(s.find(q)!=string::npos)return true;return false;};bool harf=false;for(char c:s)harf|=isalpha(c)!=0;
+ if(V({"LIGHTNING","SUBURBAN","BUFFET"}))return YT_ESKI;/*tren üstü yazılar*/if(!harf||s.size()<3)return YT_POPPINS;
+ if(V({"STATIONERY"}))return YT_GELASIO;if(V({"STATION","POLICE","HOSPITAL","EMERGENCY","SCHOOL","TOWN HALL","LIBRARY","ENTRANCE","TERMINAL","A&E","HANGAR","TWR","TICKET","MUSEUM","INTAKE","DISPATCH","ZONE"}))return YT_MONTB;
+ if(V({"BAKERY","ICE CREAM","PETS","TOY","CAFE","CRUST","TINY KITE","NOODLES","BRUNCH","PLAY"})||s=="TEA")return YT_COMIC;
+ if(V({"PASTRY","FLOWER","GARDEN","STYLE","PERFUME","COSMETICS","BRASSERIE","SOFAS","ARTS","SWEET","SILK","BELLA","TODAY","SPECIAL","WELCOME","FRESH"})&&s!="FRESH & CO")return YT_LORA;
+ if(V({"TRATTORIA","CURRY","ORGANIC","GALLERY","BABY","BISTRO","MILLER"}))return YT_GELIT;
+ if(V({"BOOK","PHARMACY","CHEMIST","BANK","PUB","GREEN","GROCER","ARCADE","MARKET HALL","OLD MARKET","MILL","YARN","WEAVING","JOINERY","STATIONERY","OPTIC","NEWS","FRESH & CO","OLD PAGE","THE ","INN","TILE","SMITH","ELMWOOD","PARKSIDE"}))return YT_GELASIO;
+ if(V({"WEAR","TAILOR","BAGS","SHOES","TEXTILES","FASHION","WATCH","HOTEL","MALL","KORVA","TESSERA","MARLOW","BRAMLEY","ORLAVA","PARK","HOLT","NEEDLE","CLOTH"}))return YT_MONT;
+ if(V({"FACTORY","PLANT","CARGO","HUB","CEMENT","RAVEN","ROTARA","STEPPE","SWANLEA","GREYCRAG","OVAL","MEADOWLY","CYCLO","PLANEWOOD","WORKS","SHOP FLOOR","PAINT SHOP","BODY SHOP","ASSEMBLY","PRESS","DEPOT","FOUNDRY","LOGISTICS","STADIUM"}))return YT_MONTB;return YT_POPPINS;}
+static bool vt_buyukYt(int st){return st==YT_MONT||st==YT_MONTB;}
+// yazılış: Montserrat hep büyük; ötekilerde BAŞ HARF büyük, küçük harfle gelen yazı olduğu gibi. 1 = é
+static string vt_bas(const char*s,int st){if(st<YT_COMIC)return s;string o;int kc=0;for(auto p=s;*p;p++)kc+=islower(*p)!=0;if(vt_buyukYt(st)){for(;*s;s++)o+=toupper(*s);return o;}if(kc>1){string t=s;size_t i=t.find("Cafe");if(i!=string::npos)t[i+3]=1;return t;}bool ilk=true;size_t bas=0;for(int i=0;s[i];i++){char c=toupper(s[i]);if(ilk&&isalpha(c))bas=i;if(isalpha(c)&&!ilk)c=tolower(c);else if(isalpha(c))ilk=false;if(!isalpha(c)&&c!='\'')ilk=true;o+=c;(void)bas;}for(auto q:{"Atm","Taxi","Wc"}){size_t i=o.find(q);if(i!=string::npos&&q[0]=='A')o.replace(i,3,"ATM");}size_t i=o.find("Cafe");if(i!=string::npos)o[i+3]=1;return o;}
+static int vt_st(int st,const char*s){if(st==YT_ESKI)return 0;if(st>=YT_COMIC)return st;int y=vt_yt(s);return y==YT_ESKI?0:y;}
+static int vt_ara(int st){return st==YT_MONT?26:st==YT_MONTB?10:st==1?4:st==0?8:st==YT_POPPINS?3:0;}
+static int vt_kern(int st,char a,char b){return st<YT_COMIC||!b?0:vt_h2().k[st-YT_COMIC][a&127][b&127];}
+static f vt_bosluk(int st){return st<YT_COMIC?70:vt_h2().k[st-YT_COMIC][32][32]+(st==YT_MONT?20:0);}
+static f vt_yaziEn(const char*s0,f h,int st=0){st=vt_st(st,s0);string z=vt_bas(s0,st);f x=0;for(const char*s=z.c_str();*s;s++){auto g=vt_hv(st,0,*s);x+=(g?g->en+vt_ara(st):vt_bosluk(st))+vt_kern(st,s[0],s[1]);}return(x-vt_ara(st))*h/200;}
+static bool vt_kuyruk(const char*s0,int st){for(char c:vt_bas(s0,vt_st(st,s0)))if(strchr("gjpqy,",c)&&c)return true;return false;}
+// zemine göre okunur yazı rengi: açık zeminde koyu, koyu zeminde krem ya da altın
+static V3 vt_yaziRenk(V3 z,bool altin){f y=z.x*.3f+z.y*.55f+z.z*.15f;return y>.52f?hx(0x33262e):altin&&y<.30f?hx(0xf0cf8c):hx(0xffeccb);}
+// tabela tahtası çizgisi: yuvarlak köşeli ince çerçeve (düz, tahtanın 3 mm önünde)
+static void vt_cizgi(const Fr&F,f u0,f u1,f y0,f y1,f v,V3 c,f e=.016f,f r=.05f,Mat m=LINE){const int K=4;vector<P2> d;f C[4][2]={{u1-r,y1-r},{u0+r,y1-r},{u0+r,y0+r},{u1-r,y0+r}};vector<P2> n;for(int k=0;k<4;k++)for(int i=0;i<=K;i++){f a=1.5708f*(k+i/(f)K);n.push_back({cosf(a),sinf(a)});d.push_back({C[k][0],C[k][1]});}int N=d.size();for(int i=0;i<N;i++){int j=(i+1)%N;auto P=[&](int q,f R){return F.P(d[q].x+n[q].x*R,v,d[q].z+n[q].z*R);};quad(P(i,r-e),P(j,r-e),P(j,r),P(i,r),F.v3()*-1,c,m);}}
+// o: yazının alt orta noktası (hiza 0) ya da sol altı (−1); U sağ, W yukarı, n dışarı. kab: kabartma yüksekliği (0 düz). maxEn: sığmazsa küçülür (eski sette önce daralır)
+static void vt_yaz(V3 o,V3 U,V3 W,V3 n,const char*s0,f h,V3 c,Mat m=LINE,int st=0,int det=0,f kab=0,int hiza=0,f maxEn=0,V3 yan={-1,0,0}){st=vt_st(st,s0);string yz=vt_bas(s0,st);const char*s=yz.c_str();if(st>=YT_COMIC)kab=min(kab,.026f);
+ f L=vt_yaziEn(s0,h,st<YT_COMIC?YT_ESKI:st),sx=1;if(maxEn>0&&L>maxEn){sx=st<YT_COMIC?max(.84f,maxEn/L):1;f k=maxEn/(L*sx);if(k<1){o=o+W*(h*(1-k)*.5f);h*=k;L*=k;}L*=sx;}
  f x=hiza?0:-L/2,e=h/200;if(yan.x<0)yan=c*(m==EMIT?.58f:.70f);
- for(;*s;s++){auto g=vt_hv(st,det,*s);if(!g){x+=70*e*sx;continue;}int N=g->v.size()/2;vector<V3> t(N),b(N);for(int i=0;i<N;i++)t[i]=o+U*(x+g->v[2*i]*e*sx)+W*(g->v[2*i+1]*e)+n*kab;
+ for(;*s;s++){auto g=vt_hv(st,det,*s);f kr=vt_kern(st,s[0],s[1]);if(!g){x+=(vt_bosluk(st)+kr)*e*sx;continue;}int N=g->v.size()/2;vector<V3> t(N),b(N);for(int i=0;i<N;i++)t[i]=o+U*(x+g->v[2*i]*e*sx)+W*(g->v[2*i+1]*e)+n*kab;
   for(size_t i=0;i<g->t.size();i+=3)tri(t[g->t[i]],t[g->t[i+1]],t[g->t[i+2]],n,c,m);
-  if(kab>0){int k0=0;f ph=min(kab*.7f,h*.045f);for(int k:g->k){auto P=[&](int i){i=k0+(i+k)%k;return P2{g->v[2*i]*sx,(f)g->v[2*i+1]};};for(int i=0;i<k;i++){P2 a=P(i-1),p=P(i),q=P(i+1),d0=nrm(p-a),d1=nrm(q-p),nn={d0.z+d1.z,-d0.x-d1.x};f l=max(.7f,len(nn));nn=nn*(2*ph/(l*l));b[k0+i]=t[k0+i]-n*kab+U*nn.x+W*nn.z;}
+  if(kab>0){int k0=0;f ph=min(kab*.7f,h*(st<YT_COMIC?.045f:.022f));for(int k:g->k){auto P=[&](int i){i=k0+(i+k)%k;return P2{g->v[2*i]*sx,(f)g->v[2*i+1]};};for(int i=0;i<k;i++){P2 a=P(i-1),p=P(i),q=P(i+1),d0=nrm(p-a),d1=nrm(q-p),nn={d0.z+d1.z,-d0.x-d1.x};f l=max(.7f,len(nn));nn=nn*(2*ph/(l*l));b[k0+i]=t[k0+i]-n*kab+U*nn.x+W*nn.z;}
     for(int i=0;i<k;i++){int a=k0+i,q=k0+(i+1)%k;P2 d=nrm(P(i+1)-P(i));auto N=[&](int j){P2 e0=nrm(P(j)-P(j-1)),e1=nrm(P(j+1)-P(j));if(dot(e0,e1)<.35f)e0=e1=d;return norm(U*(e0.z+e1.z)-W*(e0.x+e1.x));};V3 na=N(i),nq=N(i+1);size_t z=T.size();tri(b[a],b[q],t[q],na,yan,m);T[z].n[1]=nq;T[z].n[2]=norm(nq+n*1.2f);tri(b[a],t[q],t[a],na,yan,m);T[z+1].n[1]=norm(nq+n*1.2f);T[z+1].n[2]=norm(na+n*1.2f);}k0+=k;}}
-  x+=(g->en+(st?4:8))*e*sx;}}
+  x+=(g->en+vt_ara(st)+kr)*e*sx;}}
 // cepheye yazı: F cephe çerçevesi (−V dışarı), yön kendiliğinden okunur
 static void vt_yazF(const Fr&F,f u,f y,f v,const char*s,f h,V3 c,Mat m=LINE,int st=0,int det=0,f kab=0,f maxEn=0,int hiza=0){V3 n=F.v3()*-1,U=F.u3();if(dot(cross(U,UP),n)>0)U=U*-1;vt_yaz(F.P(u,v,y),U,UP,n,s,h,c,m,st,det,kab,hiza,maxEn);}
 // ------------------------------------------------------------------ ilkeller. VTM: teşhir malzemesi; EMIT ise (ışıklı vitrin) gölge renge işlenir
@@ -135,8 +162,9 @@ template<class Fn>static void vt_icisik(Fn P,V3 n,f w,f h,V3 c,KH k){auto D=[&](
 // ------------------------------------------------------------------ dükkân türleri
 static int VT_ZOR=-1; // tabelası dışarıdan yazılan dükkânda vitrin türü (tesis.h çarşısı)
 enum{VT_FIRIN,VT_MANAV,VT_KITAP,VT_ECZA,VT_OYUNCAK,VT_GIYIM,VT_KUAFOR,VT_KAHVE,VT_HIRDAVAT,VT_TUR};
-static const char*const VT_AD[VT_TUR][3]={{"BAKERY","THE CRUST","CORNER BAKERY"},{"GREENS","FRESH & CO","GREENGROCER"},{"BOOKS","OLD PAGE","THE BOOK NOOK"},{"PHARMACY","CHEMIST","OAK PHARMACY"},{"TOYS","TINY KITE","THE TOY BOX"},{"TAILOR","THREADS","NEEDLE & CO"},{"BARBER","SHARP CUTS","THE BARBER"},{"CAFe","COFFEE","MORNING CUP"},{"TOOLS","HARDWARE","NUTS & BOLTS"}};
-static const char*const VT_ALT[VT_TUR]={"BREAD . CAKES . PASTRY","FRUIT & VEGETABLES","NEW & USED BOOKS","HEALTH & BEAUTY","TOYS & GAMES","MADE TO MEASURE","HAIRCUTS & SHAVES","COFFEE . TEA . CAKE","PAINT . TOOLS . KEYS"};
+static const char*const VT_AD[VT_TUR][3]={{"The Crust","Little Bakery","Sweet Crumb"},{"Greens","Fresh & Co","Greengrocer"},{"Old Page","The Old Bookshop","The Book Nook"},{"Pharmacy","Miller's Chemist","Oak Pharmacy"},{"Toy Box","Tiny Kite","The Toy Shop"},{"HOLT & SONS","Silk & Thread","NEEDLE & CO"},{"Barber","Sharp Cuts","Bella Hair"},{"Cafe","Corner Coffee","Morning Cup"},{"Tools","Hardware","Nuts & Bolts"}};
+static const int VT_ADYT[VT_TUR][3]={{YT_COMIC,YT_COMIC,YT_LORA},{YT_GELASIO,YT_GELIT,YT_GELASIO},{YT_GELASIO,YT_GELASIO,YT_GELIT},{YT_GELASIO,YT_GELIT,YT_GELASIO},{YT_COMIC,YT_COMIC,YT_COMIC},{YT_MONT,YT_LORA,YT_MONT},{YT_POPPINS,YT_POPPINS,YT_LORA},{YT_COMIC,YT_POPPINS,YT_POPPINS},{YT_POPPINS,YT_POPPINS,YT_POPPINS}};
+static const char*const VT_ALT[VT_TUR]={"Bread, cakes & pastry","Fruit & vegetables","New & used books","Health & beauty","Toys & games","Made to measure","Haircuts & shaves","Coffee, tea & cake","Paint, tools & keys"};
 // teşhir kutusu: u0..u1, cam arkası v0, arka duvar v1, taban y0, tavan y1. Çağıran VTM'yi seçer
 static void vt_teshir(const Fr&F,f u0,f u1,f v0,f v1,f y0,f y1,int tur,KH h,f ara=.62f){if(tur==VT_MANAV)ara*=1.5f;f L=u1-u0,D=v1-v0;if(L<.35f)return;V3 ra=VT_AH;int n=max(1,(int)roundf(L/ara));f g=L/n;auto raf=[&](f y,f a=0,f b=1){f d=min(.24f,D*.4f);vt_k(F,u0+L*a,u0+L*b,v1-d,v1,y-.03f,y,ra);return v1-d;};bool der=D>.55f;f on=v0+min(.24f,D*.35f);
  for(int i=0;i<n;i++){f c=u0+g*(i+.5f);KH k=h.alt(50+i);int z=(i+h.sec(5,60))%5;switch(tur){

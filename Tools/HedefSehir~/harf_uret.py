@@ -159,6 +159,8 @@ def yaz(yol, st):
     sys.stderr.write('%s: %s üçgen\n' % (yol, top))
 
 
+if __name__ != '__main__':
+    sys.argv = ['x']
 print('// harf_uret.py çıktısı: tabela harfleri (elle düzenlenmez). st*2+ayrıntı, harf, ilerleme, köşeler, çevre boyları, üçgenler')
 print('#pragma once\nstruct HarfV{int s,c,en;std::vector<short> v;std::vector<short> k;std::vector<short> t;};\nstatic const std::vector<HarfV> HARF_V={')
 for st, y in enumerate(sys.argv[1:4]):
