@@ -89,3 +89,4 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `parkson.h` `parkSon`: park eden bütün araçların son denetimi (araç araca 0,6 m yanal, 0,3 m uç; direğe 0,2 m). `YERLER=1`: `@parkkalkan`, `@parkcarp`.
 - `trafik_ek.h` `ekYollar`: bölge, gar ve durak yollarının şeritleri; `seritBol` ana şeridi kavşak bağlantısına böler, `ucDonus` uçtaki dönüş. `ekCiz` köşe asfaltını ve çakıl cebi çizer. `Yl.tur` (1 sanayi, 2 gar) oyunda `Yol.tur` olur. `YERLER=1`: `@sanayiyolu`, `@ekyol`.
 - Camlar: `AR_CAMY` / `AR_CAM2Y` yansıma bandı. Yeni cam rengi eklenirse `AracKiri.ParcaTuru` da bilmeli. Camın ardına insan, koltuk, direksiyon çizilmez.
+- `isikson.h` `isikSon` (u422): ışık direği yapıya 0,5 m'den yakınsa kaldırım boyunca kayar (önce kavşaktan geriye), mercekleri birlikte gider. `YERLER=1`: `@isikkaydi`, `@isikyapida` (0,5 m'den yakın kalan).
