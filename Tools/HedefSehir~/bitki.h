@@ -299,7 +299,7 @@ static void bt_sarmasik(const Ys_B&B,f w,f h,V3 koyu,V3 acik,V3 dal,int sd,int a
 // ------------------------------------------------------------------ eski adların yerine geçenler (sokak.h, bahce.h, ozel.h, anit.h, dukkan.h, tesis.h, yapilar.h sarmalayıcıları)
 // yaprak öbeği (eski sk_kume: tırtıklı düz levha). Yakında: ortadan yayılan yapraklar; çok küçükse (r < 11 cm) beş taç yapraklı çiçek. Uzakta yumuşak kubbe
 static void bt_kume(V3 c,V3 n,f r,f kub,int m,V3 dis,V3 col,int sd){V3 s=norm(cross(n,fabsf(n.y)>.9f?V3{1,0,0}:UP)),t=cross(n,s);
- BT_N[5]+=!LOD;Bt_Say _s(5);if(LOD==0&&!BT_SABIT){if(r<.115f){bt_cicekbasi(c,n,r*1.3f,col,mix(col,hx(0xe8d27a),.6f),5,.12f,sd,.8f);return;}int y=r>.3f?7:6;for(int i=0;i<y;i++){f a=(i+.6f*bt_z(i,sd,190))*6.28318f/y;V3 d=s*cosf(a)+t*sinf(a),ya=cross(n,d);f e=kub*(.7f+.5f*bt_z(i,sd,191));V3 yon=norm(d+n*(.22f-e)),us=norm(n+d*(e-.22f));
+ BT_N[5]+=!LOD;Bt_Say _s(5);if(LOD==0&&!BT_SABIT){if(r<.115f){bt_cicekbasi(c,n,r*1.05f,col,mix(col,hx(0xe8d27a),.6f),5,.12f,sd,.8f);return;}int y=r>.3f?7:6;for(int i=0;i<y;i++){f a=(i+.6f*bt_z(i,sd,190))*6.28318f/y;V3 d=s*cosf(a)+t*sinf(a),ya=cross(n,d);f e=kub*(.7f+.5f*bt_z(i,sd,191));V3 yon=norm(d+n*(.22f-e)),us=norm(n+d*(e-.22f));
    bt_yaprak(c+d*(r*.06f),yon,ya,us,r*(.95f+.3f*bt_z(i,sd,192)),r*.66f,norm(n*.5f+d*.35f+dis*.5f),col*(.96f+.04f*(i%3)),1);}return;}
  m=max(5,min(m,7));V3 o=c+n*(r*.12f),no=norm(n*.6f+dis*.6f+UP*.1f);for(int i=0;i<m;i++){f a=i*6.28318f/m,b=(i+1)*6.28318f/m;V3 d0=s*cosf(a)+t*sinf(a),d1=s*cosf(b)+t*sinf(b);ys_t(o,c+d0*r-n*(kub*r),c+d1*r-n*(kub*r),no,norm(n*.55f+d0*.45f+dis*.55f),norm(n*.55f+d1*.45f+dis*.55f),col,LEAF);}}
 // yerde yaprak yığını (eski sk_yigin): n0 eski küme sayısı, iriliğe çevrilir
