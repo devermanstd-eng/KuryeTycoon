@@ -194,7 +194,7 @@ Shader "KuryeTycoon/HedefToon"
                 float4 yans = float4(0.0, 0.0, 0.0, 0.0);
                 float islakPay = 0.0;
                 c = HH_Yuzey(t, sd, c, p, uv, yukari, saturate(-goz.z), lit, mpp, yans, islakPay);
-                float3 ton = HH_Ton(t, HS_Ton(t, ndl + durt, lit, 1.0 - aoI, p), yukari, ndl, lit, durt, 1.0 - aoI);
+                float3 ton = HH_Ton(t, HS_TonYakin(t, ndl + durt, lit, 1.0 - aoI, p, -N.z, mpp), yukari, ndl, lit, durt, 1.0 - aoI);
                 float3 s = c * ton * HH_BulutGolge(p);
 
                 // güneşin rengi hafifçe (sabah / ikindi)
