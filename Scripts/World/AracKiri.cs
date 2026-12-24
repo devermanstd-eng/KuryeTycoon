@@ -353,6 +353,37 @@ namespace KuryeTycoon
             if (s.uzak != null && s.uzak.isReadable) Yaz(s.uzak, Turler(s.uzak), olcu, boy, alt);
         }
 
+        /// <summary>
+        /// Olc'un toplu yüklemedeki hâli (HedefSehir.TopluDoldur; iş parçacığından): ölçüler çözülmüş veriye yazılır, mesh'e köşelerle
+        /// birlikte bir kez yüklenir.
+        /// </summary>
+        internal static void Isaretle(HedefSehir.MeshVeri yakin, HedefSehir.MeshVeri orta, HedefSehir.MeshVeri uzak, float boy)
+        {
+            float alt = float.MaxValue;
+            for (int i = 0; i < yakin.n; i++) alt = Mathf.Min(alt, yakin.v[i].y);
+            float on = 0f, ar = 0f, a = float.MaxValue, u = 0f; int no = 0, na = 0;
+            for (int i = 0; i < yakin.n; i++)
+            {
+                var p = yakin.v[i];
+                float y = p.y - alt;
+                if (y < 0.05f) { if (p.x < 0f) { on += p.x; no++; } else { ar += p.x; na++; } }
+                if (yakin.nr[i].x < -0.3f && y > 0.6f && ParcaTuru(yakin.c[i], yakin.u1[i].x) == 1) { a = Mathf.Min(a, y); u = Mathf.Max(u, y); }
+            }
+            if (boy < 2.6f || u <= a) a = u = 0f;           // iki tekerli, kapalı kasa
+            var olcu = new Vector4(no > 0 ? on / no : -boy * 0.31f, na > 0 ? ar / na : boy * 0.31f, a, u);
+            Yaz(yakin, olcu, boy, alt); Yaz(orta, olcu, boy, alt); Yaz(uzak, olcu, boy, alt);
+        }
+
+        static void Yaz(HedefSehir.MeshVeri m, Vector4 olcu, float boy, float alt)
+        {
+            HedefSehir.MeshVeri.Buyut(ref m.u2, m.n); HedefSehir.MeshVeri.Buyut(ref m.u3, m.n);
+            for (int i = 0; i < m.n; i++) { m.u2[i] = olcu; m.u3[i] = new Vector4(boy, ParcaTuru(m.c[i], m.u1[i].x), alt, 0f); }
+            m.arac = true;
+        }
+
+        /// <summary>Şablonun ölçüleri yazıldı (Olc yeniden yazmaz).</summary>
+        internal static void Olculdu(int sablon) => olculen.Add(sablon);
+
         static byte[] Turler(Mesh m)
         {
             var c = m.colors32; var u = m.uv2;

@@ -277,7 +277,7 @@ namespace KuryeTycoon
             if (park.v.Count > 0) sonuc.Add(Nesne(Dil.L("Parklar (organik)"), parent, park, Malzeme("OrganikPark", ParkRenk)));
 
             City3D.Bolum(Dil.L("yol ağı: nesneler, park"));
-            DemiryoluKur(parent, sonuc);
+            if (!HedefSehir.Acik) DemiryoluKur(parent, sonuc);      // u419: hedef şehirde demiryolu, gar ve duraklar üretilmiş veride (yer tutucu kutular çizilmez)
             BahceDuvariKur(parent, sonuc);
             City3D.Bolum(Dil.L("yol ağı: demiryolu, bahçeler"));
 

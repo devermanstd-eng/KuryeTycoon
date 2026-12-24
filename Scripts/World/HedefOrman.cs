@@ -9,7 +9,7 @@ namespace KuryeTycoon
     /// nesne kurulmaz: 16 karelik parçalara ayrılır, görünen parçalar Graphics.RenderMeshInstanced ile çizilir. Parça kameraya yakınsa
     /// ayrıntılı, uzaksa en basit model. u404: bütünü uzakta olan 64 karelik bölge tek seferde çizilir (en uzak görünümde ~15.700 çağrı
     /// yerine ~1.000). u408: bahçe ve avlu eşyası (şablon adı "b_" ile başlar: tarh, masa, kulübe, çöp kutusu, çayır öbeği) de bu listededir;
-    /// yalnız yakında çizilir. Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
+    /// yalnız yakında çizilir. 24.12: bütün bölgeler uzaktayken ve çoğu ekrandayken hepsi tek parça çizilir (~400 çağrı yerine ~60). Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
     /// </summary>
     public class HedefOrman : MonoBehaviour
     {
@@ -34,6 +34,8 @@ namespace KuryeTycoon
         }
 
         readonly List<Parca> bolgeler = new List<Parca>();
+        readonly List<Parca> gorunen = new List<Parca>();
+        Parca hepsi;                 // bütün ağaçlar (süs hariç)
         readonly Plane[] duzlemler = new Plane[6];
 
         public static void Kur(Transform ust)
@@ -49,23 +51,30 @@ namespace KuryeTycoon
         {
             var dizin = new Dictionary<Vector2Int, Parca>();
             var bolgeDizin = new Dictionary<Vector2Int, Parca>();
+            var kullanilan = new HashSet<int>();
+            foreach (var a in agaclar) kullanilan.Add(SehirLevhasi(a.sablon));
+            HedefSehir.TopluDoldur(kullanilan);      // yakın modeller birlikte, iş parçacıklarında
+            var ilk = agaclar[0];
+            hepsi = new Parca { sinir = new Bounds(new Vector3(ilk.x, ilk.y, Arazi.Z(ilk.x, ilk.y)), Vector3.zero) };
             foreach (var a in agaclar)
             {
-                var sablonGo = HedefSehir.Al(a.sablon);
+                int sablon = SehirLevhasi(a.sablon);
+                var sablonGo = HedefSehir.Al(sablon);
                 if (sablonGo == null) continue;
                 HedefSehir.Doldur(sablonGo);
                 var yer = new Vector3(a.x, a.y, Arazi.Z(a.x, a.y));   // u404: tepelere oturur
                 // şablon metre, yukarı +Y → dünya: 14 m = 1 kare, yukarı −Z
                 var don = Quaternion.Euler(0f, 0f, a.aci) * Quaternion.Euler(-90f, 0f, 0f);
-                if (Yatik(a.sablon)) don = HedefSehir.Egim(a.x, a.y) * don;      // u411: yoldaki kapak zemine yatar
+                if (Yatik(sablon)) don = HedefSehir.Egim(a.x, a.y) * don;      // u411: yoldaki kapak zemine yatar
                 var m = Matrix4x4.TRS(yer, don, Vector3.one * (a.olcek / 14f));
                 var b = Bul(bolgeDizin, a, BolgeBoyu, yer, out bool yeniBolge);
                 if (yeniBolge) bolgeler.Add(b);
                 var p = Bul(dizin, a, ParcaBoyu, yer, out bool yeniParca);
                 if (yeniParca) b.alt.Add(p);
-                if (Sus(a.sablon)) b.sinir.Encapsulate(yer); else Ekle(b, a.sablon, yer, m);
-                Ekle(p, a.sablon, yer, m);
+                if (Sus(sablon)) b.sinir.Encapsulate(yer); else { Ekle(b, sablon, yer, m); Ekle(hepsi, sablon, yer, m); }
+                Ekle(p, sablon, yer, m);
             }
+            Bitir(hepsi);
             foreach (var b in bolgeler)
             {
                 Bitir(b);
@@ -79,6 +88,18 @@ namespace KuryeTycoon
             yeni = !dizin.TryGetValue(k, out var p);
             if (yeni) dizin[k] = p = new Parca { sinir = new Bounds(yer, Vector3.zero) };
             return p;
+        }
+
+        /// <summary>u417: giriş / çıkış levhasında oynanan şehrin adı yazar. Çeşitler (_00 … _06) Marka.Sehirler sırasında ve art arda.</summary>
+        static int SehirLevhasi(int sablon)
+        {
+            string ad = HedefSehir.SablonBilgisi(sablon)?.ad;
+            if (ad == null || !ad.StartsWith("g_lv_sehir", System.StringComparison.Ordinal)) return sablon;
+            int cizgi = ad.LastIndexOf('_');
+            if (cizgi < 0 || !int.TryParse(ad.Substring(cizgi + 1), out int no)) return sablon;
+            int yeni = sablon - no + Mathf.Clamp(Marka.AktifSehir, 0, Marka.Sehirler.Length - 1);
+            var s = HedefSehir.SablonBilgisi(yeni);
+            return s != null && s.ad.StartsWith(ad.Substring(0, cizgi + 1), System.StringComparison.Ordinal) ? yeni : sablon;
         }
 
         static bool Sus(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_", System.StringComparison.Ordinal);
@@ -116,9 +137,15 @@ namespace KuryeTycoon
             GeometryUtility.CalculateFrustumPlanes(cam, duzlemler);
             var kam = cam.transform.position;
             float tan = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            foreach (var b in bolgeler)
+            gorunen.Clear();
+            foreach (var b in bolgeler) if (GeometryUtility.TestPlanesAABB(duzlemler, b.sinir)) gorunen.Add(b);
+            if (gorunen.Count * 5 >= bolgeler.Count * 3)
             {
-                if (!GeometryUtility.TestPlanesAABB(duzlemler, b.sinir)) continue;
+                float ho = Oran(cam, kam, tan, hepsi.sinir);
+                if (ho < GolgeOran) { Ciz(hepsi, 2, ho); return; }      // gölgesiz uzaklık: bölge bölge çizimle aynı görüntü
+            }
+            foreach (var b in gorunen)
+            {
                 float bo = Oran(cam, kam, tan, b.sinir);
                 if (bo <= UzakOran) { Ciz(b, 2, bo); continue; }      // en yakın ucu bile uzak: hepsi tek seferde
                 foreach (var p in b.alt)
@@ -131,6 +158,7 @@ namespace KuryeTycoon
         }
 
         const float UzakOran = 0.035f;
+        const float GolgeOran = 0.012f;  // ağaç bundan uzakta gölge düşürmez
         const float SusOran = 0.045f;    // u408: bahçe eşyası bundan uzakta birkaç piksel
 
         /// <summary>Ağacın (~8 m) ekran boyuna oranı.</summary>
@@ -151,7 +179,7 @@ namespace KuryeTycoon
                     var rp = new RenderParams(ms[alt])
                     {
                         worldBounds = p.sinir,
-                        shadowCastingMode = !g.yatik && oran > (g.sus ? SusOran * 2f : 0.012f) ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                        shadowCastingMode = !g.yatik && oran > (g.sus ? SusOran * 2f : GolgeOran) ? ShadowCastingMode.On : ShadowCastingMode.Off,
                         receiveShadows = true,
                         layer = gameObject.layer
                     };

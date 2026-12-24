@@ -64,3 +64,21 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `denet.h` her üretimde yazar: `YOL DENETİMİ` (oyunun çizdiği yüzeyler 0,5 m ızgarada üst üste: gömülen, havada kalan, titreyen alan) ve `KAVŞAK DENETİMİ`. `DENET=1` en kötü yerleri `@gomuk @hava @titre @cizgi @ust` satırlarıyla, `YERLER=1` `@kaldirimsiz @tasanyay @kopuk` ile döker; `DENET=0` yüzey denetimini atlar.
 - `GOR=liste.txt`: art arda önizleme, satır başına `dosya.ppm x z uzaklık eğim yarıçap`. Önizleme oyunun C# yüzeylerini çizer (`csOturt` = `HedefSehir.AraziyeOturt`; biri değişirse öbürü de değişmeli).
 - Zemine yatan her katman `araziBol`'da 6,5 mm payla bölünür. Pay yükselirse alttaki katman üsttekinin içinden çıkar (üst geçit rampasındaki toprak lekeleri buydu).
+
+## Levhalar, çıkmaz sokaklar, bisiklet yolları, reklam panoları (u417)
+
+- Modeller `tabela.h` (`tb_*`), yerleşim `levha.h`. Levha şablonları `b_lv_<ad>` (yalnız yakında), büyükleri `g_lv_<ad>`, aynı direkte iki levha `b_lc_<ad>`; hepsi `OR` listesinde, toplu çizilir. Kullanılmayan çeşitler `levhaSablon` > `KL` ile dosyaya girmez.
+- `levhaYerlestir` şehir, `kirLevha` kır ve çevre yolu kuralları: sağda, bordürden 0,5 m, aynı yöne bakan iki levha arası 11 m, önünde ağaç ya da direk yok. Yeni kural `yolLevha(kenar, s, yön, ad, çeşit)` ile eklenir.
+- Çıkmaz: `cikmazBul` tek kollu sokak uçları; ağzında levha, yer varsa dipte 6,7 m yarıçaplı dönüş cebi (`cikmazCiz`).
+- Bisiklet: `bisSec` kavşaktan düz süren toplayıcı yolları zincir yapıp seçer (o yollarda sığınak ve kenar parkı yok); `bisKavsak` kavşak geçidi ve bisiklet ışığı; `bisSahil` nehir boyu yolu. Kurye yol bulmasına girmez.
+- Reklam: `rekYol`, `rekKir`, `rekBina` gövdeleri koyar; `reklamYaz` yüzleri `TB_YUZ` tablosundan `hedef_reklam.bytes`'a (`RKL1`) yazar. Duvar ve çatı panosu yalnız dükkân kurulamayan (arsasız) ya da büyük özel yapılarda.
+- `cevre()` sonunda ve `kir()` başında `rs` sabitlenir: sokaktaki değişiklik parkların ve kırdaki yapıların yerini oynatmaz.
+- `COK="x z uzaklık eğim yarıçap;..."`: tek çalıştırmada birden çok önizleme. `YERLER=1`: `@lv`, `@cikmaz1` (cepli), `@cikmaz0`, `@sahil`, `@rek<tür>`.
+
+## Demiryolu, tramvay, oto yıkama, sanayi (u419)
+
+- `ulasim.h`, `fabrika.h`: modeller. `yerlesim_plan.h` (`ulPlan`, yapılardan önce): hat, tünel ağızları (`UL_TUN`, 7 m arazi ızgarasının üstünde olmalı), gar, tramvay yolu ve durakları, sanayi bölgeleri (`ULB`); yerleri `OZP` ile ayırır.
+- `yerlesim_ulasim.h`: `ulCevre` (tramvay rayı, duraklar, bölge yolları), `rayArazi` (boy kesiti, yarma ve dolgu), `rayCiz` (ray, tel, tünel ağzı, hemzemin geçit), `ulTrafik` (rayla kesişen şerit düğüme bölünür: tren varken araç girmez), `ulYaz` (`hedef_ray`, `hedef_yikama`, `hedef_baca`; `bol.py` sıkıştırmadan kopyalar).
+- Günlükte bakılacaklar: `tramvay denetimi` (kurp en az 22 m, binaya giren 0, binaya giren peron 0), `demiryolu kesiti` (eğim en çok %3), her `oto yıkama` satırı şeritten 1,8-12 m. Dosya denetimi: `python3 -I ray_yikama_dene.py ../../Resources/YeniSehir/hedef_ray.bytes ../../Resources/YeniSehir/hedef_yikama.bytes`.
+- Sanayi bölgesi ve durak yolları `KY`'nin sonundadır (`ulYolu`): çizilir, trafik girmez.
+- Önizlemede `YW=90` bakış yönünü derece olarak çevirir.

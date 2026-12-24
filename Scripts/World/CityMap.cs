@@ -193,16 +193,23 @@ namespace KuryeTycoon
             for (int b = 1; b <= 5; b++)
                 if (say[b] > 0) l.Add(new Landmark(DistrictNames[b], top[b] / say[b], renk[b]));
             // u65: plandaki adlı yerler (mahalle merkezleri, istasyonlar, bahçeler, parklar, üniversite; okullar yazılmaz: kalabalık)
+            bool garYazildi = false;
             foreach (var yer in SehirPlani.Yerler)
             {
                 if (yer == null || string.IsNullOrEmpty(yer.ad)) continue;
                 if (yer.tur == SehirPlani.YerOkul && !yer.ad.Contains("University")) continue;
+                var konum = yer.Konum;
+                if (yer.tur == SehirPlani.YerIstasyon && HedefSehir.AyarAcik)
+                {   // u419: hedef şehirde tek gar, doğu yakada (Tools/HedefSehir~/yerlesim_plan.h > UL_GARY); plandaki yerlerinde artık şehir var
+                    if (garYazildi) continue;
+                    garYazildi = true; konum = new Vector2(1890f / 14f, 985f / 14f);
+                }
                 Color yr = yer.tur == SehirPlani.YerMahalle ? new Color(1f, 0.90f, 0.78f)
                          : yer.tur == SehirPlani.YerIstasyon ? new Color(0.88f, 0.90f, 1f)
                          : yer.tur == SehirPlani.YerBahce ? new Color(0.84f, 0.90f, 0.84f)
                          : yer.tur == SehirPlani.YerPark ? new Color(0.70f, 1f, 0.70f)
                          : new Color(1f, 0.95f, 0.70f);
-                l.Add(new Landmark(yer.ad, yer.Konum, yr));
+                l.Add(new Landmark(yer.ad, konum, yr));
             }
             organikLm = l.ToArray();
             return organikLm;

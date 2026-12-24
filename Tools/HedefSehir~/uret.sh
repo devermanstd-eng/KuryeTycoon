@@ -10,4 +10,5 @@ if [ "$1" = resim ]; then TX=$2 TZ=$3 DI=$4 PI=$5 "$G/uret" "$G/veri.txt" - "$G/
 python3 bol.py "$G/h.ham" ../../Resources/YeniSehir   # sıkıştırır; 9 MB'tan büyükse _2, _3 … parçalarına böler
 cp "$G/h.ham.merkez" ../../Resources/YeniSehir/hedef_merkez.json
 gzip -9 -n -c "$G/h.ham.yol" > ../../Resources/YeniSehir/hedef_yol.bytes
+cp "$G/h.ham.reklam" ../../Resources/YeniSehir/hedef_reklam.bytes
 ls -la ../../Resources/YeniSehir/hedef_*.bytes

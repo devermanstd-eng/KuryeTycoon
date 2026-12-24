@@ -23,6 +23,11 @@ namespace KuryeTycoon
         /// <summary>Gece ışıkları modellerin üstünde çiziliyor mu (DayNight ekran lambalarını çizmesin).</summary>
         public static bool Showing => I != null && I.active && I.entries.Count > 0;
 
+        static int yanan;
+        int sonuk = -1;      // hepsi sönükken parça sayısı
+        /// <summary>Hiçbir pencere, vitrin, tabela ve lamba parçası yanmıyor mu (şehir kümeleri o zaman tek malzemeli düz modelle çizilir).</summary>
+        public static bool HepsiGunduz => I == null || yanan == 0;
+
         enum Kind { Window, Shop, Sign, Office, Lamp, Pool }
 
         class Entry
@@ -79,6 +84,7 @@ namespace KuryeTycoon
         void Awake()
         {
             I = this;
+            yanan = 0;
             mpb = new MaterialPropertyBlock();
             City3D.Built += Collect;
             for (int i = 0; i < MaxLights; i++)
@@ -130,6 +136,7 @@ namespace KuryeTycoon
         {
             // Önceki şehrin parçalarını gündüz hâline döndür (yeniden kurulumda eski malzemeler takılı kalmasın)
             entries.Clear();
+            sonuk = -1;
             lampPoints.Clear();
             lampThresholds.Clear();
             var city = City3D.I;
@@ -355,6 +362,10 @@ namespace KuryeTycoon
             float karanlik = allOff ? 0f : HedefHava.Karanlik * (1f - DayNight.Night01);
             float rise = DayNight.Sunrise, set = DayNight.Sunset;
             float minutes = GameClock.I != null ? (float)GameClock.I.TotalMinutes : 0f;
+            // gündüz: hiçbiri yanamaz; bir kez söndürüldüyse on binlerce parça yeniden sorulmaz
+            bool gunduz = allOff || (night < 0.05f && karanlik <= 0.08f);
+            if (gunduz && sonuk == entries.Count) { yanan = 0; return; }
+            int say = 0;
             foreach (var e in entries)
             {
                 if (e.r == null) continue;
@@ -369,16 +380,22 @@ namespace KuryeTycoon
                 if (!lit && karanlik > 0.08f && e.kind != Kind.Lamp)
                     lit = e.canli != null ? e.canli.IsikAcik : R01(e.seed, 21) < karanlik * (e.kind == Kind.Window ? 0.45f : 0.9f) * (e.locked ? 0.5f : 1f);
                 int st = lit ? e.variant : 0;
+                if (lit) say++;
                 if (st == e.state) continue;
                 e.state = st;
-                var mats = e.r.sharedMaterials;
-                if (e.index >= mats.Length) continue;
+                e.r.GetSharedMaterials(gecici);
+                if (e.index >= gecici.Count) continue;
                 var nm = lit ? Night(e.day, e.variant, e.locked) : e.day;
-                mats[e.index] = nm;
-                e.r.sharedMaterials = mats;
+                if (ReferenceEquals(gecici[e.index], nm)) continue;
+                gecici[e.index] = nm;
+                e.r.SetSharedMaterials(gecici);
                 // (City3D artık property block kullanmıyor: gece malzemesinin kendi rengi görünür, parça toplu çizime girer)
             }
+            yanan = say;
+            sonuk = gunduz && say == 0 ? entries.Count : -1;
         }
+
+        static readonly List<Material> gecici = new List<Material>();
 
         void HidePool(Entry e)
         {
@@ -424,8 +441,9 @@ namespace KuryeTycoon
             nearest.Clear();
             for (int i = 0; i < lampPoints.Count; i++)
                 if (night > lampThresholds[i]) nearest.Add(i);
-            nearest.Sort((a, b) =>
-                ((Vector2)lampPoints[a] - focus).sqrMagnitude.CompareTo(((Vector2)lampPoints[b] - focus).sqrMagnitude));
+            odakNokta = focus;
+            yakinlik ??= (a, b) => ((Vector2)lampPoints[a] - odakNokta).sqrMagnitude.CompareTo(((Vector2)lampPoints[b] - odakNokta).sqrMagnitude);
+            nearest.Sort(yakinlik);
             float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.6f, night));
             for (int i = 0; i < lights.Count; i++)
             {
@@ -437,6 +455,9 @@ namespace KuryeTycoon
                 l.intensity = 0.32f * k;   // lamba başı yerden ≈0,42 birim yukarıda: altı sıcak bir ışık havuzu
             }
         }
+
+        Vector2 odakNokta;
+        System.Comparison<int> yakinlik;
 
         void HideLights()
         {
