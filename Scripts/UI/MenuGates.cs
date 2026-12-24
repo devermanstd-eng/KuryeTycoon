@@ -26,6 +26,7 @@ namespace KuryeTycoon
                 case Tab.Mutfak: return Feature.Market;
                 case Tab.ArGe: return Feature.Gelisim;
                 case Tab.Bolgeler: return Feature.Gelisim;
+                case Tab.KendiIsler: return Feature.Market;
                 case Tab.Mesajlar: return Feature.Mesajlar;
                 default: return null;
             }

@@ -228,7 +228,7 @@ namespace KuryeTycoon
             kremGun = U.Kalin(ustMarka, "", "krem-plaket-alt");
 
             // ---- pencere: sekmeler başlık satırında, kapat düğmesinin solunda
-            KremTasi(sekmeSerit, pencereBaslikSatir, pencereBaslikSatir.childCount - 1);
+            KremTasi(sekmeSerit, pencereBaslikSatir, pencereBaslikSatir.IndexOf(pencereSag));
         }
 
         VisualElement KremGosterge(System.Action tik, System.Func<string> ipucu, out VisualElement yazi)
@@ -298,11 +298,12 @@ namespace KuryeTycoon
             U.Goster(kremKarart, panelOpen);
             if (panelOpen)
             {
-                float w = Mathf.Min(1120f, sw - 48f);
-                float sol = Mathf.Round((sw - w) / 2f);
+                float w = KremPencereEn;
+                float sol = Mathf.Round(Mathf.Max(12f, Mathf.Min((sw - w) / 2f, sw - 240f - w)));   // ortada, sağdaki saatin solunda
                 if (Mathf.Abs(pencereKok.resolvedStyle.left - sol) > 0.5f || float.IsNaN(pencereKok.resolvedStyle.left)) pencereKok.style.left = sol;
-                pencereKok.style.top = 122f;
-                pencereKok.style.bottom = v2PencereAlt;
+                const float ust = 124f;
+                pencereKok.style.top = ust;
+                pencereKok.style.bottom = Mathf.Max(v2PencereAlt, sh - ust - 616f);   // çok yüksek ekranda uzamaz
             }
             // araç sayıları pencerenin altında kalmasın; sağdaki kart açılınca haberler kapanır
             U.Goster(kremArac, !panelOpen);

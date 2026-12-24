@@ -137,7 +137,7 @@ namespace KuryeTycoon
                 case Tab.Hedefler: return "hedefler";
                 case Tab.Kuryeler: return "ekip";
                 case Tab.Dukkanlar: return "isletme";
-                case Tab.Finans: return "sirket";
+                case Tab.Finans: case Tab.Gelistirmeler: return "sirket";
                 default: return "ayarlar";
             }
         }

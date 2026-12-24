@@ -39,6 +39,7 @@ namespace KuryeTycoon
                 ui = g;
                 kok = new VisualElement();
                 kok.AddToClassList("sekme-icerik");
+                if (sabit) kok.AddToClassList("k-govde");
                 Kur();
             }
             protected abstract void Kur();
@@ -49,6 +50,12 @@ namespace KuryeTycoon
                 if (ust == null) { ust = new VisualElement(); ust.AddToClassList("sekme-ust"); }
                 return ust;
             }
+            /// <summary>Krem (Krem/KremBilesen.cs): sekme pencerenin gövdesini doldurur, dıştaki kaydırma alanına konmaz.</summary>
+            public bool sabit;
+            /// <summary>Krem: başlıkta kapat düğmesinin solundaki alan ve sekme şeridinin yerindeki alt sekmeler. Yoksa null.</summary>
+            public VisualElement sag, basSekme;
+            /// <summary>Krem: sekmenin kayan listesi (test botu kaydırır). Yoksa null.</summary>
+            public virtual ScrollView AnaKaydir => null;
             /// <summary>Sekme açıkken 8 Hz'de çağrılır.</summary>
             public abstract void Yenile();
             /// <summary>Sekme her açıldığında.</summary>

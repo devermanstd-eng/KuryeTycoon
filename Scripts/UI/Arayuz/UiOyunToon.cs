@@ -90,6 +90,7 @@ namespace KuryeTycoon
                 var stiller = uiDoc.rootVisualElement.styleSheets;
                 if (stiller.Contains(oyunKremStil)) stiller.Remove(oyunKremStil);
                 if (krem) stiller.Add(oyunKremStil);
+                KremStilleriUygula(uiDoc.rootVisualElement, krem);
             }
 
             // "toon" sınıfı ve yazı tipi katmanlara: hud, pencere, telefon, üst (bildirim, rehber, kutular), ipucu, efektler, yazı tura

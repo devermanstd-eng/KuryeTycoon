@@ -14,7 +14,7 @@
     --dugme: rgb(255, 250, 240);
     --cukur: rgb(227, 215, 187);
     --yazi: rgb(43, 29, 58);
-    --soluk: rgb(111, 98, 128);
+    --soluk: rgb(102, 89, 120);
     --kenar: rgb(43, 29, 58);
     --v2-cizgi: 3px;
     --v2-kenar: 0;

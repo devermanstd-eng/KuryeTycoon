@@ -13,11 +13,11 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI : MonoBehaviour
     {
-        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }   // u189: Album sekmesi kaldırıldı (ödül duvarı ayrı ekran: UiAlbum.cs)
+        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler, Rakipler, BuyukHedefler, KendiIsler }   // u189: Album sekmesi kaldırıldı (ödül duvarı ayrı ekran: UiAlbum.cs)
         static string[] _BaseTabNames_d; static int _BaseTabNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] BaseTabNames => Dil.Kur(ref _BaseTabNames_d, ref _BaseTabNames_s, () => new string[] { Dil.L("Siparişler"), Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Destek"), Dil.L("Geliştirmeler"), Dil.L("Dükkanlar"), Dil.L("Ekipman"), Dil.L("Kampanyalar"), Dil.L("Finans"), Dil.L("Ayarlar"), Dil.L("Haftalık Hedefler"),
                                                   Dil.L("Müşteri Yorumları"), Dil.L("Kendi Marketin"), Dil.L("İstatistikler"), Dil.L("Analitik"), Dil.L("Başarımlar"), Dil.L("Sanal Mutfak"), "Ar-Ge",
-                                                  Dil.L("Bölge Müdürleri"), Dil.L("Efsane Kuryeler") });
+                                                  Dil.L("Bölge Müdürleri"), Dil.L("Efsane Kuryeler"), Dil.L("Rakipler"), Dil.L("Büyük hedefler"), Dil.L("Kendi işlerin") });
 
         public float panelWidth = 560f;     // açılan pencerenin genişliği (kimlik kartları ve kurye tablosu sığsın)
         const float TopBar = 60f;
@@ -42,7 +42,17 @@ namespace KuryeTycoon
         };
         const int RenkSirasi = 10;
 
-        Tab tab;
+        Tab tabDeger;
+        /// <summary>Açık sekme. Krem görünümde başka pencereye taşınmış sekme (Bölgeler, Market...) yeni yerine yönlenir (<see cref="SekmeHedefi"/>).</summary>
+        Tab tab
+        {
+            get => tabDeger;
+            set
+            {
+                tabDeger = SekmeHedefi(value);
+                if (tabDeger != value) kremIstek = value;   // hedef pencere hangi bölümü açacağını bilsin (KremIstekAl)
+            }
+        }
         Vector2 scroll;
         float uiScale = 1f;
         bool modalFree = true;
@@ -221,6 +231,7 @@ namespace KuryeTycoon
             e.Use();
             // Önce bina kartı, kurye telefonu ve açık pencere kapanır, sonra Esc menüsü açılır
             if (IceriBakis.Acik) { IceriBakis.Cik(); return; }   // binanın içinden haritaya dön
+            if (!pauseMenuOpen && K.Kapat()) return;   // krem: açılır menü / Kurallar penceresi
             if (faturaKagidiAcik && !pauseMenuOpen) { faturaKagidiAcik = false; return; }   // u88: kâğıt fatura
             if (InfoOpen && !pauseMenuOpen) { CloseInfo(); return; }
             if (popupCourier != null && !pauseMenuOpen) { popupCourier = null; return; }

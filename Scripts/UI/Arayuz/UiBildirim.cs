@@ -335,7 +335,7 @@ namespace KuryeTycoon
                 int g = GroupIndexOf(t);
                 if (panelOpen && GroupIndexOf(tab) == g)
                     foreach (var so in sekmeOgeleri)
-                        if (so.t == t && U.Gorunur(so.l)) { hedef = so.l; break; }
+                        if (so.t == t && U.Gorunur(so.kok)) { hedef = so.kok; break; }
                 if (hedef == null)
                     foreach (var o in dockOgeleri)
                         if (o.g == g && U.Gorunur(o.kok)) { hedef = o.kok; dock = true; break; }
