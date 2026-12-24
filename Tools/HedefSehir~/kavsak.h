@@ -7,11 +7,12 @@ struct Gecit{int e;f s;P2 m,d;f h/*taşıt yarı eni*/,b/*zebranın boyu*/;int d
 struct Durak{int e,y;f s;P2 p/*yol ekseni*/,ile,sag;f h;bool camli;f geri;/*bankın kenarından camlı durağa*/};
 static vector<Gecit> GC;static vector<Durak> DR;static vector<vector<pair<f,f>>> KES;
 static set<int> TKISA;static vector<int> TREP;static int trep(int v){while(TREP[v]!=v)v=TREP[v];return v;}
-static bool adaDugum(int v);
+static bool adaDugum(int v);static bool kirDevam(P2 q);/*levha.h*/
 static const f ZB=3.f,ADAE=1.5f;/*zebra boyu, sığınak eni*/
 static Bacak*bacak(int e,int u){int v=KVE[e][u];if(v<0)return nullptr;for(auto&b:KV[v].b)if(b.e==e&&b.bas==!u)return&b;return nullptr;}
 static void kavsakPlan(){TREP.resize(KV.size());for(size_t i=0;i<KV.size();i++)TREP[i]=i;KES.assign(E.size(),{});
  /*küme en çok üç kavşak (uzun halkalar tek düğüm olmasın); ışıklı ile ışıksız ancak iç içeyse birleşir*/vector<int> boyK(KV.size(),1);vector<pair<f,int>> ks;for(size_t i=0;i<E.size();i++){auto&e=E[i];int a=KVE[i][0],b=KVE[i][1];if(e.s>3||a<0||b<0)continue;bool ada=adaDugum(a)||adaDugum(b);if(e.L<5||(!ada&&e.L-e.t0-e.t1<8&&KV[a].b.size()>1&&KV[b].b.size()>1))ks.push_back({e.L-e.t0-e.t1,(int)i});}
+ /*kütük: çıkmaz sayılmayacak kadar kısa (30 m altı), devamı olmayan kol. Işık, yaya geçidi, ok ve dur çizgisi almaz; trafik girmez*/int kutuk=0;for(size_t i=0;i<E.size();i++){auto&e=E[i];int a=KVE[i][0],b=KVE[i][1];if(e.s>3||e.L>=30||a<0||b<0)continue;for(int u=0;u<2;u++){auto&v=KV[u?b:a];if(v.b.size()==1&&KV[u?a:b].b.size()>2&&!kirDevam(v.p)){TKISA.insert(i);kutuk++;if(getenv("YERLER"))fprintf(stderr,"@kutuk %.0f %.0f %.0f m\n",v.p.x,v.p.z,e.L);break;}}}fprintf(stderr,"kütük yol (ışıksız, geçitsiz) %d\n",kutuk);
  sort(ks.begin(),ks.end());for(auto&k:ks){int i=k.second;auto&e=E[i];int a=trep(KVE[i][0]),b=trep(KVE[i][1]);if(e.L>=5){if(boyK[a]+boyK[b]>3&&a!=b)continue;if(KV[KVE[i][0]].isik!=KV[KVE[i][1]].isik&&k.first>2)continue;}TKISA.insert(i);if(a!=b){TREP[a]=b;boyK[b]+=boyK[a];}}
  {map<int,bool> is;for(size_t v=0;v<KV.size();v++)is[trep(v)]=is[trep(v)]||KV[v].isik;for(size_t v=0;v<KV.size();v++){KV[v].isik=is[trep(v)]&&!adaDugum(v);}}
  auto ekle=[&](int e,f s,int dug,bool ada,int uc){Gecit g;g.e=e;g.s=s;g.m=kenarda(E[e],s,g.d);g.h=yariEn(E[e].s);g.b=ZB;g.dug=dug;g.ada=ada;g.uc=uc;GC.push_back(g);if(ada&&getenv("YERLER"))fprintf(stderr,"@siginak %.0f %.0f uc%d\n",g.m.x,g.m.z,uc);KES[e].push_back({s-ZB/2-.6f,s+ZB/2+.6f});};
