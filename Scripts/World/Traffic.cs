@@ -138,6 +138,8 @@ namespace KuryeTycoon
 
             // u405: hedef şehirde araçları HedefTrafik sürer (gerçek şerit ağı, ışık, takip, park); burada yalnız yayalar kalır
             if (HedefSehir.Acik && HedefTrafik.Var) { HedefTrafik.Kur(root); arabaSayisi = otobusSayisi = 0; }
+            // Pakette insan modeli yoksa yaya düz renkli kutudur; hedef şehirde kaldırımda ve suda renkli kare gibi duruyordu.
+            if (HedefSehir.Acik && (!usePack || packPeople.Length == 0)) yayaSayisi = 0;
 
             for (int i = 0; i < arabaSayisi; i++)
             {

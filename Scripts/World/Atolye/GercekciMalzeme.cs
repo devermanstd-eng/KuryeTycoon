@@ -243,8 +243,11 @@ namespace KuryeTycoon
             {
                 m.SetFloat("_Orgu", 2f);
                 m.SetVector("_OrguBoyut", new Vector4(0.3f, 0.12f, 0f, 0f));
-                m.SetColor("_OrguHarc", renk * 0.7f);
-                m.SetColor("_OrguRenk2", renk * 1.08f);
+                // Harç ve ikinci ton tabanın çarpanı (Tas / Silme gibi): birleşik "_Kose_" malzemede taban beyaz olduğundan mutlak renkler
+                // çatıyı beyaza çekiyordu (dükkânların düz beyaz çatısı).
+                m.SetFloat("_OrguGoreli", 1f);
+                m.SetColor("_OrguHarc", new Color(0.7f, 0.7f, 0.7f));
+                m.SetColor("_OrguRenk2", new Color(1.08f, 1.08f, 1.08f));
             }
             else if (e == "Tas" || e == "Silme")
             {
