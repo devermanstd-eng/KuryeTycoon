@@ -720,7 +720,7 @@ namespace KuryeTycoon
 
             /// <summary>
             /// İki bölme. sol: esneyen sütun (içine K.Kaydir koy); sag: sabit 388 birimlik ayrıntı kartı; ekran küçükse kendi içinde kayar.
-            /// sag içinde K.Bosluk sonrasındaki öğeler alta yaslanır.
+            /// sag içinde K.Bosluk sonrasındaki öğeler alta yaslanır; düğmeler için K.Altlik(sag).
             /// </summary>
             internal static (VisualElement sol, VisualElement sag) IkiBolme(VisualElement kok, float sagEn = 388f)
             {
@@ -730,6 +730,16 @@ namespace KuryeTycoon
                 kart.style.width = sagEn;
                 kart.style.maxWidth = Length.Percent(40f);   // büyük arayüz boyunda sol sütun ezilmesin
                 return (sol, Kaydir(kart).contentContainer);
+            }
+
+            /// <summary>
+            /// Sağ panelin altında kaymayan alan (IkiBolme'nin sag'ı verilir): ana düğmeler içerik uzasa da hep görünür. Dönüş: düğmelerin
+            /// ekleneceği sütun.
+            /// </summary>
+            internal static VisualElement Altlik(VisualElement sag)
+            {
+                var kart = sag.GetFirstAncestorOfType<ScrollView>()?.parent;
+                return kart != null ? Kolon(kart, "k-altlik") : Kolon(sag);
             }
 
             internal static ScrollView Kaydir(VisualElement ust)

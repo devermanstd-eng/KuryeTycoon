@@ -427,7 +427,8 @@ namespace KuryeTycoon
                 kremKasa.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             }
             long kar = Buyume.OrtalamaNet(7);
-            bool ayri = eco.FreeCash != eco.money;
+            // kasadan %1'den az farklıysa gösterilmez (ekside hep görünür)
+            bool ayri = eco.FreeCash != eco.money && (eco.FreeCash < 0 || System.Math.Abs(eco.money - eco.FreeCash) * 100 >= System.Math.Abs(eco.money));
             U.Goster(kremKar, ayri);
             U.Sinif(kremPara, "uc", ayri);
             if (ayri)
@@ -474,7 +475,7 @@ namespace KuryeTycoon
             if (fs != null)
             {
                 int gun = fat.KalanGun(fs);
-                U.Metin(kremFatura, Dil.F("{0} gün", gun));
+                U.Metin(kremFatura, gun < 0 ? Dil.F("{0} gün gecikti", -gun) : Dil.F("{0} gün", gun));
                 kremFaturaIpucu = fs.ad + " · " + Ft(fs.Kalan);
                 K.Ton(kremFatura, gun <= 1 ? "k-kotu" : null);
             }

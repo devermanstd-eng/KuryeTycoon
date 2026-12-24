@@ -23,6 +23,7 @@ namespace KuryeTycoon
             public Label bas, metin, saat;
             public ToastType tur = (ToastType)(-1);
             public bool v2;
+            public string ipucu, kisa, kisaIcin;   // krem
             public string sonMetin;   // HUD v2: simge ve başlık metne göre seçilir; metin değişince yeniden
         }
 
@@ -66,6 +67,7 @@ namespace KuryeTycoon
             k.saat = U.Kalin(saatHap, "", "bildirim-saat");
             k.metin = U.Yazi(yazi, "", "bildirim-metin");
             k.metin.enableRichText = true;
+            Ipucu(k.kok, () => U.Krem ? k.ipucu : null);
             return k;
         }
 
@@ -170,8 +172,17 @@ namespace KuryeTycoon
                 U.Renk(k.bas, k.v2 ? V2Koyu(renk) : U.Okunur(renk));
                 U.Zemin(k.kenar, V2Kenar(renk));
             }
+            if (U.Krem)
+            {
+                // krem: "3 iptal", tek kısa cümle; tamamı ipucunda
+                V2BildirimGorunumu(t, out var ks, out var kb, out _);
+                U.Metin(k.bas, t.count < 2 ? kb : ks == "bil_iptal" ? Dil.F("{0} iptal", t.count) : kb + " ×" + t.count);
+                k.ipucu = t.text;
+                if (!ReferenceEquals(k.kisaIcin, t.text)) { k.kisaIcin = t.text; k.kisa = V2VurguluMetin(OlayKisa(t.text ?? "", 84)); }
+                U.Metin(k.metin, k.kisa);
+            }
             string ek = t.count > 1 ? $"  (+{t.count - 1})" : "";
-            U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
+            if (!U.Krem) U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
             if (HudV2) U.Metin(k.saat, t.saat ?? "");
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
             if (t.uzerinde) t.born = Mathf.Max(t.born, Time.unscaledTime - 0.3f);   // u191: fare üstünde: tam görünür kalır

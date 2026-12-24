@@ -1,0 +1,61 @@
+/* Krem arayüz: ortadaki kartlar: olay ve karar (Krem/OlayKartiKrem.cs), onay, Esc menüsü, masa ekranlarının yazı boyu.
+   Ortak sınıflar: KremOrtak.uss */
+.krem .ko-ust { min-height: 74px; padding: 8px 22px 4px 20px; flex-shrink: 0; }
+.krem .ko-3d { width: 64px; height: 64px; margin: -4px 12px 0 -4px; flex-shrink: 0; }
+.krem .k-yazi.ko-baslik { font-size: 27px; }
+.krem .k-yazi.ko-soru { width: 34px; height: 34px; border-radius: 17px; margin-left: 14px; font-size: 20px; border-width: 2.5px; border-color: rgb(43, 29, 58); color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); }
+.krem .k-yazi.ko-soru:hover { background-color: rgb(255, 238, 192); }
+.krem .k-yazi.ko-soru.acik { background-color: rgb(43, 29, 58); color: rgb(255, 250, 240); }
+.krem .ko-ic { padding: 6px 24px 18px 24px; flex-shrink: 1; min-height: 0; }
+.krem .ko-sayilar { padding: 12px 20px 9px 20px; margin-bottom: 13px; flex-shrink: 0; }
+.krem .ko-sayilar > .k-sayilar { justify-content: space-around; }
+.krem .ko-sayilar .k-sayi { align-items: center; }
+.krem .k-yazi.ko-metin { font-size: 18.5px; flex-shrink: 0; }
+.krem .ko-ayrinti { flex-grow: 0; flex-shrink: 1; flex-basis: auto; min-height: 70px; max-height: 330px; }
+.krem .ko-secenekler { margin-top: 15px; flex-shrink: 0; }
+.krem .k-dg.ko-secim { height: auto; min-height: 50px; flex-direction: column; align-items: stretch; justify-content: center; padding: 7px 17px 8px 17px; margin-bottom: 8px; border-radius: 15px; white-space: normal; }
+.krem .k-yazi.ko-secim-ad { -unity-text-align: middle-center; }
+.krem .k-yazi.ko-secim-metin { -unity-text-align: middle-center; }
+.krem .k-dg.k-ana > .k-yazi.ko-secim-metin { color: rgb(43, 29, 58); }
+.krem .ko-etiketler { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.krem .ko-etiket { height: 29px; padding: 0 11px 1px 8px; margin: 0 4px 4px 4px; border-radius: 14.5px; border-width: 2px; border-color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); }
+.krem .ko-etiket.iyi { background-color: rgb(220, 239, 214); }
+.krem .ko-etiket.kotu { background-color: rgb(251, 225, 218); }
+.krem .ko-etiket > .k-yazi { margin-left: 6px; }
+
+/* ana düğme: sarı üstüne koyu yazı (UiModal.cs > VurguBoya) */
+.krem.hud-v2 Button.dg.krem-ana { background-color: rgb(255, 195, 31); color: rgb(43, 29, 58); }
+.krem.hud-v2 Button.dg.krem-ana:hover { background-color: rgb(255, 210, 80); }
+.krem.hud-v2 Button.dg.krem-ana > .masa-dg-yazi,
+.krem.hud-v2 Button.dg.krem-ana > .masa-dg-alt { color: rgb(43, 29, 58); }
+
+/* onay ve Esc menüsü */
+.krem.hud-v2 .onay-kart { width: 540px; }
+.krem.hud-v2 .onay-baslik { font-size: 24px; }
+.krem.hud-v2 .onay-metin { font-size: 17.5px; color: rgb(43, 29, 58); }
+.krem.hud-v2 Button.dg.modal-dg { height: 48px; font-size: 17.5px; }
+.krem.hud-v2 .menu-kart { width: 500px; }
+.krem.hud-v2 .menu-kart .kucuk,
+.krem.hud-v2 .menu-kart Button.dg.kucuk-dg { font-size: 15.5px; }
+
+/* masa ekranları (gün sonu, fatura, kart seçimi): saran küçük yazılar okunur boya */
+.krem.hud-v2 .masa-bas-alt,
+.krem.hud-v2 .masa-not,
+.krem.hud-v2 .masa-rapor-yazi,
+.krem.hud-v2 .yol-alt,
+.krem.hud-v2 .fis-aciklama,
+.krem.hud-v2 .fis-not,
+.krem.hud-v2 .masa-donusum-alt,
+.krem.hud-v2 .masa-fatura-metin-yazi { font-size: 15.5px; }
+.krem.hud-v2 .masa-secim-alt,
+.krem.hud-v2 .masa-secenek-aciklama { font-size: 16.7px; }
+.krem.hud-v2 .masa-etiket { font-size: 13px; letter-spacing: 0; }
+.krem.hud-v2 .masa-karo-alt,
+.krem.hud-v2 .masa-dg-alt,
+.krem.hud-v2 .masa-link { font-size: 14px; }
+
+/* bildirimler */
+.krem.hud-v2 .bildirim-bas { font-size: 17.5px; letter-spacing: 0; }
+.krem.hud-v2 .bildirim-metin { font-size: 16.7px; color: rgb(43, 29, 58); }
+.krem.hud-v2 .bildirim-saat { font-size: 15px; }
+.krem .ko-ok { margin-left: 5px; }

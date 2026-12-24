@@ -226,7 +226,7 @@ namespace KuryeTycoon
                 dHatirlatildi = K.Yazi(dEksik, Dil.L("hatırlatıldı"), "k-soluk", "k-sabit");
                 ui.Ipucu(dEksik, () => secili == null ? null : string.Join("\n", secili.ActivePenalties()));
 
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 var alt = K.Sira(sag, "kk-dugmeler");
                 K.Dugme(alt, Dil.L("Kartını aç"), () => { if (secili != null) ui.OpenBigCard(secili); }, "k-esnek");
                 K.Dugme(alt, Dil.L("Telefon"), () => { if (secili != null) ui.TelefonAc(secili); }, "k-esnek", "k-ara");

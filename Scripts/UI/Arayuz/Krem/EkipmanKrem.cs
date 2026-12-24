@@ -97,7 +97,7 @@ namespace KuryeTycoon
                 ks.AddToClassList("ke-kisiler");
                 kisiler = new K.Sanal<Courier, Courier, Kisi>(ks, 56f, c => c, KisiKur, k => k.kok, KisiYenile);
                 dBos = K.Yazi(sag, Dil.L("Herkeste var."), "k-soluk", "k-ort", "ke-bos");
-                hepsi = K.Al(sag, () => { CourierManager.I.RemindAll(secili); Yenile(); }, true);
+                hepsi = K.Al(K.Altlik(sag), () => { CourierManager.I.RemindAll(secili); Yenile(); }, true);
                 hepsi.kok.AddToClassList("k-alt-ara");
                 ui.Ipucu(hepsi.kok, Dil.L("\"Hatırlat\" ücretsizdir: kuryenin 2 gün boyunca o ekipmanı isteme ihtimali artar."));
             }

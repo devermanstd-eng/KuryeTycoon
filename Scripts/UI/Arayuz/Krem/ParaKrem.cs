@@ -128,7 +128,7 @@ namespace KuryeTycoon
                 eksik = K.Yazi(cubukAlt, "", "k-kotu");
                 K.Cizgi(sag);
                 for (int i = 0; i < bilgi.Length; i++) bilgi[i] = KB.Bilgi(sag, "para", "");
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 al = K.Al(sag, () => alTik?.Invoke(), true);
                 al.yazi.AddToClassList("k-tek");
                 alAlt = K.Yazi(sag, "", "k-soluk", "k-sar", "kb-al-alt");

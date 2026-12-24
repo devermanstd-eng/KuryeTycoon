@@ -77,7 +77,7 @@ namespace KuryeTycoon
                 s2 = K.BuyukSayi(say, "");
                 K.Cizgi(sag);
                 for (int i = 0; i < bilgi.Length; i++) bilgi[i] = KB.Bilgi(sag, "para", "");
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 kilit = K.Yazi(sag, "", "k-vur", "k-sar", "ki-kilit");
                 al = K.Al(sag, () => alTik?.Invoke(), true);
                 al.yazi.AddToClassList("k-tek");

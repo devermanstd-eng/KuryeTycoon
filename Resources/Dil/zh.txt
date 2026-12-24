@@ -1,4 +1,11 @@
 # Kurye Tycoon · zh (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+iptal	取消
+§etki-itibar: itibar	§etki-itibar: 口碑
+§etki-moral: moral	§etki-moral: 士气
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: 满意度
+§etki-komisyon: komisyon	§etki-komisyon: 佣金
+§etki-azalır: düş|azal	§etki-azalır: 下降|略降|降低
+§etki-artar: art|yüksel|korun	§etki-artar: 上升|保住|保持
 {0} haftalık fatura	{0} 张周账单
 borç bitince gelir	还清债务后到来
 bir hafta %70 pazar payı	一周 70% 市场份额

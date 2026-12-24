@@ -1,4 +1,11 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+iptal	취소
+§etki-itibar: itibar	§etki-itibar: 평판
+§etki-moral: moral	§etki-moral: 사기
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: 만족도
+§etki-komisyon: komisyon	§etki-komisyon: 수수료
+§etki-azalır: düş|azal	§etki-azalır: 하락|감소|떨어
+§etki-artar: art|yüksel|korun	§etki-artar: 상승|유지
 {0} haftalık fatura	주간 청구서 {0}건
 borç bitince gelir	빚을 갚으면 온다
 bir hafta %70 pazar payı	한 주 점유율 70%

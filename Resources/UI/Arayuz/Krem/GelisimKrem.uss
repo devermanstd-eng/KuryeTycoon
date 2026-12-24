@@ -51,9 +51,15 @@
 .krem .gk-kart-yazi > .k-sira > .k-simge { margin-right: 4px; }
 .krem .k-yazi.gk-kart-ad { font-size: 18.5px; margin-bottom: 2px; }
 .krem .k-yazi.gk-kart-alt { flex-grow: 1; flex-basis: 0; }
-.krem .k-yazi.gk-merkez-ad { font-size: 16px; margin-top: -4px; }
-.krem .k-yazi.gk-fiyat { position: absolute; width: 96px; height: 20px; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; -unity-text-align: upper-center; }
+.krem .k-yazi.gk-merkez-ad { font-size: 16.7px; margin-top: -4px; }
+.krem .k-yazi.gk-fiyat { position: absolute; width: 96px; height: 21px; font-size: 16.7px; overflow: hidden; text-overflow: ellipsis; -unity-text-align: upper-center; }
 .krem .gk-parca { position: absolute; border-radius: 6px; }
+.krem .gk-kenar { position: absolute; width: 34px; height: 34px; border-radius: 17px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); align-items: center; justify-content: center; }
+.krem .gk-kenar:hover { background-color: rgb(255, 219, 122); }
+.krem .gk-kenar.sol { left: 7px; top: 50%; margin-top: -17px; rotate: 180deg; }
+.krem .gk-kenar.sag { right: 7px; top: 50%; margin-top: -17px; }
+.krem .gk-kenar.ust { top: 7px; left: 50%; margin-left: -17px; rotate: -90deg; }
+.krem .gk-kenar.alt { bottom: 7px; left: 50%; margin-left: -17px; rotate: 90deg; }
 .krem .k-dg.gk-ortala { position: absolute; right: 9px; bottom: 9px; height: 36px; }
 
 /* ---------------------------------------------------------------- liste */

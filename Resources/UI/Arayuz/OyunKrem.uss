@@ -200,7 +200,7 @@
 .krem.hud-v2 .modal-kart,
 .krem.hud-v2 .bina-kart,
 .krem.hud-v2 .lejant { background-color: rgb(247, 238, 219); border-width: 3px; border-bottom-width: 8px; }
-.krem.hud-v2 .ipucu { background-color: rgb(255, 250, 240); border-width: 2.5px; border-color: rgb(43, 29, 58); color: rgb(43, 29, 58); }
+.krem.hud-v2 .ipucu { max-width: 400px; padding: 10px 15px 12px 15px; background-color: rgb(255, 250, 240); border-width: 2.5px; border-bottom-width: 5px; border-radius: 14px; border-color: rgb(43, 29, 58); color: rgb(43, 29, 58); font-size: 16.7px; }
 
 /* yazı boyları: pencere geniş, küçük yazılar bir kademe büyük */
 .krem.hud-v2 .pencere .kucuk { font-size: 14.5px; }

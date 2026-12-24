@@ -87,11 +87,18 @@ namespace KuryeTycoon
         /// <summary>Şirket renginde düğme (ilk seçenek, "Evet"). Satır içi zemin USS'teki :hover'ı ezdiği için üstüne gelme koddan.</summary>
         static void VurguDugme(Button b)
         {
-            var acc = UITheme.Accent;
-            U.Zemin(b, acc);
+            VurguBoya(b);
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (!U.Krem) U.Zemin(b, Color.Lerp(UITheme.Accent, Color.white, 0.15f)); });
+            b.RegisterCallback<PointerLeaveEvent>(_ => VurguBoya(b));
+        }
+
+        /// <summary>Krem: ana düğme hep sarı üstüne koyu yazı (Krem/OlayKartiKrem.uss, "krem-ana"); şirket rengi açıkken yazı okunmuyordu.</summary>
+        static void VurguBoya(Button b)
+        {
+            b.AddToClassList("krem-ana");
+            if (U.Krem) { ZeminSil(b); RenkSil(b); return; }
+            U.Zemin(b, UITheme.Accent);
             U.Renk(b, UITheme.AccentText);
-            b.RegisterCallback<PointerEnterEvent>(_ => U.Zemin(b, Color.Lerp(UITheme.Accent, Color.white, 0.15f)));
-            b.RegisterCallback<PointerLeaveEvent>(_ => U.Zemin(b, UITheme.Accent));
         }
 
         // ------------------------------------------------------------------ olay kartı
@@ -114,6 +121,8 @@ namespace KuryeTycoon
         void OlayKartKur(GameEvent ev)
         {
             olayKart.Clear();
+            U.Sinif(olayKart, "krem-olay", U.Krem);
+            if (U.Krem) { OlayKartiKremKur(ev); return; }
             bool ozetli = ev.ozet != null && ev.ozet.Count > 0;
             olayKart.style.width = ozetli ? 640f : 580f;
 
@@ -319,8 +328,7 @@ namespace KuryeTycoon
             V2Resim(onaySimge, V2OlaySimgesi(confirmTitle));
             U.Metin(onayMetin, confirmText);
             onayEvet.text = confirmYes;
-            U.Zemin(onayEvet, UITheme.Accent);
-            U.Renk(onayEvet, UITheme.AccentText);
+            VurguBoya(onayEvet);
         }
     }
 }

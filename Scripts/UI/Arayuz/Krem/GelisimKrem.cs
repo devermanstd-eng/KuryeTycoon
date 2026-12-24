@@ -104,7 +104,8 @@ namespace KuryeTycoon
         class GelisimKrem : KremSekmeB
         {
             const string GorunumAnahtari = "KuryeTycoon.GelistirmeGorunumu";   // 0 ağaç, 1 liste
-            const float SatirAra = 100f, KartX = 184f, YuvarX = 336f, YuvarAra = 92f, KartEn = 214f, KartBoy = 78f, YuvarBoy = 50f, GizliBoy = 38f, MerkezBoy = 98f;
+            const float EnKucukZoom = 0.92f;   // yazılar 16,7 birim: bundan küçülmez (1080p'de 18 px), sığmayan ağaç kaydırılır
+            const float SatirAra = 92f, KartX = 184f, YuvarX = 336f, YuvarAra = 92f, KartEn = 214f, KartBoy = 78f, YuvarBoy = 50f, GizliBoy = 38f, MerkezBoy = 98f;
             const float Orta = 1600f;   // tuvalin ortası (merkez düğüm)
 
             int gorunum;
@@ -129,6 +130,8 @@ namespace KuryeTycoon
 
             VisualElement agac, tuval, cizgi, efekt;
             Button ortala;
+            readonly VisualElement[] kenarOk = new VisualElement[4];   // sol, sağ, üst, alt: ağaç o yanda sürüyor
+            float agX0, agX1, agY0, agY1;   // ağacın kapladığı yer (merkeze göre)
             readonly Dictionary<string, Dugum> dugumler = new Dictionary<string, Dugum>();
             readonly List<Dugum> gorunen = new List<Dugum>();
             readonly List<string> silinecek = new List<string>();
@@ -320,6 +323,14 @@ namespace KuryeTycoon
                     l.Add(d);
                 }
 
+                for (int i = 0; i < 4; i++)
+                {
+                    int yon = i;
+                    kenarOk[i] = U.Tikla(U.El(agac, "gk-kenar", new[] { "sol", "sag", "ust", "alt" }[i]), () => KenaraKay(yon));
+                    K.Simge(kenarOk[i], "ok", 20f);
+                    U.Goster(kenarOk[i], false);
+                }
+
                 agac.RegisterCallback<PointerDownEvent>(e =>
                 {
                     basildi = true; surukluyor = false;
@@ -329,7 +340,7 @@ namespace KuryeTycoon
                 {
                     if (!basildi) return;
                     Vector2 fark = (Vector2)e.position - basYer;
-                    if (!surukluyor && fark.magnitude > 6f) { surukluyor = true; elle = true; agac.CapturePointer(e.pointerId); }
+                    if (!surukluyor && fark.magnitude > 6f) { surukluyor = true; elle = true; sigdir = false; agac.CapturePointer(e.pointerId); }
                     if (surukluyor) { kay = basKay + fark; GorunumYaz(); }
                 });
                 agac.RegisterCallback<PointerUpEvent>(e =>
@@ -340,11 +351,12 @@ namespace KuryeTycoon
                 agac.RegisterCallback<PointerCaptureOutEvent>(_ => basildi = false);
                 agac.RegisterCallback<WheelEvent>(e =>
                 {
-                    float yeni = Mathf.Clamp(zoom * (e.delta.y > 0 ? 0.9f : 1.1f), 0.35f, 1.6f);
+                    float yeni = Mathf.Clamp(zoom * (e.delta.y > 0 ? 0.9f : 1.1f), EnKucukZoom, 1.6f);
                     Vector2 m = agac.WorldToLocal((Vector2)e.mousePosition), q = (m - kay) / zoom;
                     zoom = yeni;
                     kay = m - q * zoom;
                     elle = true;
+                    sigdir = false;
                     GorunumYaz();
                     e.StopPropagation();
                 });
@@ -352,8 +364,49 @@ namespace KuryeTycoon
                 agac.schedule.Execute(Kare).Every(16);
             }
 
+            void AlaniOlc()
+            {
+                agX0 = agX1 = agY0 = agY1 = 0f;
+                foreach (var g in gorunen)
+                {
+                    float a = En(g) / 2f, b = Boy(g) / 2f;
+                    agX0 = Mathf.Min(agX0, g.hedef.x - a); agX1 = Mathf.Max(agX1, g.hedef.x + a);
+                    agY0 = Mathf.Min(agY0, g.hedef.y - b); agY1 = Mathf.Max(agY1, g.hedef.y + b + (g.fiyat != null ? 22f : 0f));
+                }
+            }
+
+            const float KenarPay = 13f;
+
+            /// <summary>Bir eksende kaydırma: ağaç sığıyorsa ortada, sığmıyorsa kenarı görünür alanın içine girmez.</summary>
+            static float EksenSinirla(float k, float en, float a0, float a1, float z)
+            {
+                float enCok = KenarPay - (Orta + a0) * z, enAz = en - KenarPay - (Orta + a1) * z;
+                return enAz >= enCok ? (enAz + enCok) / 2f : Mathf.Clamp(k, enAz, enCok);
+            }
+
+            Vector2 Sinirla(Vector2 k, float z) =>
+                new Vector2(EksenSinirla(k.x, agac.layout.width, agX0, agX1, z), EksenSinirla(k.y, agac.layout.height, agY0, agY1, z));
+
+            void KenaraKay(int yon)
+            {
+                float w = agac.layout.width * 0.6f, h = agac.layout.height * 0.6f;
+                kay += yon == 0 ? new Vector2(w, 0f) : yon == 1 ? new Vector2(-w, 0f) : yon == 2 ? new Vector2(0f, h) : new Vector2(0f, -h);
+                elle = true;
+                sigdir = false;
+                GorunumYaz();
+            }
+
             void GorunumYaz()
             {
+                float w = agac.layout.width, h = agac.layout.height;
+                if (w > 10f && h > 10f)
+                {
+                    if (!sigdir) kay = Sinirla(kay, zoom);
+                    U.Goster(kenarOk[0], kay.x + (Orta + agX0) * zoom < -2f);
+                    U.Goster(kenarOk[1], kay.x + (Orta + agX1) * zoom > w + 2f);
+                    U.Goster(kenarOk[2], kay.y + (Orta + agY0) * zoom < -2f);
+                    U.Goster(kenarOk[3], kay.y + (Orta + agY1) * zoom > h + 2f);
+                }
                 tuval.style.translate = new Translate(kay.x, kay.y);
                 tuval.style.scale = new Scale(new Vector3(zoom, zoom, 1f));
                 U.Goster(ortala, elle);
@@ -488,6 +541,7 @@ namespace KuryeTycoon
                     dugumler.Remove(k);
                 }
                 if (ilkKez) foreach (var g in gorunen) { g.yer = g.hedef; Konumla(g); }
+                AlaniOlc();
                 if (!elle) sigdir = true;
                 cizgi.MarkDirtyRepaint();
             }
@@ -561,15 +615,10 @@ namespace KuryeTycoon
                 if (!(w > 10f) || !(h > 10f)) return;
                 if (sigdir && !basildi)
                 {
-                    float x0 = 0f, x1 = 0f, y0 = 0f, y1 = 0f;
-                    foreach (var g in gorunen)
-                    {
-                        float a = En(g) / 2f, b = Boy(g) / 2f;
-                        x0 = Mathf.Min(x0, g.hedef.x - a); x1 = Mathf.Max(x1, g.hedef.x + a);
-                        y0 = Mathf.Min(y0, g.hedef.y - b); y1 = Mathf.Max(y1, g.hedef.y + b + (g.fiyat != null ? 22f : 0f));
-                    }
-                    float hz = Mathf.Clamp(Mathf.Min((w - 26f) / (x1 - x0), (h - 26f) / (y1 - y0)), 0.42f, 1.1f);
-                    var hk = new Vector2(w / 2f - (Orta + (x0 + x1) / 2f) * hz, h / 2f - (Orta + (y0 + y1) / 2f) * hz);
+                    float hz = Mathf.Clamp(Mathf.Min((w - 26f) / Mathf.Max(1f, agX1 - agX0), (h - 26f) / Mathf.Max(1f, agY1 - agY0)), EnKucukZoom, 1.1f);
+                    // sığmıyorsa seçili düğüm görünsün, ağacın kenarı boşluk bırakmasın
+                    var odak = secili != null && dugumler.TryGetValue(secili.id, out var sd) ? sd.hedef : Vector2.zero;
+                    var hk = Sinirla(new Vector2(w / 2f - (Orta + odak.x) * hz, h / 2f - (Orta + odak.y) * hz), hz);
                     float k = 1f - Mathf.Exp(-dt * 10f);
                     if (tuval.style.translate.keyword == StyleKeyword.Null || Mathf.Abs(zoom - hz) < 0.002f && (kay - hk).sqrMagnitude < 0.3f) { zoom = hz; kay = hk; sigdir = false; }
                     else { zoom = Mathf.Lerp(zoom, hz, k); kay = Vector2.Lerp(kay, hk, k); }
@@ -790,7 +839,7 @@ namespace KuryeTycoon
                     U.Tikla(k.kok, () => { Sec(GelisimAgaci.Bul(id), false); Hemen(); });
                     return k;
                 }, k => k.kok, ProjeYaz);
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 al = K.Al(sag, () => Al(secili), true);
                 al.yazi.AddToClassList("k-tek");
                 alAlt = K.Yazi(sag, "", "k-soluk", "k-sar", "kb-al-alt");

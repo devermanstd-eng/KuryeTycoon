@@ -1,4 +1,11 @@
 # Kurye Tycoon · hu (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+iptal	törölt
+§etki-itibar: itibar	§etki-itibar: hírnév|hírnev
+§etki-moral: moral	§etki-moral: morál
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: elégedettség
+§etki-komisyon: komisyon	§etki-komisyon: jutalék
+§etki-azalır: düş|azal	§etki-azalır: csökken|romlik
+§etki-artar: art|yüksel|korun	§etki-artar: nő|megmarad|javul
 {0} haftalık fatura	{0} heti számla
 borç bitince gelir	az adósság után jön
 bir hafta %70 pazar payı	70% piac egy hétig

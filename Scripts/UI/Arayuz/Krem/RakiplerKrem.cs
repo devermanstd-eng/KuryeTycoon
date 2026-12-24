@@ -70,7 +70,7 @@ namespace KuryeTycoon
                         Dil.F("%{0:0}'den sonra saldırıda (her hafta hamle, eğitimli kuryelerine %30 fazla teklif, münhasır dükkanlarına bile ", rv.TehditEsigi2 * 100f) +
                         Dil.L("teklif, fiyat savaşı en çok sipariş aldığın bölgede). Hamleler birkaç gün önceden sağ üstte görünür.");
                 });
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 hizlan = K.Al(sag, () => ui.AgacAl(GelisimAgaci.Bul(UpgradeKind.Uygulama), () => { GameSounds.Play(Sfx.Iyi); Hemen(); }, () => { }), true);
                 hizlan.yazi.AddToClassList("k-tek");
                 hizlanAlt = K.Yazi(sag, "", "k-soluk", "k-sar", "kb-al-alt");

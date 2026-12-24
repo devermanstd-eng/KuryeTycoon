@@ -5623,3 +5623,10 @@ Scripts/UI/Arayuz/Krem/HudKrem.cs	+2 paket
 Scripts/UI/Arayuz/Krem/HudKrem.cs	dolaba teslim
 Scripts/UI/Arayuz/Krem/HudKrem.cs	yeni müşteriler
 Scripts/UI/Arayuz/Krem/HudKrem.cs	otomatik ayar
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-itibar: itibar
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-moral: moral
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-memnuniyet: memnuniyet
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-komisyon: komisyon
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-azalır: düş|azal
+Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-artar: art|yüksel|korun
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	iptal

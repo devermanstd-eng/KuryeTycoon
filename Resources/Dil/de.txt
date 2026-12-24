@@ -1,4 +1,11 @@
 # Kurye Tycoon · de (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+iptal	storniert
+§etki-itibar: itibar	§etki-itibar: ruf 
+§etki-moral: moral	§etki-moral: moral
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: zufriedenheit
+§etki-komisyon: komisyon	§etki-komisyon: provision
+§etki-azalır: düş|azal	§etki-azalır: sinkt|sinken|fällt|weniger
+§etki-artar: art|yüksel|korun	§etki-artar: steigt|steigen|bleibt
 {0} haftalık fatura	{0} Wochenrechnungen
 borç bitince gelir	kommt nach den Schulden
 bir hafta %70 pazar payı	eine Woche 70 % Markt

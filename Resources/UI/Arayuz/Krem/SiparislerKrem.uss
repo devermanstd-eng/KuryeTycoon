@@ -32,3 +32,5 @@
 .krem .ks-genis > .k-kural-yazi { width: auto; flex-grow: 1; flex-shrink: 1; }
 .krem .ks-genis > .k-kural-sag { flex-grow: 0; }
 .krem .ks-aciklama { margin: 2px 0 8px 41px; }
+.krem .ks-gun { height: 66px; padding: 0 16px 0 14px; margin-top: 10px; justify-content: center; flex-shrink: 0; }
+.krem .k-yazi.ks-gun-ad { margin: 0 10px 0 12px; }

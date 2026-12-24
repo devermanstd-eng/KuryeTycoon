@@ -29,6 +29,7 @@ namespace KuryeTycoon
 
             // sağ: destek başvuruları
             VisualElement basvuru, form;
+            VisualElement alAlt;
             Label sureYazi, soru, etki, bos;
             U.Liste<SupportCandidate, SupportCandidate, Aday> adaylar;
             K.SecenekP vardiya, gun;
@@ -174,8 +175,7 @@ namespace KuryeTycoon
                 gun.kok.AddToClassList("kd-secenek");
                 etki = K.Yazi(form, "", "k-iyi", "k-tek", "k-alt-ara");
                 ui.Ipucu(etki, () => secili == null ? null : Dil.F("aylık maaşlar {0} olur", Ft(ui.TotalPayroll + secili.monthlySalary)));
-                K.Bosluk(form);
-                var d = K.Sira(form, "kd-dugmeler");
+                var d = alAlt = K.Sira(K.Altlik(sag), "kd-dugmeler");
                 al = K.Al(d, IseAl, true);
                 al.kok.AddToClassList("k-esnek");
                 K.Dugme(d, Dil.L("Reddet"), () => { if (secili != null) SupportManager.I.Reject(secili); Yenile(); }, "k-byk", "kd-red");
@@ -226,8 +226,7 @@ namespace KuryeTycoon
                     (k, c) => { k.o = c; AdayYaz(k, c.name, c.skill, c.monthlySalary, c == opsSec); });
                 opsBos = K.Yazi(opsForm, Dil.L("Şu an başvuru yok; yenisi gelecek."), "k-soluk", "k-sar", "kd-bos");
                 opsNot = K.Yazi(opsForm, "", "k-soluk", "k-sar", "k-alt-ara");
-                K.Bosluk(opsForm);
-                var d = K.Sira(opsForm, "kd-dugmeler");
+                var d = K.Sira(K.Altlik(sag), "kd-dugmeler");
                 opsAl = K.Al(d, OpsIseAl, true);
                 opsAl.kok.AddToClassList("k-esnek");
                 K.Dugme(d, Dil.L("Reddet"), () => { if (opsSec != null) OperationsManager.I.Reject(opsSec); Yenile(); }, "k-byk", "kd-red");
@@ -324,7 +323,8 @@ namespace KuryeTycoon
                 }
                 U.Goster(basvuru, !opsSecili);
                 U.Goster(opsPanel, opsSecili);
-                if (opsSecili) OpsYenile(o); else BasvuruYenile(sm, eco);
+                if (opsSecili) { U.Goster(alAlt, false); OpsYenile(o); }
+                else { U.Goster(opsAl.kok.parent, false); BasvuruYenile(sm, eco); U.Goster(alAlt, secili != null); }
             }
 
             static string KalanSaat(float bitis) =>
@@ -355,6 +355,7 @@ namespace KuryeTycoon
             {
                 U.Goster(opsMudur, o.HasManager);
                 U.Goster(opsForm, !o.HasManager);
+                if (o.HasManager) U.Goster(opsAl.kok.parent, false);
                 if (o.HasManager)
                 {
                     var m = o.Manager;

@@ -21,7 +21,7 @@ namespace KuryeTycoon
         {
             "KremOrtak", "Krem/SiparislerKrem", "Krem/KuryelerKrem", "Krem/KuryeKartiKrem", "Krem/BasvurularKrem", "Krem/EkipmanKrem",
             "Krem/DestekKrem", "Krem/HedeflerKrem", "Krem/HudKrem", "Krem/GelisimKrem", "Krem/ParaKrem", "Krem/DukkanlarKrem", "Krem/RakiplerKrem",
-            "Krem/KampanyaKrem", "Krem/IstatistikKrem", "Krem/KendiIslerKrem"
+            "Krem/KampanyaKrem", "Krem/IstatistikKrem", "Krem/KendiIslerKrem", "Krem/OlayKartiKrem"
         };
 
         /// <summary>Krem stillerini köke ekler ya da çıkarır (OyunKrem.uss'ten sonra).</summary>

@@ -106,7 +106,12 @@ namespace KuryeTycoon
 
             void DetayKur(VisualElement sag)
             {
-                detayBos = K.BosDurum(sag, "rota", Dil.L("Bekleyen sipariş yok.")).kok;
+                // bekleyen yokken: günün özeti
+                detayBos = K.Kolon(sag, "ks-bugun");
+                K.Yazi(detayBos, Dil.L("Bugün"), "k-orta");
+                bTeslim = GunSatiri("tik", Dil.L("teslimat"));
+                bGec = GunSatiri("saat", Dil.L("geç kalan"));
+                bIptal = GunSatiri("uyari", Dil.L("iptal"));
                 detay = K.Kolon(sag, "ks-detay");
                 var bas = K.Sira(detay);
                 dDukkan = K.Simge(bas, "dukkan", 48f);
@@ -126,7 +131,7 @@ namespace KuryeTycoon
                 var kap = K.Kolon(detay);
                 kuryeler = new U.Liste<Courier, Courier, KuryeSatiri>(kap, c => c, KuryeKur, k => k.kok, KuryeYenile);
                 dHepsi = K.Dugme(detay, "", () => { hepsi = !hepsi; Yenile(); }, "ks-hepsi");
-                K.Bosluk(sag);
+                sag = K.Altlik(sag);
                 var alt = K.Sira(sag, "ks-detay-alt");
                 dUrun = K.Dugme(alt, "", UrunleriAc, "k-esnek");
                 dUcret = K.Dugme(alt, Dil.L("Ücret"), UcretiAc, "k-esnek", "k-ara");
@@ -135,6 +140,26 @@ namespace KuryeTycoon
             }
 
             VisualElement detayAlt;
+            Label bTeslim, bGec, bIptal;
+
+            Label GunSatiri(string simge, string ad)
+            {
+                var s = K.Sira(K.Kart(detayBos, "ks-gun"));
+                K.Simge(s, simge, 30f);
+                K.Yazi(s, ad, "k-soluk", "k-tek", "k-esnek", "ks-gun-ad");
+                return K.Yazi(s, "", "k-buyuk", "k-sabit");
+            }
+
+            void GunOzeti()
+            {
+                int n = EconomyManager.I.Today.deliveries, gec = Mathf.Min(Telemetry.DayLate, n), iptal = OrderManager.I.cancelledToday;
+                U.Metin(bTeslim, n.ToString());
+                float oran = n > 0 ? gec / (float)n : 0f;
+                U.Metin(bGec, n > 0 ? $"%{oran * 100f:0}" : "–");
+                K.Ton(bGec, oran >= 0.2f ? "k-kotu" : n > 0 && oran < 0.1f ? "k-iyi" : null);
+                U.Metin(bIptal, iptal.ToString());
+                K.Ton(bIptal, iptal > 0 ? "k-kotu" : null);
+            }
 
             static float Kalan(Order o, out bool bekletiliyor)
             {
@@ -287,7 +312,7 @@ namespace KuryeTycoon
                 U.Goster(detay, o != null);
                 U.Goster(detayAlt, o != null);
                 U.Goster(detayBos, o == null);
-                if (o == null) return;
+                if (o == null) { GunOzeti(); return; }
                 K.SimgeRenk(dDukkan, o.shop.def.color);
                 U.Metin(dAd, DukkanAdi(o));
                 U.Metin(dAdres, "#" + o.id + " · " + o.street + " " + o.number);

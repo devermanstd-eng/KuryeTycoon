@@ -201,8 +201,8 @@ namespace KuryeTycoon
             if (vurgu)
             {
                 VurguDugme(b);
-                U.Renk(yazi, UITheme.AccentText);
-                if (altYazi != null) U.Renk(altYazi, U.A(UITheme.AccentText, 0.8f));
+                if (!U.Krem) U.Renk(yazi, UITheme.AccentText);
+                if (altYazi != null && !U.Krem) U.Renk(altYazi, U.A(UITheme.AccentText, 0.8f));
             }
             ust.Add(b);
             return b;

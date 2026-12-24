@@ -67,6 +67,8 @@
 .krem .k-sag > .k-kaydir .unity-scroll-view__content-container { min-height: 100%; padding: 4px 11px 4px 4px; }
 .krem .k-sag > .k-kaydir .k-kaydir .unity-scroll-view__content-container { min-height: 0; padding: 0; }
 
+.krem .k-altlik { flex-shrink: 0; margin: 4px 11px 4px 4px; }
+
 .krem .k-kaydir { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
 .krem .k-kaydir .unity-scroll-view__horizontal-scroller { display: none; }
 .krem .k-kaydir .unity-scroller__low-button,
