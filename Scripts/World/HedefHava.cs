@@ -93,6 +93,8 @@ namespace KuryeTycoon
         public static Vector2 BulutKayma { get; private set; }
         public static Color UfukRengi { get; private set; } = new Color(0.80f, 0.82f, 0.82f);
         public static Color SisRengi { get; private set; } = new Color(0.80f, 0.82f, 0.86f);
+        /// <summary>Bulut modelleri kendi gölgesini basıyorsa true: yerdeki gürültü lekesi (HH_BulutGolge) çizilmez, iki gölge üst üste binmez.</summary>
+        public static bool BulutGolgesiModelden;
         /// <summary>Günün ve havanın ekran çarpanı (sRGB, ~0,65-1,1).</summary>
         public static Color IsikTonu { get; private set; } = Color.white;
 
@@ -116,6 +118,7 @@ namespace KuryeTycoon
         static void OyunBasi()
         {
             Acik = false;
+            BulutGolgesiModelden = false;
             sonDk = -1f;
             DeneSiddet = DeneSis = DeneDolu = DeneKiragi = DeneGokkusagi = DeneBirikinti = -1f;
             Zaman = 0f;
@@ -473,7 +476,7 @@ namespace KuryeTycoon
                 float yuk = Mathf.Max(0.25f, -g.z);
                 kay = new Vector2(g.x, g.y) / yuk * 120f;
             }
-            float guc = Acik && WeatherFx.Enabled ? (1f - Golgesiz) * DayNight.Daylight01 : 0f;
+            float guc = Acik && WeatherFx.Enabled && !BulutGolgesiModelden ? (1f - Golgesiz) * DayNight.Daylight01 : 0f;
             Shader.SetGlobalVector(BulutId, new Vector4(kay.x - BulutKayma.x, kay.y - BulutKayma.y, BulutEsik, guc));
             Shader.SetGlobalVector(SimsekId, new Vector4(SimsekYeri.x * 14f, SimsekYeri.y * 14f, -SimsekYeri.z * 14f, Simsek));
         }
