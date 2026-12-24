@@ -146,3 +146,15 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Işıklı vitrinde (`VTM=EMIT`) gölge renge işlenir (`vt_r` yuvarlakta yalnız eğime, `vt_rk` kutuda yüze göre).
 - İş yeri camı `vt_iscam` ile hafif yeşile çalar: `HD_Cam` bu camda ev perdesi yerine salon ve yansıma çizer.
 - `dk_sahanlik`: dükkân önü taş sahanlık; kapı hizasındaki basamaklar düz arsada toprağın altında kalır, yokuşta görünür.
+
+## Bitkiler: yumuşak hat (24.12)
+
+- `bitki.h` (`bt_`): ağaç, çalı, çalı çit, çiçek, ot, saz, sarmaşık. Her bitki üç katman: yumuşak normalli pürüzlü **iç kütle** (`bt_kutle`), yüzeyine dizilen küçük **yapraklar** (`bt_ortu`; normali yaprağın yüzünden değil hacimden gelir, ışık tacın üstünde yumuşak akar), kavisli **gövde** (`bt_govde`, `bt_boru`). `bt_` işlevleri `R()` çekmez, tohumdan türetir.
+- Eski adlar (`agac_*`, `sk_tac`, `sk_kume`, `sk_yigin`, `sk_cali`, `sk_cit`, `sk_cicek`, `sk_sarmasik`, `oz_agac`, `oz_cali`, `oz_cicek`, `anit_agac`, `anit_cali`, `anit_cit`, `ts_agac`, `dk_ot`, `tree` ...) tek satırlık sarmalayıcıdır. Gövdesi `R()` çeken eskiler `bt_zar(n)` ile aynı sayıda zar atlar: şablonun geri kalanı ve yerleşim oynamaz. Yeni sarmalayıcı yazarken bunu koru.
+- Türler `bt_tur` (`BT_MESE` … `BT_KURU`): siluet lob halkalarından (`Bt_Halka`) ya da hazır lob listesinden (ladin katları, kavak sütunu) gelir. Yapı şablonuna gömülü ağaç `bt_agacG` (ucuz: tek gövde hacmi + sekizgen çıkıntılar, `BT_GOMULU` yaprak).
+- Yaprak yüzeyli kutu (`frus` / `box` / `kn_b` ... `LEAF`) kendiliğinden yumuşak hacme döner: `core.h` `YPRF` → `bt_kutu` → `bt_hacim` (kemer kesit, planda yuvarlak uç, hafif dalga, seyrek yaprak; tepe rengi gövdeden farklıysa çiçek). Sabit çevrede (`BT_SABIT`, `SK_CEVRE` ile birlikte açılır) orta ayrıntıda kalır.
+- Çalı çit: `cit_cizim.h` `citCali` çevreye ince çekirdek, `OR` listesine `b_cit_c` modülleri koyar (2,4 ve 0,8 m; çeşit = eğim·16 + renk·8 + uç·2 + kısa). Kesit 0,8 m'de yinelenir: uç uca dikiş olmaz; baş ve son modülün ucu yuvarlak kapalıdır. Eğim `citCaliEgim` (`BT_CITEG`).
+- LOD: LOD1'de yaprak yok, loblar sekizgen kesitli küre (`bt_top(-2)`); LOD2 tek hacim. `bt_esle` düşük ayrıntının yaprak rengini LOD0'ın alanla tartılı ortalamasına çeker (`UYARI ... renk farkı`).
+- Veri: yaprak köşeleri 2 cm ızgarada, renk ve normal basamaklı (rastgele yaprak verisi kötü sıkışır). Yakın veriyi büyüten ayarlar: `Bt_Ortu::azami` (sokak ağacı 820 yaprak), `BT_GOMULU`, `bt_kutu` içindeki metre başına yaprak, `bt_citmodul` `azami`.
+- Çiçek: `bt_tacyaprak` (yuvarlak uçlu, çanak), `bt_cicekbasi`, `bt_tarh` (öbek öbek: alçak yeşil tümsek + kısa saplı çiçekler), `bt_ciceklik` (pencere çiçekliği). Geniş yaprak `bt_genisyaprak`, ot / sap `bt_serit`.
+- `HedefDetay.hlsl` yaprak dokusu: hücre 17 cm, ikinci kat 37° dönük (küçük yapraklı taçta örgü gibi yinelenmiyordu).
