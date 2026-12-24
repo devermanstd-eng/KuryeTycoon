@@ -303,7 +303,7 @@ namespace KuryeTycoon
             Graphics.RenderMeshInstanced(rp, kolMesh, 0, kollar, n);
         }
 
-        /// <summary>Ön cam: modelin öne (−X) bakan cam üçgenleri (tür 6). Şablonda yukarı +Y.</summary>
+        /// <summary>Ön cam: modelin öne (−X) bakan cam üçgenleri (tür 6 ya da veride hâlâ düz boyalı duran cam rengi). Şablonda yukarı +Y.</summary>
         static OnCam CamBul(Mesh m)
         {
             var c = new OnCam();
@@ -311,14 +311,17 @@ namespace KuryeTycoon
             var v = m.vertices;
             var tur = m.uv2;
             var nrm = m.normals;
-            if (tur.Length != v.Length || nrm.Length != v.Length) return c;
+            var rk = m.colors32;
+            if (tur.Length != v.Length || nrm.Length != v.Length || rk.Length != v.Length) return c;
             var t = m.triangles;
             float top = 0f;
             Vector3 n = Vector3.zero, o = Vector3.zero;
             var uc = new List<int>();
             for (int i = 0; i + 2 < t.Length; i += 3)
             {
-                if (Mathf.RoundToInt(tur[t[i]].x) != 6) continue;
+                var q = rk[t[i]];
+                bool camRengi = Mathf.Abs(q.r - 74) < 8 && Mathf.Abs(q.g - 87) < 8 && Mathf.Abs(q.b - 103) < 8;      // arac.h > AR_CAM
+                if (!camRengi && Mathf.RoundToInt(tur[t[i]].x) != 6) continue;
                 Vector3 a = v[t[i]], b = v[t[i + 1]], d = v[t[i + 2]];
                 var cr = Vector3.Cross(b - a, d - a);
                 float al = cr.magnitude;
