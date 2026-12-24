@@ -26,6 +26,13 @@
 #define HS_LAMBA 20
 #define HS_TARLA 21
 
+// Aynı dosya önizlemede C++ olarak derlenir: dallanma isteği yalnız oyunda
+#ifdef UNITY_COMMON_INCLUDED
+#define HS_DAL [branch]
+#else
+#define HS_DAL
+#endif
+
 float HS_K(int x, int y, int s)
 {
     uint h = (uint)x * 374761393u + (uint)y * 668265263u + (uint)s * 2246822519u;
@@ -34,6 +41,14 @@ float HS_K(int x, int y, int s)
     return (float)(h & 0xFFFFFFu) / 16777216.0;
 }
 
+float HS_KarmaSonu(uint h)
+{
+    h = (h ^ (h >> 13)) * 1274126177u;
+    h ^= h >> 16;
+    return (float)(h & 0xFFFFFFu) / 16777216.0;
+}
+
+// Değer gürültüsü. Dört köşenin karması HS_K ile birebir aynı; ortak çarpımlar bir kez yapılır (12 yerine 6 tam sayı çarpımı)
 float HS_N(float x, float y, int s)
 {
     int X = (int)floor(x);
@@ -42,12 +57,27 @@ float HS_N(float x, float y, int s)
     float b = y - (float)Y;
     a = a * a * (3.0 - 2.0 * a);
     b = b * b * (3.0 - 2.0 * b);
-    return lerp(lerp(HS_K(X, Y, s), HS_K(X + 1, Y, s), a), lerp(HS_K(X, Y + 1, s), HS_K(X + 1, Y + 1, s), a), b);
+    uint x0 = (uint)X * 374761393u + (uint)s * 2246822519u;
+    uint x1 = x0 + 374761393u;
+    uint y0 = (uint)Y * 668265263u;
+    uint y1 = y0 + 668265263u;
+    return lerp(lerp(HS_KarmaSonu(x0 + y0), HS_KarmaSonu(x1 + y0), a), lerp(HS_KarmaSonu(x0 + y1), HS_KarmaSonu(x1 + y1), a), b);
 }
 
 float HS_F(float x, float y, int s)
 {
     return HS_N(x, y, s) * 0.55 + HS_N(x * 2.1 + 3.0, y * 2.1, s + 1) * 0.28 + HS_N(x * 4.3, y * 4.3 + 7.0, s + 2) * 0.17;
+}
+
+// HS_F'nin yalnız eşikle karşılaştırılan hâli: sonuç (< alt, arada, > ust) kesinleşince ince katmanlar hesaplanmaz. Karşılaştırmalar
+// HS_F ile aynı çıkar; dönen sayının kendisi kullanılmaz. Tek eşikte alt = -1.
+float HS_FEsik(float x, float y, int s, float alt, float ust)
+{
+    float a = HS_N(x, y, s) * 0.55;
+    HS_DAL if (a > ust + 0.0001 || a + 0.4501 < alt || (a > alt + 0.0001 && a + 0.4501 < ust)) return a;
+    a += HS_N(x * 2.1 + 3.0, y * 2.1, s + 1) * 0.28;
+    HS_DAL if (a > ust + 0.0001 || a + 0.1701 < alt || (a > alt + 0.0001 && a + 0.1701 < ust)) return a;
+    return a + HS_N(x * 4.3, y * 4.3 + 7.0, s + 2) * 0.17;
 }
 
 float HS_N3(float3 p)
@@ -79,7 +109,7 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float m = h < 0.16 ? 0.87 : (h > 0.88 ? 1.10 : 1.0);
         if (v / 0.24 - r < 0.2) m *= 0.95;
         c *= lerp(0.988, m, HS_Sonum(0.24, mpp));
-        if (HS_F(u * 0.5 + sf, v * 0.22, 0) > 0.6) c *= float3(0.93, 0.92, 0.95);
+        if (HS_FEsik(u * 0.5 + sf, v * 0.22, 0, -1.0, 0.6) > 0.6) c *= float3(0.93, 0.92, 0.95);
         if (v < 0.7) c *= 0.9;
     }
     else if (t == HS_SIVA)
@@ -97,23 +127,23 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float m = h < 0.2 ? 0.9 : (h > 0.86 ? 1.12 : 1.0);
         if (v / rh - r < 0.22) m *= 0.86;
         c *= lerp(0.965, m, HS_Sonum(rh, mpp));
-        float st = HS_F(u * 0.45 + sf * 2.0, v * 0.3, 5);
+        float st = HS_FEsik(u * 0.45 + sf * 2.0, v * 0.3, 5, 0.33, 0.6);
         if (st > 0.6) c = lerp(c, float3(0.45, 0.47, 0.38), 0.22);
         if (st < 0.33) c *= 1.07;
     }
     else if (t == HS_DUZCATI)
     {
-        float st = HS_F(u * 0.4 + sf, v * 0.4, 3);
+        float st = HS_FEsik(u * 0.4 + sf, v * 0.4, 3, 0.36, 0.58);
         if (st > 0.58) c *= float3(0.9, 0.89, 0.92);
         if (st < 0.36) c *= 1.05;
         if (frac((u + 100.0) / 3.1) < 0.023) c *= lerp(1.0, 0.88, HS_Sonum(0.07, mpp * 0.5));
     }
     else if (t == HS_CIM)
     {
-        float st = HS_F(p.x * 0.4, p.z * 0.4, 9);
+        float st = HS_FEsik(p.x * 0.4, p.z * 0.4, 9, 0.38, 0.56);
         if (st > 0.56) c *= float3(0.9, 0.93, 0.95);
         else if (st < 0.38) c *= float3(1.09, 1.06, 0.96);
-        float genis = HS_F(p.x * 0.012, p.z * 0.012, 33);   // kırda geniş ton değişimi
+        float genis = HS_FEsik(p.x * 0.012, p.z * 0.012, 33, 0.40, 0.57);   // kırda geniş ton değişimi
         if (genis > 0.57) c *= float3(1.05, 1.02, 0.90);
         else if (genis < 0.40) c *= float3(0.93, 0.96, 0.97);
         if (HS_K((int)floor(p.x * 5.0), (int)floor(p.z * 3.5), 0) > 0.95) c *= lerp(1.0, 0.88, HS_Sonum(0.2, mpp));
@@ -157,11 +187,11 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float r = HS_N(a * 0.35 + HS_N(a * 0.1, b * 0.2, 0) * 3.0, b * 1.5, 4) * 0.6 + HS_N(a * 0.8, b * 3.1, 8) * 0.4;
         float3 m = r > 0.66 ? float3(1.18, 1.15, 1.12) : (r < 0.35 ? float3(0.88, 0.9, 0.94) : float3(1.0, 1.0, 1.0));
         c *= lerp(float3(1.0, 1.0, 1.0), m, HS_Sonum(0.5, mpp));
-        if (HS_F(p.x * 0.06, p.z * 0.06, 0) > 0.52) c *= float3(0.94, 0.95, 0.97);
+        if (HS_FEsik(p.x * 0.06, p.z * 0.06, 0, -1.0, 0.52) > 0.52) c *= float3(0.94, 0.95, 0.97);
     }
     else if (t == HS_ASFALT)
     {
-        float s = HS_F(p.x * 0.11, p.z * 0.11, 17);
+        float s = HS_FEsik(p.x * 0.11, p.z * 0.11, 17, 0.38, 0.57);
         if (s > 0.57) c *= 0.93;
         else if (s < 0.38) c *= 1.06;
         int gx = (int)floor(p.x / 7.0);
@@ -182,7 +212,7 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         float a = p.x * 0.9 + (float)((int)r & 1) * 0.5;
         if (b - r < 0.07 || a - floor(a) < 0.07) m *= 0.94;   // iki yönde derz: taş karo, tahta değil
         c *= lerp(0.985, m, HS_Sonum(0.5, mpp));
-        if (HS_F(p.x * 0.5, p.z * 0.5, 31) > 0.6) c *= float3(0.94, 0.93, 0.95);
+        if (HS_FEsik(p.x * 0.5, p.z * 0.5, 31, -1.0, 0.6) > 0.6) c *= float3(0.94, 0.93, 0.95);
     }
     else if (t == HS_TARLA)
     {
@@ -194,13 +224,13 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         c *= lerp(1.0 - 0.055 * guc, frac(uu / aralik) < 0.42 ? 1.0 - 0.19 * guc : 1.0 + 0.04 * guc, HS_Sonum(aralik * 0.5, mpp));
         c *= 0.95 + 0.10 * HS_K((int)floor(uu / (6.0 + 9.0 * HS_K(sd, 2, 9))), 3, sd);
         if (HS_K(sd, 4, 9) > 0.45 && frac(uu / 28.5) < 0.05) c *= lerp(1.0, 0.86, HS_Sonum(1.4, mpp));
-        float st = HS_F(p.x * 0.03, p.z * 0.03, 27);
+        float st = HS_FEsik(p.x * 0.03, p.z * 0.03, 27, 0.38, 0.58);
         if (st > 0.58) c *= float3(0.93, 0.93, 0.95);
         else if (st < 0.38) c *= float3(1.05, 1.03, 0.98);
     }
     else if (t == HS_PATIKA)
     {
-        if (HS_F(p.x * 0.7, p.z * 0.7, 12) > 0.57) c *= 0.95;
+        if (HS_FEsik(p.x * 0.7, p.z * 0.7, 12, -1.0, 0.57) > 0.57) c *= 0.95;
     }
     // bütün yüzeylerde çok hafif boya lekesi
     float leke = HS_F((p.x + p.y * 0.7) * 0.35 + sf * 3.1, (p.z + p.y * 0.9) * 0.35, 0);
@@ -233,10 +263,13 @@ float3 HS_Ton(int t, float ndl, float lit, float kuytu, float3 p)
     }
     else
     {
-        float e = (HS_N(p.x * 1.1, p.z * 1.1 + p.y, 6) - 0.5) * 0.05;
+        // iki gürültü de yalnız eşiğin yakınında sonucu değiştirebilir (e: ±0,025, d: ±0,1)
+        float e = 0.0;
+        HS_DAL if (ndl > 0.294 && ndl < 0.366) e = (HS_N(p.x * 1.1, p.z * 1.1 + p.y, 6) - 0.5) * 0.05;
         float s1 = smoothstep(0.32, 0.34, ndl - e);
         float s2 = smoothstep(0.01, 0.03, ndl) * g;
-        float d = smoothstep(0.52, 0.56, kuytu + (HS_N(p.x * 0.5, p.z * 0.5 + p.y * 0.5, 11) - 0.5) * 0.2);
+        float d = 0.0;
+        HS_DAL if (kuytu > 0.419) d = smoothstep(0.52, 0.56, kuytu + (HS_N(p.x * 0.5, p.z * 0.5 + p.y * 0.5, 11) - 0.5) * 0.2);
         k = lerp(lerp(T2, T3, d), lerp(T1, T0, s1), s2);
     }
     if (t == HS_CAM) k = lerp(k, float3(0.95, 0.93, 0.95), 0.45);

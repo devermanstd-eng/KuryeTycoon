@@ -168,7 +168,10 @@ Shader "KuryeTycoon/HedefToon"
                 #endif
 
                 // gölge: el çizimi titreyen kenar
-                float2 tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0);
+                float2 tr = float2(0.0, 0.0);
+                #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE) || defined(_MAIN_LIGHT_SHADOWS_SCREEN)
+                    tr = HS_Titre(p) * (t == HS_CAM || t == HS_SUS ? 0.5 : 1.0);
+                #endif
                 float3 kay = float3(tr.x, tr.y, 0.0);
                 kay -= N * dot(kay, N);
                 // u405: uzaktan ve alçak güneşte gölge haritasının gözü büyür; yatay yüzeyler kendine benek benek gölge düşürmesin

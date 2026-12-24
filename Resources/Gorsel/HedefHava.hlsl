@@ -438,7 +438,7 @@ float3 HH_Isima(int t, int sd, float3 d, float3 e, float yukari, float kokX, flo
 float3 HH_BulutGolge(float3 p)
 {
     if (_HH_Bulut.w < 0.01) return float3(1.0, 1.0, 1.0);
-    float n = HS_F((p.x + _HH_Bulut.x) * 0.0085 + 5.0, (p.z + _HH_Bulut.y) * 0.0085 + 9.0, 21);
+    float n = HS_FEsik((p.x + _HH_Bulut.x) * 0.0085 + 5.0, (p.z + _HH_Bulut.y) * 0.0085 + 9.0, 21, _HH_Bulut.z, _HH_Bulut.z + 0.012);
     return lerp(float3(1.0, 1.0, 1.0), float3(0.80, 0.775, 0.87), smoothstep(_HH_Bulut.z, _HH_Bulut.z + 0.012, n) * _HH_Bulut.w);
 }
 
