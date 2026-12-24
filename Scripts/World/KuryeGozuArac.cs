@@ -30,7 +30,8 @@ namespace KuryeTycoon
 
         static readonly Color Siyah = new Color(0.07f, 0.07f, 0.08f), Koyu = new Color(0.16f, 0.16f, 0.18f),
                               Metal = new Color(0.62f, 0.64f, 0.67f), Ayna = new Color(0.55f, 0.68f, 0.78f),
-                              Kadran = new Color(0.93f, 0.93f, 0.90f), Kirmizi = new Color(0.85f, 0.15f, 0.10f);
+                              Kadran = new Color(0.93f, 0.93f, 0.90f), Kirmizi = new Color(0.85f, 0.15f, 0.10f),
+                              Kumas = new Color(0.70f, 0.61f, 0.48f), Tavan = new Color(0.76f, 0.74f, 0.70f);
 
         public KuryeGozuArac(Courier kurye, Transform ebeveyn)
         {
@@ -157,13 +158,35 @@ namespace KuryeTycoon
             Gosterge(k, new Vector3(-0.085f, -0.285f, 0.697f), 0.05f, 0f);
             Gosterge(k, new Vector3(0.085f, -0.285f, 0.697f), 0.05f, 0f);
             Kutu(k, new Vector3(orta, -0.44f, 1.62f), new Vector3(1.42f, 0.08f, 1.05f), govde, new Vector3(3f, 0f, 0f));   // kaput
-            // ön cam direkleri, üst çerçeve, kapı üstleri
+            // ön panel döşemesi: yumuşak kenar, metal şerit, kumaş kaplama, alt panel, torpido
+            Boru(k, new Vector3(orta - 0.79f, -0.335f, 0.665f), new Vector3(orta + 0.79f, -0.335f, 0.665f), 0.028f, Koyu);
+            Kutu(k, new Vector3(orta, -0.418f, 0.646f), new Vector3(1.58f, 0.010f, 0.012f), Metal);
+            Kutu(k, new Vector3(orta, -0.470f, 0.646f), new Vector3(1.58f, 0.090f, 0.012f), Kumas);
+            Kutu(k, new Vector3(orta, -0.63f, 0.80f), new Vector3(1.58f, 0.20f, 0.34f), Koyu);
+            Kutu(k, new Vector3(-0.84f, -0.470f, 0.638f), new Vector3(0.10f, 0.014f, 0.012f), Metal);
+            // havalandırma ızgaraları
+            foreach (float x in new[] { 0.31f, -0.62f, -1.04f })
+            {
+                Kutu(k, new Vector3(x, -0.385f, 0.640f), new Vector3(0.15f, 0.052f, 0.012f), Siyah);
+                Kutu(k, new Vector3(x, -0.373f, 0.633f), new Vector3(0.14f, 0.005f, 0.006f), Metal);
+                Kutu(k, new Vector3(x, -0.385f, 0.633f), new Vector3(0.14f, 0.005f, 0.006f), Metal);
+                Kutu(k, new Vector3(x, -0.397f, 0.633f), new Vector3(0.14f, 0.005f, 0.006f), Metal);
+            }
+            // ön cam direkleri ve kapılar: üst fitil, kumaş kaplama, kolçak, kapı kolu
             foreach (float x in new[] { 0.44f, -1.18f })
             {
-                Boru(k, new Vector3(x, -0.32f, 1.05f), new Vector3(x - Mathf.Sign(x) * 0.05f, 0.36f, 0.56f), 0.032f, Koyu);
-                Kutu(k, new Vector3(x, -0.46f, 0.35f), new Vector3(0.07f, 0.28f, 1.4f), Koyu);
+                float ic = -Mathf.Sign(x);   // aracın içine doğru
+                Boru(k, new Vector3(x, -0.32f, 1.05f), new Vector3(x + ic * 0.05f, 0.36f, 0.56f), 0.032f, Tavan);
+                Kutu(k, new Vector3(x, -0.50f, 0.35f), new Vector3(0.07f, 0.36f, 1.4f), Koyu);
+                Boru(k, new Vector3(x, -0.32f, -0.30f), new Vector3(x, -0.32f, 1.05f), 0.036f, Koyu);
+                Kutu(k, new Vector3(x + ic * 0.037f, -0.43f, 0.32f), new Vector3(0.012f, 0.13f, 0.62f), Kumas);
+                Kutu(k, new Vector3(x + ic * 0.06f, -0.52f, 0.32f), new Vector3(0.09f, 0.05f, 0.60f), Koyu);
+                Kutu(k, new Vector3(x + ic * 0.050f, -0.385f, 0.54f), new Vector3(0.015f, 0.022f, 0.10f), Metal);
             }
-            Kutu(k, new Vector3(orta, 0.36f, 0.56f), new Vector3(1.60f, 0.07f, 0.12f), Koyu);
+            // tavan döşemesi ve güneşlikler
+            Kutu(k, new Vector3(orta, 0.37f, 0.36f), new Vector3(1.60f, 0.06f, 0.50f), Tavan);
+            foreach (float x in new[] { 0.02f, -0.76f })
+                Kutu(k, new Vector3(x, 0.310f, 0.53f), new Vector3(0.40f, 0.075f, 0.016f), Kumas, new Vector3(-20f, 0f, 0f));
             // dikiz aynası ve yan aynalar
             Kutu(k, new Vector3(orta, 0.20f, 0.62f), new Vector3(0.25f, 0.075f, 0.03f), Siyah);
             Kutu(k, new Vector3(orta, 0.20f, 0.602f), new Vector3(0.23f, 0.058f, 0.005f), Ayna);
