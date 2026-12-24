@@ -22,7 +22,7 @@ namespace KuryeTycoon
             switch (ev.gorunum)
             {
                 case "gunsonu": GunSonuKremKur(ev); break;
-                case "kartsec": KartSecKur(ev); break;
+                case "kartsec": KartSecKremKur(ev); break;
                 case "fatura": FaturaKremKur(ev, ev.veri as Fatura); break;
                 case "donusum": DonusumKur(ev); break;
                 case "iflas": IflasKur(ev); break;
@@ -152,6 +152,54 @@ namespace KuryeTycoon
                         Dil.L("At"), () => f.CiftYaDaHic(bahis)), "k-ara", "km-yan");
             }
             K.Dugme(alt, Dil.L("Devam"), () => MasaSec(0), "k-ana", "k-byk", "k-esnek", "k-ara");
+        }
+
+        // ------------------------------------------------------------------ kart seçimi
+
+        static string KremKartSimgesi(int k)
+        {
+            switch ((Icons.Kind)k)
+            {
+                case Icons.Kind.Wallet: case Icons.Kind.Coins: return "para";
+                case Icons.Kind.Finance: return "fis";
+                case Icons.Kind.Phone: return "telefon";
+                case Icons.Kind.Orders: return "canta";
+                case Icons.Kind.Bolt: return "enerji";
+                case Icons.Kind.Hiring: return "kart";
+                case Icons.Kind.Heart: return "kalp";
+                default: return "saat";
+            }
+        }
+
+        void KartSecKremKur(GameEvent ev)
+        {
+            var kartlar = ev.veri as List<KartGorunumu>;
+            if (kartlar == null || kartlar.Count != ev.choices.Count) throw new InvalidOperationException("kart görünümleri seçeneklerle uyuşmuyor");   // dil:yok
+            var f = Faturalar.I;
+            var ic = KremMasaKart("bil_kupa", Dil.L("Bir kart seç"), f != null ? Dil.F("{0}. fatura ödendi", f.OdenenSayi) : null, false,
+                                  Mathf.Min(UiEkranGenisligi - 24f, 48f + kartlar.Count * 262f));
+            var sira = K.Sira(ic, "km-kartlar");
+            for (int i = 0; i < kartlar.Count; i++)
+            {
+                var k = kartlar[i];
+                int idx = i;
+                // kartın tamamı basılır; üstüne gelince düğmesi sararır
+                var c = U.Tikla(K.Kart(sira, "km-secim", "tiklanir"), () => MasaSec(idx));
+                if (i == kartlar.Count - 1) c.AddToClassList("son");
+                K.Simge(c, KremKartSimgesi(k.simge), 52f);
+                K.Yazi(c, k.ad, "k-orta", "k-sar", "km-ortali");
+                K.Etiket(c, k.sure, k.tur == 0 ? "yesil" : k.tur == 1 ? "mavi" : "sari").AddToClassList("km-sure");
+                K.Bosluk(c);
+                if (!string.IsNullOrEmpty(k.once))
+                {
+                    K.Yazi(c, k.sonra, "k-iyi", "km-sonra");
+                    K.Yazi(c, k.oncekiAd ?? "", "k-soluk", "k-tek", "km-ortali");
+                    K.Yazi(c, Dil.L("şimdi") + " " + k.once, "k-soluk", "k-tek", "km-ortali");
+                }
+                else K.Yazi(c, k.aciklama, "k-soluk", "k-sar", "km-ortali");
+                K.Bosluk(c);
+                K.Dugme(c, Dil.L("Seç"), () => MasaSec(idx), "km-sec-dg");
+            }
         }
 
         // ------------------------------------------------------------------ fatura kâğıdı
