@@ -131,6 +131,7 @@ namespace KuryeTycoon
             var cam = Camera.main;
             SonBoy = 0f; SonMerkez = 9f;
             if (iceriModu) return false;                              // kamera içeride: çatı yerinde
+            if (KuryeGozuKamera.Gozde) return false;                  // u396: sokaktan bakarken çatılar yerinde
             if (mc == null || cam == null) return false;
             if (mc.Tilt01 < 0.9f) return false;                       // binalar yatık / yükseliyor
             Vector3 p = transform.position;
