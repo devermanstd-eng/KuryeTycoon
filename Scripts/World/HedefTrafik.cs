@@ -78,6 +78,8 @@ namespace KuryeTycoon
             public int durak = -1, sonDurak = -1, sonDurakYol = -1, kayYol = -1;
             public float durakSure, kayS, kayD;
             public Durum durum;
+            // en son yerleştirildiği hâl (Update): durum aynı ve yol farkı gözle görülmüyorsa yeniden hesaplanmaz
+            public int sonYol = -2; public float sonS; public Vector3 yer;
             public Vector2 cepYer; public float cepAci;
             public readonly List<int> rez = new List<int>();
         }
@@ -783,7 +785,8 @@ namespace KuryeTycoon
             // yerel +X ileri, −Z yukarı
             var yukari = HedefSehir.Egim((on.x + arka.x) * 0.5f, (on.y + arka.y) * 0.5f) * Vector3.back;
             yukari = Vector3.ProjectOnPlane(ho + ha > 0.01f ? Vector3.back : yukari, ileri).normalized;
-            a.t.localPosition = (po + pa) * 0.5f;      // model asfalt yüzeyine göre (şablonda 8,5 cm yukarıda)
+            a.yer = (po + pa) * 0.5f;
+            a.t.localPosition = a.yer;      // model asfalt yüzeyine göre (şablonda 8,5 cm yukarıda)
             a.t.localRotation = Quaternion.LookRotation(-yukari, Vector3.Cross(-yukari, ileri));
         }
 
@@ -803,15 +806,51 @@ namespace KuryeTycoon
                 float dt = Mathf.Min(Time.deltaTime, 0.1f) * hiz;
                 int n = Mathf.Max(1, Mathf.CeilToInt(dt / 0.05f));
                 for (int k = 0; k < n; k++) Adim(dt / n);
-                foreach (var a in araclar)
+                float esik = GorusHazirla();
+                yerKare++;
+                for (int i = 0; i < araclar.Count; i++)
                 {
-                    if (a.durum == Durum.Disarida || (a.durum == Durum.Parkta && a.oturdu)) continue;
+                    var a = araclar[i];
+                    if (a.durum == Durum.Disarida) { a.sonYol = -2; continue; }
+                    if (a.durum == Durum.Parkta && a.oturdu) continue;
+                    if (a.durum == Durum.Suruyor)
+                    {
+                        // duran araç ve pikselin beşte birinden az ilerleyen: görüntü aynı; ekran dışındaki sekiz karede bir yerleşir
+                        if (a.sonYol == a.yol && Mathf.Abs(a.s - a.sonS) <= esik) continue;
+                        if (a.sonYol != -2 && (yerKare + i) % 8 != 0 && !Gorus(a.yer)) continue;
+                        a.sonYol = a.yol; a.sonS = a.s;
+                    }
+                    else a.sonYol = -2;
                     Yerlestir(a);
                     if (a.durum == Durum.Parkta) a.oturdu = true;      // park eden araç bir kez yerleşir
                 }
             }
             IsikCiz();
             LambaCiz();
+        }
+
+        int yerKare;
+        bool gorusVar;
+        readonly Plane[] duzlemler = new Plane[6];
+
+        /// <summary>Kameranın görüş düzlemlerini hazırlar; döner: ekranda pikselin beşte birine denk gelen yol (kare, en yakın zeminde).</summary>
+        float GorusHazirla()
+        {
+            var cam = Camera.main;
+            gorusVar = cam != null;
+            if (!gorusVar) return 0f;
+            GeometryUtility.CalculateFrustumPlanes(cam, duzlemler);
+            float boy = cam.orthographic ? cam.orthographicSize * 2f
+                      : Mathf.Max(0f, -cam.transform.position.z - 4f) * 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            return 0.2f * boy / Mathf.Max(1, cam.pixelHeight);
+        }
+
+        /// <summary>Nokta görüşte ya da yakınında mı (4 kare pay: aracın gövdesi, alçak güneşte uzun gölgesi ve atlanan karelerdeki yolu).</summary>
+        bool Gorus(Vector3 p)
+        {
+            if (!gorusVar) return true;
+            for (int i = 0; i < 6; i++) if (duzlemler[i].GetDistanceToPoint(p) < -4f) return false;
+            return true;
         }
 
         // ---------------------------------------------------------------- sinyal ve stop lambaları
