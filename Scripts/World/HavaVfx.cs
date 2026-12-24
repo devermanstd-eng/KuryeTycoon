@@ -110,8 +110,8 @@ namespace KuryeTycoon
             // <tablo>  (ad, tür, çeşitler, sayı, kopya, kutu az, kutu çok, hız, rüzgâr payı, boy, piksel az, piksel çok, yalpa, renk, kenar)
             yagmur = T("yagmur", 0, Cesit(1, i => HavaModelleri.Damla()), 900, 3, 4, 512, 7.5f, 1.6f, 0.050f, 0.8f, 2.1f, 0f, R(0.90f, 0.96f, 1.00f, 0.76f), R(0.30f, 0.38f, 0.66f, 0.50f));
             damla = T("damla", 1, Cesit(1, i => HavaModelleri.DamlaYakin(8, 7)), 90, 1, 4, 16, 6.0f, 1.6f, 0.0028f, 2.4f, 5.6f, 0f, su, su);
-            tac = T("tac", 2, Cesit(1, i => HavaModelleri.Tac()), 150, 2, 4, 32, 1f, 0f, 0.0046f, 3.2f, 11.0f, 0f, R(0.93f, 0.98f, 1.00f, 0.95f), R(0.46f, 0.58f, 0.84f, 0.80f));
-            halka = T("halka", 3, Cesit(3, HavaModelleri.Halka), 200, 2, 4, 64, 1f, 0f, 0.0070f, 3.0f, 17.0f, 0f, R(0.92f, 0.97f, 1.00f, 0.85f), R(0.36f, 0.46f, 0.74f, 0.80f));
+            tac = T("tac", 2, Cesit(1, i => HavaModelleri.Tac()), 150, 2, 4, 16, 1f, 0f, 0.0040f, 2.4f, 8.0f, 0f, R(0.93f, 0.98f, 1.00f, 0.95f), R(0.46f, 0.58f, 0.84f, 0.80f));
+            halka = T("halka", 3, Cesit(3, HavaModelleri.Halka), 200, 2, 4, 16, 1f, 0f, 0.0052f, 2.0f, 9.0f, 0f, R(0.92f, 0.97f, 1.00f, 0.85f), R(0.36f, 0.46f, 0.74f, 0.80f));
             sacak = T("sacak", 4, Cesit(1, i => HavaModelleri.DamlaYakin(5, 4)), 260, 2, 4, 32, 1f, 0f, 0.0030f, 2.0f, 7.0f, 0f, su, su);
             kristal = T("kristal", 5, Cesit(M, HavaModelleri.Kristal), 160, 1, 4, 32, 0.62f, 0.55f, 0.0078f, 8.5f, 21.0f, 0.95f, R(1, 1, 1, 1), R(1, 1, 1, 1));
             topak = T("topak", 5, Cesit(3, HavaModelleri.Topak), 480, 2, 4, 64, 0.72f, 0.55f, 0.0042f, 3.4f, 9.5f, 0.35f, R(1, 1, 1, 1), R(1, 1, 1, 1));
@@ -149,7 +149,8 @@ namespace KuryeTycoon
 
         readonly List<Bulut> bulutlar = new List<Bulut>();
         System.Random zar = new System.Random(11);            // oyunun Random'ına dokunmaz
-        Task<HavaModelleri.Ag[]> bulutIs;
+        Task<HavaModelleri.HazirBulut> hazirIs;                 // önceden üretilmiş bulutlar (hava_bulut.bytes)
+        Task<HavaModelleri.Ag[]> bulutIs;                       // yedek: dosya yoksa ya da bozuksa arka planda hesaplanır
         Task<ushort[]> zeminIs;
         Mesh[] bulutMesh;                                       // [tur * 3 + lod]
         Material bDerin, bRenk, bKontur, tDerin, tRenk, sisMat, golgeMat, simsekMat, kusakMat;
@@ -189,12 +190,14 @@ namespace KuryeTycoon
                     Debug.LogWarning("Kurye Tycoon · hava: HavaVfx / HavaBulut / HavaGolge gölgelendiricisi bulunamadı ya da derlenmedi. Eski hava çizilir.");
                     return;
                 }
-                bulutIs = Task.Run(() =>
+                var dosya = Resources.Load<TextAsset>("YeniSehir/hava_bulut");
+                if (dosya != null)
                 {
-                    var r = new HavaModelleri.Ag[HavaModelleri.BulutSayi * HavaModelleri.LodSayi];
-                    for (int i = 0; i < r.Length; i++) r[i] = HavaModelleri.Bulut(i / HavaModelleri.LodSayi, i % HavaModelleri.LodSayi);
-                    return r;
-                });
+                    var gz = dosya.bytes;
+                    hazirIs = Task.Run(() => HavaModelleri.HazirBulut.Coz(gz));
+                    Resources.UnloadAsset(dosya);
+                }
+                else BulutHesapla();
                 float x0 = AlanX0, en = AlanEn, boy = AlanBoy;
                 zeminIs = Task.Run(() =>
                 {
@@ -206,20 +209,32 @@ namespace KuryeTycoon
                 });
                 return;
             }
-            if (!bulutIs.IsCompleted || !zeminIs.IsCompleted) return;
-            if (bulutIs.IsFaulted || zeminIs.IsFaulted)
+            if (!BulutHazir || !zeminIs.IsCompleted) return;
+            if (hazirIs != null && hazirIs.IsFaulted)
+            {
+                Debug.LogWarning("Kurye Tycoon · hava: hava_bulut.bytes okunamadı (" + hazirIs.Exception?.GetBaseException().Message + "); bulutlar hesaplanıyor. Tools/HavaBulut~/uret.py ile yeniden üretin.");
+                hazirIs = null;
+                BulutHesapla();
+                return;
+            }
+            if ((bulutIs != null && bulutIs.IsFaulted) || zeminIs.IsFaulted)
             {
                 bozuk = true;
-                Debug.LogWarning("Kurye Tycoon · hava: modeller kurulamadı (" + (bulutIs.IsFaulted ? bulutIs.Exception : zeminIs.Exception) + "). Eski hava çizilir.");
+                Debug.LogWarning("Kurye Tycoon · hava: modeller kurulamadı (" + (zeminIs.IsFaulted ? zeminIs.Exception : bulutIs.Exception) + "). Eski hava çizilir.");
                 return;
             }
 
-            var ag = bulutIs.Result;
-            bulutMesh = new Mesh[ag.Length];
-            for (int i = 0; i < ag.Length; i++) bulutMesh[i] = ag[i].Kur("Hava_bulut" + i / HavaModelleri.LodSayi + "_L" + i % HavaModelleri.LodSayi);
-            bDizi = new Matrix4x4[ag.Length][];
-            for (int i = 0; i < ag.Length; i++) bDizi[i] = new Matrix4x4[KopyaSinir];
-            bSay = new int[ag.Length];
+            int bs = HavaModelleri.BulutSayi * HavaModelleri.LodSayi;
+            bulutMesh = new Mesh[bs];
+            for (int i = 0; i < bs; i++)
+            {
+                string ad = "Hava_bulut" + i / HavaModelleri.LodSayi + "_L" + i % HavaModelleri.LodSayi;
+                bulutMesh[i] = hazirIs != null ? hazirIs.Result.Kur(i, ad) : bulutIs.Result[i].Kur(ad);
+            }
+            bDizi = new Matrix4x4[bs][];
+            for (int i = 0; i < bs; i++) bDizi[i] = new Matrix4x4[KopyaSinir];
+            bSay = new int[bs];
+            hazirIs = null;
             gDizi = new Matrix4x4[HavaModelleri.BulutSayi][];
             for (int i = 0; i < gDizi.Length; i++) gDizi[i] = new Matrix4x4[KopyaSinir];
             gSay = new int[HavaModelleri.BulutSayi];
@@ -251,6 +266,18 @@ namespace KuryeTycoon
             komut = new CommandBuffer { name = "Hava haritaları" };
             TaneleriKur();
             hazir = true;
+        }
+
+        bool BulutHazir => hazirIs != null ? hazirIs.IsCompleted : bulutIs != null && bulutIs.IsCompleted;
+
+        void BulutHesapla()
+        {
+            bulutIs = Task.Run(() =>
+            {
+                var r = new HavaModelleri.Ag[HavaModelleri.BulutSayi * HavaModelleri.LodSayi];
+                for (int i = 0; i < r.Length; i++) r[i] = HavaModelleri.Bulut(i / HavaModelleri.LodSayi, i % HavaModelleri.LodSayi);
+                return r;
+            });
         }
 
         Material BulutMalzeme(string ad, int sira, float cull, float zYaz, float maske, float kontur)
@@ -308,7 +335,7 @@ namespace KuryeTycoon
             if (!hazir)
             {
                 bekle -= Time.unscaledDeltaTime;
-                if (bekle > 0f && taneSh != null && !(bulutIs != null && bulutIs.IsCompleted)) return;
+                if (bekle > 0f && taneSh != null && !BulutHazir) return;
                 bekle = 0.25f;
                 Kur();
                 if (!hazir) return;
@@ -386,14 +413,23 @@ namespace KuryeTycoon
             // uzaktan bütün şehrin üstünde: kısa ve soluk, harita okunsun
             float uzakta = Yumusak(8f, 55f, yaricap);
             yagmur.mat.SetFloat(PikselCokId, Mathf.Lerp(2.1f, 1.3f, uzakta));
-            yagmur.mat.SetFloat(SaydamId, Mathf.Lerp(1f, 0.75f, ince) * Mathf.Lerp(1f, 0.62f, uzakta));
+            float geceSay = Mathf.Lerp(1f, 0.78f, Shader.GetGlobalFloat(GeceId));
+            yagmur.mat.SetFloat(SaydamId, Mathf.Lerp(1f, 0.75f, ince) * Mathf.Lerp(1f, 0.62f, uzakta) * geceSay);
             Ciz(yagmur, y * kalite);
+            // yerdeki taç ve halka yalnız sokakta: uzaklaşınca ekranda en az piksele oturup şehir ölçeğinde dev halka oluyordu
+            float sokak = 1f - Yumusak(4.5f, 9f, yaricap);
+            tac.mat.SetFloat(SaydamId, sokak * geceSay);
+            halka.mat.SetFloat(SaydamId, sokak * 0.8f * geceSay);
             Ciz(damla, y * (1f - ince * 0.7f) * kalite);
-            Ciz(tac, y * (1f - ince * 0.8f) * kalite);
-            Ciz(halka, Mathf.Clamp01(y * 1.1f) * kalite);
+            if (sokak > 0.02f) Ciz(tac, y * (1f - ince * 0.8f) * kalite);
+            if (sokak > 0.02f) Ciz(halka, Mathf.Clamp01(y * 1.1f) * kalite);
             Ciz(sacak, Mathf.Clamp01(Mathf.Max(y * 1.2f, HedefHava.Erime)) * kalite);
 
             float kar = Mathf.Clamp01(HedefHava.Kar), savrul = Mathf.Clamp01(HedefHava.Tipi);
+            // kar yarı saydam: arkasındaki şehir okunur
+            kristal.mat.SetFloat(SaydamId, 0.80f * geceSay);
+            topak.mat.SetFloat(SaydamId, 0.74f * geceSay);
+            topakUzak.mat.SetFloat(SaydamId, Mathf.Lerp(0.72f, 0.50f, uzakta) * geceSay);
             Ciz(kristal, kar * (1f - 0.5f * savrul) * Mathf.Max(0.5f, kalite));
             Ciz(topak, kar * kalite);
             Ciz(topakUzak, kar * kalite);
@@ -444,16 +480,16 @@ namespace KuryeTycoon
         /// <summary>0 beyaz, 1 yağmur / fırtına, 2 tül.</summary>
         static int Sinif(int tur) => tur < HavaModelleri.BeyazSayi ? 0 : tur < HavaModelleri.BeyazSayi + HavaModelleri.FirtinaSayi ? 1 : 2;
 
+        readonly int[] hedefSay = new int[3];
+
         void BulutIlerle(float dt)
         {
             float ortu = Mathf.Clamp01(HedefHava.Bulut), koyu = Mathf.Clamp01(HedefHava.KoyuBulut);
             float az = GrafikKalitesi.Seviye == GrafikKalitesi.Dusuk ? 0.6f : 1f;
-            int[] hedef =
-            {
-                Mathf.RoundToInt((3f + ortu * 44f) * (1f - koyu * 0.75f) * az),
-                Mathf.RoundToInt(ortu * koyu * 22f * az),
-                Mathf.RoundToInt((2f + 5f * Mathf.Clamp01(1f - Mathf.Abs(ortu - 0.4f) * 2f)) * (1f - koyu))
-            };
+            var hedef = hedefSay;
+            hedef[0] = Mathf.RoundToInt((3f + ortu * 44f) * (1f - koyu * 0.75f) * az);
+            hedef[1] = Mathf.RoundToInt(ortu * koyu * 22f * az);
+            hedef[2] = Mathf.RoundToInt((2f + 5f * Mathf.Clamp01(1f - Mathf.Abs(ortu - 0.4f) * 2f)) * (1f - koyu));
             bool ilk = bulutlar.Count == 0;
             for (int s = 0; s < 3; s++)
             {
@@ -648,8 +684,10 @@ namespace KuryeTycoon
             var duz = new Vector2(ileri.x, ileri.y);
             duz = duz.sqrMagnitude > 1e-4f ? duz.normalized : Vector2.up;
             // görüşün uzak yanında durur, kamerayla ağır ağır gelir (gerçek gökkuşağı gibi bakana göredir)
-            var yer = new Vector2(odak.x, odak.y) + duz * (yaricap * 0.12f);
-            float boy = Mathf.Clamp(yaricap * 0.44f, 2.5f, 50f);
+            // şehir ölçeğinde ve uzakta: ayakları görüşün kenarında, sokak yakınlığında görünmez (bir meydanı çevreleyen halka gibi durmasın)
+            var yer = new Vector2(odak.x, odak.y) + duz * (yaricap * 0.30f);
+            float boy = Mathf.Clamp(yaricap * 0.80f, 12f, 90f);
+            hedef *= Yumusak(8f, 18f, yaricap);
             float k = kusakGuc < 0.02f ? 1f : 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f);
             kusakYer = Vector2.Lerp(kusakYer, yer, k);
             kusakBoy = Mathf.Lerp(kusakBoy, boy, k);
@@ -657,7 +695,7 @@ namespace KuryeTycoon
             if (kusakGuc <= 0.02f) return;
             var m = Matrix4x4.TRS(new Vector3(kusakYer.x, kusakYer.y, -HedefSehir.Yukseklik(kusakYer.x, kusakYer.y) + 0.1f),
                                   Quaternion.Euler(0f, 0f, Mathf.Atan2(duz.y, duz.x) * Mathf.Rad2Deg - 90f), Vector3.one * kusakBoy);
-            kusakMat.SetFloat(SaydamId, kusakGuc * 0.5f);
+            kusakMat.SetFloat(SaydamId, kusakGuc * 0.26f);
             tekDizi[0] = m;
             Graphics.RenderMeshInstanced(Ayar(kusakMat), kusakMesh, 0, tekDizi, 1);
         }

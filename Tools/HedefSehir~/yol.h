@@ -2,7 +2,7 @@
 // Trafik SAĞDAN akar (u411; core.h SAG). Boyalar tek katman (YY), asfalt ayrıntıları bir alt katmanda (YA2).
 static set<int> BISIKLET;static vector<P2> IS;
 static f HSH(int a,int b){uint32_t k=(uint32_t)a*374761393u+(uint32_t)b*668265263u+77u;k=(k^(k>>13))*1274126177u;k^=k>>16;return(k&0xffffff)/16777216.f;}
-static const f YA2=.094f,YB2=.105f;static const V3 BOYA=hx(0xefe9dc),SARI=hx(0xd9a83e),KIRMIZI_YOL=hx(0x8d4a43),YESIL_YOL=hx(0x567a62);
+static const f YA2=.094f,YA3=.0995f/*renkli şerit: yamanın üstünde, boyanın altında*/,YB2=.105f;static const V3 BOYA=hx(0xefe9dc),SARI=hx(0xd9a83e),KIRMIZI_YOL=hx(0x8d4a43),YESIL_YOL=hx(0x567a62);
 struct Bacak{int e;bool bas;/*kenarın başı mı*/P2 p;P2 d;/*kavşaktan dışarı*/f t;/*kavşak payı*/f h;/*taşıt yarı eni*/int s;f dur=0;/*dur çizgisinin düğüme uzaklığı*/int faz=0;};struct Kavsak{P2 p;vector<Bacak> b;bool isik=false;};static vector<Kavsak> KV;static vector<array<int,2>> KVE;/*kenar → baş/son kavşak*/
 static f yariEn(int s){return(s==1?.4f:s==2?.3f:s==3?.2f:.1f)*M;}
 static f kaldirimEn(int s){return(s==1?.1f:s==4?.05f:.2f)*M;}
@@ -49,9 +49,9 @@ static void sehirYollari(){kavsakPlan();durakPlan();for(auto&g:GC)zebraCiz(g);fo
    else if(e.s==2){kenarSerit(e,m0,m1,0,.13f,BOYA,3,3);if(z.first<a+sb)kenarSerit(e,z.first,min(z.second,a+sb),0,.13f,BOYA);if(z.second>b-ss)kenarSerit(e,max(z.first,b-ss),z.second,0,.13f,BOYA);}
    else if(L>26)kenarSerit(e,z.first+2,z.second-2,0,.11f,BOYA*.96f,1.8f,4.2f);}
   // otobüs şeridi (geniş ana yolların bir bölümü) ve bisiklet yolu
-  if(e.s==1&&L>70&&HSH(i,3)<.45f){for(auto&z:par){f p0=max(z.first,a+20),p1=min(z.second,b-20);if(p1-p0<18)continue;for(int y=-1;y<2;y+=2){for(f s=p0;s<p1-.1f;s+=5){f r=min(s+5,p1);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);p=p+perp(d)*(y*h*.75f);q=q+perp(d2)*(y*h*.75f);serit(p,q,h*.5f-.75f,YA2,KIRMIZI_YOL,ASFALT);}
+  if(e.s==1&&L>70&&HSH(i,3)<.45f){for(auto&z:par){f p0=max(z.first,a+20),p1=min(z.second,b-20);if(p1-p0<18)continue;for(int y=-1;y<2;y+=2){for(f s=p0;s<p1-.1f;s+=5){f r=min(s+5,p1);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);p=p+perp(d)*(y*h*.75f);q=q+perp(d2)*(y*h*.75f);serit(p,q,h*.5f-.75f,YA3,KIRMIZI_YOL,ASFALT);}
      for(f s=p0+7;s<p1-7;s+=38){P2 d;P2 p=kenarda(e,s,d)+perp(d)*(y*h*.75f);if(!durakta(p,3))sk_yazi_bus(p,d*(f)(y*SAG),YB2);}}}}
-  else if(e.s==2&&L>60&&HSH(i,5)<.35f){bool ada=false;for(auto&g:GC)if(g.e==(int)i&&g.ada)ada=true;if(!ada)for(auto&z:par){f p0=max(z.first,a+4),p1=min(z.second,b-4);if(p1-p0<14)continue;for(int y=-1;y<2;y+=2){int no=0;for(f s=p0;s<p1-.1f;s+=5,no++){f r=min(s+5,p1);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);p=p+perp(d)*(y*(h-.75f));q=q+perp(d2)*(y*(h-.75f));if(durakta(p,2)||durakta(q,2))continue;serit(p,q,1.2f,YA2,YESIL_YOL,ASFALT);if(no%6==2)sk_bisiklet(p+(q-p)*.5f,d*(f)(y*SAG),YB2,1.0f);}for(f s=p0;s+1.2f<p1;s+=2.4f){P2 d;P2 p=kenarda(e,s+.6f,d);if(!durakta(p+perp(d)*(y*(h-.75f)),2))kenarSerit(e,s,s+1.2f,y*(h-1.45f),.1f,BOYA);}}BISIKLET.insert(i);}}
+  else if(e.s==2&&L>60&&HSH(i,5)<.35f){bool ada=false;for(auto&g:GC)if(g.e==(int)i&&g.ada)ada=true;if(!ada)for(auto&z:par){f p0=max(z.first,a+4),p1=min(z.second,b-4);if(p1-p0<14)continue;for(int y=-1;y<2;y+=2){int no=0;for(f s=p0;s<p1-.1f;s+=5,no++){f r=min(s+5,p1);P2 d,d2;P2 p=kenarda(e,s,d),q=kenarda(e,r,d2);p=p+perp(d)*(y*(h-.75f));q=q+perp(d2)*(y*(h-.75f));if(durakta(p,2)||durakta(q,2))continue;serit(p,q,1.2f,YA3,YESIL_YOL,ASFALT);if(no%6==2)sk_bisiklet(p+(q-p)*.5f,d*(f)(y*SAG),YB2,1.0f);}for(f s=p0;s+1.2f<p1;s+=2.4f){P2 d;P2 p=kenarda(e,s+.6f,d);if(!durakta(p+perp(d)*(y*(h-.75f)),2))kenarSerit(e,s,s+1.2f,y*(h-1.45f),.1f,BOYA);}}BISIKLET.insert(i);}}
   // yama, çatlak
   for(f s=a+R(5,16);s<b-4;s+=R(22,46)){P2 d;P2 p=kenarda(e,s,d);P2 n=perp(d);if(geciteYakin(i,s,2))continue;f o=R(-h*.7f,h*.7f);if(CH(.5f))sk_yama(p+n*o,d,YA2);else sk_catlak(p+n*o,d,YA2);}
   // su gideri ızgaraları: bordür dibinde, iki yanda karşılıklı ~26 m arayla; ilki kavşaktan (geçitten) hemen önce

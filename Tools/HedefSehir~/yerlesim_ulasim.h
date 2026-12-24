@@ -68,8 +68,8 @@ static void rayArazi(){int n=ULR.size();vector<f> t(n);for(int i=0;i<n;i++)t[i]=
 static f ulrH(f s){f h=len(ULR[1]-ULR[0]);int i=clampf(floorf(s/h),0,ULR.size()-2);f t=clampf(s/h-i,0,1);return ULH[i]*(1-t)+ULH[i+1]*t;}
 // mutlak yükseklikli nokta → çevre mesh'i araziye göre tutar
 static V3 ulM(P2 q,f y){return{q.x,y-YUK(q),q.z};}
-static void ulHatCiz(function<P2(f,P2&)> yr,f s0,f s1,bool balast){const f ad=2.8f;int n=max(1,(int)roundf((s1-s0)/ad));for(int i=0;i<n;i++){f a=s0+(s1-s0)*i/n,b=s0+(s1-s0)*(i+1)/n;P2 da,db;P2 A=yr(a,da),B=yr(b,db);f ya=ulrH(a)+UL_RAYY,yb=ulrH(b)+UL_RAYY;P2 na=perp(da),nb=perp(db);if(i%12==0)OBJ++;auto Q=[&](f u,f v,f h0,f h1,V3 c,Mat m,V3 yon=UP){quad(ulM(A+na*u,ya+h0),ulM(B+nb*u,yb+h0),ulM(B+nb*v,yb+h1),ulM(A+na*v,ya+h1),yon,c,m);};
-  if(balast){V3 bc=UL_BALAST*(.97f+.05f*HSH(i,3));Q(-1.55f,1.55f,-.17f,-.17f,bc,PARKET);for(int z=-1;z<2;z+=2)Q(z*1.55f,z*2.3f,-.17f,-.55f,bc*.95f,PLAIN);}
+static void ulHatCiz(function<P2(f,P2&)> yr,f s0,f s1,bool balast){const f ad=2.8f;int n=max(1,(int)roundf((s1-s0)/ad));for(int i=0;i<n;i++){f a=s0+(s1-s0)*i/n,b=s0+(s1-s0)*(i+1)/n;P2 da,db;P2 A=yr(a,da),B=yr(b,db);f ya=ulrH(a)+UL_RAYY,yb=ulrH(b)+UL_RAYY;P2 na=perp(da),nb=perp(db);if(i%12==0)OBJ++;auto Q=[&](f u,f v,f h0,f h1,V3 c,Mat m,V3 yon=UP,f en=-9){/*en: araziden en az yükseklik*/auto Z=[&](P2 q,f y){V3 r=ulM(q,y);r.y=max(r.y,en);return r;};quad(Z(A+na*u,ya+h0),Z(B+nb*u,yb+h0),Z(B+nb*v,yb+h1),Z(A+na*v,ya+h1),yon,c,m);};
+  if(balast){V3 bc=UL_BALAST*(.97f+.05f*HSH(i,3));Q(-1.55f,1.55f,-.17f,-.17f,bc,PARKET,UP,.035f);for(int z=-1;z<2;z+=2)Q(z*1.55f,z*2.3f,-.17f,-.55f,bc*.95f,PLAIN);}
   for(int k=0;k<4;k++){f s=a+(b-a)*(k+.5f)/4;P2 d;P2 q=yr(s,d);P2 v=perp(d);f y=ulrH(s)+UL_RAYY-.10f;V3 c=UL_TRAVERS*(.92f+.12f*HSH(i*4+k,7));quad(ulM(q-d*.13f-v*1.25f,y),ulM(q+d*.13f-v*1.25f,y),ulM(q+d*.13f+v*1.25f,y),ulM(q-d*.13f+v*1.25f,y),UP,c,PLAIN);}
   for(int z=-1;z<2;z+=2){f r=z*(UL_RAY_ACIK/2+.035f);Q(r-.036f,r+.036f,0,0,UL_RAY*1.05f,LINE);for(int e=-1;e<2;e+=2)Q(r+e*.036f,r+e*.04f,0,-.13f,UL_PAS,PLAIN,V3{na.x*e,0,na.z*e});}}}
 // tünel ağzı: taş alın, kanat duvarları, içeride karanlık perde. s: ağız, y: tünele doğru (+1 / -1)

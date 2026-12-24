@@ -460,7 +460,7 @@ float4 HV_TaneBoya(HvCikis i, float3 bak, float3 gunes)
         c *= ndl > 0.35 ? float3(1.04, 1.02, 0.98) : float3(0.84, 0.80, 0.90);
     }
     // gece: şehir kadar kararmaz, tane seçilsin
-    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.58, 0.62, 0.80), _HV_Isik.x);
+    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.74, 0.73, 0.88), _HV_Isik.x);
     c = lerp(c, float3(0.95, 0.95, 1.0), saturate(_HV_Isik.y) * 0.45);
     return float4(HV_Dogrusal(c) * a, a);
 }
@@ -520,7 +520,7 @@ float4 HV_BulutBoya(HvCikis i, float3 bak, float3 gunes, float kontur, float far
         c = lerp(c, min(acikR * 1.05, float3(1.0, 1.0, 1.0)), smoothstep(0.70 - yum, 0.70 + yum, e) * 0.7);
         c = lerp(c, koyuR * 0.94, smoothstep(0.35, 0.55, N.z));
     }
-    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.32, 0.36, 0.54), _HV_Isik.x);
+    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.40, 0.39, 0.56), _HV_Isik.x);
     // şimşek bulutun içinden aydınlatır (iki kademe)
     float2 d = (i.ws.xy - _HV_SimsekYer.xy) / 9.0;
     float ic = _HV_SimsekYer.w * exp(-dot(d, d));
@@ -534,7 +534,7 @@ float4 HV_SisBoya(HvCikis i, float3 bak, float derin)
     float k = saturate(dot(normalize(i.n), bak));
     float a = saturate(i.ek.x) * _Saydam * smoothstep(0.05, 0.60, k) * smoothstep(0.0, 0.70, i.renk.b) * smoothstep(0.0, 0.22, derin);
     float3 c = lerp(float3(0.80, 0.82, 0.90), float3(0.95, 0.95, 0.97), smoothstep(0.45, 0.50, k + (i.renk.g - 0.5) * 0.4));
-    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.40, 0.44, 0.62), _HV_Isik.x);
+    c *= lerp(float3(1.0, 1.0, 1.0), float3(0.46, 0.45, 0.62), _HV_Isik.x);
     return float4(HV_Dogrusal(c) * a, a);
 }
 

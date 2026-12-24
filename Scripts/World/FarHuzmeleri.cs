@@ -137,6 +137,8 @@ namespace KuryeTycoon
             }
         }
 
+        readonly Dictionary<Transform, int> aracTuru = new Dictionary<Transform, int>();
+
         void Trafik()
         {
             var tr = Traffic.I;
@@ -144,8 +146,13 @@ namespace KuryeTycoon
             foreach (Transform t in tr.Kok)
             {
                 if (!t.gameObject.activeInHierarchy) continue;
-                bool otobus = t.name == "Otobüs";
-                if (!otobus && t.name != "Araba") continue;
+                if (!aracTuru.TryGetValue(t, out int tur))        // ad her karede okunursa her araç için yazı ayrılır
+                {
+                    string ad = t.name;
+                    aracTuru[t] = tur = ad == "Otobüs" ? 2 : ad == "Araba" ? 1 : 0;
+                }
+                if (tur == 0) continue;
+                bool otobus = tur == 2;
                 var ileri = t.TransformDirection(Vector3.right);
                 var yon = new Vector2(ileri.x, ileri.y);
                 if (yon.sqrMagnitude < 1e-6f) continue;

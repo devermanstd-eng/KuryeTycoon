@@ -111,7 +111,7 @@ namespace KuryeTycoon
 
         static readonly int SuId = Shader.PropertyToID("_HH_Su"), KarId = Shader.PropertyToID("_HH_Kar"), HavaId = Shader.PropertyToID("_HH_Hava"),
             ZamanId = Shader.PropertyToID("_HH_Zaman"), RuzgarId = Shader.PropertyToID("_HH_Ruzgar"), GokId = Shader.PropertyToID("_HH_Gok"),
-            UfukId = Shader.PropertyToID("_HH_Ufuk"), SisId = Shader.PropertyToID("_HH_Sis"), TonId = Shader.PropertyToID("_HH_Ton"),
+            UfukId = Shader.PropertyToID("_HH_Ufuk"), SisId = Shader.PropertyToID("_HH_Sis"), TonId = Shader.PropertyToID("_HH_Ton"), GeceId = Shader.PropertyToID("_HH_Gece"),
             BulutId = Shader.PropertyToID("_HH_Bulut"), SimsekId = Shader.PropertyToID("_HH_Simsek"), YaprakId = Shader.PropertyToID("_HH_Yaprak");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -128,6 +128,7 @@ namespace KuryeTycoon
             Temizle();
             Shader.SetGlobalVector(YaprakId, Vector4.zero);     // w = 0: gölgelendirici hava izi çizmez
             Shader.SetGlobalVector(KamId, Vector4.zero);
+            Shader.SetGlobalVector(GeceId, Vector4.zero);
         }
 
         /// <summary>Birikenleri sıfırlar (yeni oyun, başka kayıt, saat geri gitti).</summary>
@@ -236,7 +237,7 @@ namespace KuryeTycoon
             // ---- bulut
             Bulut = Mathf.Clamp01(gunes * 0.18f * (1f - sicak * 0.6f) + bulut * 0.75f + yagmur * 0.35f + firtina * 0.25f + kar * 0.25f);
             KoyuBulut = Mathf.Clamp01(Yagmur * 0.55f + firtina * 0.55f + kar * 0.20f);
-            Golgesiz = Mathf.Clamp01(bulut * 0.92f + yagmur * 0.2f + firtina * 0.1f + kar * 0.2f);
+            Golgesiz = Mathf.Clamp01(bulut * 0.92f + yagmur * 0.2f + firtina * 0.1f - kar * 0.08f);     // karda yumuşak ama görünen gölge: beyaz yüzey düz kalmasın
             // soğuk havada (bulut 0,4) güneş süzülür: gölge yumuşar ama kaybolmaz
 
             // ---- dolu: fırtınanın içinde bir kez, kısa
@@ -255,7 +256,7 @@ namespace KuryeTycoon
             float ortu01 = Mathf.Clamp01(ortu / 0.5f);
             KarOrtusu = ortu01;
             bool eriyor = kar < 0.1f && ortu01 > 0.01f;
-            float isinma = eriyor ? Mathf.Lerp(0.35f, 1f, gunes * gunduz) * (1f - soguk * 0.6f) : 0f;
+            float isinma = eriyor ? Mathf.Max(Mathf.Clamp01(yagmur * 1.6f), Mathf.Lerp(0.35f, 1f, gunes * gunduz) * (1f - soguk * 0.6f)) : 0f;
             Erime = Mathf.MoveTowards(Erime, isinma, dk / 25f);
             float erimeSuyu = Erime * Mathf.Clamp01(ortu01 * 2.5f);
             Islaklik = Mathf.Clamp01(Mathf.Max(islak, erimeSuyu * 0.75f));
@@ -334,18 +335,18 @@ namespace KuryeTycoon
         // Sütunlar: şafak, gündüz, akşam, gece. Değerler ekran çarpanı (sRGB); gecenin asıl karanlığı _GT_Gece'de.
         static readonly Color[,] Ton =
         {
-            { R(1.03f, 0.95f, 0.93f), R(1.02f, 1.00f, 0.97f), R(1.07f, 0.95f, 0.84f), R(1.00f, 1.00f, 1.00f) },   // güneşli
+            { R(1.03f, 0.95f, 0.93f), R(1.00f, 1.005f, 1.03f), R(1.07f, 0.95f, 0.84f), R(1.00f, 1.00f, 1.00f) },   // güneşli
             { R(1.05f, 0.97f, 0.90f), R(1.06f, 1.02f, 0.89f), R(1.09f, 0.94f, 0.79f), R(1.02f, 0.98f, 0.96f) },   // sıcak
-            { R(0.93f, 0.92f, 0.96f), R(0.95f, 0.96f, 0.99f), R(0.95f, 0.90f, 0.93f), R(0.92f, 0.94f, 0.98f) },   // bulutlu
-            { R(0.80f, 0.83f, 0.91f), R(0.82f, 0.86f, 0.93f), R(0.82f, 0.79f, 0.87f), R(0.86f, 0.90f, 0.98f) },   // yağmur
-            { R(0.64f, 0.68f, 0.80f), R(0.66f, 0.71f, 0.82f), R(0.66f, 0.64f, 0.77f), R(0.76f, 0.80f, 0.92f) },   // fırtına
-            { R(0.93f, 0.96f, 1.07f), R(0.95f, 0.99f, 1.07f), R(1.00f, 0.93f, 0.98f), R(0.95f, 1.00f, 1.08f) },   // soğuk
-            { R(0.91f, 0.94f, 1.03f), R(0.93f, 0.96f, 1.02f), R(0.95f, 0.91f, 0.99f), R(1.02f, 1.05f, 1.12f) },   // karlı
+            { R(0.93f, 0.92f, 0.96f), R(0.95f, 0.96f, 0.99f), R(0.95f, 0.90f, 0.93f), R(0.96f, 0.96f, 0.98f) },   // bulutlu
+            { R(0.80f, 0.83f, 0.91f), R(0.82f, 0.86f, 0.93f), R(0.82f, 0.79f, 0.87f), R(0.93f, 0.93f, 0.97f) },   // yağmur
+            { R(0.64f, 0.68f, 0.80f), R(0.66f, 0.71f, 0.82f), R(0.66f, 0.64f, 0.77f), R(0.86f, 0.86f, 0.92f) },   // fırtına
+            { R(0.93f, 0.96f, 1.07f), R(0.95f, 0.99f, 1.07f), R(1.00f, 0.93f, 0.98f), R(0.98f, 0.99f, 1.03f) },   // soğuk
+            { R(0.91f, 0.94f, 1.03f), R(0.93f, 0.96f, 1.02f), R(0.95f, 0.91f, 0.99f), R(1.06f, 1.06f, 1.08f) },   // karlı
         };
-        static readonly Color[] GokAcik = { R(0.74f, 0.68f, 0.78f), R(0.55f, 0.73f, 0.88f), R(0.78f, 0.58f, 0.62f), R(0.15f, 0.18f, 0.33f) };
-        static readonly Color[] GokKapali = { R(0.66f, 0.65f, 0.71f), R(0.70f, 0.74f, 0.79f), R(0.62f, 0.55f, 0.62f), R(0.17f, 0.19f, 0.29f) };
-        static readonly Color[] UfukAcik = { R(0.98f, 0.80f, 0.70f), R(0.86f, 0.90f, 0.90f), R(1.00f, 0.74f, 0.52f), R(0.26f, 0.27f, 0.42f) };
-        static readonly Color[] UfukKapali = { R(0.78f, 0.75f, 0.77f), R(0.82f, 0.84f, 0.86f), R(0.76f, 0.66f, 0.68f), R(0.24f, 0.26f, 0.36f) };
+        static readonly Color[] GokAcik = { R(0.74f, 0.68f, 0.78f), R(0.55f, 0.73f, 0.88f), R(0.78f, 0.58f, 0.62f), R(0.22f, 0.21f, 0.38f) };
+        static readonly Color[] GokKapali = { R(0.66f, 0.65f, 0.71f), R(0.70f, 0.74f, 0.79f), R(0.62f, 0.55f, 0.62f), R(0.22f, 0.21f, 0.35f) };
+        static readonly Color[] UfukAcik = { R(0.98f, 0.80f, 0.70f), R(0.86f, 0.90f, 0.90f), R(1.00f, 0.74f, 0.52f), R(0.30f, 0.29f, 0.46f) };
+        static readonly Color[] UfukKapali = { R(0.78f, 0.75f, 0.77f), R(0.82f, 0.84f, 0.86f), R(0.76f, 0.66f, 0.68f), R(0.29f, 0.28f, 0.42f) };
         static readonly Color[] BulutIsik = { R(1.00f, 0.87f, 0.82f), R(1.00f, 0.985f, 0.95f), R(1.00f, 0.82f, 0.69f), R(0.36f, 0.40f, 0.58f) };
 
         static Color R(float r, float g, float b) => new Color(r, g, b, 1f);
@@ -379,6 +380,8 @@ namespace KuryeTycoon
             BulutAcik = Carp(bl, Color.Lerp(Color.white, new Color(0.56f, 0.60f, 0.68f), KoyuBulut));
             BulutKoyu = Carp(BulutAcik, new Color(0.74f, 0.73f, 0.86f));
             var sis = Color.Lerp(UfukRengi, Color.white, 0.45f * (1f - gece));
+            // gece sis karın üstünde koyu perde olmasın: karda yerden yansıyan ışıkla açılır
+            sis = Color.Lerp(sis, new Color(0.48f, 0.48f, 0.65f), gece * Mathf.Clamp01(Mathf.Max(karli, KarOrtusu)));
             SisRengi = new Color(sis.r, sis.g, sis.b, 1f);
         }
 
@@ -465,7 +468,9 @@ namespace KuryeTycoon
             Shader.SetGlobalVector(GokId, GokRengi);
             Shader.SetGlobalVector(UfukId, UfukRengi);
             Shader.SetGlobalVector(SisId, SisRengi);
-            Shader.SetGlobalVector(TonId, IsikTonu);
+            float gece = DayNight.Enabled ? DayNight.Night01 : 0f;
+            Shader.SetGlobalVector(TonId, new Vector4(IsikTonu.r, IsikTonu.g, IsikTonu.b, gece));
+            Shader.SetGlobalVector(GeceId, Acik ? new Vector4(0.245f, 0.238f, 0.450f, 1f) : Vector4.zero);     // mor-lacivert, az doygun
 
             // Bulut gölgesi güneşin tersine düşer: gölge noktasından buluta (120 m yukarı) giden kayma
             var gunes = RenderSettings.sun;

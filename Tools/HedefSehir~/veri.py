@@ -59,4 +59,8 @@ for q in zip(K['tur'], K['aci'], K['x'], K['y']): w(*q)
 K = p['ciftlikler']
 w('CIFTLIK', len(K['x']))
 for q in zip(K['x'], K['y']): w(*q)
+# oyun kareleri (merkez garajının karesi: yol, bölge, semt)
+w('PLANKARE', p['H'])
+for r in range(p['H']):
+    w(p['kare'][r], p['zone'][r], p['bolge'][r])
 f.close()

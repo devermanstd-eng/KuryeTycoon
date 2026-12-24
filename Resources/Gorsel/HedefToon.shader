@@ -199,7 +199,7 @@ Shader "KuryeTycoon/HedefToon"
                 s *= lerp(float3(1.0, 1.0, 1.0), clamp((float3)gunes.color / gp, 0.8, 1.2), 0.15 * saturate(lit));
 
                 float3 dogru = SRGBToLinear(saturate(s));
-                dogru *= lerp(float3(1.0, 1.0, 1.0), float3(0.30, 0.34, 0.50), saturate(_GT_Gece));
+                dogru *= HH_GeceCarp(_GT_Gece, lit);
 
                 dogru = lerp(dogru, SRGBToLinear(saturate(yans.rgb)), saturate(yans.a));      // ıslak yerde göğün yansıması
 
@@ -208,16 +208,19 @@ Shader "KuryeTycoon/HedefToon"
                     InputData inputData = (InputData)0;
                     inputData.positionWS = i.positionWS;
                     inputData.normalizedScreenSpaceUV = ekranUV;
+                    float3 havuz = float3(0.0, 0.0, 0.0);
+                    float3 izi = float3(0.0, 0.0, 0.0);
                     uint ekSay = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(ekSay)
                         Light ek = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
                         float e = saturate(dot(N, (float3)ek.direction)) * ek.distanceAttenuation * ek.shadowAttenuation;
-                        dogru += al * (float3)ek.color * smoothstep(0.112, 0.128, e);
-                        dogru += (float3)ek.color * (HH_IslakIsik(islakPay, p, (float3)ek.direction, goz) * smoothstep(0.0, 0.6, ek.distanceAttenuation) * 3.4);
+                        havuz = max(havuz, (float3)ek.color * HH_LambaPay(e, p));      // toplanmaz: en yakın lambanın havuzu
+                        izi = max(izi, (float3)ek.color * (HH_IslakIsik(islakPay, p, (float3)ek.direction, goz) * smoothstep(0.0, 0.6, ek.distanceAttenuation) * 2.4));
                     LIGHT_LOOP_END
+                    dogru += al * havuz + izi;
                 #endif
 
-                dogru += (float3)_EmissionColor.rgb;
+                dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);
                 if (_CamIsik > 0.001h && parca > 0)
                 {
                     float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);

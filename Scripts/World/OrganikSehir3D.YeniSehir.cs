@@ -16,6 +16,7 @@ namespace KuryeTycoon
 
         static void YeniYollar(Transform parent, List<GameObject> sonuc)
         {
+            if (HedefSehir.YolVar) { HedefYollar(parent, sonuc); return; }      // u412
             var v = YeniSehir.V;
             if (v == null) return;
             var kal = new MeshKurucu();
@@ -41,6 +42,35 @@ namespace KuryeTycoon
             if (kal.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kaldırımlar (yeni şehir)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
             if (asf.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yollar (yeni şehir)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
             if (ara.v.Count > 0) sonuc.Add(Nesne(Dil.L("Ara sokaklar (yeni şehir)"), parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));
+            City3D.Bolum(Dil.L("yeni şehir yolları"));
+        }
+
+        const float ZKirBanket = -0.0024f;
+
+        /// <summary>
+        /// u412: hedef şehirde bütün yol yüzeyleri (şehir ve kır) üreticiden (hedef_yol.bytes). Asfalt, kaldırım ve bordür aynı uzaklık
+        /// alanından çıktığı için kavşakta açık bordür ucu, yola giren kaldırım, üst üste binen yüzey kalmaz. Tools/HedefSehir~/yolag.h.
+        /// </summary>
+        static void HedefYollar(Transform parent, List<GameObject> sonuc)
+        {
+            void Yuzey(string ad, string malzeme, Color renk, params (int no, float z)[] katlar)
+            {
+                var m = new MeshKurucu();
+                foreach (var (no, z) in katlar)
+                {
+                    var y = HedefSehir.Yol(no);
+                    int k = m.v.Count;
+                    foreach (var p in y.v) m.v.Add(V(p, z));
+                    foreach (int i in y.t) m.t.Add(k + i);
+                }
+                if (m.v.Count > 0) sonuc.Add(Nesne(Dil.L(ad), parent, m, Malzeme(malzeme, renk)));
+            }
+            Yuzey("Kaldırımlar (yeni şehir)", "OrganikKaldirim", KaldirimRenk, (HedefSehir.YolKaldirim, ZKaldirim));
+            Yuzey("Yollar (yeni şehir)", "OrganikAsfalt", AsfaltRenk, (HedefSehir.YolAsfalt, ZAsfalt), (HedefSehir.YolKirAsfalt, ZAsfalt));
+            Yuzey("Ara sokaklar (yeni şehir)", "OrganikArnavut", ArnavutRenk, (HedefSehir.YolKupTas, ZYeniMews));
+            Yuzey("Kır yolu banketi (organik)", "OrganikYolKenari", YolKenariRenk, (HedefSehir.YolBanket, ZKirBanket));
+            Yuzey("Köy yolları (organik)", "OrganikCakil", CakilRenk, (HedefSehir.YolCakil, ZAsfalt + 0.0005f));
+            Yuzey("Yol çizgileri (organik)", "OrganikCizgi", CizgiRenk, (HedefSehir.YolKirCizgi, ZCizgi));
             City3D.Bolum(Dil.L("yeni şehir yolları"));
         }
     }

@@ -361,7 +361,7 @@ def iskelet_kur():
     for ad, dx in (("b1", -R1), ("d1", R1), ("b2", -R2), ("d2", R2), ("b3", -R3), ("d3", R3)):
         ki[ad] = nehir_noktasi(MX + dx)
     kp = {a: kopru(i) for a, i in ki.items()}
-    adlar = {"m": "Clock Tower Bridge", "b1": "Abbey Bridge", "d1": "Tower Bridge", "b2": "West Harbour Bridge", "d2": "Docklands Bridge",
+    adlar = {"m": "Clock Tower Bridge", "b1": "Ashdown Bridge", "d1": "Tower Bridge", "b2": "West Harbour Bridge", "d2": "Docklands Bridge",
              "b3": "Kew Bridge", "d3": "Woolwich Bridge"}
     for a, (g_, k_) in kp.items():
         iskelet.append(Yol(yeniden([g_, k_], 0.25), ANA if a in ("m", "b2", "d2") else CADDE, "kopru", adlar[a]))
@@ -375,7 +375,7 @@ def iskelet_kur():
     # --- ışınsal ana yollar (kuzey yaka: meydandan; güney yaka: köprü başı kavşağından)
     d2r = math.pi / 180
     kuzey = [((MX + k, MY), 8, "Docklands Road"), ((MX + k, MY + k), 47, "Northgate Road"), ((MX, MY + k), 92, "Green Hill Road"),
-             ((MX - k, MY + k), 137, "Abbey Road"), ((MX - k, MY), 176, "West End Road")]
+             ((MX - k, MY + k), 137, "Ashdown Road"), ((MX - k, MY), 176, "West End Road")]
     for bas, a, ad in kuzey:
         y = isinsal(bas, (a + rs.uniform(-5, 5)) * d2r, ANA, "isin")
         y.ad = ad
@@ -444,7 +444,7 @@ iskelet_kur()
 # (ışınsalın o kesimi + onu kesen cadde), küçük meydanı ve sıkışık eski dokusu olur; şehir lekesi buralarda dışarı taşar.
 MAHALLE = []          # dict(ad, c, yon, yol_ad, r)
 for _yol_ad, _ad, _r in (("Northgate Road", "Northgate", 47.0), ("Green Hill Road", "Green Hill Village", 49.0),
-                         ("Abbey Road", "Abbey Wood", 47.0), ("West End Road", "Westbourne", 50.0),
+                         ("Ashdown Road", "Ashdown Wood", 47.0), ("West End Road", "Westbourne", 50.0),
                          ("Harbour Road", "Harbour Green", 45.0), ("Old Kent Road", "Kentish Green", 41.0),
                          ("Greenwich Road", "Greenwich", 47.0)):
     _y = [y for y in iskelet if y.ad == _yol_ad]
@@ -552,7 +552,7 @@ def ikincil_kur():
         ks = [k_ for k_ in kosular(gec, enaz=16, bosluk=0) if k_[0] <= orta <= k_[1]]
         if not ks:
             continue
-        iskelet.append(Yol(p[ks[0][0]:ks[0][1] + 1], CADDE, "koy", m["ad"].split()[0] + " Church Street"))
+        iskelet.append(Yol(p[ks[0][0]:ks[0][1] + 1], CADDE, "koy", m["ad"].split()[0] + " Old Street"))
         m["kesen"] = iskelet[-1]
 
 
@@ -828,11 +828,11 @@ def oyuklari_kur():
         ("park", "Westbourne Common", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 138 < a < 186 and not i2), 12.5, 8.0, 2.4),
         ("park", "Greenwich Park", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i2 and a > 285), 13.0, 8.0, 2.4),
         ("park", "Kentish Fields", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i2 and 215 < a < 268), 10.5, 6.5, 2.6),
-        ("park", "Abbey Gardens", K(lambda a, r, yk, i1, i2, i3: yk > 0 and i2 and not i1 and 20 < a < 100), 7.0, 5.0, 3.0),
-        ("mezarlik", "Highgate Cemetery", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 84 < a < 142 and not i2), 10.0, 6.5, 4.2),
-        ("mezarlik", "Southfields Cemetery", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i2 and 215 < a < 330), 8.0, 5.5, 4.2),
+        ("park", "Ashdown Gardens", K(lambda a, r, yk, i1, i2, i3: yk > 0 and i2 and not i1 and 20 < a < 100), 7.0, 5.0, 3.0),
+        ("mezarlik", "Highgate Gardens", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 84 < a < 142 and not i2), 10.0, 6.5, 4.2),
+        ("mezarlik", "Southfields Gardens", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i2 and 215 < a < 330), 8.0, 5.5, 4.2),
         ("okul", "Green Hill School", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 62 < a < 118 and not i2), 5.5, 4.5, 4.0),
-        ("okul", "Abbey School", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 120 < a < 176 and not i1 and r > 24), 5.5, 4.5, 4.0),
+        ("okul", "Ashdown School", K(lambda a, r, yk, i1, i2, i3: yk > 0 and 120 < a < 176 and not i1 and r > 24), 5.5, 4.5, 4.0),
         ("okul", "Harbour School", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i1 and 190 < a < 255), 5.5, 4.5, 4.0),
         ("okul", "Greenwich Academy", K(lambda a, r, yk, i1, i2, i3: yk < 0 and not i2 and a > 275), 6.0, 4.5, 4.0),
         ("okul", "Mile End School", K(lambda a, r, yk, i1, i2, i3: yk > 0 and (a < 60) and not i1 and i3), 5.5, 4.5, 4.0),
@@ -1448,7 +1448,7 @@ for y in SEHIR_ISK:
 for _m in MAHALLE:
     if not kentte(_m["c"]):
         continue
-    _kesen = _m["ad"].split()[0] + " Church Street"
+    _kesen = _m["ad"].split()[0] + " Old Street"
     for y in SEHIR_ISK:
         if y.ad not in (_m["yol_ad"], _kesen):
             continue
@@ -2165,17 +2165,17 @@ def tarla_ekle(pp):
 tarlalari_uret()
 
 # ====================================================================== 9) adlar
-ADLAR = ["Abbey", "Albion", "Alma", "Arundel", "Baker", "Bedford", "Belgrave", "Berkeley", "Bloom", "Brick", "Bridge", "Brook", "Camden",
-         "Canon", "Carlton", "Chapel", "Charlotte", "Cheyne", "Church", "Clarence", "Cloth", "Cobb", "Cornwall", "Crown", "Dean", "Devon",
+ADLAR = ["Ashdown", "Albion", "Alma", "Arundel", "Baker", "Bedford", "Belgrave", "Berkeley", "Bloom", "Brick", "Bridge", "Brook", "Camden",
+         "Cooper", "Carlton", "Foxglove", "Charlotte", "Cheyne", "Larkspur", "Clarence", "Cloth", "Cobb", "Cornwall", "Crown", "Dean", "Devon",
          "Dorset", "Duke", "Eaton", "Elgin", "Essex", "Farrier", "Fleet", "Garrick", "George", "Gloucester", "Gower", "Grange", "Hanover",
          "Harley", "Hatton", "Hobart", "Holland", "Jermyn", "Juniper", "Kendal", "King", "Lambeth", "Lancaster", "Leather", "Lime", "Lombard",
          "Marlow", "Mason", "Milk", "Mill", "Montague", "Mount", "Neal", "Norfolk", "Old Forge", "Orchard", "Oxford", "Paternoster", "Pembroke",
-         "Penny", "Portland", "Priory", "Queen", "Regent", "Rectory", "Rose", "Russell", "Saddler", "Savile", "Seymour", "Silver", "Sloane",
-         "Somerset", "Spring", "Stable", "Station", "Sussex", "Swan", "Tanner", "Temple", "Thistle", "Tudor", "Vicarage", "Victoria",
-         "Warwick", "Weaver", "Wharf", "Willow", "Windsor", "York", "Acorn", "Alder", "Anchor", "Barley", "Beech", "Bishop", "Bramble",
+         "Penny", "Portland", "Marigold", "Queen", "Regent", "Teasel", "Rose", "Russell", "Saddler", "Savile", "Seymour", "Silver", "Sloane",
+         "Somerset", "Spring", "Stable", "Station", "Sussex", "Swan", "Tanner", "Heather", "Thistle", "Tudor", "Mulberry", "Victoria",
+         "Warwick", "Weaver", "Wharf", "Willow", "Windsor", "York", "Acorn", "Alder", "Anchor", "Barley", "Beech", "Teal", "Bramble",
          "Cannon", "Cedar", "Chandler", "Cherry", "Clover", "Copper", "Cutler", "Drover", "Elm", "Falcon", "Fern", "Finch", "Fisher",
          "Forge", "Garland", "Glover", "Hawthorn", "Hazel", "Heron", "Holly", "Ivy", "Jubilee", "Kestrel", "Larch", "Laurel", "Linden",
-         "Maple", "Mercer", "Miller", "Nelson", "Oak", "Osprey", "Pilgrim", "Poplar", "Quarry", "Raven", "Rowan", "Saffron", "Sorrel",
+         "Maple", "Mercer", "Miller", "Nelson", "Oak", "Osprey", "Harvest", "Poplar", "Quarry", "Raven", "Rowan", "Saffron", "Sorrel",
          "Tallow", "Thrush", "Turner", "Vine", "Walnut", "Wren", "Yew"]
 
 

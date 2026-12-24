@@ -19,7 +19,8 @@ float4 _HH_Ufuk;      // sRGB
 float4 _HH_Bulut;     // gölgenin kayması (m), eşik, güç
 float4 _HH_IzYer;     // iz dokusunun sol altı (m), 1 / boy, var mı
 float4 _HH_Sis;       // sRGB
-float4 _HH_Ton;       // ekran çarpanı (sRGB)
+float4 _HH_Ton;       // ekran çarpanı (sRGB), gece 0-1
+float4 _HH_Gece;      // gecenin çarpanı (doğrusal rgb), a: 1 geçerli
 float4 _HH_Simsek;    // yeri (dünya x, y, yükseklik; m), parlama
 float4 _HH_Huzme;     // güneş hüzmesi: ekranda yön x, y, güç, akış
 float4 _HH_Kam;       // kameranın yeri (dünya, birim), odağa uzaklık (m)
@@ -137,7 +138,8 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
             float kop = smoothstep(0.80, 0.83, s) * smoothstep(0.50, 0.56, HS_N(a * 1.7, b * 1.1, 53)) * dl * g;
             c = lerp(c, float3(0.86, 0.90, 0.91), kop * 0.85);
         }
-        float gk = 0.10 + 0.12 * _HH_Hava.w;
+        c *= lerp(float3(1.0, 1.0, 1.0), float3(0.66, 0.72, 0.80), saturate(_HH_Kar.x * 1.5));       // karlı kıyılar arasında koyu, akan su
+        float gk = (0.10 + 0.12 * _HH_Hava.w) * (1.0 - 0.6 * _HH_Kar.x);
         if (_HH_Su.z > 0.02 && kalite > 0.5)
         {
             float hk = HH_Halka(p.x, p.z, 1.9, 0.8, 61, mpp);
@@ -325,7 +327,7 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         {
             // sürülen şerit: tekerlek izi asfalta iner, izlerin arası sulu kar, bordür dibi kürünmüş yığın
             tut = lerp(tut, 0.52, surul);
-            tut -= iz.x * (1.30 - 0.35 * _HH_Yaprak.z);
+            tut -= iz.x * (1.30 - 0.20 * _HH_Yaprak.z);
             ek = dip * 0.45;
         }
         float a = _HH_Kar.x * 1.70 - (1.0 - tut) * 0.95 - (n - 0.20) * 1.70 + ek * _HH_Kar.x;     // az karda benek benek, tam karda bütün
@@ -340,10 +342,11 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
         if (a < 0.10 && yakin > 0.5) kr = float3(0.865, 0.892, 0.955);                       // örtünün ince kenarı
         if (yol)
         {
-            float sulu = surul * (1.0 - 0.5 * _HH_Yaprak.z);
-            kr = lerp(kr, float3(0.760, 0.775, 0.835), sulu * 0.75);
-            // kavşak içi: ezilmiş, lekeli sulu kar
-            if (iz.x < 0.5) kr *= lerp(1.0, 0.90, sulu * smoothstep(0.52, 0.56, HS_N(p.x * 0.5, p.z * 0.5, 155)));
+            // sürülen yol: gri-kahve sulu kar, iki kademe lekeli; yoğun yağışta biraz açılır ama yol hep seçilir
+            float lk = smoothstep(0.50, 0.55, lerp(0.50, HS_N(p.x * 0.55, p.z * 0.55, 155), HS_Sonum(0.9, mpp)));
+            float3 cvk = lerp(float3(0.550, 0.515, 0.500), float3(0.665, 0.635, 0.625), lk);
+            cvk = lerp(cvk, float3(0.740, 0.735, 0.765), _HH_Yaprak.z * 0.45);
+            kr = lerp(kr, cvk, surul);
             if (dip > 0.15)
             {
                 // kürünmüş yığın: iri topaklar, altı mor gölgeli, yer yer yol çamuru
@@ -355,6 +358,8 @@ float3 HH_Yuzey(int t, int sd, float3 c, float3 p, float2 uv, float yukari, floa
                 kr = lerp(kr, yg, smoothstep(0.20, 0.24, sinir) * HS_Sonum(0.6, mpp));
             }
         }
+        else if (tas)                                    // kaldırım: yürünen yer basılmış, bahçe ve çatıdan bir kademe koyu
+            kr = lerp(kr * float3(0.945, 0.945, 0.955), float3(0.795, 0.790, 0.810), smoothstep(0.56, 0.60, HS_N(p.x * 0.42, p.z * 0.42, 159)) * 0.75);
         kr = lerp(kr, float3(0.80, 0.83, 0.89), _HH_Kar.y * 0.40 * (1.0 - smoothstep(0.05, 0.30, a)));     // erirken kenarı cıvık
         kr *= lerp(float3(1.0, 1.0, 1.0), float3(0.895, 0.935, 1.02), saturate(lit) * (1.0 - _HH_Hava.w));       // güneşte sararıp yanmasın
         c = lerp(c, c * float3(0.72, 0.72, 0.86), cz * 0.65);
@@ -388,12 +393,61 @@ float3 HH_Ton(int t, float3 ton, float yukari, float ndl, float lit, float durt,
     return lerp(ton, k, o);
 }
 
+// Gündüzün ve gecenin çarpanı (doğrusal); gece: mor-lacivert, az doygun; duvarın, çatının, çimin kendi rengi okunur kalır
+float3 HH_GeceCarp(float gece, float lit)
+{
+    float3 g = _HH_Gece.w > 0.5 ? float3(_HH_Gece.x, _HH_Gece.y, _HH_Gece.z) : float3(0.30, 0.34, 0.50);
+    g *= lerp(float3(1.0, 1.0, 1.0), float3(0.80, 0.87, 1.12), saturate(lit) * (1.0 - _HH_Hava.w));      // ay ışığı güneş gibi sarı değil
+    // gündüz güneş vuran yüz: toon kademesinin sarısı biraz geri alınır, beyaz duvar beyaza yakın kalır (gölge mor kalır)
+    float3 gun = lerp(float3(1.0, 1.0, 1.0), float3(0.955, 0.985, 1.16), saturate(lit) * (1.0 - _HH_Hava.w));
+    return lerp(gun, g, saturate(gece));
+}
+
+// Işıyan yüzey (pencere, vitrin, lamba). GeceIsiklari'nın ışıma rengi yalnız rengin türünü söyler; parlaklık burada sınırlı tutulur
+// (1'i aşınca ton eşleme sıcak sarıyı beyaza çeviriyordu). Pencere pencere değişir: bir kısmı kapalı, kalanı kehribar ile saman
+// sarısı arasında. d: ışıksız renk (doğrusal), e: ışıma (doğrusal), kokX, kokZ: nesnenin yeri (m). Dönen: doğrusal renk.
+float3 HH_Isima(int t, int sd, float3 d, float3 e, float yukari, float kokX, float kokZ)
+{
+    float m = max(e.x, max(e.y, e.z));
+    if (m < 0.02) return d;
+    float3 r = e / m;
+    if (t == HS_CAM)
+    {
+        float3 sonuk = float3(0.0115, 0.0110, 0.0250);                       // ışığı kapalı cam
+        if (yukari > 0.30) return sonuk;                                      // çatı penceresi, güneş paneli
+        int k = sd * 31 + (int)floor(kokX * 1.7);
+        int q = (int)floor(kokZ * 1.7);
+        float h = HS_K(k, q, 211);
+        float h2 = HS_K(k, q, 212);
+        if (r.z >= r.x)                                                       // televizyon (mavi) ya da ofis (beyaz)
+        {
+            if (r.x < 0.7) return float3(0.16, 0.24, 0.48) * min(m, 1.0);
+            return h < 0.40 ? sonuk : lerp(float3(0.80, 0.62, 0.36), float3(0.72, 0.68, 0.56), h2) * (0.55 + 0.30 * h);
+        }
+        if (r.y > 0.88) return float3(1.02, 0.70, 0.36) * (0.80 + 0.22 * h2) * min(m, 1.0);     // vitrin
+        if (h < 0.36) return sonuk;
+        float3 kehribar = float3(1.00, 0.44, 0.105);
+        float3 saman = float3(1.00, 0.64, 0.235);
+        return lerp(kehribar, saman, h2) * (0.50 + 0.52 * HS_K(k, q, 213)) * min(m, 1.0);
+    }
+    if (t == HS_LAMBA || t == HS_ISIK) return lerp(r, float3(1.00, 0.68, 0.34), 0.6) * min(m, 1.5);
+    return d + r * (min(m, 1.2) * 0.55);
+}
+
 // Kayan bulut gölgesi (çarpan)
 float3 HH_BulutGolge(float3 p)
 {
     if (_HH_Bulut.w < 0.01) return float3(1.0, 1.0, 1.0);
     float n = HS_F((p.x + _HH_Bulut.x) * 0.0085 + 5.0, (p.z + _HH_Bulut.y) * 0.0085 + 9.0, 21);
     return lerp(float3(1.0, 1.0, 1.0), float3(0.80, 0.775, 0.87), smoothstep(_HH_Bulut.z, _HH_Bulut.z + 0.012, n) * _HH_Bulut.w);
+}
+
+// Sokak lambasının havuzu: dipte sıcak, dışarı doğru yumuşakça söner (kenar çizgisi yok). e: ışığın geliş açısı × uzaklık payı.
+// Çağıran, lambaların payını toplamaz, en büyüğünü alır: iki havuz üst üste binince leke olmaz.
+float HH_LambaPay(float e, float3 p)
+{
+    float k = e * (1.0 + (HS_N(p.x * 0.8, p.z * 0.8, 177) - 0.5) * 0.10);
+    return smoothstep(0.0, 1.9, k) * 1.9 + smoothstep(1.6, 4.5, k) * 1.2;
 }
 
 // Islak yerde lambanın yansıması: kameraya uzayan, kademeli, kırık ışık. L, V: ışığa ve kameraya yön (dünya, −Z yukarı)
@@ -430,7 +484,9 @@ float HH_SisPayi(float3 p, float uzak)
 // s: ekran rengi (sRGB), p: noktanın yeri (m, y yukarı), uzak: kameraya uzaklık / odağa uzaklık, u, v: ekran (0-1, sol alt)
 float3 HH_Ekran(float3 s, float3 p, float uzak, float u, float v)
 {
-    s *= float3(_HH_Ton.x, _HH_Ton.y, _HH_Ton.z);
+    // gece ışıyan yer (pencere, lamba, far) ekran tonundan etkilenmez: karanlıkta parlak kalan yalnız onlar
+    float isik = _HH_Ton.w * smoothstep(0.62, 0.86, max(s.x, max(s.y, s.z)));
+    s *= lerp(float3(_HH_Ton.x, _HH_Ton.y, _HH_Ton.z), float3(1.0, 1.0, 1.0), isik);
     float f = HH_SisPayi(p, uzak);
     // tipi: savrulan karın süpürdüğü beyaz bantlar
     if (_HH_Yaprak.y > 0.01)
@@ -440,7 +496,7 @@ float3 HH_Ekran(float3 s, float3 p, float uzak, float u, float v)
         float sv = HS_N(a * 0.030 + HS_N(b * 0.05, a * 0.01, 191), b * 0.085, 192);
         f = max(f, _HH_Yaprak.y * (0.16 + 0.26 * smoothstep(0.55, 0.62, sv)));
     }
-    s = lerp(s, float3(_HH_Sis.x, _HH_Sis.y, _HH_Sis.z), f);
+    s = lerp(s, float3(_HH_Sis.x, _HH_Sis.y, _HH_Sis.z), f * (1.0 - 0.55 * isik));
     if (_HH_Huzme.z > 0.004)
     {
         // güneşten gelen geniş, yumuşak hüzmeler: ekranın güneş yanında güçlü, karşıya doğru söner
