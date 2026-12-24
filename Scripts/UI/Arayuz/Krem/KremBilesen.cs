@@ -288,6 +288,14 @@ namespace KuryeTycoon
             /// <summary>Başlıktaki "Kurallar" düğmesi (K.KuralPenceresi'ni açar).</summary>
             internal static SimgeliP KurallarDugmesi(VisualElement ust, Action tik) => SimgeliDugme(ust, "cark", Dil.L("Kurallar"), tik);
 
+            /// <summary>Kırmızı yuvarlak kapat düğmesi (kendi penceresini çizen kartlar için).</summary>
+            internal static Button KapatDugmesi(VisualElement ust, Action tik)
+            {
+                var b = SimgeliDugme(ust, "kapat", null, tik).kok;
+                b.AddToClassList("k-kapat");
+                return b;
+            }
+
             internal enum AlDurum { Alinir, Pahali, Kilitli, Tamam }
 
             internal class AlP

@@ -31,7 +31,7 @@ namespace KuryeTycoon
             VisualElement kremSag;   // krem görünüm (UiOyunKrem.cs): yaka kartı ızgarası, seçilinin ayrıntısı sağda
 
             static string[] _SiraAdlari_d; static int _SiraAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
-            static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
+            internal static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
 
             class Kart
             {
@@ -312,7 +312,7 @@ namespace KuryeTycoon
                 }
             }
 
-            static List<string> Sorunlar(Courier c)
+            internal static List<string> Sorunlar(Courier c)
             {
                 var l = new List<string>();
                 if (c.cashBlocked) l.Add(Dil.L("Hesabı kilitli: nakit borcunu kapatması gerekiyor"));
@@ -455,7 +455,7 @@ namespace KuryeTycoon
                 U.Metin(k.askiDugme, askida ? Dil.L("Askıda") : Dil.F("Askıya al ({0} gün)", KayitSistemi.AskiGun));
             }
 
-            static int Kiyasla(Courier a, Courier b, int sira)
+            internal static int Kiyasla(Courier a, Courier b, int sira)
             {
                 int r;
                 switch (sira)

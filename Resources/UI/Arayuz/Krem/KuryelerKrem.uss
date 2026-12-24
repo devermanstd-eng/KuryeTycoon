@@ -1,1 +1,30 @@
 /* Krem arayüz: Ekip › Kuryeler (Ornek 2). Ortak sınıflar: KremOrtak.uss */
+.krem .kk-ust { flex-shrink: 0; margin-bottom: 10px; }
+.krem .kk-hucre { padding-right: 11px; }
+.krem .kk-kart { height: 183px; padding: 27px 10px 0 10px; overflow: hidden; }
+.krem .kk-bant { position: absolute; left: 0; top: 0; right: 0; height: 20px; border-bottom-width: 2.5px; border-color: rgb(43, 29, 58); align-items: center; justify-content: center; }
+.krem .kk-delik { width: 35px; height: 7.5px; border-radius: 4px; background-color: rgb(43, 29, 58); }
+.krem .kk-kart-sag { align-items: center; }
+.krem .k-yazi.kk-sv { height: 25px; padding: 0 9px 1px 9px; border-radius: 12.5px; background-color: rgb(43, 29, 58); color: rgb(255, 217, 110); -unity-text-align: middle-center; margin-bottom: 1px; }
+.krem .kk-ad { height: 27px; margin-top: 3px; }
+.krem .kk-durum { height: 21px; }
+.krem .kk-nokta { width: 12px; height: 12px; border-radius: 6px; border-width: 2px; border-color: rgb(43, 29, 58); margin-right: 6px; flex-shrink: 0; }
+.krem .kk-olcu { height: 22px; margin-top: 3px; }
+.krem .kk-olcu > .k-cubuk { margin-left: 3px; }
+.krem .kk-enerji { margin-left: 5px; }
+.krem .kk-alt { flex-shrink: 0; height: 58px; padding: 6px 6px 0 3px; }
+.krem .kk-alt-oge { margin-left: 17px; }
+.krem .kk-hesap { margin-left: 14px; }
+
+.krem .kk-detay { flex-shrink: 0; }
+.krem .kk-kisi { margin-left: 13px; }
+.krem .kk-kisi > .k-soluk { margin: -3px 0 3px 0; }
+.krem .kk-sayilar { margin: 13px 0 11px 0; }
+.krem .kk-is { min-height: 56px; }
+.krem .kk-is-yazi { margin: 0 9px 0 10px; }
+.krem .kk-is-yazi > .k-orta { margin-bottom: -4px; }
+.krem .kk-dugmeler { flex-shrink: 0; margin-top: 8px; }
+.krem .kk-detay .k-uyari { height: 46px; }
+.krem .kk-detay .k-uyari > .k-uyari-metin { font-size: 16.7px; }
+.krem .kk-saat { height: 42px; }
+.krem .kk-saat-sayi { margin: 0 12px 0 8px; }
