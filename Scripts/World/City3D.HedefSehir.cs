@@ -67,9 +67,106 @@ namespace KuryeTycoon
         /// <summary>Binasıyla birlikte konmayan duvar ve çatı panoları (kare; ReklamPanolari yüzünü de çizmez).</summary>
         internal static readonly List<Vector2> KonmayanPanolar = new List<Vector2>();
 
+        /// <summary>Dükkânlara ayrılan arsalar (son kurulum): dükkân binası sonradan yenilenince komşu hesabında yine boş sayılır.</summary>
+        bool[] hedefDolu;
+
+        /// <summary>Plan dikdörtgeni (kare biriminde): merkez, enine ve içeri yön, yarı en, yarı boy.</summary>
+        struct PlanKutu
+        {
+            public Vector2 c, u, v;
+            public float a, b;
+            public PlanKutu(Vector2 on, float aci, float en, float derin)      // on: ön yüzün ortası; aci: dışa yön (derece)
+            {
+                float r = aci * Mathf.Deg2Rad;
+                v = new Vector2(-Mathf.Cos(r), -Mathf.Sin(r));
+                u = new Vector2(v.y, -v.x);
+                a = en * 0.5f; b = derin * 0.5f;
+                c = on + v * b;
+            }
+            static bool Ayrik(in PlanKutu p, in PlanKutu q, Vector2 e, float pay)
+            {
+                float rp = p.a * Mathf.Abs(Vector2.Dot(p.u, e)) + p.b * Mathf.Abs(Vector2.Dot(p.v, e));
+                float rq = q.a * Mathf.Abs(Vector2.Dot(q.u, e)) + q.b * Mathf.Abs(Vector2.Dot(q.v, e));
+                return Mathf.Abs(Vector2.Dot(p.c - q.c, e)) >= rp + rq - pay;
+            }
+            /// <summary>İki dikdörtgen pay'dan çok iç içe mi.</summary>
+            public static bool Kesisir(in PlanKutu p, in PlanKutu q, float pay) =>
+                !Ayrik(p, q, p.u, pay) && !Ayrik(p, q, p.v, pay) && !Ayrik(p, q, q.u, pay) && !Ayrik(p, q, q.v, pay);
+        }
+
+        const float GirmePayi = 0.15f / 14f;
+        readonly Dictionary<Vector2Int, PlanKutu> hedefDukkanKutu = new Dictionary<Vector2Int, PlanKutu>();
+
+        static bool HedefYapiMi(string ad) =>
+            !(ad.StartsWith("e_", System.StringComparison.Ordinal) || ad.StartsWith("agac", System.StringComparison.Ordinal) ||
+              ad.StartsWith("araba", System.StringComparison.Ordinal) || ad.StartsWith("ticari", System.StringComparison.Ordinal) ||
+              ad.StartsWith("kamyon", System.StringComparison.Ordinal) || ad.StartsWith("otobus", System.StringComparison.Ordinal) ||
+              ad.StartsWith("motor", System.StringComparison.Ordinal) || ad.StartsWith("bisiklet", System.StringComparison.Ordinal) ||
+              ad.StartsWith("lamba", System.StringComparison.Ordinal) || ad.StartsWith("isik", System.StringComparison.Ordinal) ||
+              ad.StartsWith("is_", System.StringComparison.Ordinal) || ad.StartsWith("gecit", System.StringComparison.Ordinal) ||
+              ad.StartsWith("meydan", System.StringComparison.Ordinal) || ad.StartsWith("ul_", System.StringComparison.Ordinal));
+
+        static PlanKutu YerKutusu(in HedefSehir.Yer y, HedefSehir.Sablon s) =>
+            new PlanKutu(new Vector2(y.x, y.y), y.aci, s.en * y.olcek / 14f, s.derin * y.olcek / 14f);
+
+        /// <summary>
+        /// Dükkân (ya da merkez ofis) modelini hedef şehrin yapıları arasına sığdırır: cephe, yerine geçtiği yapının cephesine iner;
+        /// model komşuya girmeyene dek yana kayar ve küçülür (en çok %55'e). Yola doğru hiç kaymaz. Kalan çakışmada komşu yapı konmaz
+        /// (<see cref="HedefYerlestir"/>).
+        /// </summary>
+        void HedefSigdir(YeniSehir.Veri v, int r, Vector2Int kare, float enM, float derinM, float aci, ref Vector2 on, ref float olcek)
+        {
+            float ar = aci * Mathf.Deg2Rad;
+            var disa = new Vector2(Mathf.Cos(ar), Mathf.Sin(ar));
+            var yan = new Vector2(-disa.y, disa.x);
+            int kapi = v.adres_kapi[r];
+            var benim = new HashSet<int>();
+            for (int j = v.adres_bas[r]; j < v.adres_bas[r + 1]; j++) benim.Add(v.adres_arsa[j]);
+            var komsu = new List<PlanKutu>();
+            foreach (var y in HedefSehir.Yerler)
+            {
+                if (Mathf.Abs(y.x - on.x) > 6f || Mathf.Abs(y.y - on.y) > 6f) continue;
+                var s = HedefSehir.SablonBilgisi(y.sablon);
+                if (s == null || !HedefYapiMi(s.ad)) continue;
+                bool bos = false;
+                for (int j = y.arsa0; j >= 0 && j <= y.arsa1; j++)
+                    if (benim.Contains(j) || (hedefDolu != null && j < hedefDolu.Length && hedefDolu[j])) { bos = true; break; }
+                if (y.arsa0 >= 0 && kapi >= y.arsa0 && kapi <= y.arsa1)
+                {
+                    // yapı üreticide yoldan geri çekilmişse dükkân da o hatta durur
+                    float ileri = Vector2.Dot(new Vector2(y.x, y.y) - on, disa);
+                    if (ileri < 0f && ileri > -0.4f) on += disa * ileri;
+                }
+                if (!bos) komsu.Add(YerKutusu(y, s));
+            }
+            foreach (var k in hedefDukkanKutu) if (k.Key != kare) komsu.Add(k.Value);
+            float o0 = olcek;
+            Vector2 on0 = on;
+            bool Bos(Vector2 p, float o)
+            {
+                var k = new PlanKutu(p, aci, enM * o / 14f, derinM * o / 14f);
+                foreach (var q in komsu) if (PlanKutu.Kesisir(k, q, GirmePayi)) return false;
+                return true;
+            }
+            bool oldu = false;
+            for (float o = o0; o > 0.545f && !oldu; o -= 0.05f)
+                for (int i = 0; i <= 12 && !oldu; i++)
+                {
+                    float kay = (i + 1) / 2 * 0.045f * ((i & 1) == 0 ? 1f : -1f);
+                    for (int g = 0; g < 3 && !oldu; g++)
+                    {
+                        var p = on0 + yan * kay - disa * (g * 0.05f);
+                        if (!Bos(p, o)) continue;
+                        on = p; olcek = o; oldu = true;
+                    }
+                }
+            if (!oldu) olcek = Mathf.Min(o0, 0.75f);
+            hedefDukkanKutu[kare] = new PlanKutu(on, aci, enM * olcek / 14f, derinM * olcek / 14f);
+        }
+
         void HedefYerlestir(bool[] dolu)
         {
-            int konan = 0, atlanan = 0;
+            int konan = 0, atlanan = 0, giren = 0;
             KonmayanPanolar.Clear();
             foreach (var y in HedefSehir.Yerler)
             {
@@ -81,6 +178,16 @@ namespace KuryeTycoon
                     atlanan++;
                     if (HedefSehir.SablonBilgisi(y.sablon).ad.StartsWith("e_rk_", System.StringComparison.Ordinal)) KonmayanPanolar.Add(new Vector2(y.x, y.y));
                     continue;
+                }
+                var bilgi = HedefSehir.SablonBilgisi(y.sablon);
+                if (bilgi != null && hedefDukkanKutu.Count > 0)
+                {
+                    // dükkâna giren yapı konmaz; dükkânın içinde kalan ağaç, araç ve eşya da
+                    bool yapi = HedefYapiMi(bilgi.ad), gir = false;
+                    var kutu = yapi ? YerKutusu(y, bilgi) : new PlanKutu(new Vector2(y.x, y.y), y.aci, 0.02f, 0.02f);
+                    foreach (var k in hedefDukkanKutu.Values)
+                        if (Vector2.SqrMagnitude(k.c - kutu.c) < 36f && PlanKutu.Kesisir(k, kutu, yapi ? GirmePayi : 0f)) { gir = true; break; }
+                    if (gir && !bilgi.ad.StartsWith("sirket_garaj", System.StringComparison.Ordinal)) { giren++; continue; }
                 }
                 var s = HedefSehir.Al(y.sablon);
                 if (s == null) continue;
@@ -94,7 +201,7 @@ namespace KuryeTycoon
                 konan++;
                 if (HedefSehir.SablonBilgisi(y.sablon).ad.StartsWith("sirket_garaj", System.StringComparison.Ordinal)) GarajTabelasi(y);
             }
-            Debug.Log($"Kurye Tycoon · hedef şehir: {konan} nesne kondu, {atlanan} bina dükkân / merkez ofis arsasında olduğu için atlandı");
+            Debug.Log($"Kurye Tycoon · hedef şehir: {konan} nesne kondu, {atlanan} bina dükkân / merkez ofis arsasında olduğu için, {giren} nesne dükkâna girdiği için atlandı");
         }
     }
 }
