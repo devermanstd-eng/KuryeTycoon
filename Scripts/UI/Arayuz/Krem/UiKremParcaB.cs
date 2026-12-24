@@ -35,15 +35,17 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Döküm kutusu: pencerenin üstünde açılır, içi Yazıcı ile yazılır ve 8 Hz'de güncellenir (elemanlar yeniden kurulmaz,
+        /// Döküm kutusu: pencerenin üstünde açılır, içi Yazıcı ile yazılır ve saniyede birkaç kez güncellenir (elemanlar yeniden kurulmaz,
         /// kaydırma yeri korunur). Esc, "Tamam" ya da dışına basmak kapatır.
         /// </summary>
         void KremDokum(string baslik, Action<Yazici> yaz)
         {
             Yazici y = null;
+            float son = -10f;
             K.KuralPenceresi(baslik, ust => y = new Yazici(this, ust), () =>
             {
-                if (y == null || EconomyManager.I == null) return;
+                if (y == null || EconomyManager.I == null || Time.unscaledTime - son < 0.2f) return;
+                son = Time.unscaledTime;
                 y.Basla();
                 yaz(y);
                 y.Bitir();
