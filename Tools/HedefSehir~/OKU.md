@@ -133,3 +133,13 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `arsadenet.h`: `evOnuSon` ev önündeki aracı duvardan ve çitten 0,4 m açar, sığmazsa kısa modele çevirir ya da kaldırır; araç yerine giren ağacı siler. `yolaBagla` yola ulaşmayan arsasız yapıya (köy ve kır evleri dahil) yaya yolu çizer.
 - Günlükte `ARSA DENETİMİ` ve `BAHÇE DENETİMİ`; `YERLER=1`: `@bagsiz @ters_dukkan @taban @girissiz @evonu @kapali @acikcit @kapikapali`.
 - Araç şablonu ortalıdır: `Yer` aracın orta noktasıdır (`pkIz`, `aracIz`). Bina şablonunda ise ön kenarın ortasıdır.
+
+## Dükkân cepheleri ve yakın ayrıntı takımı (vt_)
+
+- `vitrin.h` (`vt_*`, yalnız LOD0): kabartma tabela yazısı, tente (`vt_tente`, `vt_etek`), spot, teşhir malları (`vt_teshir`: tür `VT_FIRIN` … `VT_HIRDAVAT`), sandalye / masa, meyve sandığı, pazar tezgâhı, kemerli kapı, çatı ünitesi. Eğim ve pah araçları kendi içinde; `ys_*` için `yumusak.h`.
+- `harf.h` harf çokgenleri, `harf_uret.py` ile üretilir (elle düzenlenmez). `dk_yaz`, `ts_yaz`, `anit_yazi`, `kn_yazi` hepsi `vt_yaz`'a gider; yazı eni eski blok yazıyı aşmaz. Küçük `i o u c s g e` = İ Ö Ü Ç Ş Ğ É. `DK_ST=1` tırnaklı biçim.
+- `ozel.h` … `garaj.h` arasında `box`, `kn_b`, `kn_cb` yakında yuvarlak kenarlı sürüme (`vt_box`, `vt_knb`, `vt_cubuk`) çevrilir; `garaj.h` sonunda kalkar. Duvar türleri (tuğla, sıva, taş), zemin ve yaprak eski hâliyle çizilir.
+- `kn_vitrin`: cam arkası gerçek kutudur; dükkân türü ve adı `VT_AD`'dan, yapının tohumuyla seçilir. Tabela dışarıdan yazılıyorsa önce `VT_ZOR` türe eşitlenir.
+- Işıklı vitrinde (`VTM=EMIT`) gölge renge işlenir (`vt_r` yuvarlakta yalnız eğime, `vt_rk` kutuda yüze göre).
+- İş yeri camı `vt_iscam` ile hafif yeşile çalar: `HD_Cam` bu camda ev perdesi yerine salon ve yansıma çizer.
+- `dk_sahanlik`: dükkân önü taş sahanlık; kapı hizasındaki basamaklar düz arsada toprağın altında kalır, yokuşta görünür.
