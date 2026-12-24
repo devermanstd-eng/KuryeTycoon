@@ -173,7 +173,7 @@ namespace KuryeTycoon
 
         // Kopya kopya seçim: ekran boyuna oranı bundan büyükse ayrıntılı / orta model (bahçe eşyası ve levha küçük: eşiği kendi boyuna göre)
         const float YakinPay = 0.030f, OrtaPay = 0.010f;      // 1080 satırda ~32 ve ~11 piksel
-        const float AgacYakin = 0.16f;
+        const float AgacYakin = 0.13f;      // ağacın kendi boyu ekranın bu kadarını geçince ayrıntılı model: 1080 satırda ~140 piksel
         readonly Matrix4x4[][] tampon = { new Matrix4x4[EnCok], new Matrix4x4[EnCok], new Matrix4x4[EnCok] };
         readonly int[] tamponSay = new int[3];
         readonly Vector4[] duzlemV = new Vector4[6];
@@ -207,7 +207,7 @@ namespace KuryeTycoon
                         float agacOran = 0.6f / ekran;
                         if (g.sus && agacOran < SusOran) continue;
                         float kendi = g.boy / ekran;
-                        int lod = agacOran > AgacYakin || !g.agac ? (kendi > YakinPay ? 0 : kendi > OrtaPay || g.uzakBos ? 1 : 2) : agacOran > UzakOran ? 1 : 2;
+                        int lod = !g.agac ? (kendi > YakinPay ? 0 : kendi > OrtaPay || g.uzakBos ? 1 : 2) : kendi > AgacYakin ? 0 : agacOran > UzakOran ? 1 : 2;
                         var t = tampon[lod];
                         t[tamponSay[lod]++] = dizi[i];
                         if (tamponSay[lod] == EnCok) { Gonder(p, g, lod, golge); tamponSay[lod] = 0; }
