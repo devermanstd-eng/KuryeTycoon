@@ -338,7 +338,7 @@ namespace KuryeTycoon
                 K.Simge(c, "ok", 22f, "k-ara");
                 sonraki = K.Yazi(c, "", "k-buyuk", "k-iyi", "k-ara");
                 K.Bosluk(c);
-                K.Yazi(c, Dil.L("sipariş"), "k-soluk");
+                K.Yazi(c, Dil.L("sipariş"), "k-soluk", "k-tek");
                 var d = K.Sira(seviyeKart, "dk-donum");
                 seviyeCubuk = K.Cubuk(d, "k-esnek");
                 donum = K.Yazi(d, "", "k-ara", "k-sabit");

@@ -58,7 +58,7 @@ namespace KuryeTycoon
             float lo, hi, adim;
             readonly List<Label> yEtiket = new List<Label>(), xEtiket = new List<Label>();
             readonly Label deger;
-            const float Sol = 82f, Alt = 25f, Ust = 27f, Sag = 8f;
+            const float Sol = 100f, Alt = 25f, Ust = 27f, Sag = 8f;
 
             public KremGrafik()
             {

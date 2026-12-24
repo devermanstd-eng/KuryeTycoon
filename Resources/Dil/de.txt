@@ -7234,3 +7234,7 @@ Rakipler	Rivalen
 Kendi işlerin	Eigene Firmen
 En çok	Max.
 sonra	danach
+Kurye hesabı	Konten
+Dağıtım	Verteilung
+Avantajlar	Vorteile
+İşletmelere	Firmen

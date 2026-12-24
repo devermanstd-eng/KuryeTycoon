@@ -69,6 +69,24 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>Ağaçtaki dal kartının kısa adı (tam adı ipucunda ve sağ panelde).</summary>
+        static string GelisimKisaAd(AgacDugum d)
+        {
+            if (d.argeMerkez) return "Ar-Ge";
+            if (!d.buyuk) return d.Ad;   // küçük düğüm ve Ar-Ge projesinde kind boş
+            switch (d.kind)
+            {
+                case UpgradeKind.Platform: return Dil.L("Kurye hesabı");
+                case UpgradeKind.Dispatcher: return Dil.L("Dağıtım");
+                case UpgradeKind.Dinlenme: return Dil.L("Avantajlar");
+                case UpgradeKind.Restoran: return Dil.L("Dükkan tableti");
+                case UpgradeKind.Reklam: return Dil.L("Reklam");
+                case UpgradeKind.Kargo: return Dil.L("Kargo");
+                case UpgradeKind.Isletme: return Dil.L("İşletmelere");
+                default: return d.Ad;
+            }
+        }
+
         /// <summary>"{0} kalır · {1} gün sonra fatura var": alımdan sonra ne kaldığı. riskli: alım yaklaşan faturayı ödenemez yapıyor.</summary>
         static string AlimdanSonra(long bedel, out bool riskli)
         {
@@ -377,7 +395,7 @@ namespace KuryeTycoon
                 {
                     g.simge = K.Simge(g.kok, GelisimSimgesi(g.d), 38f);
                     var k = K.Kolon(g.kok, "gk-kart-yazi");
-                    g.ad = K.Yazi(k, g.d.Ad, "k-tek", "gk-kart-ad");
+                    g.ad = K.Yazi(k, GelisimKisaAd(g.d), "k-tek", "gk-kart-ad");
                     var r = K.Sira(k);
                     g.kilit = K.Simge(r, "kilit", 17f);
                     g.alt = K.Yazi(r, "", "k-tek", "gk-kart-alt");
@@ -503,10 +521,10 @@ namespace KuryeTycoon
                     K.Ton(hedefYazi, ton);
                     if (!g.kart) continue;
                     U.Goster(g.kilit, dr == AgDurum.Kilit);
-                    bool sev = !lab && dr != AgDurum.Kilit && dr != AgDurum.Max && mx > 1 && mx <= 4;
+                    bool sev = !lab && dr != AgDurum.Kilit && dr != AgDurum.Max && mx > 1 && mx <= 4 && y.Length < 8;   // uzun fiyatta yer yok
                     U.Goster(g.sev.kok, sev);
                     if (sev) g.sev.Ayarla(lv, mx);
-                    U.Metin(g.ad, g.d.Ad + (dr == AgDurum.Kilit && lv > 0 ? Dil.F(" Sv {0}", lv) : ""));
+                    U.Metin(g.ad, GelisimKisaAd(g.d) + (dr == AgDurum.Kilit && lv > 0 ? Dil.F(" Sv {0}", lv) : ""));
                 }
             }
 

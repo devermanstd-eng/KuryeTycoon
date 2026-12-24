@@ -7234,3 +7234,7 @@ Rakipler	Rivaux
 Kendi işlerin	Tes affaires
 En çok	Max
 sonra	après
+Kurye hesabı	Comptes
+Dağıtım	Répartition
+Avantajlar	Avantages
+İşletmelere	Pros

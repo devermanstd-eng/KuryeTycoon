@@ -7234,3 +7234,7 @@ Rakipler	Rivales
 Kendi işlerin	Tus negocios
 En çok	Máx.
 sonra	después
+Kurye hesabı	Cuentas
+Dağıtım	Reparto
+Avantajlar	Ventajas
+İşletmelere	Empresas

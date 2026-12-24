@@ -7234,3 +7234,7 @@ Rakipler	المنافسون
 Kendi işlerin	أعمالك
 En çok	الأقصى
 sonra	بعدها
+Kurye hesabı	الحسابات
+Dağıtım	التوزيع
+Avantajlar	المزايا
+İşletmelere	للشركات

@@ -7234,3 +7234,7 @@ Rakipler	ライバル
 Kendi işlerin	自社事業
 En çok	最大
 sonra	次
+Kurye hesabı	アカウント
+Dağıtım	配車
+Avantajlar	特典
+İşletmelere	法人向け

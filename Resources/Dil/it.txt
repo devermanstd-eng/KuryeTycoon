@@ -7234,3 +7234,7 @@ Rakipler	Rivali
 Kendi işlerin	Le tue attività
 En çok	Max
 sonra	dopo
+Kurye hesabı	Account
+Dağıtım	Assegnazione
+Avantajlar	Vantaggi
+İşletmelere	Aziende

@@ -7234,3 +7234,7 @@ Rakipler	Конкуренты
 Kendi işlerin	Свои дела
 En çok	Макс.
 sonra	потом
+Kurye hesabı	Аккаунты
+Dağıtım	Диспетчер
+Avantajlar	Бонусы
+İşletmelere	Бизнесу

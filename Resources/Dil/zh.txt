@@ -7234,3 +7234,7 @@ Rakipler	竞争对手
 Kendi işlerin	自营业务
 En çok	最多
 sonra	之后
+Kurye hesabı	账户
+Dağıtım	派单
+Avantajlar	福利
+İşletmelere	企业

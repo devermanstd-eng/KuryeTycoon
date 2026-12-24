@@ -7234,3 +7234,7 @@ Rakipler	Riválisok
 Kendi işlerin	Saját üzletek
 En çok	Max.
 sonra	utána
+Kurye hesabı	Fiókok
+Dağıtım	Kiosztás
+Avantajlar	Juttatások
+İşletmelere	Cégeknek

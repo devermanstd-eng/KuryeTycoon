@@ -7234,3 +7234,7 @@ Rakipler	Rywale
 Kendi işlerin	Twoje biznesy
 En çok	Maks.
 sonra	potem
+Kurye hesabı	Konta
+Dağıtım	Przydział
+Avantajlar	Benefity
+İşletmelere	Dla firm

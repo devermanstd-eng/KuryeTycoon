@@ -16,7 +16,7 @@
 .krem .k-yazi.pk-gg-ad { width: 178px; flex-shrink: 0; }
 .krem .pk-gg-kap { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 26px; }
 .krem .pk-gg-dolu { height: 26px; min-width: 6px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 8px; }
-.krem .k-yazi.pk-gg-a { width: 122px; flex-shrink: 0; -unity-text-align: middle-right; }
+.krem .k-yazi.pk-gg-a { width: 134px; flex-shrink: 0; -unity-text-align: middle-right; }
 .krem .k-yazi.pk-gg-b { width: 92px; flex-shrink: 0; -unity-text-align: middle-right; }
 .krem .pk-gg-alt { flex-shrink: 0; margin-top: 8px; }
 .krem .pk-gg-sag { width: 388px; flex-grow: 0; flex-shrink: 0; flex-basis: auto; }

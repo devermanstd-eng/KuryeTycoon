@@ -7234,3 +7234,7 @@ Rakipler	Rivals
 Kendi işlerin	Your ventures
 En çok	Max
 sonra	then
+Kurye hesabı	Accounts
+Dağıtım	Dispatch
+Avantajlar	Perks
+İşletmelere	Business

@@ -7234,3 +7234,7 @@ Rakipler	경쟁사
 Kendi işlerin	내 사업
 En çok	최대
 sonra	다음
+Kurye hesabı	계정
+Dağıtım	배차
+Avantajlar	혜택
+İşletmelere	기업용

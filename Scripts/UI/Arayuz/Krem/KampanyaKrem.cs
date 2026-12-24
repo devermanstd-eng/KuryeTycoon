@@ -93,11 +93,11 @@ namespace KuryeTycoon
                 K.Bosluk(b);
                 k.anahtar = K.Anahtar(b, () => Acik(t), v => { secili = t; Ayarla(t, v); Hemen(); });
                 k.kilit = K.Simge(b, "kilit", 25f);
-                K.Yazi(k.kok, ad, "k-orta", "k-tek");
+                var adYazi = K.Yazi(k.kok, ad, "k-orta", "k-tek");
                 var a = K.Sira(k.kok);
                 k.alt = K.Yazi(a, "", "k-soluk", "k-tek", "k-esnek");
                 k.deger = K.Yazi(a, "", "k-ara", "k-sabit");
-                ui.Ipucu(k.kok, () => k.alt.isElided ? k.alt.text : null);
+                ui.Ipucu(k.kok, () => adYazi.isElided || k.alt.isElided ? ad + "\n" + k.alt.text : null);
                 kartlar.Add(k);
             }
 
