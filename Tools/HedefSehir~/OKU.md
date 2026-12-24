@@ -176,3 +176,10 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `dogaDolgu`: sabit çevre 2 m ızgaraya dökülür (tarla, dik şey, eşya, çim dışı zemin). 13 m yarıçapı tamamen boş 30 m gözlerine koru öbeği, çalı ve kır çiçekli çayır tutamı konur (hepsi `OR` listesinde: kopyalı çizim, uzakta çizilmez); bazı açıklıklar çayır kalır. Tarlanın çitsiz kenarına ot / çalı bordürü. Günlükte `DOĞA DOLGUSU`.
 - Sarkan sürgünler (söğüt, huş) LOD1'de iki ucu dar yumuşak şerit, LOD2'de yok (sivri levhalara kırılıyordu).
 - Çim (`HS_CIM`, `HedefToon.hlsl` + `HedefDetay.hlsl`): leke deseninin kontrastı yarıya indi, ölçeği iki katına çıktı, ton taze yeşile çekildi.
+
+## Tarla, rıhtım dikişi, tünel çatısı, kır çiti (25.12)
+
+- `TARLA DENETİMİ` (`main`, `araziBol`dan sonra): ekilen çokgen alanı ile çizilen tarla alanının farkı, m²; 0 olmalı (yuvarlama ±1). `araziBol`daki `kes` ile `csKes` / oyundaki `Kes` aynı kuralı izler: çizginin kıl payı dışındaki köşe de alınır.
+- `kopru.h` `kenarSinir`: şehir nehri çokgeninin yalnız ortası kır kolunun içinde kalan kenarı dikiştir (duvar yok); uçtaki öbür kenarlar gerçek kıyıdır.
+- `ulM` ile kurulan yüzeyde `quad` normali araziye GÖRE bulur; eğimli zeminin üstünde ışık yanlış olur. Çim yüzlerde normal ayrıca verilir (`cimYuz`).
+- `KIR ÇİTİ DENETİMİ` (`kCitler`): tarla boyunda durmayan duvar / ahşap çit iki ucundan bağlanmıyorsa kalkar; boşta duran 0 olmalı. `YERLER=1`: `@bostacit`. Ekilmemiş arsanın sınırı varsa bütün kenarları kapanır (`kir` > `inceCit`).
