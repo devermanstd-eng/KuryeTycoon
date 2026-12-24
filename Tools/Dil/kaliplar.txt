@@ -5634,3 +5634,9 @@ Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Daha çok sipariş için yeni bir dükk
 Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Yeni sipariş gelince burada görünür.
 Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Dükkanla anlaş
 Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Yoldakileri gör
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Gün sonu
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Bir kart seç
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Ödenen fatura
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Dayandığın
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Kalır
+Scripts/UI/Arayuz/Krem/MasaKrem.cs	Sıfırlanır

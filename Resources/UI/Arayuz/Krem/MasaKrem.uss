@@ -1,0 +1,42 @@
+/* Krem arayüz: masa ekranları: gün sonu, fatura kâğıdı, kart seçimi, iflas (Krem/MasaKrem.cs). "ko-": OlayKartiKrem.uss, "k-": KremOrtak.uss */
+.krem .km-kart { flex-shrink: 1; }
+.krem .k-yazi.km-alt-baslik { margin-top: -3px; }
+.krem .km-etiketler { margin: 0 0 9px 0; flex-shrink: 0; }
+.krem .km-fatura-serit { margin-bottom: 11px; }
+.krem .km-dokum { padding: 11px 9px 11px 15px; margin-bottom: 11px; flex-shrink: 1; min-height: 90px; }
+.krem .k-yazi.km-dokum-yazi { margin: 3px 0 6px 0; }
+.krem .k-dg.km-kapat { align-self: flex-start; }
+.krem .km-uyarilar { margin-top: 11px; flex-shrink: 0; }
+.krem .km-alt { margin-top: 13px; flex-shrink: 0; }
+.krem .k-dg.km-yan { height: 52px; border-radius: 15px; }
+.krem .km-alt > .k-dg.k-esnek { flex-basis: 0; }
+.krem .k-dg.km-tehlike { background-color: rgb(251, 225, 218); color: rgb(185, 44, 34); }
+.krem .k-dg.km-tehlike:hover { background-color: rgb(248, 207, 197); color: rgb(125, 20, 13); }
+
+/* fatura durakları */
+.krem .km-yol { height: 46px; margin-bottom: 10px; flex-shrink: 0; }
+.krem .km-durak { width: 38px; height: 38px; margin: 0 6px 0 6px; border-radius: 19px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); align-items: center; justify-content: center; }
+.krem .km-durak.odendi { background-color: rgb(204, 230, 203); }
+.krem .km-durak.gecikti { background-color: rgb(248, 207, 197); }
+.krem .km-durak.yok { background-color: rgb(236, 225, 199); border-color: rgb(169, 156, 147); }
+.krem .km-durak.yok > .k-yazi { color: rgb(102, 89, 120); }
+.krem .km-durak.secili { border-width: 4.5px; background-color: rgb(255, 224, 138); }
+.krem .k-dg.km-ok { width: 42px; height: 40px; }
+.krem .k-dg.km-ok.sol > .k-simge { rotate: 180deg; }
+
+/* kart seçimi */
+.krem .km-kartlar { align-items: stretch; flex-shrink: 1; min-height: 0; }
+.krem .km-secim { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 318px; align-items: center; padding: 18px 13px 14px 13px; margin-right: 13px; }
+.krem .km-secim.son { margin-right: 0; }
+.krem .k-yazi.km-ortali { -unity-text-align: middle-center; max-width: 100%; }
+.krem .km-secim > .k-yazi.k-orta { margin-top: 8px; }
+.krem .k-yazi.k-etiket.km-sure { margin: 7px 0 0 0; }
+.krem .k-yazi.km-sonra { font-size: 30px; margin-bottom: -4px; }
+.krem .k-dg.km-sec-dg { align-self: stretch; height: 46px; }
+.krem .km-secim:hover > .k-dg.km-sec-dg { background-color: rgb(255, 195, 31); }
+
+/* iflas: ne kalır, ne gider */
+.krem .km-iki { align-items: stretch; margin-bottom: 13px; flex-shrink: 0; }
+.krem .km-liste { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; padding: 12px 16px 10px 16px; }
+.krem .km-liste.kalir { margin-right: 13px; }
+.krem .km-satir { height: 35px; }

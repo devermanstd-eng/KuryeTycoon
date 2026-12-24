@@ -1,4 +1,10 @@
 # Kurye Tycoon · hu (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	Nap vége
+Bir kart seç	Válassz egy kártyát
+Ödenen fatura	Fizetett számla
+Dayandığın	Kitartottál
+Kalır	Megmarad
+Sıfırlanır	Nullázódik
 Daha çok sipariş için yeni bir dükkanla anlaş.	Szerződj egy új üzlettel, hogy több rendelésed legyen.
 Yeni sipariş gelince burada görünür.	Az új rendelések itt jelennek meg.
 Dükkanla anlaş	Üzlet szerződtetése

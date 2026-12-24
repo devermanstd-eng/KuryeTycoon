@@ -1,4 +1,10 @@
 # Kurye Tycoon · ja (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	一日の終わり
+Bir kart seç	カードを1枚選ぶ
+Ödenen fatura	支払った請求書
+Dayandığın	続いた日数
+Kalır	残る
+Sıfırlanır	リセット
 Daha çok sipariş için yeni bir dükkanla anlaş.	新しい店舗と契約して注文を増やしましょう。
 Yeni sipariş gelince burada görünür.	新しい注文はここに表示されます。
 Dükkanla anlaş	店舗と契約

@@ -84,6 +84,7 @@ namespace KuryeTycoon
             bool degisti = (olay ? ev : null) != masaCiziliOlay || elle != masaCiziliElle;
             if (!agir && !degisti && masaImza != "") return olay;
 
+            if (degisti) kremMasaAcik = false;
             string imza = MasaImzasi(ev, olay);
             if (imza == masaImza && !degisti) return olay;
             try
@@ -92,7 +93,8 @@ namespace KuryeTycoon
                 masaCiziliElle = elle;
                 masaPerde.Clear();
                 masaPerde.EnableInClassList("siyah", olay && (ev.gorunum == "donusum" || ev.gorunum == "iflas"));
-                if (olay)
+                if (U.Krem) MasaKremKur(olay ? ev : null);   // krem: sade ekranlar (Krem/MasaKrem.cs)
+                else if (olay)
                     switch (ev.gorunum)
                     {
                         case "gunsonu": GunSonuKur(ev); break;
@@ -124,7 +126,7 @@ namespace KuryeTycoon
         {
             var sb = new System.Text.StringBuilder();
             sb.Append(olay ? ev.GetHashCode().ToString() + ev.gorunum : "elle" + faturaSeciliNo);
-            sb.Append('|').Append(gunSonuAyrinti).Append(masaIflasOnay).Append(iflasSayfa);
+            sb.Append('|').Append(kremMasaAcik).Append(gunSonuAyrinti).Append(masaIflasOnay).Append(iflasSayfa);
             var e = EconomyManager.I;
             if (e != null) sb.Append('|').Append(e.money).Append('|').Append(e.FreeCash);
             var f = Faturalar.I;

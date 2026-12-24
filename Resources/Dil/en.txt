@@ -1,4 +1,10 @@
 # Kurye Tycoon · English (Türkçe<TAB>English). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	End of day
+Bir kart seç	Pick a card
+Ödenen fatura	Bills paid
+Dayandığın	You lasted
+Kalır	Stays
+Sıfırlanır	Resets
 Daha çok sipariş için yeni bir dükkanla anlaş.	Sign a new shop to get more orders.
 Yeni sipariş gelince burada görünür.	New orders will appear here.
 Dükkanla anlaş	Sign a shop

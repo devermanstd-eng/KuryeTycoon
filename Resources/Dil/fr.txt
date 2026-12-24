@@ -1,4 +1,10 @@
 # Kurye Tycoon · fr (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	Fin de journée
+Bir kart seç	Choisis une carte
+Ödenen fatura	Factures payées
+Dayandığın	Tu as tenu
+Kalır	Conservé
+Sıfırlanır	Remis à zéro
 Daha çok sipariş için yeni bir dükkanla anlaş.	Signe avec un nouveau commerce pour recevoir plus de commandes.
 Yeni sipariş gelince burada görünür.	Les nouvelles commandes apparaîtront ici.
 Dükkanla anlaş	Signer un commerce

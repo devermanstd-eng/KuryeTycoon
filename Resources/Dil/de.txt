@@ -1,4 +1,10 @@
 # Kurye Tycoon · de (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	Tagesende
+Bir kart seç	Wähle eine Karte
+Ödenen fatura	Bezahlte Rechnungen
+Dayandığın	Durchgehalten
+Kalır	Bleibt
+Sıfırlanır	Wird zurückgesetzt
 Daha çok sipariş için yeni bir dükkanla anlaş.	Schließe einen Vertrag mit einem neuen Laden, um mehr Bestellungen zu bekommen.
 Yeni sipariş gelince burada görünür.	Neue Bestellungen erscheinen hier.
 Dükkanla anlaş	Laden gewinnen

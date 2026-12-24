@@ -44,16 +44,22 @@ namespace KuryeTycoon
             }
             else if (kisa.Length > 0) K.Yazi(ic, kisa, "k-sar", "ko-metin");
 
-            var sec = K.Kolon(ic, "ko-secenekler");
+            KremSecenekler(ic, ev, idx =>
+            {
+                // Aynı karede iki kez basılmasın: seçim bir sonraki Update'te
+                var e = EventManager.I.Current;
+                deferred = () => { if (EventManager.I.Current == e) EventManager.I.Choose(idx); };
+            });
+        }
+
+        /// <summary>Olayın seçenekleri alt alta; ilki ana (sarı) düğme. Olay kartı ve masa ekranları ortak.</summary>
+        static void KremSecenekler(VisualElement ust, GameEvent ev, Action<int> sec)
+        {
+            var kap = K.Kolon(ust, "ko-secenekler");
             for (int i = 0; i < ev.choices.Count; i++)
             {
                 int idx = i;
-                var b = K.Dugme(sec, "", () =>
-                {
-                    // Aynı karede iki kez basılmasın: seçim bir sonraki Update'te
-                    var e = EventManager.I.Current;
-                    deferred = () => { if (EventManager.I.Current == e) EventManager.I.Choose(idx); };
-                }, "ko-secim");
+                var b = K.Dugme(kap, "", () => sec(idx), "ko-secim");
                 if (i == 0) b.AddToClassList("k-ana");
                 OlaySecenegiYaz(b, ev.choices[i].label ?? "");
             }

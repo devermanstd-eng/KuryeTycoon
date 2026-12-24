@@ -1,4 +1,10 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Gün sonu	하루 마감
+Bir kart seç	카드 한 장 선택
+Ödenen fatura	낸 청구서
+Dayandığın	버틴 기간
+Kalır	유지
+Sıfırlanır	초기화
 Daha çok sipariş için yeni bir dükkanla anlaş.	새 가게와 계약해서 주문을 늘리세요.
 Yeni sipariş gelince burada görünür.	새 주문이 여기에 표시돼요.
 Dükkanla anlaş	가게와 계약
