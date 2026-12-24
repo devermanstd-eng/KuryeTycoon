@@ -1,0 +1,252 @@
+/* Krem oyun içi arayüzü (UiOyunKrem.cs; Erman'ın 24.12'de onayladığı taslak).
+   Krem kâğıt kutular, 3 px koyu mürekkep çizgi, altta sert gölge, Comic Relief yazı, sarı vurgu; simgeler çokgen modellerden
+   (Resources/UI/Ikonlar/Krem). HudV2.uss'in açık temasının üstüne yüklenir; bütün kurallar ".krem.hud-v2" altında: sınıf
+   yokken hiçbir şeyi değiştirmez.
+   Palet: kâğıt rgb(247,238,219) · açık kâğıt rgb(255,250,240) · seçili rgb(255,238,192) · mürekkep rgb(43,29,58) ·
+          soluk rgb(111,98,128) · sarı rgb(255,195,31) · kırmızı rgb(242,73,63) · yeşil rgb(79,163,108) */
+
+/* ---------------------------------------------------------------- 1) değişkenler ve panel zemini */
+.krem.hud-v2 {
+    --zemin: rgb(247, 238, 219);
+    --kart: rgb(255, 250, 240);
+    --kart-ust: rgb(255, 244, 214);
+    --kagit-acik: rgb(255, 250, 240);
+    --dugme: rgb(255, 250, 240);
+    --cukur: rgb(227, 215, 187);
+    --yazi: rgb(43, 29, 58);
+    --soluk: rgb(102, 89, 120);
+    --kenar: rgb(43, 29, 58);
+    --v2-cizgi: 3px;
+    --v2-kenar: 0;
+    --v2-golge: 6px;
+    --v2-ic: 3px;
+    --v2-kenar-alt: 9px;
+    --v2-ic-alt: 9px;
+    --v2-golge-renk: rgba(43, 29, 58, 0.55);
+    --v2-cizgi-renk: rgb(43, 29, 58);
+    --v2-cerceve: 2.5px;
+    --v2-cerceve-alt: 5.5px;
+    --v2-bas: 3px;
+    --v2-cerceve-ince: 2px;
+    --v2-cerceve-ince-alt: 4px;
+    --v2-bas-ince: 2px;
+    --v2-yay-panel: 22px;
+    --v2-yay-panel-ic: 19px;
+    --v2-yay-kart: 16px;
+    --v2-yay-dugme: 13px;
+    --v2-yay-kucuk: 11px;
+    color: rgb(43, 29, 58);
+}
+.krem.hud-v2 .v2z-kenar { display: none; }
+.krem.hud-v2 .v2z-yuz { background-color: rgb(247, 238, 219); border-width: 0; }
+.krem.hud-v2 .durum-kart:hover > .v2z-yuz { background-color: rgb(255, 238, 192); }
+
+.krem-kutu {
+    background-color: rgb(247, 238, 219);
+    border-width: 3px;
+    border-bottom-width: 7px;
+    border-color: rgb(43, 29, 58);
+    border-radius: 21px;
+}
+.krem-karart { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(43, 29, 58, 0.5); }
+
+/* ---------------------------------------------------------------- 2) sol üst: plaket ve haftalık hedefler */
+.krem.hud-v2 .ust { left: 18px; top: 26px; }
+.krem.hud-v2 .marka { height: 76px; min-width: 326px; padding: 6px 20px 24px 88px; rotate: 0deg; align-items: center; }
+.krem.hud-v2 .marka > .v2z-yuz { display: flex; }
+.krem.hud-v2 .marka .logo { position: absolute; left: 20px; top: 8px; width: 54px; height: 54px; border-width: 3px; border-color: rgb(43, 29, 58); border-radius: 15px; }
+.krem.hud-v2 .sirket-adi { color: rgb(43, 29, 58); font-size: 25px; margin-left: 0; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.krem-plaket-alt { position: absolute; left: 88px; bottom: 11px; font-size: 14.5px; color: rgb(111, 98, 128); margin: 0; padding: 0; }
+.krem.hud-v2 .hedef-kutu,
+.krem.hud-v2 .hedef-kutu:hover { left: 18px; top: 116px; width: 326px; padding: 12px 18px 18px 18px; }
+.krem.hud-v2 .hedef-3d { display: none; }
+.krem.hud-v2 .hedef-bas { min-height: 22px; }
+.krem.hud-v2 .hedef-baslik { font-size: 15.5px; color: rgb(181, 87, 31); }
+.krem.hud-v2 .hedef-kalan { background-color: rgba(0, 0, 0, 0); color: rgb(111, 98, 128); font-size: 13px; padding: 0; }
+.krem.hud-v2 .hedef-ad { font-size: 16px; }
+.krem.hud-v2 .hedef-sayi { background-color: rgba(0, 0, 0, 0); font-size: 15px; padding: 0 0 0 6px; }
+.krem.hud-v2 .hedef-cubuk { height: 13px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 7px; background-color: rgb(227, 215, 187); }
+.krem.hud-v2 .hedef-ek { border-top-width: 0; margin-top: 6px; padding-top: 0; color: rgb(111, 98, 128); }
+
+/* ---------------------------------------------------------------- 3) sağ üst: kasa, araçlar, saat, hız */
+.krem-para { position: absolute; top: 22px; right: 238px; height: 88px; width: 416px; flex-direction: row; align-items: center; padding: 0 14px 0 4px; overflow: visible; }
+.krem-kasa { flex-direction: row; align-items: center; flex-grow: 1; height: 100%; overflow: visible; }
+.krem-kasa-simge { position: absolute; left: -10px; bottom: -8px; width: 122px; height: 122px; -unity-background-scale-mode: scale-to-fit; }
+.krem-kasa-anim { position: absolute; }
+.krem-kasa-yazi { margin-left: 118px; flex-shrink: 1; min-width: 0; }
+.krem.hud-v2 .krem-kasa-deger { font-size: 36px; margin: 0; padding: 0; color: rgb(43, 29, 58); }
+.krem-ayrac { width: 2.5px; height: 56px; background-color: rgb(217, 204, 176); margin: 0 10px 0 8px; flex-shrink: 0; }
+.krem-itibar { flex-direction: row; align-items: center; flex-shrink: 0; }
+.krem-yildiz { width: 52px; height: 52px; }
+.krem-itibar-deger { font-size: 27px; margin: 0 0 0 6px; padding: 0; min-width: 42px; }
+.krem-canta-arma { position: absolute; left: 27.8%; top: 65.8%; width: 9.4%; height: 9.4%; rotate: 2deg; }
+
+.krem-saat { position: absolute; top: 18px; right: 18px; width: 208px; height: 214px; overflow: visible; }
+
+.krem-hiz { position: absolute; top: 240px; right: 18px; width: 208px; flex-direction: row; justify-content: space-between; }
+.krem-daire,
+.krem.hud-v2 .krem-hiz .krem-daire,
+.krem.hud-v2 .krem-hiz .krem-daire:hover {
+    width: 47px;
+    height: 50px;
+    margin: 0;
+    border-radius: 24px;
+    border-width: 3px;
+    border-bottom-width: 6px;
+    border-color: rgb(43, 29, 58);
+    background-color: rgb(255, 250, 240);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.krem.hud-v2 .krem-hiz .krem-daire:hover { background-color: rgb(255, 238, 192); }
+.krem.hud-v2 .krem-hiz .krem-daire.secili,
+.krem.hud-v2 .krem-hiz .krem-daire.aktif { background-color: rgb(255, 195, 31); }
+.krem.hud-v2 .krem-hiz .krem-daire:active { border-bottom-width: 3px; margin-top: 3px; height: 47px; }
+.krem-daire-simge { width: 25px; height: 25px; }
+.krem.hud-v2 .krem-daire .dock-disk-sar,
+.krem.hud-v2 .krem-daire .dock-yazi { display: none; }
+.krem-hiz-yazi { position: absolute; right: -7px; top: -9px; font-size: 13px; margin: 0; padding: 1px 6px 1px 6px; border-radius: 10px; border-width: 2px; border-color: rgb(43, 29, 58); background-color: rgb(255, 250, 240); }
+
+/* ---------------------------------------------------------------- 4) haberler ve harita rafları, rozetler */
+.krem-raf { position: absolute; align-items: center; justify-content: flex-end; overflow: visible; }
+.krem-haber { top: 300px; right: 18px; width: 166px; height: 112px; }
+.krem-harita { bottom: 18px; right: 18px; width: 182px; height: 112px; }
+.krem-raf-kutu { width: 100%; height: 54px; border-radius: 17px; align-items: center; justify-content: flex-end; }
+.krem-raf-yazi { font-size: 20px; margin: 0; padding: 0 0 2px 0; }
+.krem-raf-simge { position: absolute; bottom: 26px; width: 88px; height: 88px; transition-property: translate, scale; transition-duration: 0.12s; }
+.krem-haber .krem-raf-simge { width: 88px; height: 88px; bottom: 31px; }
+.krem-harita .krem-raf-simge { width: 104px; height: 104px; bottom: 32px; }
+.krem-raf:hover .krem-raf-simge { translate: 0 -4px; scale: 1.05 1.05; }
+.krem-raf:hover .krem-raf-kutu,
+.krem-raf.acik .krem-raf-kutu { background-color: rgb(255, 219, 122); }
+.krem-rozet { position: absolute; right: -6px; top: 8px; min-width: 32px; height: 32px; border-radius: 16px; border-width: 3px; border-color: rgb(43, 29, 58); background-color: rgb(242, 73, 63); color: rgb(255, 255, 255); font-size: 17px; margin: 0; padding: 0 5px 0 5px; -unity-text-align: middle-center; }
+
+/* ---------------------------------------------------------------- 5) menü tepsisi: simgeler tepsinin üstünde durur */
+.krem.hud-v2 .dock { left: 18px; bottom: 18px; padding: 8px 8px 12px 8px; height: 106px; align-items: flex-end; overflow: visible; }
+.krem.hud-v2 .dock .dock-oge,
+.krem.hud-v2 .dock .dock-oge:hover { width: 142px; height: 84px; margin: 0; border-radius: 16px; justify-content: flex-end; overflow: visible; }
+.krem.hud-v2 .dock .dock-oge:hover { background-color: rgb(255, 238, 192); }
+.krem.hud-v2 .dock .dock-oge.aktif { background-color: rgb(255, 219, 122); }
+.krem.hud-v2 .dock-disk,
+.krem.hud-v2 .dock-disk-golge { display: none; }
+.krem.hud-v2 .dock-disk-sar { position: absolute; left: 0; right: 0; bottom: 21px; width: auto; height: 118px; align-items: center; }
+.krem.hud-v2 .dock-3d { position: relative; left: 0; top: 0; width: 118px; height: 118px; }
+.krem.hud-v2 .dock-oge:hover .dock-3d { translate: 0 -5px; scale: 1.05 1.05; }
+.krem.hud-v2 .dock-oge.aktif .dock-3d { translate: 0 0; scale: 1 1; }
+.krem.hud-v2 .dock-yazi,
+.krem.hud-v2 .dock-oge:hover .dock-yazi,
+.krem.hud-v2 .dock-oge.aktif .dock-yazi { font-size: 20px; margin: 0 0 1px 0; padding: 0; background-color: rgba(0, 0, 0, 0); color: rgb(43, 29, 58); }
+.krem.hud-v2 .dock .rozet { top: -38px; right: 12px; min-width: 33px; height: 33px; border-radius: 17px; border-width: 3px; border-color: rgb(43, 29, 58); background-color: rgb(242, 73, 63); font-size: 17px; }
+.krem.hud-v2 .dock .yeni-nokta { top: -30px; right: 22px; width: 18px; height: 18px; border-radius: 9px; border-width: 3px; border-color: rgb(43, 29, 58); background-color: rgb(255, 195, 31); }
+.krem.hud-v2 .krem-hiz .yeni-nokta { top: -4px; right: -4px; }
+.krem.hud-v2 .v2-mesaj-disk { background-color: rgb(247, 238, 219); border-width: 3px; }
+.krem.hud-v2 .v2-rozet { border-color: rgb(43, 29, 58); border-width: 2.5px; background-color: rgb(242, 73, 63); }
+
+/* harita araçları, katman menüsü, lejant */
+.krem.hud-v2 .arac { background-color: rgb(247, 238, 219); border-color: rgb(43, 29, 58); border-bottom-color: rgb(43, 29, 58); }
+.krem.hud-v2 .arac:hover { background-color: rgb(255, 219, 122); border-color: rgb(43, 29, 58); border-bottom-color: rgb(43, 29, 58); }
+.krem.hud-v2 .katman-menu,
+.krem.hud-v2 .katman-not { background-color: rgb(247, 238, 219); border-color: rgb(43, 29, 58); border-bottom-color: rgb(43, 29, 58); }
+
+/* ---------------------------------------------------------------- 6) haber sütunu, bildirimler, rehber */
+.krem.hud-v2 .durum { width: 340px; }
+.krem.hud-v2 .durum-kart,
+.krem.hud-v2 .durum-kart:hover { padding: 7px 14px 12px 10px; margin-bottom: 7px; min-height: 60px; }
+.krem.hud-v2 .olaylar { width: 380px; padding: 9px 13px 16px 13px; }
+.krem.hud-v2 .olay-oge.tiklanir:hover,
+.krem.hud-v2 .olaylar-baslik:hover { background-color: rgb(255, 238, 192); }
+.krem.hud-v2 .bildirim { padding: 8px 18px 13px 6px; }
+.krem.hud-v2 .rehber-kart Button.dg,
+.krem.hud-v2 .rehber-kart Button.dg:hover { border-color: rgb(43, 29, 58); border-bottom-color: rgb(43, 29, 58); }
+
+/* ---------------------------------------------------------------- 7) pencere: başlık kâğıt renginde, sekmeler yanında */
+.krem.hud-v2 .pencere-ust { overflow: visible; }
+.krem.hud-v2 .pencere-baslik-satir { height: 78px; padding: 0 18px 0 24px; border-bottom-width: 0; overflow: visible; background-color: rgba(0, 0, 0, 0); }
+.krem.hud-v2 .pencere-3d { width: 116px; height: 116px; margin: -44px 0 0 -10px; rotate: 0deg; }
+.krem.hud-v2 .pencere-baslik { color: rgb(43, 29, 58); font-size: 37px; flex-grow: 0; margin: 0 14px 0 12px; }
+.krem.hud-v2 .pencere-baslik-satir .simge-dugme,
+.krem.hud-v2 .bina-ust .simge-dugme { flex-shrink: 0; margin-left: auto; width: 46px; height: 49px; border-radius: 23px; background-color: rgb(242, 73, 63); border-width: 3px; border-bottom-width: 6px; }
+.krem.hud-v2 .sekmeler { height: 48px; margin: 0 12px 0 0; flex-grow: 1; }
+.krem.hud-v2 .sekme { white-space: nowrap; flex-shrink: 0; flex-grow: 0; flex-basis: auto; height: 42px; margin: 0 4px 0 0; padding: 0 18px 0 18px; border-radius: 21px; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(111, 98, 128); font-size: 18.5px; }
+.krem.hud-v2 .sekme:hover { background-color: rgb(255, 238, 192); color: rgb(43, 29, 58); translate: 0 0; }
+.krem.hud-v2 .sekme.secili { background-color: rgb(43, 29, 58); color: rgb(255, 250, 240); margin-top: 0; border-width: 0; }
+.krem.hud-v2 .pencere-govde { border-top-width: 2.5px; border-top-color: rgb(220, 207, 178); margin: 0 22px 12px 22px; padding: 14px 0 0 0; background-color: rgba(0, 0, 0, 0); border-radius: 0; }
+
+/* ---------------------------------------------------------------- 8) kartlar, kutular, düğmeler */
+.krem.hud-v2 .kart,
+.krem.hud-v2 .satir-kart,
+.krem.hud-v2 .yz-kutu,
+.krem.hud-v2 .son-kart,
+.krem.hud-v2 .ozet-kutu { background-color: rgb(255, 250, 240); border-width: 2.5px; border-bottom-width: 2.5px; border-color: rgb(43, 29, 58); border-bottom-color: rgb(43, 29, 58); }
+.krem.hud-v2 .satir-kart { min-height: 62px; border-radius: 17px; padding: 6px 14px 6px 12px; margin-bottom: 8px; }
+.krem.hud-v2 .satir-kart:hover { background-color: rgb(255, 246, 222); }
+.krem.hud-v2 .satir-kart.acik { background-color: rgb(255, 238, 192); }
+.krem.hud-v2 .siparis-ad { font-size: 19px; }
+.krem.hud-v2 .siparis-alt { font-size: 14px; color: rgb(111, 98, 128); }
+.krem.hud-v2 .tutar { font-size: 22px; color: rgb(43, 29, 58); margin: 0 10px 0 10px; }
+.krem.hud-v2 Button.dg { background-color: rgb(255, 250, 240); font-size: 15px; }
+.krem.hud-v2 Button.dg:hover { background-color: rgb(255, 219, 122); }
+.krem.hud-v2 Button.dg.kucuk-dg { font-size: 14px; min-height: 36px; }
+.krem.hud-v2 Button.dg.ana-dg,
+.krem.hud-v2 .satir-kart.acik Button.dg { background-color: rgb(255, 195, 31); }
+.krem.hud-v2 Button.dg.ana-dg:hover,
+.krem.hud-v2 .satir-kart.acik Button.dg:hover { background-color: rgb(255, 210, 80); }
+.krem.hud-v2 .bolum-yazi { color: rgb(181, 87, 31); font-size: 16px; letter-spacing: 0; }
+.krem.hud-v2 .bolum-cizgi { background-color: rgb(43, 29, 58); opacity: 0.12; }
+.krem.hud-v2 .cubuk { height: 13px; border-radius: 7px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(227, 215, 187); }
+.krem.hud-v2 .secenekler { background-color: rgb(236, 225, 199); }
+.krem.hud-v2 .modal-kart,
+.krem.hud-v2 .bina-kart,
+.krem.hud-v2 .lejant { background-color: rgb(247, 238, 219); border-width: 3px; border-bottom-width: 8px; }
+.krem.hud-v2 .ipucu { max-width: 400px; padding: 10px 15px 12px 15px; background-color: rgb(255, 250, 240); border-width: 2.5px; border-bottom-width: 5px; border-radius: 14px; border-color: rgb(43, 29, 58); color: rgb(43, 29, 58); font-size: 16.7px; }
+
+/* yazı boyları: pencere geniş, küçük yazılar bir kademe büyük */
+.krem.hud-v2 .pencere .kucuk { font-size: 14.5px; }
+.krem.hud-v2 .pencere .minik { font-size: 13px; }
+.krem.hud-v2 .pencere .buyuk { font-size: 19px; }
+.krem.hud-v2 .pencere .yz-metin { font-size: 14.5px; }
+.krem.hud-v2 .pencere .yz-kutu-baslik { font-size: 12.5px; letter-spacing: 0; }
+.krem.hud-v2 .pencere .yz-kutu-alt { font-size: 12.5px; }
+.krem.hud-v2 .pencere .yz-kutu-deger { font-size: 22px; }
+.krem.hud-v2 .pencere .onay-yazi { font-size: 16px; }
+.krem.hud-v2 .olay-yazi { font-size: 14px; }
+.krem.hud-v2 .olaylar-baslik-yazi { font-size: 18px; }
+.krem.hud-v2 .durum-baslik { font-size: 16px; }
+.krem.hud-v2 .durum-alt { font-size: 13px; }
+.krem.hud-v2 .secenek.secili { background-color: rgb(255, 195, 31); color: rgb(43, 29, 58); }
+
+/* ---------------------------------------------------------------- 9) iki bölmeli pencereler: solda liste, sağda seçilinin ayrıntısı */
+.krem-iki { flex-direction: row; align-items: flex-start; }
+.krem-sol { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 18px; }
+.krem-sag { width: 372px; flex-shrink: 0; background-color: rgb(255, 250, 240); border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 18px; padding: 14px 18px 16px 18px; }
+.krem.hud-v2 .krem-sag .ayrinti { background-color: rgba(0, 0, 0, 0); border-width: 0; padding: 0; margin: 0; }
+.krem-det-ust { flex-direction: row; justify-content: space-between; }
+.krem-det-ad { font-size: 27px; margin: 2px 0 2px 0; padding: 0; white-space: normal; }
+.krem-det-gelir { font-size: 29px; margin: 0; padding: 0; }
+.krem-kesik { height: 0; border-top-width: 2.5px; border-color: rgb(217, 204, 176); margin: 9px 0 9px 0; }
+.krem.hud-v2 .sure.krem-sure { width: 48px; height: 48px; border-radius: 24px; border-width: 3px; border-color: rgb(43, 29, 58); font-size: 15px; white-space: normal; padding: 0; margin: 0; }
+.krem-kurye { flex-direction: row; align-items: center; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 14px; padding: 4px 6px 4px 6px; margin-bottom: 6px; background-color: rgb(255, 250, 240); }
+.krem-kurye.ilk-kurye { background-color: rgb(255, 238, 192); }
+.krem-yuz { width: 40px; height: 40px; border-radius: 11px; border-width: 2.5px; border-color: rgb(43, 29, 58); background-color: rgb(230, 196, 138); flex-shrink: 0; margin-right: 8px; }
+.krem.hud-v2 .krem-kurye .mini-simge { width: 34px; height: 34px; margin: 0 4px 0 4px; }
+.krem.hud-v2 .krem-kurye .tek-satir { font-size: 13.5px; white-space: normal; }
+.krem-kural { margin: 8px 0 8px 0; padding: 12px 14px 12px 14px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 16px; background-color: rgb(255, 250, 240); }
+
+/* ekip kartları: yaka kartı biçiminde ızgara */
+.krem-izgara { flex-direction: row; flex-wrap: wrap; }
+.krem.hud-v2 .krem-izgara > .kart { width: 31.3%; margin: 0 2% 13px 0; padding: 30px 11px 11px 11px; border-radius: 17px; overflow: hidden; }
+.krem.hud-v2 .krem-izgara > .kart:hover { background-color: rgb(255, 246, 222); }
+.krem.hud-v2 .krem-izgara > .kart.secili { background-color: rgb(255, 238, 192); }
+.krem-bant { position: absolute; left: 0; top: 0; right: 0; height: 23px; align-items: center; justify-content: center; }
+.krem-delik { width: 38px; height: 9px; border-radius: 5px; background-color: rgb(43, 29, 58); }
+.krem.hud-v2 .krem-izgara .portre { width: 92px; height: 92px; border-radius: 17px; border-width: 3px; border-color: rgb(43, 29, 58); background-color: rgb(230, 196, 138); align-self: center; }
+.krem.hud-v2 .krem-izgara .kurye-ana { margin: 6px 0 0 0; width: 100%; }
+.krem.hud-v2 .krem-izgara .kurye-ana .buyuk { font-size: 17px; }
+.krem.hud-v2 .krem-izgara .olcu-ad { font-size: 13px; width: 70px; }
+.krem.hud-v2 .krem-izgara .olcu-deger { font-size: 13px; }
+.krem.hud-v2 .krem-sag .yz-kutu-deger { font-size: 17px; }
+.krem.hud-v2 .krem-sag .yz-kutu { min-width: 150px; }
+.krem.hud-v2 .pencere .kart .yazi.esnek { font-size: 17px; }
+.krem-det-kisi { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.krem-det-kisi .krem-yuz { width: 88px; height: 88px; border-radius: 17px; border-width: 3px; margin-right: 14px; }

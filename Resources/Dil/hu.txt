@@ -1,4 +1,270 @@
 # Kurye Tycoon · hu (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	Derült
+Gün sonu	Nap vége
+Bir kart seç	Válassz egy kártyát
+Ödenen fatura	Fizetett számla
+Dayandığın	Kitartottál
+Kalır	Megmarad
+Sıfırlanır	Nullázódik
+Daha çok sipariş için yeni bir dükkanla anlaş.	Szerződj egy új üzlettel, hogy több rendelésed legyen.
+Yeni sipariş gelince burada görünür.	Az új rendelések itt jelennek meg.
+Dükkanla anlaş	Üzlet szerződtetése
+Yoldakileri gör	Úton lévők
+iptal	törölt
+§etki-itibar: itibar	§etki-itibar: hírnév|hírnev
+§etki-moral: moral	§etki-moral: morál
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: elégedettség
+§etki-komisyon: komisyon	§etki-komisyon: jutalék
+§etki-azalır: düş|azal	§etki-azalır: csökken|romlik
+§etki-artar: art|yüksel|korun	§etki-artar: nő|megmarad|javul
+{0} haftalık fatura	{0} heti számla
+borç bitince gelir	az adósság után jön
+bir hafta %70 pazar payı	70% piac egy hétig
+{0} bölge	{0} kerület
+60. günden sonra	a 60. nap után
+Yenilik	Újdonság
+karma modeli seç	vegyes modell
+50 çalışan kurye	50 alkalmazott futár
+{0} Ortak dükkan	Partnerbolt: {0}
+1 milyon € değer	1 millió € érték
+aile kredisini öde	fizesd vissza a családot
+{0} yatırım turu	Befektetési kör: {0}
+200 teslimat, 0 kayıp	200 út, 0 veszteség
+ortalama 28 dk altı	átlag 28 perc alatt
+100 teslimat, 0 geç	100 szállítás, 0 késés
+1 000 üye	1 000 tag
+1 000 kargo paketi	1 000 csomag
+500 işletme paketi	500 céges csomag
+otomasyon en üstte	max. automatizálás
+bütün küçük düğümler	minden kis csomópont
+{0} sezon etkinliği	Szezonesemény: {0}
+4 mutfak markası	4 konyhamárka
+1 000 mutfak siparişi	1 000 konyhai rendelés
+{0} Ar-Ge projesi	K+F projekt: {0}
+drone pilotu	drónpilot-projekt
+365 gün ayakta	365 nap talpon
+{0} şirket sat	Eladott cég: {0}
+Kingsport'a taşın	költözz Kingsportba
+{0} zamanında seri	{0} pontos sorban
+10 rekor gün	10 rekordnap
+10 usta kurye	10 mesterfutár
+{0} efsane kurye	Legenda: {0}
+{0} bölge müdürü	Kerületvezető: {0}
+Servisler	Szervizek
+Çanta kontrolü	Táskaellenőrzés
+Adres kontrolü	Címellenőrzés
+Kurye merkezi	Futárközpont
+Elektrikli filo	Elektromos flotta
+daha çok destek	több ügyfélszolgálat
+daha az red	kevesebb elutasítás
+moral artar	jobb morál
+daha az arıza	kevesebb hiba
+temiz çanta	tiszta táska
+daha az sıra	rövidebb sor
+doğru adres	helyes cím
+daha çok sipariş	több rendelés
+daha az yorgun	kevésbé fáradt
++2 paket	+2 csomag
+dolaba teslim	átadás szekrénybe
+yeni müşteriler	új ügyfelek
+otomatik ayar	automata beállítás
+Süz	Szűrés
+Form	Űrlap
+Belge	Iratok
+kayıt +%60 · 7 gün	jelentkezés +60% · 7 nap
+öğrenci ×2 · 7 gün	diákok ×2 · 7 nap
+Sv {0}	{0}. szint
+hazır	kész
+yakında	hamarosan
+{0:0} saat	{0:0} óra
+{0:0.#} gün	{0:0.#} nap
+Bu hafta bu aşamada vazgeçen: {0}	Ezen a héten ennél a lépésnél kilépett: {0}
+kayıt / gün	jelentkező / nap
+hesap	fiók
+Kim ne zaman çalışıyor?	Ki mikor dolgozik?
+{0}: kurye yok	{0}: nincs futár
+{0}: kurye az	{0}: kevés futár
+{0} aday göster	{0} jelentkező
+Geri	Vissza
+var	van
+Başvuru kuralları	Jelentkezési szabályok
+Kimler başvurabilir?	Ki jelentkezhet?
+Belge kontrolü	Iratellenőrzés
+Hoş geldin primi	Belépési bónusz
+ilk {0} paket	első {0} csomag
+Tavsiye ödülü	Ajánlási jutalom
+arkadaş getirene	barátot hozónak
+En düşük puan	Legkisebb értékelés
+altı askıya alınır	alatta felfüggesztés
+Aylık iptal sınırı	Havi lemondási határ
+Selfie kontrolü	Szelfi-ellenőrzés
+birkaç saat	néhány óra
+0,5–1,5 gün	0,5–1,5 nap
+1,5–3 gün	1,5–3 nap
+Hesaplar dolu, {0} kişi seni bekliyor	A fiókok beteltek, {0} fő vár rád
++{0} hesap	+{0} fiók
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0} fiókot talán más használ
+Bak	Megnéz
+Hesabı askıda: {0} kurye	Felfüggesztett fiókok: {0}
++{0} kişi	+{0} fő
+Bugün şikayetlere kim bakıyor?	Ki kezeli ma a panaszokat?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Még nincs ügyfélszolgálatosod. Vegyél fel valakit jobbról.
+aylık maaş	havi bér
+bu ay çözülen	e hónapban megoldva
+kazandırdı	megtakarítva
+çözdüğü {0} · kazandırdığı {1}	megoldott {0} · megtakarított {1}
+{0} çözdü	{0} megoldva
+Başvurular	Jelentkezők
+yetenek	képesség
+ikna	meggyőzés
+ertelemez	megbízhatóság
+Operasyon kuralları	Üzemeltetési szabályok
+Hangi ekipmanları hatırlatsın?	Melyik felszerelésre emlékeztessen?
+Yıpranan çantayı yenile	Kopott táska cseréje
+{0}, şirket öder	{0}, a cég fizeti
+Kirli çantayı uyar	Koszos táska jelzése
+ücretsiz, moral biraz düşer	ingyenes, a morál kicsit csökken
+Yeni kuryeye ne zaman?	Új futárnál mikor?
+kaç teslimattan sonra	hány kézbesítés után
+Ay sonu maaşına kasa yetmiyor	Nincs elég pénz a hó végi bérekre
+{0} / 24 saat	{0} / 24 óra
+ekipmanı senin yerine hatırlatır	helyetted emlékeztet a felszerelésre
+{0} aday	{0} jelölt
+{0:0} saat kaldı	még {0:0} óra
+{0} ne zaman çalışsın?	Mikor dolgozzon {0}?
+aylık maaşlar {0} olur	a havi bér {0} lesz
+karda yavaşlamaz	hóban sem lassul
+yağmurda yavaşlamaz	esőben sem lassul
+sıcakta yavaşlamaz	hőségben sem lassul
+yemek sıcak kalır	meleg marad az étel
+kaza riski −%60	balesetveszély −60%
+telefonu kapanmaz	nem merül le a telefon
+eksik	hiányzik
+depoda	raktáron
+tanesi	darabja
+Kirli olanları uyar	Koszosak figyelmeztetése
+Herkeste var.	Mindenkinek van.
+Mevsimi	Szezonja
+tamam	megvan
+hatırlatıldı	emlékeztetve
+{0} eksik · Hatırlat	{0} hiányzik · Szólj
+Yenile ({0})	Csere ({0})
+Hepsine hatırlat	Mindenkit emlékeztet
+Hazırlan	Felkészülés
+Bu haftanın hedefleri	E heti célok
+Pazartesi 6 yeni hedef gelir	Hétfőn 6 új cél jön
++{0} tecrübe puanı	+{0} tapasztalatpont
+Yakın	Közeli
+Taşlar	Mérföldkő
+Kilometre taşları	Mérföldkövek
+ödül alındı: {0}	jutalom megkapva: {0}
+ödül: {0}	jutalom: {0}
+Efsane kuryeler	Legendás futárok
+Başvurular arasında çok nadir çıkar	Nagyon ritkán jelentkeznek
+Sv {0}+	{0}. szint+
+ekipte	a csapatban
+henüz görülmedi	még nem láttad
+En tecrübeli: {0}, seviye {1}	Legtapasztaltabb: {0}, {1}. szint
+{0} olunca:	{0} rangnál:
+{0} seviye kaldı	még {0} szint
+Haftalık hedefler · {0} gün kaldı	Heti célok · még {0} nap
+{0} teslimat yap	{0} kézbesítés
+{0} kez 4,5+ puan al	{0}× 4,5+ értékelés
+{0} gün iptalsiz geçir	{0} nap lemondás nélkül
+{0} sıcak yemek ulaştır	{0} meleg étel kiszállítása
+{0} dükkanla anlaş	{0} új üzlet szerződtetése
+Yeni bir dükkanla anlaş	Szerződj egy új üzlettel
+Boost'ta {0} teslimat	{0} kézbesítés boostban
+{0} yeni kurye katılsın	{0} új futár csatlakozik
+Yeni bir kurye katılsın	Csatlakozik egy új futár
+{0} uzak teslimat	{0} távoli kézbesítés
+{0} market siparişi	{0} bolti rendelés
+Gece {0} teslimat	{0} éjszakai kézbesítés
+Yağmurda {0} teslimat	{0} kézbesítés esőben
+{0} bahşiş toplansın	{0} borravaló összegyűjtése
+{0} teslimat kârı	{0} kézbesítési profit
+{0} toplu teslimat	{0} összevont kézbesítés
+{0} zamanında teslimat	{0} időben kézbesítve
+Bu haftanın hedefleri bitti	Az e heti célok kész
+Haftanın hedefi {0}/{1}	Heti cél {0}/{1}
+ödül {0}	jutalom {0}
+en üst	maximum
+sonra	utána
+En çok	Max.
+Enerji	Energia
+puan	értékelés
+teslimat	kézbesítés
+hesabında	a számláján
+Beceriler	Képességek
+Eksikleri hatırlat	Hiányzók jelzése
+Performans	Teljesítmény
+Özel eğitimler	Speciális képzések
+Çanta kullanımı: {0} / {1}	Táskahasználat: {0} / {1}
+Hatırlat	Emlékeztet
+Taşır: 	Szállít: 
+motor ya da araba	motor vagy autó
+Neden?	Miért?
+Tüm saatler	Minden időszak
+bugün teslimat	ma kézbesített
+kazancı	keresete
+Kartını aç	Kártya megnyitása
+Moral %{0:0} · yorgunluk %{1:0}	Morál {0:0}% · fáradtság {1:0}%
+Seviye {0}	{0}. szint
+{0}. seviye: hız +%4	{0}. szint: sebesség +4%
+Başkası kullanıyor olabilir	Talán más használja
+Moral düşük, bırakabilir	Alacsony morál, felmondhat
+Çantası yıprandı	Elkopott a táskája
+moral %{0:0}	morál {0:0}%
+Hesap {0} / {1}	Fiókok {0} / {1}
+Hepsi {0}	Mind {0}
+daha yüksek puan	jobb értékelés
+daha hızlı	gyorsabb
+daha az hasar	kevesebb kár
+eczane siparişleri	gyógyszertári rendelések
+ofis siparişleri	irodai rendelések
+Biten	Kész
+Otomatik dağıtım	Automata kiosztás
+şirket geliri	cég bevétele
+mesafe	távolság
+Kime verelim?	Kinek adjuk?
+Ücret	Díj
+Adres	Cím
+Ekspres	Expressz
+Araba gerekir	Autó kell
+Planlı	Időzített
+Dolaba	Automatába
+Kurye yok	Nincs futár
+reddetti	elutasította
+beğenmeyebilir	lehet, hogy nem tetszik
+{0} uygun	{0} alkalmas
+Daha az	Kevesebb
+{0} ürün	{0} tétel
+Dükkanda sıra	Sor az üzletben
+{0} · {1} kişi	{0} · {1} fő
+{0} / {1} paket	{0} / {1} csomag
+{0:0} dk geç	{0:0} perc késés
+Şu an yolda kurye yok.	Most nincs úton futár.
+bugün teslim edilen	ma kézbesítve
+toplu teslimat	összevont
+kaybedilen sipariş	elveszett rendelés
+müşteriye ulaşılamadı	ügyfél nem elérhető
+Toplu	Összevont
+Bugün henüz teslimat yok.	Ma még nincs kézbesítés.
+Sipariş kuralları	Rendelési szabályok
+Kârı öncele	Profit az első
+kapalıysa en hızlı kurye	kikapcsolva a leggyorsabb
+İade politikası	Visszatérítés
+Kara liste	Feketelista
+şaka sipariş veren adresler	álrendelést adó címek
+{0} sipariş bekliyor, {1} kurye boşta	{0} rendelés vár, {1} futár szabad
+Prim aç	Prémium indítása
+{0} / {1} teslimat	{0} / {1} kézbesítés
+{0} / {1} kurye	{0} / {1} futár
+{0}/gün	{0}/nap
+Rakipler	Riválisok
+Büyük hedefler	Nagy célok
+Kendi işlerin	Saját üzletek
+Koleksiyon	Gyűjtemény
 Satış	Értékesítés
 İlişki	Kapcsolatok
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Új üzleteket talál és rendeléseket hoz: keresleti hatás ×1,5, kétnaponta új szerződés.
@@ -94,7 +360,7 @@ Sabah 06:00–14:00	Reggel 06:00–14:00
 Öğle 14:00–22:00	Délután 14:00–22:00
 Gece 22:00–06:00	Éjjel 22:00–06:00
 {0} adlı adayın destek başvurusu reddedildi.	{0} ügyfélszolgálati jelentkezését elutasítottuk.
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	Nincs hely az irodában: legfeljebb {0} ügyfélszolgálatos dolgozhat. Bővítsd: Fejlesztések > Központ.
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	Nincs hely az irodában: legfeljebb {0} ügyfélszolgálatos dolgozhat. Bővítsd: Cég > Fejlesztés > Központ.
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	{0} csatlakozott az ügyfélszolgálathoz ({1}, fizetés: {2}/hó).
 Son maaş: {0}	Utolsó fizetés: {0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	{0} kilépett az ügyfélszolgálatból (utolsó fizetése: {1}).
@@ -220,11 +486,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	{0} megnyitása (polcok, hűtők, felújítás)
 {0} açılışı iade (yer bulunamadı)	{0} megnyitása – visszatérítés (nem volt hely)
 Açık bölgede depo için boş yer bulunamadı.	A megnyitott kerületekben nincs szabad hely raktárnak.
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	{0} megnyílt! A raktár helye: {1}. A polcok üresek: vásárolj árut a Bolt ablakban.
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	{0} megnyílt! A raktár helye: {1}. A polcok üresek: vásárolj árut a Vállalkozás > Saját üzletek menüben.
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	{0} bővült: {1}. Több áru, több rendelés, {2} árukiszedő.
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}: nem sikerült árut venni ehhez: {1}, nincs elég szabad kassza.
 {0}: {1} stok alındı.	{0}: árubeszerzés: {1}.
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}: üresek a polcok, elveszett egy rendelés! Vásárolj árut a Bolt ablakban (vagy kapcsold be az automatikus beszerzést).
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}: üresek a polcok, elveszett egy rendelés! Vásárolj árut a Vállalkozás > Saját üzletek menüben (vagy kapcsold be az automatikus beszerzést).
 {0} kira ve elektrik	{0} bérleti díj és áram
 {0} toplayıcı ({1} kişi)	{0} árukiszedők ({1} fő)
 {0} geniş çeşit (raf, soğutma)	{0} széles választék (polcok, hűtés)
@@ -497,7 +763,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	Új számla: {0} {1} · határi
 İşletme: 	Működés: 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	A múlt heti működési költségek (a céggel együtt nőnek):
 İşletme faturası ({0}. hafta)	Működési számla ({0}. hét)
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	Új számla: {0} {1} · határidő {2} nap múlva. Tételek: Pénzügyek > Számlák.
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	Új számla: {0} {1} · határidő {2} nap múlva. Tételek: Cég > Pénz.
 Geçici vergi ({0})	Előzetes adó ({0})
 Vergi zamanı	Adófizetés ideje
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}: {1}.\n\n{2}\n\nHatáridő: {3} nap múlva. 
@@ -731,7 +997,7 @@ Kurye sosyal katkısı	Futár szociális hozzájárulás
 (21–35 kuryede %3, 36+ kuryede %6).	(21–35 futárnál 3%, 36 felett 6%).
 Şirket büyüdü, işletme giderleri arttı: günde {0}	Nőtt a cég, nőttek a működési költségek: naponta {0}
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 (teljes összeg {0}; plafon: a kiszállítási nyereség {1:0}%-a{2})
-. Kalemler: Finans > Özet.	. Tételek: Pénzügyek > Összegzés.
+. Kalemler: Şirket > Para.	. Tételek: Cég > Pénz.
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	Patikacsomag (vény nélküli gyógyszer, ápolószerek)
 Eczane: kapıda teslim, kimlik sorulmaz.	Patika: átadás az ajtóban, igazolvány nem kell.
@@ -813,7 +1079,7 @@ payının değeri en az {0} olmalı	a részesedésed értéke legalább {0} legy
 {0}: müşteriler rakibe alıştı	{0}: a vásárlók megszokták a rivális platformot
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	Mivel nem vetted fel a harcot az árháborúban, a vásárlók egy része ebben a kerületben ({0}) megszokta a rivális appját. 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	A kerület rendelései tartósan {0:0}%-kal kevesebbek (kerületi hűség {1:0}%).\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	Jó szolgáltatással (4,2-es vagy jobb hírnév) a vásárlók lassan visszatérnek. Az Üzletek > Riválisok menü visszahódító kampánya azonnal visszahozza a veszteség felét.
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	Jó szolgáltatással (4,2-es vagy jobb hírnév) a vásárlók lassan visszatérnek. A Vállalkozás > Riválisok menü visszahódító kampánya azonnal visszahozza a veszteség felét.
 Geri kazanma kampanyası ({0})	Visszahódító kampány ({0})
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	Visszahódító kampány ({0}): kedvezménykuponok és hirdetések. 
 Bölge sadakati %{0:0} → %{1:0}.	Kerületi hűség {0:0}% → {1:0}%.
@@ -1030,7 +1296,7 @@ Makaron (6)|1490|Y	Macaron (6 db)|1490|Y
 şirketin {0}. gününden sonra	a cég {0}. napja után
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	Virtuális konyha kiépítése (konyha, felszerelés, első márka)
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	Megnyílt a virtuális konyha ({0}): első márkád, {1}, már az appban van. 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	Nincs jutalék, az alapanyag a kosárérték 32%-a; új márkák és menüfejlesztés: Működés > Konyha.
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	Nincs jutalék, az alapanyag a kosárérték 32%-a; új márkák és menüfejlesztés: Vállalkozás > Saját üzletek.
 Sanal mutfak: yeni marka ({0})	Virtuális konyha: új márka ({0})
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	Új virtuális márka: {0} ({1}). Ugyanabban a konyhában készül; napi {2} szakácsköltség hozzáadva.
 Sanal mutfak: {0} menü geliştirme	Virtuális konyha: {0} menüfejlesztés
@@ -1263,11 +1529,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	magától ka
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	bónuszok és ütemezett kiszállítás + szükség szerint nyitja/zárja a futárjelentkezést
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	bónuszok, ütemezett kiszállítás, jelentkezések + elsőbbségi előkészítési megállapodás, ha hosszú a várakozás az üzletben
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · bevétel, amíg a játék be van zárva: {0:0}%, legfeljebb {1:0} óra
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	A legnagyobb platformcsomagon vagy: építs vagy bővíts flottaközpontot egy kerületben (Működés > Kerületek, {0}, +{1} fiók).
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	Előbb nyisd meg ezt a kerületet: „{0}” (Működés > Üzletek, {1}), aztán a Fejlesztésekben bővítsd a futárcsomagot.
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	A futárcsomag bővítéséhez: {0}. Vagy építs flottaközpontot egy kerületben (Működés > Kerületek, {1}, +{2} fiók).
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	A legnagyobb platformcsomagon vagy: építs vagy bővíts flottaközpontot egy kerületben (Vállalkozás > Üzletek, {0}, +{1} fiók).
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	Előbb nyisd meg ezt a kerületet: „{0}” (Működés > Üzletek, {1}), aztán a Cég > Fejlesztés menüben bővítsd a futárcsomagot.
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	A futárcsomag bővítéséhez: {0}. Vagy építs flottaközpontot egy kerületben (Vállalkozás > Üzletek, {1}, +{2} fiók).
 Kurye paketini yükseltmek için {0}.	A futárcsomag bővítéséhez: {0}.
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Bővítsd a futárcsomagot a Fejlesztésekben ({0}), vagy válj meg egy futártól.
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Bővítsd a futárcsomagot a Cég > Fejlesztés menüben ({0}), vagy válj meg egy futártól.
 önce merkez ofisi büyüt ({0})	előbb bővítsd a központot ({0})
 Geliştirme: {0} → {1}	Fejlesztés: {0} → {1}
 {0} tamamlandı: {1}	{0} kész: {1}
@@ -1561,13 +1827,13 @@ market siparişleri ~%{0:0} fazla	~{0:0}%-kal több bevásárlórendelés
 market siparişleri az	kevesebb bevásárlórendelés
 siparişlerin ~%{0:0}'i etkinlik alanından	a rendelések ~{0:0}%-a az esemény helyszínéről
 Dün {0} sipariş iptal oldu ya da kaçtı. 	Tegnap {0} rendelés lett lemondva vagy veszett el. 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	Betelt a futárfiók-korlát: emeld a platformszintet a Fejlesztésekben.
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	{0} jelölt van a regisztrációs folyamatban: gyorsítsd fel a Jelentkezésekben új futár bónusszal vagy reklámmal.
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	Hirdess, vagy kapcsolj be új futár bónuszt a Jelentkezésekben.
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	Betelt a futárfiók-korlát: emeld a platformszintet a Cég > Fejlesztés menüben.
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	{0} jelölt van a regisztrációs folyamatban: gyorsítsd fel a Csapat > Jelentkezők menüben új futár bónusszal vagy reklámmal.
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	Hirdess, vagy kapcsolj be új futár bónuszt a Csapat > Jelentkezők menüben.
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	Tipp: közeleg az esti csúcs (18:00–21:00). {0}{1} futárod van; ennyi üzlethez legalább {2} ajánlott. {3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	Tipp: közeleg a déli csúcs (12:00–14:00), és csak {0} futárod van. A várakoztatott rendeléseket lemondják — 
-Kayıtlar'dan kayıt kampanyası başlat.	indíts toborzókampányt a Jelentkezésekben.
-Gelişim'den kurye sınırını artır.	Emeld a futárkorlátot a Fejlesztésekben.
+Ekip > Başvurular'dan kayıt kampanyası başlat.	indíts toborzókampányt a Csapat > Jelentkezők menüben.
+Şirket > Geliştirme'den kurye sınırını artır.	Emeld a futárkorlátot a Cég > Fejlesztés menüben.
 Mesaj — {0}: {1}	Üzenet — {0}: {1}
 Mesaj — {0}: {1} (cevap bekliyor)	Üzenet — {0}: {1} (válaszra vár)
 Cevap gelmedi, kurye kendi karar verdi: 	Nem jött válasz, a futár maga döntött: 
@@ -1837,7 +2103,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	időjárás: {
 {0} kurye izinde/hasta	{0} futár szabadságon/beteg
 grip dalgası sürüyor	tart az influenzahullám
 Yarının planı ({0}): 	Holnapi terv ({0}): 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 Javaslat: zsúfolt este várható, a Kampányokban bekapcsolhatod az esti bónuszt.
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 Javaslat: zsúfolt este várható, a Vállalkozás > Kampány menüben bekapcsolhatod az esti bónuszt.
 Yaklaşan etkinlik: {0}	Közelgő esemény: {0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	{0} 3 nap múlva kezdődik ({1}, {2} nap). {3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	Cél az esemény alatt: annyi kiszállítás, mint a múlt heti átlag, és a lemondott + elveszett rendelések aránya legfeljebb 6 ponttal legyen a szokásos fölött. 
@@ -2126,7 +2392,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	tegnap {0:0} órát volt online, a munkaideje napi ~{1:0} óra
 kimlik kontrolünde selfie tutmadı	a személyazonosság-ellenőrzésnél nem egyezett a szelfi
 hesabıyla teslimat yapan kişi kaza yaptı	balesetet szenvedett, aki a fiókjával szállított
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0} gyanús: {1}. Valaki más használja a fiókját? Futárok > kártya > „Szelfi kérése”.
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0} gyanús: {1}. Valaki más használja a fiókját? Csapat > Futárok > „Szelfi kérése”.
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	#{0} vásárló: „a futár nem hasonlított az appban lévő fotóra”
 #{0} teslimatı bir {1} için fazla hızlıydı	#{0} kiszállítás túl gyors volt ehhez a járműhöz: {1}
 istediğin selfie tutmadı	a kért szelfi nem egyezett
@@ -2146,7 +2412,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	Ellenőrzési bírság: 
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	Az ellenőrzés kiderítette, hogy a fiókodat más használta. Ha megismétled, a fiókod megszűnik.
 Denetim: hesap paylaşımı	Ellenőrzés: fiókmegosztás
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	A hó végi ellenőrzés kiderítette, hogy {0} futárfiókot ({1}) mások használtak. 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	Bírság: {0}, csökkent a hírnév. Ezt megelőzi: Jelentkezések > Fiókszabályok > Személyazonosság-ellenőrzés.
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	Bírság: {0}, csökkent a hírnév. Ezt megelőzi: Csapat > Jelentkezők > Szabályok > Szelfi-ellenőrzés.
 Hızlı	Gyors
 Sıkı	Szigorú
 Kayıt formu	Jelentkezési űrlap
@@ -2218,10 +2484,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	Mindenk
 Neredeyse yorulmaz: yorgunluk yarıya iner.	Szinte sosem fárad el: a fáradtság feleződik.
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	Mintha a cég első napjai óta itt lenne: szinte sosem lép ki, és minden kiszállítás dupla tapasztalatot ad.
 Efsane kurye: {0}	Legendás futár: {0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	Egy legendás futár jelentkezett: {0}. {1} Csapat > Jelentkezések, ne hagyd ki!
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	Egy legendás futár jelentkezett: {0}. {1} Csapat > Jelentkezők, ne hagyd ki!
 Efsane koleksiyonu: {0}	Legendagyűjtemény: {0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	{0} csatlakozott a csapatodhoz. {1}\n\nA gyűjteményben {2}/{3} legenda van 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	(Csapat > Legendák). A gyűjtemény játékokon át megmarad.
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	(Célok > Gyűjtemény). A gyűjtemény játékokon át megmarad.
 Gece kuşu	Éjszakai bagoly
 Sabahçı	Korán kelő
 Güler yüzlü	Barátságos
@@ -2410,7 +2676,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	Sebesség
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	Gyorsítsd az időt a felső sávon vagy az 1–8 billentyűkkel. A folytatáshoz válaszd a 2x-es vagy nagyobb sebességet.
 Hazırsın!	Készen állsz!
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	A kasszát és a hiteltörlesztéseket a Pénzügyekben követheted; év végén adót kell fizetni, tarts tartalékot a kasszában. 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	A kasszát és a hiteltörlesztéseket a Cég > Pénz menüben követheted; év végén adót kell fizetni, tarts tartalékot a kasszában. 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	A halvány menük a következő napokban nyílnak meg. Esc = menü (mentés / kilépés).
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2634,12 +2900,12 @@ Ekonomi	Gazdaság
 Harita	Térkép
 Gelişmiş	Haladó
 Arayüz	Felület
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	Zárolt menük: Fejlesztések – {0}. nap, Kampány – {1}. nap, Grafikonok – {2}. nap, Támogatás – {3}. nap, 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	Zárolt menük: Fejlesztés – {0}. nap, Kampány – {1}. nap, Statisztika – {2}. nap, Támogatás – {3}. nap, 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	Bolt – {0}. nap (vagy ha teljesül a feltétele), a Vélemények pedig az első ügyfélvéleménnyel nyílnak meg. Az „Összes menü feloldása kezdettől” mindet azonnal megnyitja.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	Felület stílusa (v2 Vidám: világos panelek, 3D ikonok, menü alul · Klasszikus: sötét, menü balra)
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	Ablak megnyitásakor a térkép jobbra csúszik (az ablakok nem takarják a térképet)
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	Kiszállítási nyereség mutatása a térképen (lebegő „+0,88 €” feliratok)
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	Leírások mindig látszódjanak a „?” buborékok helyett (Jelentkezések)
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	Leírások mindig látszódjanak a „?” buborékok helyett (Jelentkezők)
 Bütün menüleri baştan aç (deneyimli oyuncular için)	Összes menü feloldása kezdettől (tapasztalt játékosoknak)
 Başlangıç rehberini yeniden göster	Kezdő útmutató újbóli megjelenítése
 Başlangıç rehberini kapat	Kezdő útmutató bezárása
@@ -2695,7 +2961,7 @@ Vergi	Adó
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	December 31-én kell fizetni a (bevétel − kiadások) után; a kiadások levonhatók az adóból. Év közben előre be nem jelentett adók és díjak is felmerülnek: 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	helyi iparűzési adó, ÁFA-különbözet, adóellenőrzés, önkormányzati díj, munkavédelmi alap. Néha adó-visszatérítés is jön. Mindig tarts egy kis tartalékot a kasszában.
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	Év végén az éves nyereség (bevétel − kiadások) után sávos adót kell fizetni; a kiadások levonhatók az adóból. 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	Háromhavonta adóelőleget kell előre fizetni (Pénzügyek > Adó).
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	Háromhavonta adóelőleget kell előre fizetni (Cég > Pénz).
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	A nyereség minden sávját a saját kulcsa szerint adóztatják: ahogy a cég nő, a nyereség felső részét magasabb kulccsal adóztatják.
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	Ha a játék akad, csökkentsd a minőséget. Automatikus: a játék figyeli a képkockasebességet, és magától állítja. 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	Magas: lágy árnyékok, környezeti takarás, makett-elmosás, ragyogás. Alacsony: kemény árnyékok, alacsonyabb felbontás, 
@@ -2849,7 +3115,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	A te konyh�
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	Üzleti partnered · céges kiszállítás (jutalék nélkül, csomagonkénti díj)
 Senin kargo deponun · paket dağıtımı	A te csomagraktárad · csomagkézbesítés
 Senin marketin · komisyonsuz	A te boltod · jutalék nélkül
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	Ugyanabban a konyhában {0} márka főz; részletek: Vállalkozás > Konyha.
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	Ugyanabban a konyhában {0} márka főz; részletek: Vállalkozás > Saját üzletek.
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	menü {0}/3 · népszerűség {1:0.00} · ma {2} rendelés
 Dün net	Tegnapi nettó
 satış − malzeme − gider	eladás − alapanyag − költségek
@@ -3245,7 +3511,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	{0} futárnak piszkos a táskája · {1} táska elkopott
 Çantası kirli olanların hepsini uyar	Minden piszkos táskás futár figyelmeztetése
 Çanta yıpranması	Táskakopás
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	{0} kiszállítás után a hőtartó táska elkopik; újat a Futárok ablakban vehetsz.
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	{0} kiszállítás után a hőtartó táska elkopik; újat a Csapat > Futárok menüben vehetsz.
 {0} çanta yıpranmış	{0} táska elkopott
 Yıpranmış çanta yok	Nincs elkopott táska
 Kurye bazında	Futáronként
@@ -3639,7 +3905,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	Becsült
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	A futárfiókok beteltek: {0} fő, aki befejezte a folyamatot, fiókra vár. {1}
 Haftalık kurye kapsaması	Heti futárlefedettség
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	Számok: a hét adott napján, adott órákban dolgozó futárok. Piros: van rendelés, de nincs futár. Sárga: kevés a futár. 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	Szürke: ezekben az órákban kevés a rendelés. A futárokat a munkaidejük alapján számoljuk (a Jelentkezések jelöltjei nélkül).
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	Szürke: ezekben az órákban kevés a rendelés. A futárokat a munkaidejük alapján számoljuk (a Csapat > Jelentkezők jelöltjei nélkül).
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}: rendelések {2} (hétköznap), {3} (hétvégén)
 {0} eksik ({1}). {2}	Hiány: {0} ({1}). {2}
 {0} çalışan adayları göster	Akkor dolgozó jelöltek mutatása ({0})
@@ -3657,7 +3923,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}: lezárva
  ({0} bekliyor)	 ({0} vár)
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	A futárfiókok beteltek, és {0} fő van a folyamatban: az új jelentkezők automatikusan várólistára kerülnek 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	({0} fő). Akkor lépnek be a folyamatba, ha a Fejlesztésekben megemeled a futárfiókok korlátját.
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	({0} fő). Akkor lépnek be a folyamatba, ha a Cég > Fejlesztés menüben megemeled a futárfiókok korlátját.
 Kontrol sıkılığı	Ellenőrzés szigorúsága
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	Ellenőrizzük a dokumentumokat, a jogosítványt és a biztosítást (motoros járműveknél), valamint a munkavállalási engedélyt.
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	Gyors: az ellenőrzés néhány óra, mindenki átmegy (a hanyag futárok is).
@@ -3681,7 +3947,7 @@ Kural yok	Nincs szabály
 Müşteri puanı en az (son ~30 teslimat):	Minimális ügyfélértékelés (utolsó ~30 kiszállítás):
 Ayda teslim almayı iptal en fazla:	Havi lemondott átvételek maximuma:
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	Személyazonosság-ellenőrzés (szelfi): lebuktatja azokat, akik mással használtatják a fiókjukat:
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	{0} futár gyanús: lehet, hogy más használja a fiókját (Futárok > kártya > „Szelfi kérése”).
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	{0} futár gyanús: lehet, hogy más használja a fiókját (Csapat > Futárok > „Szelfi kérése”).
 {0} kuryenin puanı sınıra yakın.	{0} futár értékelése közel van a határhoz.
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	Jelenleg felfüggesztve: {0} futár (a Futárok ablakban a kártyájukon látszik).
 Süreçteki adaylar ({0})	Jelöltek a folyamatban ({0})
@@ -4138,7 +4404,7 @@ Alındı	Megvan
 {0} puan · puanın yetmiyor	{0} pont · nincs elég pontod
 Otomatik atama (dispatcher)	Automatikus kiosztás (diszpécser)
 Atamada kârı öncele (kapalıysa en hızlı kurye)	Kiosztáskor a nyereség az elsődleges (kikapcsolva a leggyorsabb futár)
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	Egyszerű kiosztás: a legközelebbi futárnak ajánlja fel. Az okos kiosztás a Fejlesztések menüben van.
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	Egyszerű kiosztás: a legközelebbi futárnak ajánlja fel. Az okos kiosztás a Cég > Fejlesztés menüben van.
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	TÚLTERHELÉS: több a várakozó rendelés, mint a tétlen futár. Egyes ügyfelek nem adnak le rendelést (néhányan rossz értékelést hagynak), a kiszállítási terület összeszűkült. Megoldás: több futár vagy boost; ha a futárfiókjaid beteltek, ne szerződj új üzletekkel.
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	Visszatérítési szabályzat (ha az ügyfél azt mondja, hogy „nem érkezett meg / hiányos volt”, és visszatérítést kér):
 Kara liste: şaka sipariş veren adreslerden sipariş alma	Feketelista: ne fogadj rendelést a tréfából rendelő címekről
@@ -4198,7 +4464,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	Az automatikus kiosztás feloldása: {0}.
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	Ma elveszett rendelések: {0} · összevont kiszállítások: {1}  (a részletekért vidd fölé az egeret)
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	Cateringre képzett futárok: {0} (motor/autó). Pontos kiszállítás: bónusz, hírnév, üzleti elégedettség.
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	Nincs cateringre képzett futárod: Futárok > kártya > Képzés (motoros vagy autós futár).
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	Nincs cateringre képzett futárod: Csapat > Futárok > kártya > Képzés (motoros vagy autós futár).
 BEKLEYEN ({0})	VÁRAKOZÓ ({0})
 YOLDA ({0} + {1} ROBOTTA)	ÚTON ({0} + {1} ROBOTTAL)
 YOLDA ({0})	ÚTON ({0})
@@ -4406,7 +4672,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	Az ügyfélszolgálat már felhívta az üzletet a #{0} miatt. ~{1:0} perc múlva kész.
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	Az ügyfélszolgálat ({0}) felhívta az üzletet ({1}): a #{2} előrébb került, ~{3:0} perc múlva kész.
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	Nincs ügyfélszolgálat műszakban; {0} maga beszélt az üzlettel, a #{1} kicsit gyorsult (~{2:0} perc).
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	Nincs ügyfélszolgálati munkatárs műszakban. {0} tovább vár (~{1:0} perc). Munkatársat a Támogatás menüben vehetsz fel.
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	Nincs ügyfélszolgálati munkatárs műszakban. {0} tovább vár (~{1:0} perc). Munkatársat a Csapat > Támogatás menüben vehetsz fel.
 Bugün henüz tamamlanan görev yok.	Ma még nincs teljesített feladat.
 {0}'dan teslim alındı	Átvéve innen: {0}
 Müşteriye ulaşılamadı	Az ügyfél nem volt elérhető
@@ -4427,12 +4693,12 @@ Son 7 günün ortalama net kârı: {0}/gün	Az elmúlt 7 nap átlagos nettó nye
  (son 3 gün {0}, %{1:0})	 (utolsó 3 nap {0}, {1:0}%)
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 Minden nagy mérföldkő tartósan növeli a bevételt.\n
 Marka: {0}.\n	Márka: {0}.\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Cégérték: {0} (Fejlesztések > Növekedés: eladhatod a céget, és márkapontokkal kezdhetsz egy új városban).
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Cégérték: {0} (Cég > Fejlesztés: eladhatod a céget, és márkapontokkal kezdhetsz egy új városban).
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	Hírnév {0:0.00} / 5. Az elmúlt 14 nap ügyfélértékeléseinek átlaga (a lemondás 1 csillagnak számít; a késés 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	legalább fél csillagba kerül; a túlterhelés miatt elálló ügyfelek negyede 2 csillagot ad). 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	Ma {0}{1:0.00}. Minél jobb a hírnév, annál több a rendelés.
 Şu an çevrimiçi {0} kurye, toplam {1}.	Most {0} futár online, összesen {1}.
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 Futárfiókok korlátja: {0} (Fejlesztések > platformcsomag).
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 Futárfiókok korlátja: {0} (Cég > Fejlesztés: platformcsomag).
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	Sorozat: {0} pontos kiszállítás egymás után (céges rekord: {1}). Egy késés vagy lemondás megszakítja a sorozatot. 
 Rekor gün sayısı {0}, en kârlı gün {1}.	Rekordnapok száma {0}, legnyereségesebb nap {1}.
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}, {1} {2} · {3} · {4} · {5}. év · a cég {6}. napja
@@ -4442,7 +4708,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	Piaci része
  (+{0:0.0} puan).	 (+{0:0.0} pont).
  (−{0:0.0} puan).	 (−{0:0.0} pont).
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}: {1:0}% · {2} futár · hírnév {3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\nKattints: Üzletek > Rivális cégek.
+\nTıkla: İşletme > Rakipler.	\nKattints: Vállalkozás > Riválisok.
 günlük kâr · ×{0:0.00}	napi nyereség · ×{0:0.00}
 çevrimiçi · hesaplar dolu	online · a fiókok beteltek
 seri · rekor {0}	sorozat · rekord {0}
@@ -4452,7 +4718,7 @@ pazar payı	piaci részesedés
 Uygulama çöktü	Összeomlott az app
 {0:0} dk daha sipariş gelmiyor	még {0:0} percig nem jön rendelés
 Vergi borcu {0}	Adótartozás {0}
-Her gün %2 büyür · tıkla: Finans	Naponta 2%-kal nő · kattints: Pénzügyek
+Her gün %2 büyür · tıkla: Şirket > Para	Naponta 2%-kal nő · kattints: Cég > Pénz
 {0} gün daha	még {0} nap
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1} nap · az ottani rendelések −{2:0}%
 Taksit {0} · {1}	Részlet {0} · {1}
@@ -4568,7 +4834,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	elkészítés
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -4767,7 +5033,7 @@ nakit ödenmedi	a készpénzt nem fizették ki
 kart çalıntı çıktı	a kártyáról kiderült, hogy lopott
 Kayıp {0}, {1} boşuna gitti. 	Veszteség: {0}; {1} útja kárba veszett. 
 Adres kara listeye alındı.	A cím feketelistára került.
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	Ha a Rendelések > Feketelista be van kapcsolva, erről a címről többé nem lehet rendelni.
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	Ha a Rendelések > Szabályok > Feketelista be van kapcsolva, erről a címről többé nem lehet rendelni.
 soğuk geldi	hidegen érkezett
 eksik geldi	hiányosan érkezett
 İade #{0} (müşteri: "{1}")	Visszatérítés: #{0} (vásárló: „{1}”)
@@ -4792,7 +5058,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	Figyelem: nincs online caterin
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	Céges rendelési ajánlat: {0}, ebéd {1} főre ({2}), kiszállítás: {3}. 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	Szállítási díj: {0} + pontossági bónusz: {1}. A Rendelések ablakban fogadhatod el.
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	Céges rendelés elfogadva: {0}, kiszállítás: {1}.
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 Nincs catering-képzett (motoros/autós) futárod: Futárok > kártya > Képzés.
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 Nincs catering-képzett (motoros/autós) futárod: Csapat > Futárok > kártya > Képzés.
 Kurumsal sipariş primi ({0})	Céges rendelés bónusza ({0})
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	A céges rendelés időben megérkezett: {0} elégedett. Bónusz: {1}.
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	A céges rendelés {0:0} perc késéssel érkezett: {1} nem fizette ki a bónuszt.
@@ -4821,7 +5087,7 @@ Normal müşteri	Átlagos vásárló
 Otomatik atama açıldı	Automatikus kiosztás feloldva
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	Megtanultad magad kiosztani a rendeléseket a futároknak: melyik futár szabad, melyik van közel, készpénzlimit, a jármű hatótávolsága és a súly.\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	Most már rábízhatod egy szoftverre: az automatikus kiosztás minden új rendelést a legalkalmasabb futárnak ajánl fel (a Rendelések ablakban az „Automatikus kiosztás” kapcsoló; 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	bármikor kikapcsolhatod, és visszatérhetsz a kézi kiosztáshoz). Az okos kiosztás (csoportos kiszállítás, csúcsidei kereslet) a Fejlesztések menüben, a Dispatcher szoftverrel érhető el.
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	bármikor kikapcsolhatod, és visszatérhetsz a kézi kiosztáshoz). Az okos kiosztás (csoportos kiszállítás, csúcsidei kereslet) a Cég > Fejlesztés menüben, a Dispatcher szoftverrel érhető el.
 kilit açıldı	feloldva
 Otomatik atamayı aç	Automatikus kiosztás bekapcsolása
 Şimdilik elle devam	Egyelőre kézzel folytatom
@@ -4830,7 +5096,7 @@ Otomatik atamayı aç	Automatikus kiosztás bekapcsolása
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	A vásárlót (#{0}) sehogy sem sikerült elérni. A rendelés {1} futárnál maradt 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	(a vásárló kifizette, az étel a futáré lett).
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	Rendelés érkezett innen: {0}, de nem volt online gyógyszerszállításra képesített futár, így nem lehetett elfogadni. 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	Futárok > kártya > Képzés: „Gyógyszerszállítási tanúsítvány”.
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	Csapat > Futárok > kártya > Képzés: „Gyógyszerszállítási tanúsítvány”.
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	{1} súlyú rendelés érkezett innen: {0}, de nincs autós futárod, így nem lehetett elfogadni.
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	{1} súlyú rendelés érkezett innen: {0}, de egyik futár sem tudta elvinni, így nem lehetett elfogadni.
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	Rendelés érkezett innen: {0}, {1} távolságra, de nincs olyan futárod, aki ilyen messzire elmegy 
@@ -4849,7 +5115,7 @@ mutfak çok yoğun	a konyha túlterhelt
 müşteri fikrini değiştirdi	a vásárló meggondolta magát
 {0:0} dk kurye bulunamadı, vazgeçti	{0:0} percig nem akadt futár, feladta
 söz verilen saati {0:0} dk geçti, vazgeçti	{0:0} perccel túllépte az ígért időt, feladta
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 (Az elmúlt órában további {0} lemondás: nézd meg a Jelentkezéseket.)
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 (Az elmúlt órában további {0} lemondás: nézd meg ezt: Csapat > Jelentkezők.)
 Boşa gidiş ücreti #{0}: {1}	Üresjárati díj #{0}: {1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	az üzletben várt, üresjárati díjat kapott
 yoldaydı, yeni işe geçti	úton volt, új munkára váltott
@@ -4922,7 +5188,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	Erre a szintre van kiegyensúlyozva a játék. Kezdőkassza: 
 : ilk iki hafta kasa dar, her harcamayı düşün.	; az első két hétben szűkös a kassza, gondold meg minden kiadásodat.
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	Statisztika
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -4931,20 +5197,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	Robotok
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	Csomagok
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	Előfizetés
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	Automatizálás
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu
@@ -6641,8 +6907,8 @@ Daralt	Összecsukás
 Yalnız en önemli {0} kart görünsün	Csak a {0} legfontosabb kártya látszódjon
 +{0} daha	+{0} további
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	a futár későn ér oda, amikor az étel már kész, és a pulton kihűl: vegyél fel futárokat ebbe a kerületbe, diszpécsert, vagy gyorsítsd a kiosztást
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	hidegben gyorsan kihűl: thermotáskát a futároknak (Felszerelés)
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	túl sokáig van úton (távoli vevők, csoportos rendelések): thermotáska (Felszerelés) vagy gyorsabb jármű
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	hidegben gyorsan kihűl: thermotáskát a futároknak (Csapat > Felszerelés)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	túl sokáig van úton (távoli vevők, csoportos rendelések): thermotáska (Csapat > Felszerelés) vagy gyorsabb jármű
 kurye geç geliyor	a futár késik
 soğuk hava	hideg idő
 yol uzun	hosszú út
@@ -6652,7 +6918,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Meleg étel: az ut�
 Yemeği soğuk götürüyor (~%{0:0})	Hidegen viszi ki az ételt (~{0:0}%)
 : termal çantası yok	: nincs thermotáskája
 . En çok: {0} %{1:0} ({2})	. A legrosszabb: {0} {1:0}% ({2})
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} futár gyakran hidegen viszi ki az ételt, és nincs thermotáskája (Felszerelés)
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	. {0} futár gyakran hidegen viszi ki az ételt, és nincs thermotáskája (Csapat > Felszerelés)
 {0} ortada	Tét: {0}
 YAZI!	FEJ!
 +{0} · tıkla: devam	+{0} · kattints: tovább
@@ -6918,3 +7184,320 @@ SAYFA	OLDAL
 EK · KISAYOLLAR	MELLÉKLET · GYORSBILLENTYŰK
 KAPAT	BEZÁRÁS
 ŞİRKET KURULUŞ DOSYASI	CÉGALAPÍTÁSI DOSSZIÉ
+Haberler	Hírek
+Şirketin geliri	A cég bevétele
+Sipariş #{0}	Rendelés #{0}
+Fatura: {0} gün	Számla: {0} nap
+{0:0} dk	{0:0} perc
+günlük kâr	napi profit
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	Szerződött
+{0} yeni	{0} új
+{0}. bölge	{0}. kerület
+Son 7 günün günlük ortalama kârı	Átlagos napi nyereség az elmúlt 7 napban
+Memnuniyet {0:0}/100	Elégedettség {0:0}/100
+iş ortağı	üzleti partner
+%{0:0.#} komisyon	{0:0.#}% jutalék
+Ayrılabilir	Elmehet
+Yalnız senin	Csak veled
+komisyon %{0:0.#} · sepet {1}–{2}	jutalék {0:0.#}% · kosár {1}–{2}
+Anlaş	Aláírás
+bu ay sipariş	rendelés a hónapban
+payın	részesedésed
+Ayrıntı	Részletek
+Memnuniyet {0:0}/100, ayrılabilir	Elégedettség {0:0}/100, elmehet
+Dükkan zor durumda: {0}	Az üzlet bajban van: {0}
+{0} · sözleşme {1} gün	{0} · szerződés: {1} nap
+Ortaklık seviyesi {0}. bölgede açılır	A partnerségi szintek a {0}. kerülettől nyílnak
+{0} sonrası	{0} után
+komisyon +2 puan	jutalék +2 pont
+en üst komisyon	legmagasabb jutalék
+Şans %{0:0}	Esély {0:0}%
+Yalnız seninle	Csak veled
++%15 sipariş	+15% rendelés
++%15 sipariş, −3 puan	+15% rendelés, −3 pont
+Öncelikli mutfak	Elsőbbségi konyha
+açık · komisyon −{0:0} puan	aktív · jutalék −{0:0} pont
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} perc, −{2:0} pont
+Ortaklık Sv {0}	Partnerség {0}. szint
+Sv {0}: ×{1:0.#}	{0}. szint: ×{1:0.#}
+Seviye al	Szint vétele
+{0} seviye al	{0} szint vétele
+Teklif et (şans %{0:0})	Ajánlat (esély {0:0}%)
+{0} primle teklif et (şans %{1:0})	Ajánlat {0} prémiummal (esély {1:0}%)
+sepet	kosár
+Tahmini kazanç	Becsült bevétel
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	Durva becslés a többi üzleted elmúlt 7 napi valós nyeresége alapján.
+Kendini çıkarır	Megtérül
+Ağır sipariş gelir	Nehéz rendelések jönnek
+~{0} günde	~{0} nap alatt
+bir kez ödenir	egyszeri díj
+Yeni dükkanla kendi anlaşsın	Maga szerződik új üzletekkel
+Dükkana yatırsın	Üzletekbe fektet
+her sabah kasadan en çok	a kasszából reggelente, legfeljebb
+Maaşı {0}/ay	Fizetés: {0}/hó
+{0} · yetenek %{1:0}	{0} · tehetség {1:0}%
+Uzmanlık	Szakterület
+Yeni sözleşme	Új szerződések
+Yenileme	Megújítások
+Verdiği karar	Meghozott döntések
+Dükkan seviyesi	Üzletszintek
+Bütün müdürler	Minden vezető
+{0} dükkan · {1} anlaşmalı	{0} üzlet · {1} szerződött
+{0} yeni dükkan	{0} új üzlet
+Bölge müdürü {0}. bölgede açılır	Kerületvezető a {0}. kerülettől
+Müdür · seviye {0}	Vezető · {0}. szint
+Sv {0}: {1} gün	{0}. szint: {1} nap
+Sipariş hücumu	Rendelési roham
+sürüyor	folyamatban
+2 saat sipariş ×{0:0.#}	2 óra rendelés ×{0:0.#}
+{0} hazır	kész: {0}
+Başlat	Indítás
+Filo merkezi Sv {0}	Flottaközpont {0}. szint
++{0} kurye hesabı	+{0} futárfiók
+{0} kalır	{0} marad
+{0} eksik	{0} hiányzik
+fatura bugün	ma esedékes a számla
+{0} gün sonra fatura	számla {0} nap múlva
+Liste	Lista
+Şirketin değeri	A cég értéke
+Ortala	Középre
+proje seç	válassz projektet
+Ofis Sv {0}	Iroda {0}. sz.
+ Sv {0}	 {0}. sz.
+kalıcı bonus	állandó bónusz
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} nap
+Sıradan çıkar	Kivétel a sorból
+Sıraya ekle	Sorba állítás
+Önce "{0}" al	Előbb: „{0}”
+{0} / {1} proje	{0} / {1} projekt
+{0:0} gün	{0:0} nap
+Yükselt	Fejlesztés
+Araştır	Kutatás
+Sıradaki: {0}	Következő: {0}
+Günlük kâr	Napi nyereség
+7 günün ortalaması	7 napos átlag
+Satarsan	Ha eladod
+cebinde {0}	van {0}
+Son 3 gün	Elmúlt 3 nap
+Komisyon çarpanı	Jutalékszorzó
+Geliştirmelerin günlük gideri	Fejlesztések napi költsége
+Gidişat	Alakulás
+Kaçanlar	Elvesztett
+günde {0} · en iyi {1}	napi {0} · legjobb: {1}
+ortalama %{0:0.#} · {1} sipariş	átlag {0:0.#}% · {1} rendelés
+günde ~{0}	naponta ~{0}
+dönem sonundaki değer	időszak végi érték
+Hangi saatte sipariş kaçıyor?	Mikor vesznek el rendelések?
+Kaçan	Elvesztett
+Gelen	Beérkezett
+Kurye açığı	Futárhiány
+Saat saat	Óránként
+Son 7 gün, saat saat	Elmúlt 7 nap, óránként
+Haritada	Térkép
+Ne yapmalı?	Mit tegyél?
+kurye eksik	futár hiányzik
+kurye boş	futár szabad
+dengede	egyensúly
+Gece kuryesi az	Kevés az éjszakai futár
+gece siparişlerinin %{0:0}'i kaçıyor	az éjszakai rendelések {0:0}%-a elvész
+Aday bul	Jelöltkeresés
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	a rendelések {0:0}%-a elvész
+mikro hub kuryeleri oraya yakın bekletir	egy mikrohub közelben tartja a futárokat
+prim daha çok kuryeyi çevrimiçi yapar	a prémium több futárt hoz online
+Geliştirmeye bak	Fejlesztések
+Primi artır	Prémium emelése
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00 körül {1:0} futár hiányzik
+akşam primi şimdi %{0:0}	esti prémium most {0:0}%
+akşam primi kapalı	esti prémium kikapcsolva
+Kurye bul	Futárkeresés
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00 körül {1:0} futár szabad
+işletmelere teslimat bu saatlere paket getirir	a céges kiszállítások kitöltik ezeket az órákat
+yeni dükkanla anlaş	szerződj új üzlettel
+Dükkanlara bak	Üzletek
+Her şey yolunda	Minden rendben
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Kevés elveszett rendelés, minden órában van elég futár.
+Akşam primi	Esti prémium
+Öğle primi	Déli prémium
+Kötü hava	Rossz idő
+Sürpriz prim	Meglepi prémium
+Haftalık ödül	Heti jutalom
+Aylık ödül	Havi jutalom
+Öne çıkarma	Kiemelés
+otomatik	automatikus
+sabah, öğle	reggel, délben
+sabah	reggel
+öğle	délben
+{0} üye	{0} tag
+her gün {0}–{1}	naponta {0}–{1}
+kuryelere ek ödeme	plusz fizetés a futároknak
+Bugün bu saatte iptal	Ma ebben az idősávban törölve
+kötü havada kendiliğinden	rossz időben magától bekapcsol
+sipariş ×{0:0.00}	rendelés ×{0:0.00}
+Kurye hava bonusu	Futárok időjárási pótléka
+Müşteri hava ücreti	Ügyfél időjárási felára
+cumartesi, pazar	szombat, vasárnap
+Sabah {0}–{1}	Reggel {0}–{1}
+Öğle {0}–{1}	Dél {0}–{1}
+hafta içi, saatini şirket seçer	hétköznap, az órákat a cég választja
+her pazartesi sıfırlanır	minden hétfőn nullázódik
+her ay başında sıfırlanır	minden hónapban nullázódik
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Minden futár, aki eléri a célt, megkapja ezt a jutalmat. Ha több, mint a csomagok nyeresége, veszítesz rajta.
+Kurye başına ödül	Jutalom futáronként
+Hedefi tutturan	Célt elérte
+{0} paketten kârın	Nyereséged {0} csomagból
+dükkanlar reklam için öder	az üzletek fizetnek a reklámért
+Reklamlı dükkan	Hirdetett üzlet
+Teslimat puanı	Kézbesítés értékelése
+−{0:0.00} yıldız	−{0:0.00} csillag
+{0} dükkan · {1}	{0} üzlet · {1}
+Toplam gelir	Összes bevétel
+Üyeler daha sık sipariş verir	A tagok gyakrabban rendelnek
+Aylık üyelik ücreti	Havi tagdíj
+{0} üstü sepette teslimat	Kiszállítás {0} feletti kosárnál
+ücretsiz	ingyenes
+Kur	Beállítás
+aylık ücret	havidíj
+{0} (hedef {1:0})	{0} (cél: {1:0})
+Üyelerin siparişi	Tagok rendelései
+Dün kalan	Tegnap maradt
+Toplam üyelik geliri	Összes tagdíjbevétel
+Çevrimiçi kurye	Online futárok
+artar	több
++1 paket	+1 csomag
+Sipariş reddi	Elutasított rendelések
+Her sabah kendi dolsun	Reggelente magától töltődjön
+hedef %{0:0}	cél {0:0}%
+Reyonu doldur	Részleg feltöltése
+dolu	tele
+Kendi marketin	A saját marketed
+komisyon yok	nincs jutalék
+bugün sipariş	mai rendelés
+bugün brüt kâr	mai bruttó nyereség
+Stokta yoktu	Nem volt készleten
+{0} toplayıcı	{0} összekészítő
+Hepsini doldur · {0}	Mind feltöltése · {0}
+Raflar dolu	A polcok tele vannak
+günlük gider	napi költség
+brüt marj	bruttó árrés
+Toplayıcı	Összekészítők
+Henüz kilitli	Még zárolva
+Marketi aç	Market megnyitása
+Popülerlik {0:0.00}	Népszerűség {0:0.00}
+{0} · menü {1}/3	{0} · étlap {1}/3
+dün net	tegnapi nettó
+Bugünkü satış	Mai eladás
+Toplam kalan	Összesen maradt
+Açıldığından beri	Nyitva
+marka	márka
+İlk marka	Első márka
+Yeni marka	Új márka
+Mutfağı kur	Konyha létrehozása
+Ödenecek	Fizetendő
+Gelir gider	Bevétel és kiadás
+Ek para	Extra pénz
+bugün net	mai nettó
+günlük sabit gider	napi fix költség
+30 günde ödenecek	30 napon belül fizetendő
+kendi ödenir	automatikus
+geç	késik
+haciz {0} gün sonra	végrehajtás {0} nap múlva
+{0}. fatura / {1}	{0}. számla / {1}
+son gün {0}	határidő: {0}
+İşletme faturası	Üzemeltetési számla
+Gelecek fatura	Következő számla
+birikiyor	gyűlik
+her gece kârının %{0:0}'i	minden éjjel a nyereséged {0:0}%-a
+Vergi borcu	Adótartozás
+her gün %2 büyür	naponta 2%-kal nő
+Acil banka kredisi	Sürgősségi bankhitel
+her gün {0}	naponta {0}
+Kredi taksidi	Hitelrészlet
+{0} kaldı	{0} van hátra
+Kurye kazançları	Futárok keresete
+{0} kesimi	elszámolás: {0}
+Yatacak kurye ödemeleri	Futárok folyó kifizetései
+Geçici vergi	Adóelőleg
+tahmini	becslés
+Destek maaşları	Ügyfélszolgálati bérek
+ay başında	a hónap elején
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	A behajtó ma éjjel a nyereséged {0:0}%-át viszi
+Ek para bul	Pénzszerzés
+Vergi borcu {0}, her gün %2 büyür	Adótartozás {0}, naponta 2%-kal nő
+Fatura için {0} eksik, {1} gün kaldı	A számlához {0} hiányzik, {1} nap maradt
+Şartlar	Feltételek
+Ödenecek bir şey yok	Nincs fizetnivaló
+Ödenenler	Kifizetett számlák
+{0} günde kazanırsın	{0} nap alatt keresel
+Ödeyince	Fizetéskor
+1 kart seç	1 kártya választása
+Kâğıdı aç	Papír megnyitása
+Borç bul	Kölcsön
+Tutar her gece büyür.	Az összeg minden éjjel nő.
+Taksiti öde	Részlet fizetése
+Kurulum kredisi	Indulóhitel
+Öde · {0}	Fizetés · {0}
+Aldığın	Felvetted
+Şimdiye dek kestiği	Eddig elvitt
+Borcu kapat	Tartozás rendezése
+Ortalama vergi	Átlagos adó
+Bu yıl ödenen	Idén befizetve
+Vergi dökümü	Adórészletek
+Bu yılın vergisi	Idei adó
+Destek ekibine bak	Ügyfélszolgálat
+dün	tegnap
+Geçen hafta	Múlt hét
+Erken öde	Előtörlesztés
+Kurye sigortası	Futárbiztosítás
+Kurye ödemesi	Futárok bére
+Primler ve ödüller	Prémiumok és jutalmak
+Paket başı {0}	{0} csomagonként
+not {0} / {1}	minősítés {0} / {1}
+%{0:0} ödendi	{0:0}% kifizetve
+borç bitti	nincs több tartozás
+Taksit	Részlet
+tahmini {0} · %{1:0.#}	kb. {0} · {1:0.#}%
+henüz anlaşma yok	még nincs szerződés
+{0} birikti · kesim {1}	{0} gyűlt össze · elszámolás: {1}
+Yatırım turu	Befektetési kör
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	{0} függő pont csőd vagy eladás esetén válik véglegessé. Végleges pontjaid: {1}, {2}. kör. Kattints a kártyáidért és a különleges rendeléstípusokért.
+İflas edip yeniden başla	Csőd és újrakezdés
+borcun; her gece kârının %{0:0}'i gidiyor	a tartozásod; minden éjjel a nyereség {0:0}%-a megy el
+birkaç gün borç vermiyor	néhány napig nem ad kölcsönt
+Borç al	Kölcsönkérés
+geri ödeme {0}, her gece kârından pay alır	visszafizetés {0}, minden éjjel elvisz a nyereségből
+{0} kazandın, {1} kaybettin · net {2}	{0} nyert, {1} vesztett · nettó {2}
+şans %{0:0}, günde 1 kez	{0:0}% esély, naponta egyszer
+Yazı tura at	Érmefeldobás
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} számla = 1 tapasztalat
+ilk iflastan sonra açılır	az első csőd után nyílik meg
+Müşteri neden seni seçsin?	Miért téged válasszanak?
+teslim süresi	kiszállítási idő
+geç kalan	késő
+Hizmet gücün	Szolgáltatásod
+Şehrin talebi	A város kereslete
+geçen haftayla aynı	mint a múlt héten
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} pont egy hét alatt
+%{0:0} payda rakipler kızar	{0:0}% részesedésnél a riválisok feldühödnek
+Rakipler tetikte; %{0:0} payda saldırırlar	A riválisok éberek; {0:0}%-nál támadnak
+Rakipler saldırıda: sık hamle bekle	A riválisok támadnak: gyakori lépésekre számíts
+satın aldın	megvetted
+fiyat kırıyor · {0} gün	árat vág · {0} nap
+reklam veriyor · {0} gün	reklámoz · {0} nap
+yatırım aldı · {0} gün	befektetést kapott · {0} nap
+Satın al · {0}	Megvétel · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} árat vág: {1} rendelései −{2:0}%, {3} nap
+{0} · {1} gün daha	{0} · még {1} nap
+{0} müşterisinin %{1:0}'i rakipte	{0} vásárlóinak {1:0}%-a a riválisoknál van
+Geri kazan · {0}	Visszaszerzés · {0}
+Kurye hesabı	Fiókok
+Dağıtım	Kiosztás
+Avantajlar	Juttatások
+İşletmelere	Cégeknek
+Tablet	Tablet
+sözleşme {0} gün	szerződés {0} nap
+{0}. günde	a(z) {0}. napon
+değer {0} olunca	{0} értéknél
+her gece	minden éjjel
+ilk haftadan sonra	az 1. hét után

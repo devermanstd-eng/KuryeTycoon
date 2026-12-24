@@ -51,7 +51,7 @@ namespace KuryeTycoon
         public static void Kalinlastir(TextElement t)
         {
             var f = UITheme.UIFontBold;
-            if (Toon) { var tf = AnaMenuGorselleri.ToonYaziKalin; if (tf != null) f = tf; }   // toon: Comic Relief Bold (dil izin veriyorsa)
+            if (Toon || Krem) { var tf = AnaMenuGorselleri.ToonYaziKalin; if (tf != null) f = tf; }   // toon: Comic Relief Bold (dil izin veriyorsa)
             if (f != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(f));
             else t.style.unityFontStyleAndWeight = FontStyle.Bold;
         }
@@ -103,6 +103,7 @@ namespace KuryeTycoon
         public static void SimgeAyarla(VisualElement e, Icons.Kind k, Color renk)
         {
             string ad3 = GameUI.HudV2Acik ? Simge3DAdi(k, renk) : null;
+            if (Krem) GameUI.KremRenk(e, ad3);
             Texture2D tex = ad3 != null ? Hud3DDoku(ad3) : null;
             Color ton;
             if (tex != null)
@@ -134,6 +135,8 @@ namespace KuryeTycoon
         public static Texture2D Hud3DDoku(string ad)
         {
             if (string.IsNullOrEmpty(ad)) return null;
+            var kt = GameUI.KremSimge(ad);   // krem görünüm: yeni çizilmiş simge varsa o
+            if (kt != null) return kt;
             if (hud3D.TryGetValue(ad, out var t)) return t;
             t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
             if (t == null) Debug.LogWarning("3D simge bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
@@ -273,9 +276,9 @@ namespace KuryeTycoon
                     }
                     return;
                 }
-                Zemin(kutu, v ? UITheme.Accent : new Color(0, 0, 0, 0));
+                Zemin(kutu, v ? (Krem ? (Color)new Color32(79, 163, 108, 255) : UITheme.Accent) : new Color(0, 0, 0, 0));
                 kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor =
-                    v ? UITheme.Accent : Ton(0.4f);
+                    Krem ? SeciliYazi : v ? UITheme.Accent : Ton(0.4f);
             }
         }
 
@@ -339,6 +342,12 @@ namespace KuryeTycoon
                 {
                     bool sec = i == s;
                     ogeler[i].EnableInClassList("secili", sec);
+                    if (Krem)   // krem: seçili olan sarı (OyunKrem.uss)
+                    {
+                        if (ogeler[i].style.backgroundColor.keyword != StyleKeyword.Null) ogeler[i].style.backgroundColor = StyleKeyword.Null;
+                        if (ogeler[i].style.color.keyword != StyleKeyword.Null) ogeler[i].style.color = StyleKeyword.Null;
+                        continue;
+                    }
                     Zemin(ogeler[i], sec ? UITheme.Accent : new Color(0, 0, 0, 0));
                     Renk(ogeler[i], sec ? UITheme.AccentText : Soluk);
                 }
@@ -411,6 +420,13 @@ namespace KuryeTycoon
         /// palet bayt bayt eskisi gibi (K / A sabitleri).
         /// </summary>
         public static bool Toon;
+
+        /// <summary>Krem oyun içi arayüzü açık (GameUI.OyunKrem, UiOyunKrem.cs): palet <see cref="Acik"/> ile, yazı tipi Comic Relief.</summary>
+        public static bool Krem;
+
+        /// <summary>Seçili / birincil öğenin zemini ve yazısı: şirket rengi; krem görünümde hep sarı ve koyu mürekkep.</summary>
+        public static Color SeciliZemin => Krem ? (Color)new Color32(255, 195, 31, 255) : UITheme.Accent;
+        public static Color SeciliYazi => Krem ? (Color)new Color32(43, 29, 58, 255) : UITheme.AccentText;
 
         static readonly Color TPanel = new Color32(30, 28, 66, 255), TSerit = new Color32(16, 14, 40, 255), TYazi = new Color32(244, 244, 255, 255),
                               TCerceve = new Color32(104, 102, 178, 255), TSoluk = new Color32(190, 190, 236, 255), TIyi = new Color32(112, 226, 128, 255),

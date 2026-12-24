@@ -103,7 +103,7 @@ namespace KuryeTycoon
             if (Math.Abs(para - gosterilenKasa) < 40.0) gosterilenKasa = para;
             string yazi = Ft((long)Math.Round(gosterilenKasa));
             U.Metin(v2Kasa, yazi);
-            V2YaziBoyu(v2Kasa, yazi, 44f, 9);
+            V2YaziBoyu(v2Kasa, yazi, U.Krem ? 36f : 44f, U.Krem ? 7 : 9);
             bool kirmizi = para < 0 || now < kasaKirmiziBitis;
             U.Renk(v2Kasa, kirmizi ? V2KirmiziYazi : V2Murekkep);
             // para kasaya düşünce kasa simgesi (para yığını) bir an zıplar. Sayının kendisi büyütülmez: kutusu taşanı kırpıyor
@@ -141,6 +141,11 @@ namespace KuryeTycoon
 
         Vector2 KasaHedefi()
         {
+            if (U.Krem && kremKasa != null && kremKasa.worldBound.width > 1f)   // krem: domuzun yarığı
+            {
+                var d = kremKasa.worldBound;
+                return efKat.WorldToLocal(new Vector2(d.x + d.width * 0.49f, d.y + d.height * 0.22f));
+            }
             var w = v2Kasa.worldBound;
             if (w.width < 1f) return new Vector2(efKat.layout.width - 300f, efKat.layout.height - 150f);
             return efKat.WorldToLocal(new Vector2(w.x + 30f, w.center.y));
@@ -169,6 +174,12 @@ namespace KuryeTycoon
         bool damgaSesi;
         Color damgaRenk;
         const float DamgaSure = 2.1f;
+        struct DamgaIstek { public OyunHissi.DamgaTur tur; public string ad, tutar; }
+        readonly Queue<DamgaIstek> damgaSira = new Queue<DamgaIstek>();
+        DamgaIstek damgaSimdi;
+
+        /// <summary>Ortada olay kartı, onay ya da Esc menüsü var: damga ve kutlama onun metnini örtmesin, kapanmasını bekler.</summary>
+        bool EfektBekler => UiAcikModal != UiModalTur.Yok;
 
         void DamgaKur()
         {
@@ -181,23 +192,43 @@ namespace KuryeTycoon
 
         void DamgaBaslat(OyunHissi.DamgaTur tur, string ad, string tutar)
         {
-            if (!HudV2 || damgaKok == null) return;
-            switch (tur)
+            if (!HudV2 || damgaKok == null || damgaSira.Count >= 3) return;
+            damgaSira.Enqueue(new DamgaIstek { tur = tur, ad = ad, tutar = tutar });
+            DamgaGuncelle();
+        }
+
+        void DamgaBas(DamgaIstek d)
+        {
+            damgaSimdi = d;
+            switch (d.tur)
             {
                 case OyunHissi.DamgaTur.Odendi: U.Metin(damgaYazi, Dil.L("ÖDENDİ")); damgaRenk = new Color32(22, 140, 62, 255); break;
                 case OyunHissi.DamgaTur.GecOdendi: U.Metin(damgaYazi, Dil.L("GEÇ ÖDENDİ")); damgaRenk = new Color32(214, 120, 0, 255); break;
                 default: U.Metin(damgaYazi, Dil.L("GECİKTİ")); damgaRenk = new Color32(206, 32, 24, 255); break;
             }
-            U.Metin(damgaAlt, $"{ad} · {tutar}");
+            U.Metin(damgaAlt, $"{d.ad} · {d.tutar}");
             damgaBas = Time.unscaledTime;
             damgaSesi = false;
             U.Goster(damgaKok, true);
-            DamgaGuncelle();
         }
 
         void DamgaGuncelle()
         {
-            if (damgaKok == null || damgaBas < 0f) return;
+            if (damgaKok == null) return;
+            if (EfektBekler)
+            {
+                if (damgaBas < 0f) return;
+                // kart damganın ortasında açıldı: damga çekilir; yeni inmişse kart kapanınca baştan oynar
+                if (Time.unscaledTime - damgaBas < 0.8f && damgaSira.Count < 3) damgaSira.Enqueue(damgaSimdi);
+                damgaBas = -99f;
+                U.Goster(damgaKok, false);
+                return;
+            }
+            if (damgaBas < 0f)
+            {
+                if (damgaSira.Count == 0 || kutlamaBas >= 0f) return;
+                DamgaBas(damgaSira.Dequeue());
+            }
             float t = Time.unscaledTime - damgaBas;
             if (t > DamgaSure) { U.Goster(damgaKok, false); damgaBas = -99f; return; }
             // iner: büyükten küçüğe (0,16 sn), çarpınca hafif geri seker; sonda solar
@@ -256,7 +287,7 @@ namespace KuryeTycoon
             float now = Time.unscaledTime;
             if (kutlamaBas < 0f)
             {
-                if (kutlamaSira.Count == 0 || damgaBas >= 0f) return;   // damga bitsin, sonra kutlama
+                if (kutlamaSira.Count == 0 || damgaBas >= 0f || EfektBekler) return;   // damga bitsin, kart kapansın, sonra kutlama
                 var k = kutlamaSira.Dequeue();
                 U.Metin(kutlamaBaslik, k.baslik);
                 U.Metin(kutlamaAlt, k.alt ?? "");

@@ -256,7 +256,7 @@ namespace KuryeTycoon
                 {
                     bool vurgu = sinif != null && sinif.Contains("vurgu");
                     SinifAyarla(o.d, o, sinif);
-                    if (vurgu && !SinifliVurgu) { U.Zemin(o.d, UITheme.Accent); U.Renk(o.d, UITheme.AccentText); }
+                    if (vurgu && !SinifliVurgu) { U.Zemin(o.d, U.SeciliZemin); U.Renk(o.d, U.SeciliYazi); }
                     else { ZeminSil(o.d); RenkSil(o.d); }
                 }
             }
@@ -300,7 +300,7 @@ namespace KuryeTycoon
                     bool sec = i == secili;
                     var l = o.secenekler[i];
                     if (SinifliSecim) { l.EnableInClassList("secili", sec); continue; }   // u196: renkler USS'ten
-                    if (sec) { U.Zemin(l, UITheme.Accent); U.Renk(l, UITheme.AccentText); }
+                    if (sec) { U.Zemin(l, U.SeciliZemin); U.Renk(l, U.SeciliYazi); }
                     else if (sarar) { U.Zemin(l, U.Ton(0.08f)); U.Renk(l, U.YaziRengi); }
                     else { U.Zemin(l, new Color(0, 0, 0, 0)); U.Renk(l, U.Soluk); }
                 }
@@ -373,7 +373,7 @@ namespace KuryeTycoon
                     var l = o.secenekler[i];
                     bool sec = secili(i);
                     U.Metin(l, (sec ? "✓ " : "") + adlar[i]);
-                    if (sec) { U.Zemin(l, U.A(UITheme.Accent, 0.85f)); U.Renk(l, UITheme.AccentText); }
+                    if (sec) { U.Zemin(l, U.A(U.SeciliZemin, U.Krem ? 1f : 0.85f)); U.Renk(l, U.SeciliYazi); }
                     else { U.Zemin(l, U.Ton(0.08f)); U.Renk(l, U.Soluk); }
                 }
             }

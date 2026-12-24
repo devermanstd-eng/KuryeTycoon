@@ -23,6 +23,7 @@ namespace KuryeTycoon
             public Label bas, metin, saat;
             public ToastType tur = (ToastType)(-1);
             public bool v2;
+            public string ipucu, kisa, kisaIcin;   // krem
             public string sonMetin;   // HUD v2: simge ve başlık metne göre seçilir; metin değişince yeniden
         }
 
@@ -66,6 +67,7 @@ namespace KuryeTycoon
             k.saat = U.Kalin(saatHap, "", "bildirim-saat");
             k.metin = U.Yazi(yazi, "", "bildirim-metin");
             k.metin.enableRichText = true;
+            Ipucu(k.kok, () => U.Krem ? k.ipucu : null);
             return k;
         }
 
@@ -170,8 +172,17 @@ namespace KuryeTycoon
                 U.Renk(k.bas, k.v2 ? V2Koyu(renk) : U.Okunur(renk));
                 U.Zemin(k.kenar, V2Kenar(renk));
             }
+            if (U.Krem)
+            {
+                // krem: "3 iptal", tek kısa cümle; tamamı ipucunda
+                V2BildirimGorunumu(t, out var ks, out var kb, out _);
+                U.Metin(k.bas, t.count < 2 ? kb : ks == "bil_iptal" ? Dil.F("{0} iptal", t.count) : kb + " ×" + t.count);
+                k.ipucu = t.text;
+                if (!ReferenceEquals(k.kisaIcin, t.text)) { k.kisaIcin = t.text; k.kisa = V2VurguluMetin(OlayKisa(t.text ?? "", 84)); }
+                U.Metin(k.metin, k.kisa);
+            }
             string ek = t.count > 1 ? $"  (+{t.count - 1})" : "";
-            U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
+            if (!U.Krem) U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
             if (HudV2) U.Metin(k.saat, t.saat ?? "");
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
             if (t.uzerinde) t.born = Mathf.Max(t.born, Time.unscaledTime - 0.3f);   // u191: fare üstünde: tam görünür kalır
@@ -218,7 +229,7 @@ namespace KuryeTycoon
             {
                 // v2: üstte çubuk yok. Rehber kartı üst ortada duruyorsa bildirimler onun altına iner.
                 ust = 14f;
-                if (panelOpen) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
+                if (panelOpen && !OyunKrem) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
                 if (rehberKart != null && U.Gorunur(rehberKart) && rehberKart.worldBound.height > 1f) ust = rehberKart.worldBound.yMax + BildirimAra;
             }
 
@@ -226,9 +237,11 @@ namespace KuryeTycoon
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
             if (durumVar) durum = durumKok.worldBound;
             // Hedef kutusu açık pencerenin altında kalmışsa (pencere üstünde) yok sayılır
-            bool hedefVar = hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f && hedefKok.worldBound.xMax + BildirimAra > sol;
-            if (hedefVar) hedef = hedefKok.worldBound;
+            var hk = HedefKutusu;
+            bool hedefVar = hk != null && U.Gorunur(hk) && hk.worldBound.width > 1f && hk.worldBound.xMax + BildirimAra > sol;
+            if (hedefVar) hedef = hk.worldBound;
             float durumSol = durumVar ? Mathf.Min(sag, durum.x - BildirimAra) : sag;
+            durumSol = KremSag(durumSol);
 
             // 1. Üstte, hedeflerin sağında
             float sol1 = hedefVar ? Mathf.Max(sol, hedef.xMax + BildirimAra) : sol;
@@ -334,7 +347,7 @@ namespace KuryeTycoon
                 int g = GroupIndexOf(t);
                 if (panelOpen && GroupIndexOf(tab) == g)
                     foreach (var so in sekmeOgeleri)
-                        if (so.t == t && U.Gorunur(so.l)) { hedef = so.l; break; }
+                        if (so.t == t && U.Gorunur(so.kok)) { hedef = so.kok; break; }
                 if (hedef == null)
                     foreach (var o in dockOgeleri)
                         if (o.g == g && U.Gorunur(o.kok)) { hedef = o.kok; dock = true; break; }

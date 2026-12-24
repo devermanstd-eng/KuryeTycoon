@@ -51,7 +51,7 @@ namespace KuryeTycoon
             binaKok = U.El(katPencere, "bina-kart");
             binaKok.style.width = BinaGenislik;
             binaKok.style.right = SagKartKenar;
-            binaKok.style.top = TopBar + 14f;
+            binaKok.style.top = SagKartUst;
             binaKok.RegisterCallback<PointerUpEvent>(_ => binaKirli = true, TrickleDown.TrickleDown);
 
             var ust = binaUst = U.Gecirgen(binaKok, "bina-ust");
@@ -96,7 +96,8 @@ namespace KuryeTycoon
             // Kart içeriği kadar uzar, en fazla 600 (ekran küçükse daha az); fazlası kayar
             float maxH = Mathf.Max(240f, Mathf.Min(600f, UiEkranYuksekligi - TopBar - 150f));
             // v2 (u116): kart durum panelinin üstünde biter, fazlası içeride kayar (panel kaymaz)
-            if (HudV2) maxH = Mathf.Max(200f, Mathf.Min(600f, v2SagKartAlt - (TopBar + 14f)));
+            if (HudV2) maxH = Mathf.Max(200f, Mathf.Min(600f, v2SagKartAlt - SagKartUst));
+            if (binaKok.style.top != SagKartUst) binaKok.style.top = SagKartUst;
             KaydirmaYuksekligi(binaKaydir, 18f, maxH - binaUst.layout.height - 1f);
             if (!agir && !binaKirli) return;
             binaKirli = false;
@@ -166,7 +167,7 @@ namespace KuryeTycoon
         {
             var sm = SanalMutfak.I;
             if (sm == null || !sm.IsOpen) return;
-            y.Kucuk(Dil.F("Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.", sm.Acik.Count));
+            y.Kucuk(Dil.F("Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.", sm.Acik.Count));
             foreach (var m in sm.Acik)
                 y.KV(m.T.ad, Dil.F("menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş", m.menu, m.populerlik, m.bugunSiparis));
             y.KutularBasla();
@@ -280,7 +281,7 @@ namespace KuryeTycoon
             y.Kucuk(Dil.F("Kendi deponun marketi · {0} · komisyon yok, brüt marj ~%{1:0}", DarkStore.SizeNames[ds.size], DarkStore.Margin * 100f));
             y.Kucuk($"{ShopHours.StatusText(ds.shop.def)} · {ShopHours.HoursText(ds.shop.def)}");
             y.Kucuk(Dil.F("Stok {0} / {1} · bugün {2} sipariş, brüt kâr {3}", Ft(ds.TotalStock), Ft(ds.Capacity), ds.ordersToday, Ft(ds.profitToday)));
-            y.Dugme(Dil.L("Market penceresini aç"), () => { CloseInfo(); OpenTab(Tab.Market); }, true, "vurgu");
+            y.Dugme(Dil.L("Kendi işlerin"), () => { CloseInfo(); OpenTab(Tab.Market); }, true, "vurgu");
         }
 
         void BinaMusteri(Yazici y, Vector2Int t, CityMap map, OrderManager om, float now)

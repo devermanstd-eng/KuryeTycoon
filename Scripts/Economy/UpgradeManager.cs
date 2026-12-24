@@ -479,16 +479,16 @@ namespace KuryeTycoon
                 var d = Def(UpgradeKind.Platform);
                 int next = Level(UpgradeKind.Platform) + 1;
                 if (next > d.MaxLevel)
-                    return Dil.F("En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).", GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye);
+                    return Dil.F("En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).", GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye);
                 int dist = d.ReqDistrict(next);
                 if (dist > 0 && CityMap.I.UnlockLevel < dist)
-                    return Dil.F("Önce \"{0}\" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.", CityMap.DistrictNames[dist], GameData.Ft(CityMap.BolgeBedeli(dist)));
+                    return Dil.F("Önce \"{0}\" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.", CityMap.DistrictNames[dist], GameData.Ft(CityMap.BolgeBedeli(dist)));
                 string kilit = LockReason(UpgradeKind.Platform);
                 if (kilit.Length > 0)
                     return FiloMerkezi.Acik
-                        ? Dil.F("Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).", kilit, GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye)
+                        ? Dil.F("Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).", kilit, GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye)
                         : Dil.F("Kurye paketini yükseltmek için {0}.", kilit);
-                return Dil.F("Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.", GameData.Ft(NextCost(UpgradeKind.Platform)));
+                return Dil.F("Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.", GameData.Ft(NextCost(UpgradeKind.Platform)));
             }
         }
 

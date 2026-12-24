@@ -56,6 +56,29 @@ namespace KuryeTycoon
                 y.Bitir();
             }
 
+            /// <summary>Krem Para penceresinin döküm kutularında gösterilen bölümler (Krem/ParaKrem.cs).</summary>
+            public enum Bolum { Hareketler, Vergi, KuryeOdemeleri, Sigorta, Yatirim, IsletmeGiderleri, Kredi }
+
+            /// <summary>Pencereye bağlı olmayan kopya: yalnız <see cref="BolumYaz"/> için.</summary>
+            public static UiFinans Dokum(GameUI g) => new UiFinans { ui = g };
+
+            /// <summary>Tek bölümü verilen yazıcıya yazar (Basla / Bitir çağıranda).</summary>
+            public void BolumYaz(Yazici hedef, Bolum b)
+            {
+                y = hedef;
+                var e = EconomyManager.I;
+                switch (b)
+                {
+                    case Bolum.Hareketler: for (int i = 0; i < Mathf.Min(25, e.Ledger.Count); i++) y.Kucuk(e.Ledger[i]); break;
+                    case Bolum.Vergi: Vergi(e, GameClock.I); break;
+                    case Bolum.KuryeOdemeleri: Odemeler(e); break;
+                    case Bolum.Sigorta: Sigorta(e); break;
+                    case Bolum.Yatirim: YatirimBolumu(); break;
+                    case Bolum.IsletmeGiderleri: IsletmeGiderleriBolumu(e); break;
+                    case Bolum.Kredi: Kredi(e); break;
+                }
+            }
+
             void Ozet(EconomyManager e)
             {
                 var dun = e.Yesterday;

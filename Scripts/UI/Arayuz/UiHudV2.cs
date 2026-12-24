@@ -100,6 +100,8 @@ namespace KuryeTycoon
         static Texture2D V2Doku(string ad)
         {
             if (string.IsNullOrEmpty(ad)) return null;
+            var kt = KremSimge(ad);   // krem görünüm (UiOyunKrem.cs): yeni çizilmiş simge varsa o
+            if (kt != null) return kt;
             if (v2Dokular.TryGetValue(ad, out var t)) return t;
             t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
             if (t == null) Debug.LogWarning("HUD v2 simgesi bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
@@ -112,6 +114,7 @@ namespace KuryeTycoon
             if (e.userData is string eski && eski == ad) return;
             e.userData = ad;
             var t = V2Doku(ad);
+            KremRenk(e, ad);
             e.style.backgroundImage = t != null ? new StyleBackground(t) : new StyleBackground(StyleKeyword.None);
 #if UNITY_2022_2_OR_NEWER
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
@@ -134,7 +137,7 @@ namespace KuryeTycoon
                 case Tab.Hedefler: return "hedefler";
                 case Tab.Kuryeler: return "ekip";
                 case Tab.Dukkanlar: return "isletme";
-                case Tab.Finans: return "sirket";
+                case Tab.Finans: case Tab.Gelistirmeler: return "sirket";
                 default: return "ayarlar";
             }
         }
@@ -187,6 +190,7 @@ namespace KuryeTycoon
         static V2Katman V2Zemin(VisualElement e, float r)
         {
             var k = new V2Katman();
+            if (U.Krem) r += 6f;   // krem: daha yumuşak köşe, 3 px mürekkep çizgi (OyunKrem.uss)
             k.golge = V2Kat(e, 0, "v2z-golge", r);
             k.beyaz = V2Kat(e, 1, "v2z-beyaz", r);
             k.kenar = V2Kat(e, 2, "v2z-kenar", r - V2CizgiPx);
@@ -389,6 +393,7 @@ namespace KuryeTycoon
             hedefKok.style.left = v2 ? 14f : DockW + 10f;   // v2: plaket, tepsi ve harita araçlarıyla aynı 14 px sol kenar
             (v2 ? v2HizYeri : ustKok).Add(ustHiz);   // hız düğmeleri: üst çubuk <-> durum panelinin alt şeridi
             U.Goster(v2Durum, v2);
+            KremUygula(OyunKrem);   // krem HUD parçaları (UiOyunKrem.cs)
             if (!v2)
             {
                 U.Goster(v2Mesaj, false);
@@ -418,6 +423,20 @@ namespace KuryeTycoon
         void UiHudV2Yenile(bool agir)
         {
             if (!HudV2 || v2Durum == null) return;
+            if (OyunKrem && kremPara != null)
+            {
+                KremYerlestir();
+                if (agir)
+                {
+                    V2KenarliKutular(V2MurekkepAsil);
+                    V2Cerceve(v2MesajDisk, V2MurekkepAsil);
+                    int okunmayan = TabOpen(Tab.Mesajlar) ? BadgeOf(Tab.Mesajlar) : 0;
+                    U.Goster(v2MesajRozet, okunmayan > 0);
+                    if (okunmayan > 0) U.Metin(v2MesajRozet, okunmayan > 99 ? "99+" : okunmayan.ToString());
+                    KremDegerler();
+                }
+                return;
+            }
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
 
             // ---- yerler (her karede: kurye telefonu kayarak açılır)
@@ -640,11 +659,21 @@ namespace KuryeTycoon
         /// <summary>v2: rehber kartı üst ortada (haftalık hedeflerle olay kartlarının arasında); sığmazsa sola yaslanır.</summary>
         void V2RehberKonumu(float sw, float sh)
         {
-            float sol = Mathf.Max(MapLeftGui, panelOpen ? WindowRect(sh).xMax : 0f) + 12f;
-            if (hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f) sol = Mathf.Max(sol, hedefKok.worldBound.xMax + 12f);
+            if (OyunKrem && panelOpen)
+            {
+                // krem: pencere ortada; rehber menünün sağında, altta durur
+                rehberKart.style.left = 18f + V2Olcu(dockKok.layout.width, 730f) + 56f;
+                rehberKart.style.top = StyleKeyword.Auto;
+                rehberKart.style.bottom = 20f;
+                return;
+            }
+            float sol = Mathf.Max(MapLeftGui, panelOpen && !OyunKrem ? WindowRect(sh).xMax : 0f) + 12f;
+            var hk = HedefKutusu;
+            if (hk != null && U.Gorunur(hk) && hk.worldBound.width > 1f) sol = Mathf.Max(sol, hk.worldBound.xMax + 12f);
             sol += 30f;   // maskot kartın solundan taşar
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
             float sag = (durumVar ? durumKok.worldBound.x : sw - SagKartGenisligi) - 12f;
+            sag = KremSag(sag);
             float x = sag - sol >= V2RehberW ? sol + (sag - sol - V2RehberW) / 2f : Mathf.Max(sol, sag - V2RehberW);
             rehberKart.style.left = x;
             rehberKart.style.top = 18f;

@@ -1,4 +1,270 @@
 # Kurye Tycoon · ar (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	صافية
+Gün sonu	نهاية اليوم
+Bir kart seç	اختر بطاقة
+Ödenen fatura	الفواتير المدفوعة
+Dayandığın	صمدت
+Kalır	يبقى
+Sıfırlanır	يُصفَّر
+Daha çok sipariş için yeni bir dükkanla anlaş.	تعاقد مع متجر جديد للحصول على طلبات أكثر.
+Yeni sipariş gelince burada görünür.	ستظهر الطلبات الجديدة هنا.
+Dükkanla anlaş	تعاقد مع متجر
+Yoldakileri gör	عرض ما في الطريق
+iptal	ملغاة
+§etki-itibar: itibar	§etki-itibar: السمعة
+§etki-moral: moral	§etki-moral: المعنويات|معنويات
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: الرضا
+§etki-komisyon: komisyon	§etki-komisyon: العمولة
+§etki-azalır: düş|azal	§etki-azalır: تنخفض|ينخفض
+§etki-artar: art|yüksel|korun	§etki-artar: ترتفع|يرتفع|تُصان|تُحفظ|محفوظ
+{0} haftalık fatura	{0} فواتير أسبوعية
+borç bitince gelir	يأتي بعد سداد الدين
+bir hafta %70 pazar payı	حصة 70% لأسبوع
+{0} bölge	{0} مناطق
+60. günden sonra	بعد اليوم 60
+Yenilik	الجديد
+karma modeli seç	اختر النموذج المختلط
+50 çalışan kurye	50 ساعيًا موظفًا
+{0} Ortak dükkan	متاجر شريكة: {0}
+1 milyon € değer	قيمة مليون €
+aile kredisini öde	سدد قرض العائلة
+{0} yatırım turu	جولات استثمار: {0}
+200 teslimat, 0 kayıp	200 توصيلة، 0 خسارة
+ortalama 28 dk altı	المعدل أقل من 28 د
+100 teslimat, 0 geç	100 توصيلة، 0 تأخير
+1 000 üye	1 000 عضو
+1 000 kargo paketi	1 000 طرد
+500 işletme paketi	500 طرد للشركات
+otomasyon en üstte	أقصى أتمتة
+bütün küçük düğümler	كل العقد الصغيرة
+{0} sezon etkinliği	فعاليات موسمية: {0}
+4 mutfak markası	4 علامات مطبخ
+1 000 mutfak siparişi	1 000 طلب مطبخ
+{0} Ar-Ge projesi	مشاريع بحث: {0}
+drone pilotu	تجربة الدرون
+365 gün ayakta	365 يومًا
+{0} şirket sat	بيع شركات: {0}
+Kingsport'a taşın	انتقل إلى Kingsport
+{0} zamanında seri	{0} متتالية في الموعد
+10 rekor gün	10 أيام قياسية
+10 usta kurye	10 سعاة خبراء
+{0} efsane kurye	أساطير: {0}
+{0} bölge müdürü	مديرو مناطق: {0}
+Servisler	ورش الصيانة
+Çanta kontrolü	فحص الحقائب
+Adres kontrolü	فحص العناوين
+Kurye merkezi	مركز السعاة
+Elektrikli filo	أسطول كهربائي
+daha çok destek	دعم أكثر
+daha az red	رفض أقل
+moral artar	معنويات أعلى
+daha az arıza	أعطال أقل
+temiz çanta	حقائب نظيفة
+daha az sıra	طوابير أقل
+doğru adres	عنوان صحيح
+daha çok sipariş	طلبات أكثر
+daha az yorgun	تعب أقل
++2 paket	+2 طرد
+dolaba teslim	تسليم في الخزانة
+yeni müşteriler	عملاء جدد
+otomatik ayar	ضبط تلقائي
+Süz	تصفية
+Form	النموذج
+Belge	الوثائق
+kayıt +%60 · 7 gün	التسجيل +60% · 7 أيام
+öğrenci ×2 · 7 gün	الطلاب ×2 · 7 أيام
+Sv {0}	م {0}
+hazır	جاهز
+yakında	قريبًا
+{0:0} saat	{0:0} س
+{0:0.#} gün	{0:0.#} ي
+Bu hafta bu aşamada vazgeçen: {0}	انسحبوا في هذه المرحلة هذا الأسبوع: {0}
+kayıt / gün	تسجيل / يوم
+hesap	حسابات
+Kim ne zaman çalışıyor?	من يعمل ومتى؟
+{0}: kurye yok	{0}: لا يوجد سعاة
+{0}: kurye az	{0}: السعاة قليلون
+{0} aday göster	عرض {0} مرشحين
+Geri	رجوع
+var	نعم
+Başvuru kuralları	قواعد التقديم
+Kimler başvurabilir?	من يمكنه التقديم؟
+Belge kontrolü	فحص الوثائق
+Hoş geldin primi	مكافأة ترحيب
+ilk {0} paket	أول {0} طرود
+Tavsiye ödülü	مكافأة التوصية
+arkadaş getirene	لمن يحضر صديقًا
+En düşük puan	أدنى تقييم
+altı askıya alınır	الأقل يُعلَّق
+Aylık iptal sınırı	حد الإلغاء الشهري
+Selfie kontrolü	فحص السيلفي
+birkaç saat	بضع ساعات
+0,5–1,5 gün	0.5–1.5 يوم
+1,5–3 gün	1.5–3 أيام
+Hesaplar dolu, {0} kişi seni bekliyor	الحسابات ممتلئة، {0} بانتظارك
++{0} hesap	+{0} حسابات
+{0} kuryenin hesabını başkası kullanıyor olabilir	حسابات قد يستخدمها غير أصحابها: {0}
+Bak	عرض
+Hesabı askıda: {0} kurye	حسابات معلّقة: {0}
++{0} kişi	+{0} أشخاص
+Bugün şikayetlere kim bakıyor?	من يتولى الشكاوى اليوم؟
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	لا يوجد موظفو دعم بعد. وظّف أحد المتقدمين على اليمين.
+aylık maaş	الرواتب الشهرية
+bu ay çözülen	حُلّت هذا الشهر
+kazandırdı	وفّروا
+çözdüğü {0} · kazandırdığı {1}	حلّ {0} · وفّر {1}
+{0} çözdü	حُلّت: {0}
+Başvurular	المتقدمون
+yetenek	المهارة
+ikna	الإقناع
+ertelemez	الانضباط
+Operasyon kuralları	قواعد العمليات
+Hangi ekipmanları hatırlatsın?	بأي معدات يذكّر؟
+Yıpranan çantayı yenile	تجديد الحقائب البالية
+{0}, şirket öder	{0}، تدفعها الشركة
+Kirli çantayı uyar	التنبيه على الحقيبة المتسخة
+ücretsiz, moral biraz düşer	مجاني، تنخفض المعنويات قليلًا
+Yeni kuryeye ne zaman?	متى للساعي الجديد؟
+kaç teslimattan sonra	بعد كم توصيلة
+Ay sonu maaşına kasa yetmiyor	النقد لا يكفي رواتب آخر الشهر
+{0} / 24 saat	{0} / 24 ساعة
+ekipmanı senin yerine hatırlatır	يذكّر بالمعدات بدلًا منك
+{0} aday	{0} مرشحين
+{0:0} saat kaldı	بقي {0:0} ساعة
+{0} ne zaman çalışsın?	متى يعمل {0}؟
+aylık maaşlar {0} olur	تصبح الرواتب الشهرية {0}
+karda yavaşlamaz	لا يبطئ في الثلج
+yağmurda yavaşlamaz	لا يبطئ في المطر
+sıcakta yavaşlamaz	لا يبطئ في الحر
+yemek sıcak kalır	يبقى الطعام ساخنًا
+kaza riski −%60	خطر الحوادث −60%
+telefonu kapanmaz	لا ينطفئ الهاتف
+eksik	ناقص
+depoda	في المخزن
+tanesi	للقطعة
+Kirli olanları uyar	تنبيه أصحاب الحقائب المتسخة
+Herkeste var.	الجميع لديهم.
+Mevsimi	موسمه
+tamam	مكتمل
+hatırlatıldı	تم التذكير
+{0} eksik · Hatırlat	{0} ناقص · ذكّر
+Yenile ({0})	تجديد ({0})
+Hepsine hatırlat	ذكّر الجميع
+Hazırlan	استعد
+Bu haftanın hedefleri	أهداف هذا الأسبوع
+Pazartesi 6 yeni hedef gelir	6 أهداف جديدة يوم الاثنين
++{0} tecrübe puanı	+{0} نقاط خبرة
+Yakın	قريبة
+Taşlar	معالم
+Kilometre taşları	معالم الطريق
+ödül alındı: {0}	استُلمت المكافأة: {0}
+ödül: {0}	المكافأة: {0}
+Efsane kuryeler	السعاة الأسطوريون
+Başvurular arasında çok nadir çıkar	يظهرون نادرًا جدًا بين المتقدمين
+Sv {0}+	م {0}+
+ekipte	في الفريق
+henüz görülmedi	لم يظهر بعد
+En tecrübeli: {0}, seviye {1}	الأكثر خبرة: {0}، المستوى {1}
+{0} olunca:	عند بلوغ {0}:
+{0} seviye kaldı	بقي {0} مستويات
+Haftalık hedefler · {0} gün kaldı	الأهداف الأسبوعية · بقي {0} يوم
+{0} teslimat yap	أنجز {0} توصيلة
+{0} kez 4,5+ puan al	احصل على 4.5+ في {0} مرات
+{0} gün iptalsiz geçir	{0} أيام بلا إلغاء
+{0} sıcak yemek ulaştır	أوصل {0} وجبات ساخنة
+{0} dükkanla anlaş	تعاقد مع {0} متاجر
+Yeni bir dükkanla anlaş	تعاقد مع متجر جديد
+Boost'ta {0} teslimat	{0} توصيلة أثناء التعزيز
+{0} yeni kurye katılsın	ينضم {0} سعاة جدد
+Yeni bir kurye katılsın	ينضم ساعٍ جديد
+{0} uzak teslimat	{0} توصيلة بعيدة
+{0} market siparişi	{0} طلبات سوبرماركت
+Gece {0} teslimat	{0} توصيلة ليلًا
+Yağmurda {0} teslimat	{0} توصيلة تحت المطر
+{0} bahşiş toplansın	اجمع {0} إكراميات
+{0} teslimat kârı	{0} ربح من التوصيل
+{0} toplu teslimat	{0} توصيلة مجمّعة
+{0} zamanında teslimat	{0} توصيلة في الموعد
+Bu haftanın hedefleri bitti	اكتملت أهداف الأسبوع
+Haftanın hedefi {0}/{1}	هدف الأسبوع {0}/{1}
+ödül {0}	المكافأة {0}
+en üst	الأقصى
+sonra	بعد
+En çok	الأقصى
+Enerji	الطاقة
+puan	تقييم
+teslimat	توصيلات
+hesabında	في حسابه
+Beceriler	المهارات
+Eksikleri hatırlat	ذكّر بالناقص
+Performans	الأداء
+Özel eğitimler	تدريبات خاصة
+Çanta kullanımı: {0} / {1}	استخدام الحقيبة: {0} / {1}
+Hatırlat	ذكّر
+Taşır: 	يحمل: 
+motor ya da araba	دراجة نارية أو سيارة
+Neden?	لماذا؟
+Tüm saatler	كل الأوقات
+bugün teslimat	توصيلات اليوم
+kazancı	كسبه
+Kartını aç	افتح البطاقة
+Moral %{0:0} · yorgunluk %{1:0}	المعنويات {0:0}% · التعب {1:0}%
+Seviye {0}	المستوى {0}
+{0}. seviye: hız +%4	المستوى {0}: السرعة +4%
+Başkası kullanıyor olabilir	قد يستخدمه شخص آخر
+Moral düşük, bırakabilir	معنويات منخفضة، قد يترك العمل
+Çantası yıprandı	حقيبته بالية
+moral %{0:0}	المعنويات {0:0}%
+Hesap {0} / {1}	الحسابات {0} / {1}
+Hepsi {0}	الكل {0}
+daha yüksek puan	تقييم أعلى
+daha hızlı	أسرع
+daha az hasar	ضرر أقل
+eczane siparişleri	طلبات الصيدلية
+ofis siparişleri	طلبات المكاتب
+Biten	المنتهية
+Otomatik dağıtım	توزيع تلقائي
+şirket geliri	دخل الشركة
+mesafe	المسافة
+Kime verelim?	لمن نسنده؟
+Ücret	الرسوم
+Adres	العنوان
+Ekspres	سريع
+Araba gerekir	يلزم سيارة
+Planlı	مجدول
+Dolaba	إلى الخزانة
+Kurye yok	لا يوجد ساعٍ
+reddetti	رفض
+beğenmeyebilir	قد لا يعجبه
+{0} uygun	مناسبون: {0}
+Daha az	أقل
+{0} ürün	{0} منتجات
+Dükkanda sıra	طابور في المتجر
+{0} · {1} kişi	{0} · {1} أشخاص
+{0} / {1} paket	{0} / {1} طرود
+{0:0} dk geç	متأخر {0:0} د
+Şu an yolda kurye yok.	لا يوجد سعاة في الطريق الآن.
+bugün teslim edilen	سُلّمت اليوم
+toplu teslimat	توصيلات مجمّعة
+kaybedilen sipariş	طلبات ضائعة
+müşteriye ulaşılamadı	تعذر الوصول للعميل
+Toplu	مجمّع
+Bugün henüz teslimat yok.	لا توصيلات اليوم بعد.
+Sipariş kuralları	قواعد الطلبات
+Kârı öncele	الربح أولًا
+kapalıysa en hızlı kurye	إن أُطفئ: الأسرع
+İade politikası	سياسة الاسترداد
+Kara liste	القائمة السوداء
+şaka sipariş veren adresler	عناوين الطلبات الوهمية
+{0} sipariş bekliyor, {1} kurye boşta	{0} طلبات تنتظر، {1} سعاة متفرغون
+Prim aç	فعّل حافزًا
+{0} / {1} teslimat	{0} / {1} توصيلة
+{0} / {1} kurye	{0} / {1} سعاة
+{0}/gün	{0}/يوم
+Rakipler	المنافسون
+Büyük hedefler	الأهداف الكبرى
+Kendi işlerin	أعمالك الخاصة
+Koleksiyon	المجموعة
 Satış	المبيعات
 İlişki	العلاقات
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	يجد متاجر جديدة ويجلب الطلبات: أثر الطلب ×1.5، وعقد جديد كل يومين.
@@ -94,7 +360,7 @@ Sabah 06:00–14:00	الصباح 06:00–14:00
 Öğle 14:00–22:00	الظهيرة 14:00–22:00
 Gece 22:00–06:00	الليل 22:00–06:00
 {0} adlı adayın destek başvurusu reddedildi.	رُفض طلب المرشح {0} للانضمام إلى الدعم.
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	لا مكان في المكتب: يمكن أن يعمل {0} من موظفي الدعم كحد أقصى. وسّع التطوير > المقر الرئيسي.
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	لا مكان في المكتب: يمكن أن يعمل {0} من موظفي الدعم كحد أقصى. وسّع الشركة > تطوير > المقر الرئيسي.
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	انضم {0} إلى فريق الدعم ({1}، الراتب {2}/شهريًا).
 Son maaş: {0}	الراتب الأخير: {0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	ترك {0} فريق الدعم (راتبه الأخير {1}).
@@ -220,11 +486,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	افتتاح {0} (رفوف، ثلاجات، تجديد)
 {0} açılışı iade (yer bulunamadı)	استرداد افتتاح {0} (لم يُعثر على موقع)
 Açık bölgede depo için boş yer bulunamadı.	لا يوجد مكان شاغر لمستودع في المناطق المفتوحة.
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	افتُتح {0}! موقع المستودع: {1}. الرفوف فارغة: اشترِ المخزون من نافذة السوق.
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	افتُتح {0}! موقع المستودع: {1}. الرفوف فارغة: اشترِ المخزون من الأعمال > أعمالك الخاصة.
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	توسّع {0}: {1}. مخزون أكثر، وطلبات أكثر، وعدد جامعي الطلبات: {2}.
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}: تعذّر شراء مخزون {1}، فالخزينة الحرة غير كافية.
 {0}: {1} stok alındı.	{0}: تم شراء مخزون {1}.
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}: الرفوف فارغة، وضاع طلب! اشترِ المخزون من نافذة السوق (أو فعّل التخزين التلقائي).
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}: الرفوف فارغة، وضاع طلب! اشترِ المخزون من الأعمال > أعمالك الخاصة (أو فعّل التخزين التلقائي).
 {0} kira ve elektrik	إيجار {0} والكهرباء
 {0} toplayıcı ({1} kişi)	جامعو طلبات {0} (العدد: {1})
 {0} geniş çeşit (raf, soğutma)	تشكيلة {0} الواسعة (رفوف، تبريد)
@@ -497,7 +763,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	فاتورة جديدة: {0} {1
 İşletme: 	التشغيل: 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	مصاريف التشغيل للأسبوع الماضي (تكبر كلما كبرت الشركة):
 İşletme faturası ({0}. hafta)	فاتورة التشغيل (الأسبوع {0})
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	فاتورة جديدة: {0} {1} · آخر موعد بعد {2} يوم. البنود: المالية > الفواتير.
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	فاتورة جديدة: {0} {1} · آخر موعد بعد {2} يوم. البنود: الشركة > المال.
 Geçici vergi ({0})	الضريبة المؤقتة ({0})
 Vergi zamanı	موعد الضرائب
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}: {1}.\n\n{2}\n\nآخر موعد: بعد {3} يوم. 
@@ -731,7 +997,7 @@ Kurye sosyal katkısı	المساهمة الاجتماعية للسعاة
 (21–35 kuryede %3, 36+ kuryede %6).	(3% عند 21–35 ساعيًا، و6% عند 36+).
 Şirket büyüdü, işletme giderleri arttı: günde {0}	كبرت الشركة، فارتفعت مصاريف التشغيل: {0} يوميًا
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 (المبلغ الكامل {0}؛ الحد الأقصى: {1:0}% من ربح التوصيل{2})
-. Kalemler: Finans > Özet.	. البنود: المالية > الملخص.
+. Kalemler: Şirket > Para.	. البنود: الشركة > المال.
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	طرد صيدلية (أدوية بلا وصفة، منتجات عناية)
 Eczane: kapıda teslim, kimlik sorulmaz.	صيدلية: التسليم عند الباب، دون طلب هوية.
@@ -813,7 +1079,7 @@ payının değeri en az {0} olmalı	يجب ألا تقل قيمة حصتك عن 
 {0}: müşteriler rakibe alıştı	{0}: اعتاد العملاء على المنافس
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	لأنك لم ترد في حرب الأسعار، اعتاد بعض العملاء في منطقة {0} على تطبيق المنافس. 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	انخفضت الطلبات في هذه المنطقة بشكل دائم بنسبة {0:0}% (ولاء المنطقة {1:0}%).\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	مع خدمة جيدة (سمعة 4.2 فأعلى) يعود العملاء ببطء. وحملة الاستعادة في المتاجر > المنافسون تسترجع نصف الخسارة فورًا.
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	مع خدمة جيدة (سمعة 4.2 فأعلى) يعود العملاء ببطء. وحملة الاستعادة في الأعمال > المنافسون تسترجع نصف الخسارة فورًا.
 Geri kazanma kampanyası ({0})	حملة الاستعادة ({0})
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	حملة استعادة في منطقة {0}: قسائم خصم وإعلانات. 
 Bölge sadakati %{0:0} → %{1:0}.	ولاء المنطقة {0:0}% ← {1:0}%.
@@ -1030,7 +1296,7 @@ Makaron (6)|1490|Y	ماكرون (6)|1490|Y
 şirketin {0}. gününden sonra	بعد اليوم {0} من عمر الشركة
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	تجهيز المطبخ الافتراضي (المطبخ، المعدات، العلامة الأولى)
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	افتُتح المطبخ الافتراضي ({0}): علامتك الأولى {1} على التطبيق. 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	لا عمولة، والمكونات 32% من السلة؛ والعلامات الجديدة وتطوير القوائم في الأعمال > المطبخ.
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	لا عمولة، والمكونات 32% من السلة؛ والعلامات الجديدة وتطوير القوائم في الأعمال > أعمالك الخاصة.
 Sanal mutfak: yeni marka ({0})	المطبخ الافتراضي: علامة جديدة ({0})
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	علامة افتراضية جديدة: {0} ({1}). تُطهى في المطبخ نفسه؛ وأُضيفت تكلفة طهاة قدرها {2} يوميًا.
 Sanal mutfak: {0} menü geliştirme	المطبخ الافتراضي: تطوير قائمة {0}
@@ -1263,11 +1529,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	يفعّل �
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	المكافآت والتوصيل المجدول + يفتح تسجيل السعاة ويغلقه حسب الحاجة
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	المكافآت، والتوصيل المجدول، والتسجيل + اتفاقات تحضير ذي أولوية حين يطول الانتظار في المتاجر
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · الأرباح واللعبة مغلقة {0:0}%، حتى {1:0} ساعة
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	أنت على أكبر باقة للمنصة: ابنِ مركز أسطول في منطقة أو وسّعه (الأعمال > المناطق، {0}، +{1} حساب).
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	افتح أولًا منطقة "{0}" (الأعمال > المتاجر، {1})، ثم طوّر باقة السعاة من التطوير.
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	لتطوير باقة السعاة: {0}. أو ابنِ مركز أسطول في منطقة (الأعمال > المناطق، {1}، +{2} حساب).
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	أنت على أكبر باقة للمنصة: ابنِ مركز أسطول في منطقة أو وسّعه (الأعمال > المتاجر، {0}، +{1} حساب).
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	افتح أولًا منطقة "{0}" (الأعمال > المتاجر، {1})، ثم طوّر باقة السعاة من الشركة > تطوير.
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	لتطوير باقة السعاة: {0}. أو ابنِ مركز أسطول في منطقة (الأعمال > المتاجر، {1}، +{2} حساب).
 Kurye paketini yükseltmek için {0}.	لتطوير باقة السعاة: {0}.
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	طوّر باقة السعاة من التطوير ({0}) أو افترق عن أحد السعاة.
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	طوّر باقة السعاة من الشركة > تطوير ({0}) أو افترق عن أحد السعاة.
 önce merkez ofisi büyüt ({0})	وسّع المقر الرئيسي أولًا ({0})
 Geliştirme: {0} → {1}	التطوير: {0} ← {1}
 {0} tamamlandı: {1}	اكتمل {0}: {1}
@@ -1561,13 +1827,13 @@ market siparişleri ~%{0:0} fazla	طلبات البقالة أكثر بنحو {0
 market siparişleri az	طلبات البقالة أقل
 siparişlerin ~%{0:0}'i etkinlik alanından	نحو {0:0}% من الطلبات من منطقة الفعالية
 Dün {0} sipariş iptal oldu ya da kaçtı. 	أمس أُلغي أو ضاع {0} طلب. 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	حد حسابات السعاة ممتلئ: ارفع مستوى المنصة من التطوير.
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	في مرحلة التسجيل {0} مرشحًا: سرّعها من التسجيلات بمكافأة للسعاة الجدد أو بالإعلانات.
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	أطلق إعلانات أو فعّل مكافأة السعاة الجدد من التسجيلات.
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	حد حسابات السعاة ممتلئ: ارفع مستوى المنصة من الشركة > تطوير.
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	في مرحلة التسجيل {0} مرشحًا: سرّعها من الفريق > المتقدمون بمكافأة للسعاة الجدد أو بالإعلانات.
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	أطلق إعلانات أو فعّل مكافأة السعاة الجدد من الفريق > المتقدمون.
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	نصيحة: ذروة المساء (18:00–21:00) تقترب. عدد سعاتك {0}{1}، ويُنصح بـ{2} على الأقل لهذا العدد من المتاجر. {3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	نصيحة: ذروة الظهيرة (12:00–14:00) تقترب ولديك {0} سعاة فقط. الطلبات التي تنتظر تُلغى — 
-Kayıtlar'dan kayıt kampanyası başlat.	ابدأ حملة تسجيل من التسجيلات.
-Gelişim'den kurye sınırını artır.	ارفع حد السعاة من التطوير.
+Ekip > Başvurular'dan kayıt kampanyası başlat.	ابدأ حملة تسجيل من الفريق > المتقدمون.
+Şirket > Geliştirme'den kurye sınırını artır.	ارفع حد السعاة من الشركة > تطوير.
 Mesaj — {0}: {1}	رسالة — {0}: {1}
 Mesaj — {0}: {1} (cevap bekliyor)	رسالة — {0}: {1} (بانتظار الرد)
 Cevap gelmedi, kurye kendi karar verdi: 	لم يصل رد، فقرر الساعي بنفسه: 
@@ -1837,7 +2103,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	الطقس {0}
 {0} kurye izinde/hasta	سعاة في إجازة/مرضى: {0}
 grip dalgası sürüyor	موجة الإنفلونزا مستمرة
 Yarının planı ({0}): 	خطة الغد ({0}): 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 اقتراح: سيكون المساء مزدحمًا، يمكنك تفعيل مكافأة المساء من الحملات.
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 اقتراح: سيكون المساء مزدحمًا، يمكنك تفعيل مكافأة المساء من الأعمال > الحملة.
 Yaklaşan etkinlik: {0}	فعالية قادمة: {0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	تبدأ {0} بعد 3 أيام ({1}، {2} يوم). {3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	الهدف خلال الفعالية: عدد توصيلات يساوي متوسط الأسبوع الماضي، على ألا تزيد نسبة الملغاة + الضائعة على المعتاد بأكثر من 6 نقاط. 
@@ -2126,7 +2392,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	كان متصلًا أمس {0:0} ساعة، وساعات عمله نحو {1:0} ساعة يوميًا
 kimlik kontrolünde selfie tutmadı	لم تتطابق الصورة الذاتية في التحقق من الهوية
 hesabıyla teslimat yapan kişi kaza yaptı	تعرّض الشخص الذي يوصل الطلبات بحسابه لحادث
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0} مشبوه: {1}. هل يستخدم شخص آخر حسابه؟ السعاة > البطاقة > "اطلب صورة ذاتية".
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0} مشبوه: {1}. هل يستخدم شخص آخر حسابه؟ الفريق > السعاة > "اطلب صورة ذاتية".
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	عميل الطلب رقم {0}: "الساعي الذي جاء لم يكن يشبه الصورة في التطبيق"
 #{0} teslimatı bir {1} için fazla hızlıydı	كانت التوصيلة رقم {0} أسرع من اللازم بالنسبة إلى {1}
 istediğin selfie tutmadı	لم تتطابق الصورة الذاتية التي طلبتها
@@ -2146,7 +2412,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	غرامة تدقيق: �
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	كشف التدقيق أن شخصًا آخر استخدم حسابك. إن كررت ذلك فسيُغلق حسابك.
 Denetim: hesap paylaşımı	تدقيق: مشاركة الحساب
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	كشف تدقيق نهاية الشهر أن آخرين استخدموا حسابات سعاة (العدد: {0}) ({1}). 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	الغرامة: {0}، وانخفضت السمعة. التسجيلات > قواعد الحسابات > التحقق من الهوية يمنع ذلك.
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	الغرامة: {0}، وانخفضت السمعة. الفريق > المتقدمون > القواعد > فحص السيلفي يمنع ذلك.
 Hızlı	سريع
 Sıkı	صارم
 Kayıt formu	استمارة التسجيل
@@ -2218,10 +2484,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	الج�
 Neredeyse yorulmaz: yorgunluk yarıya iner.	لا يتعب تقريبًا: ينخفض الإرهاق إلى النصف.
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	كأنه هنا منذ أيام الشركة الأولى: لا يترك العمل تقريبًا، وكل توصيلة تمنحه ضعف الخبرة.
 Efsane kurye: {0}	ساعٍ أسطوري: {0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	تقدّم ساعٍ أسطوري: {0}. {1} في الفريق > التسجيلات، لا تفوّته!
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	تقدّم ساعٍ أسطوري: {0}. {1} في الفريق > المتقدمون، لا تفوّته!
 Efsane koleksiyonu: {0}	مجموعة الأساطير: {0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	انضم {0} إلى فريقك. {1}\n\nفي المجموعة {2}/{3} من الأساطير 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	(الفريق > الأساطير). تبقى المجموعة عبر الألعاب.
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	(الأهداف > المجموعة). تبقى المجموعة عبر الألعاب.
 Gece kuşu	بومة الليل
 Sabahçı	طائر الصباح
 Güler yüzlü	بشوش
@@ -2410,7 +2676,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	السرعة
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	سرّع الوقت من الشريط العلوي أو بالمفاتيح 1–8. اختر 2x أو أعلى للمتابعة.
 Hazırsın!	أنت جاهز!
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	راقب خزينتك وأقساط القروض في المالية؛ هناك ضريبة في نهاية السنة، فاحتفظ باحتياطي في الخزينة. 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	راقب خزينتك وأقساط القروض في الشركة > المال؛ هناك ضريبة في نهاية السنة، فاحتفظ باحتياطي في الخزينة. 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	القوائم الباهتة ستُفتح في الأيام القادمة. Esc = القائمة (حفظ / خروج).
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2634,12 +2900,12 @@ Ekonomi	الاقتصاد
 Harita	الخريطة
 Gelişmiş	متقدم
 Arayüz	الواجهة
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	القوائم المقفلة: التطوير في اليوم {0}، والحملات في اليوم {1}، والرسوم البيانية في اليوم {2}، والدعم في اليوم {3}، 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	القوائم المقفلة: تطوير في اليوم {0}، والحملات في اليوم {1}، والإحصاءات في اليوم {2}، والدعم في اليوم {3}، 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	والسوق في اليوم {0} (أو عند تحقق شرطه)، وتُفتح الآراء مع أول رأي من زبون. "افتح كل القوائم من البداية" يفتحها كلها فورًا.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	نمط الواجهة (v2 مبهج: لوحات فاتحة وأيقونات ثلاثية الأبعاد والقائمة في الأسفل · كلاسيكي: داكن والقائمة على اليسار)
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	أزِح الخريطة يمينًا عند فتح نافذة (النوافذ لا تغطي الخريطة)
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	اعرض ربح التوصيل على الخريطة (عبارات "+0.88 €" الطافية)
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	اعرض الشروح دائمًا بدل فقاعات "?" (التسجيلات)
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	اعرض الشروح دائمًا بدل فقاعات "?" (المتقدمون)
 Bütün menüleri baştan aç (deneyimli oyuncular için)	افتح كل القوائم من البداية (للاعبين المتمرسين)
 Başlangıç rehberini yeniden göster	اعرض دليل البداية مجددًا
 Başlangıç rehberini kapat	أغلق دليل البداية
@@ -2695,7 +2961,7 @@ Vergi	الضريبة
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	تُدفع في 31 ديسمبر على (الدخل − المصروفات)؛ والمصروفات تُخصم من الضريبة. وتظهر خلال السنة أيضًا ضرائب ورسوم دون إنذار: 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	ضريبة الأعمال المحلية، وفروق ضريبة القيمة المضافة، والتدقيق الضريبي، والرسوم البلدية، وصندوق السلامة المهنية. وأحيانًا يأتي استرداد ضريبي. احتفظ دائمًا ببعض المال الاحتياطي في الخزينة.
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	في نهاية السنة تُدفع ضريبة تصاعدية على ربح السنة (الدخل − المصروفات)؛ والمصروفات تُخصم من الضريبة. 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	وتُطلب ضريبة مؤقتة مقدمًا كل 3 أشهر (المالية > الضريبة).
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	وتُطلب ضريبة مؤقتة مقدمًا كل 3 أشهر (الشركة > المال).
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	كل شريحة من الربح تُفرض عليها ضريبة بنسبتها: كلما كبرت الشركة دُفعت ضريبة أعلى على الجزء الأعلى من الربح.
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	إن كانت اللعبة متقطعة فاخفض الجودة. تلقائي: تراقب اللعبة معدل الإطارات وتضبط نفسها. 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	عالية: ظلال ناعمة، وإطباق محيطي، وتمويه المجسّم، وتوهج. منخفضة: ظلال حادة، ودقة أقل، 
@@ -2849,7 +3115,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	مطبخك 
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	شريكك التجاري · توصيل للشركات (بلا عمولة، أجرة لكل طرد)
 Senin kargo deponun · paket dağıtımı	مستودع الشحنات الخاص بك · توزيع الطرود
 Senin marketin · komisyonsuz	سوقك · بلا عمولة
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	تُطبخ {0} علامات في المطبخ نفسه؛ التفاصيل في الأعمال > المطبخ.
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	تُطبخ {0} علامات في المطبخ نفسه؛ التفاصيل في الأعمال > أعمالك الخاصة.
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	القائمة {0}/3 · الشعبية {1:0.00} · طلبات اليوم: {2}
 Dün net	صافي أمس
 satış − malzeme − gider	المبيعات − المكوّنات − المصروفات
@@ -3245,7 +3511,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	سعاة بحقائب متسخة: {0} · حقائب مهترئة: {1}
 Çantası kirli olanların hepsini uyar	نبّه كل من حقيبته متسخة
 Çanta yıpranması	اهتراء الحقائب
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	بعد {0} توصيل تهترئ الحقيبة الحرارية؛ وتُشترى واحدة جديدة من نافذة السعاة.
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	بعد {0} توصيل تهترئ الحقيبة الحرارية؛ وتُشترى واحدة جديدة من الفريق > السعاة.
 {0} çanta yıpranmış	حقائب مهترئة: {0}
 Yıpranmış çanta yok	لا حقائب مهترئة
 Kurye bazında	حسب الساعي
@@ -3639,7 +3905,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	التس
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	حسابات السعاة ممتلئة: {0} ممن أتمّوا الإجراءات ينتظرون حسابًا. {1}
 Haftalık kurye kapsaması	تغطية السعاة الأسبوعية
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	الأرقام: السعاة العاملون في ذلك اليوم من الأسبوع في تلك الساعات. الأحمر: طلبات بلا سعاة. الأصفر: سعاة قليلون. 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	الرمادي: طلبات قليلة في تلك الساعات. يُحتسب السعاة حسب ساعات عملهم (المرشحون في التسجيلات غير مشمولين).
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	الرمادي: طلبات قليلة في تلك الساعات. يُحتسب السعاة حسب ساعات عملهم (المرشحون في الفريق > المتقدمون غير مشمولين).
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}: الطلبات {2} (أيام العمل)، {3} (نهاية الأسبوع)
 {0} eksik ({1}). {2}	النقص {0} ({1}). {2}
 {0} çalışan adayları göster	اعرض المرشحين الذين يعملون في {0}
@@ -3657,7 +3923,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}: مغلق
  ({0} bekliyor)	 (بالانتظار: {0})
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	حسابات السعاة ممتلئة وفي الإجراءات {0} شخص: تُكتب التسجيلات الجديدة تلقائيًا في قائمة الانتظار 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	(العدد: {0}). ويدخلون الإجراءات عندما ترفع حد حسابات السعاة من التطوير.
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	(العدد: {0}). ويدخلون الإجراءات عندما ترفع حد حسابات السعاة من الشركة > تطوير.
 Kontrol sıkılığı	صرامة التدقيق
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	تُدقَّق الوثائق، ورخصة القيادة والتأمين (للمركبات الآلية)، وتصريح العمل.
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	سريع: يستغرق التدقيق بضع ساعات، ويجتازه الجميع (حتى السعاة المهملون).
@@ -3681,7 +3947,7 @@ Kural yok	لا قاعدة
 Müşteri puanı en az (son ~30 teslimat):	الحد الأدنى لتقييم الزبائن (آخر ~30 توصيلًا):
 Ayda teslim almayı iptal en fazla:	الحد الأقصى لإلغاء الاستلام شهريًا:
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	التحقق من الهوية (صورة ذاتية): يكشف من يدعون غيرهم يستخدم حساباتهم:
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	سعاة مشتبه بهم: {0}؛ قد يكون شخص آخر يستخدم حساباتهم (السعاة > البطاقة > "اطلب صورة ذاتية").
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	سعاة مشتبه بهم: {0}؛ قد يكون شخص آخر يستخدم حساباتهم (الفريق > السعاة > "اطلب صورة ذاتية").
 {0} kuryenin puanı sınıra yakın.	سعاة تقييمهم قريب من الحد: {0}.
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	المعلَّقون حاليًا: {0} (مذكور في بطاقاتهم في نافذة السعاة).
 Süreçteki adaylar ({0})	المرشحون قيد الإجراءات ({0})
@@ -4138,7 +4404,7 @@ Alındı	مملوك
 {0} puan · puanın yetmiyor	{0} نقطة · نقاطك لا تكفي
 Otomatik atama (dispatcher)	التعيين التلقائي (التوزيع)
 Atamada kârı öncele (kapalıysa en hızlı kurye)	قدّم الربح عند الإسناد (مُطفأ = أسرع ساعٍ)
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	إسناد بسيط: يعرض على أقرب ساعٍ. والإسناد الذكي في قائمة التطوير.
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	إسناد بسيط: يعرض على أقرب ساعٍ. والإسناد الذكي في قائمة الشركة > تطوير.
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	ازدحام: الطلبات المنتظرة أكثر من السعاة المتاحين. بعض الزبائن لا يطلبون (وبعضهم يترك تقييمًا منخفضًا)، وضاقت منطقة التوصيل. الحل: سعاة أكثر أو تعزيز؛ وإن كانت حسابات السعاة ممتلئة فلا تتعاقد مع متاجر جديدة.
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	سياسة الاسترداد (إن قال الزبون "لم يصل / وصل ناقصًا" وطلب استردادًا):
 Kara liste: şaka sipariş veren adreslerden sipariş alma	القائمة السوداء: لا تقبل طلبات من العناوين التي ترسل طلبات مزيفة
@@ -4198,7 +4464,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	يُفتح التعيين التلقائي: {0}.
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	الطلبات الضائعة اليوم: {0} · التوصيلات المجمّعة: {1}  (مرّر المؤشر للتفاصيل)
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	السعاة المدرَّبون على التموين: {0} (دراجة نارية/سيارة). التسليم في الموعد: مكافأة، وسمعة، ورضا المتجر.
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	لا سعاة مدرَّبين على التموين لديك: السعاة > البطاقة > التدريب (ساعٍ بدراجة نارية أو سيارة).
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	لا سعاة مدرَّبين على التموين لديك: الفريق > السعاة > البطاقة > التدريب (ساعٍ بدراجة نارية أو سيارة).
 BEKLEYEN ({0})	المعلّقة ({0})
 YOLDA ({0} + {1} ROBOTTA)	في الطريق ({0} + {1} بالروبوت)
 YOLDA ({0})	في الطريق ({0})
@@ -4406,7 +4672,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	اتصل الدعم بالمتجر بشأن #{0} مسبقًا. يجهز خلال ~{1:0} د.
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	اتصل الدعم ({0}) بـ {1}: قُدِّم #{2} في الدور، ويجهز بعد ~{3:0} د.
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	لا دعم في الوردية؛ تحدّث {0} مع المتجر بنفسه، فتسارع #{1} قليلًا (~{2:0} د).
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	لا موظفي دعم في الوردية. يواصل {0} الانتظار (~{1:0} د). يمكنك توظيف موظفين من الدعم.
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	لا موظفي دعم في الوردية. يواصل {0} الانتظار (~{1:0} د). يمكنك توظيف موظفين من الفريق > الدعم.
 Bugün henüz tamamlanan görev yok.	لا مهام مكتملة اليوم بعد.
 {0}'dan teslim alındı	استُلم من {0}
 Müşteriye ulaşılamadı	تعذّر الوصول إلى الزبون
@@ -4427,12 +4693,12 @@ Son 7 günün ortalama net kârı: {0}/gün	متوسط صافي الربح في 
  (son 3 gün {0}, %{1:0})	 (آخر 3 أيام {0}، {1:0}%)
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 كل محطة بارزة كبرى ترفع الدخل بشكل دائم.\n
 Marka: {0}.\n	العلامة: {0}.\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	قيمة الشركة {0} (التطوير > النمو: يمكنك بيع الشركة والبدء في مدينة جديدة بنقاط العلامة).
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	قيمة الشركة {0} (الشركة > تطوير: يمكنك بيع الشركة والبدء في مدينة جديدة بنقاط العلامة).
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	السمعة {0:0.00} / 5. متوسط تقييم الزبائن في آخر 14 يومًا (الإلغاء يُحتسب نجمة واحدة؛ والتسليم المتأخر 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	يكلّف نصف نجمة على الأقل؛ وربع الزبائن الذين يتراجعون بسبب الازدحام يتركون نجمتين). 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	اليوم {0}{1:0.00}. كلما ارتفعت السمعة زادت الطلبات.
 Şu an çevrimiçi {0} kurye, toplam {1}.	السعاة المتصلون الآن: {0}، من أصل {1}.
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 حد حسابات السعاة {0} (التطوير > باقة المنصة).
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 حد حسابات السعاة {0} (الشركة > تطوير: باقة المنصة).
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	السلسلة: {0} توصيلات متتالية في الموعد (رقم الشركة القياسي {1}). التسليم المتأخر أو الإلغاء يقطع السلسلة. 
 Rekor gün sayısı {0}, en kârlı gün {1}.	أيام قياسية {0}، وأربح يوم {1}.
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}، {1} {2} · {3} · {4} · السنة {5} · اليوم {6} للشركة
@@ -4442,7 +4708,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	حصتك ا�
  (+{0:0.0} puan).	 (+{0:0.0} نقطة).
  (−{0:0.0} puan).	 (−{0:0.0} نقطة).
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}: {1:0}% · السعاة: {2} · السمعة {3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\nانقر: المتاجر > المنافسون.
+\nTıkla: İşletme > Rakipler.	\nانقر: الأعمال > المنافسون.
 günlük kâr · ×{0:0.00}	الربح اليومي · ×{0:0.00}
 çevrimiçi · hesaplar dolu	متصلون · الحسابات ممتلئة
 seri · rekor {0}	السلسلة · الرقم القياسي {0}
@@ -4452,7 +4718,7 @@ pazar payı	الحصة السوقية
 Uygulama çöktü	تعطّل التطبيق
 {0:0} dk daha sipariş gelmiyor	لا طلبات لمدة {0:0} د أخرى
 Vergi borcu {0}	دين ضريبي {0}
-Her gün %2 büyür · tıkla: Finans	يزيد 2% كل يوم · انقر: المالية
+Her gün %2 büyür · tıkla: Şirket > Para	يزيد 2% كل يوم · انقر: الشركة > المال
 {0} gün daha	{0} يوم أخرى
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1} يوم · الطلبات هناك −{2:0}%
 Taksit {0} · {1}	القسط {0} · {1}
@@ -4568,7 +4834,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	التحضير
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -4767,7 +5033,7 @@ nakit ödenmedi	لم يُدفع نقدًا
 kart çalıntı çıktı	تبيّن أن البطاقة مسروقة
 Kayıp {0}, {1} boşuna gitti. 	الخسارة {0}، وذهب {1} سدى. 
 Adres kara listeye alındı.	أُضيف العنوان إلى القائمة السوداء.
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	إذا كان خيار الطلبات > القائمة السوداء مفعّلًا، فلن يتمكن هذا العنوان من الطلب مجددًا.
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	إذا كان خيار الطلبات > القواعد > القائمة السوداء مفعّلًا، فلن يتمكن هذا العنوان من الطلب مجددًا.
 soğuk geldi	وصل باردًا
 eksik geldi	وصل ناقصًا
 İade #{0} (müşteri: "{1}")	استرداد #{0} (الزبون: "{1}")
@@ -4792,7 +5058,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	تنبيه: لا يوجد سا
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	عرض طلب شركة: {0}، غداء لـ {1} أشخاص ({2})، التسليم {3}. 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	رسوم التوصيل {0} + مكافأة الالتزام بالموعد {1}. اقبله من نافذة الطلبات.
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	تم قبول طلب الشركة: {0}، التسليم {1}.
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 ليس لديك ساعٍ مدرَّب على التموين (بدراجة نارية/سيارة): السعاة > البطاقة > التدريب.
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 ليس لديك ساعٍ مدرَّب على التموين (بدراجة نارية/سيارة): الفريق > السعاة > البطاقة > التدريب.
 Kurumsal sipariş primi ({0})	مكافأة طلب الشركة ({0})
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	سُلِّم طلب الشركة في الموعد: {0} راضٍ. المكافأة {1}.
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	سُلِّم طلب الشركة متأخرًا {0:0} دقيقة: لم يدفع {1} المكافأة.
@@ -4821,7 +5087,7 @@ Normal müşteri	زبون عادي
 Otomatik atama açıldı	تم فتح التعيين التلقائي
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	تعلّمت أن توزّع الطلبات على السعاة بنفسك: أيّ ساعٍ متفرغ، وأيّهم قريب، وحدود النقد، ومدى المركبة، والوزن.\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	يمكنك الآن ترك ذلك للبرنامج: يعرض التعيين التلقائي كل طلب جديد على أنسب ساعٍ (مفتاح "التعيين التلقائي" في نافذة الطلبات؛ 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	يمكنك إيقافه والعودة إلى التعيين اليدوي متى شئت). أما التعيين الذكي (التوصيلات المجمّعة، أوقات الذروة) فيأتي مع برنامج Dispatcher في التطوير.
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	يمكنك إيقافه والعودة إلى التعيين اليدوي متى شئت). أما التعيين الذكي (التوصيلات المجمّعة، أوقات الذروة) فيأتي مع برنامج Dispatcher في الشركة > تطوير.
 kilit açıldı	تم الفتح
 Otomatik atamayı aç	شغّل التعيين التلقائي
 Şimdilik elle devam	سأتابع يدويًا الآن
@@ -4830,7 +5096,7 @@ Otomatik atamayı aç	شغّل التعيين التلقائي
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	تعذّر الوصول إلى الزبون #{0} نهائيًا. بقي الطلب مع {1} 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	(دفع الزبون الثمن، وصار الطعام من نصيب الساعي).
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	وصل طلب من {0} لكن لا يوجد ساعٍ متصل حاصل على شهادة توصيل الأدوية، فتعذّر قبوله. 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	السعاة > البطاقة > التدريب: "شهادة توصيل الأدوية".
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	الفريق > السعاة > البطاقة > التدريب: "شهادة توصيل الأدوية".
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	وصل طلب ثقيل ({1}) من {0} لكن ليس لديك ساعٍ بسيارة، فتعذّر قبوله.
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	وصل طلب ({1}) من {0} لكن لا يوجد ساعٍ يستطيع حمله، فتعذّر قبوله.
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	وصل طلب من {0} إلى مسافة {1} لكن ليس لديك ساعٍ يذهب إلى هذا البعد 
@@ -4849,7 +5115,7 @@ mutfak çok yoğun	المطبخ مزدحم جدًا
 müşteri fikrini değiştirdi	غيّر الزبون رأيه
 {0:0} dk kurye bulunamadı, vazgeçti	لم يُعثر على ساعٍ لمدة {0:0} دقيقة، فتراجع
 söz verilen saati {0:0} dk geçti, vazgeçti	تجاوز الموعد الموعود بـ {0:0} دقيقة، فتراجع
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 (إلغاءات أخرى في الساعة الأخيرة: {0}. راجع التسجيلات.)
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 (إلغاءات أخرى في الساعة الأخيرة: {0}. راجع الفريق > المتقدمون.)
 Boşa gidiş ücreti #{0}: {1}	رسوم المشوار الضائع #{0}: {1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	كان ينتظر في المتجر، وحصل على رسوم المشوار الضائع
 yoldaydı, yeni işe geçti	كان في الطريق، وانتقل إلى مهمة جديدة
@@ -4922,7 +5188,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	المستوى الذي وُزنت عليه اللعبة. خزينة البداية 
 : ilk iki hafta kasa dar, her harcamayı düşün.	: الخزينة ضيقة في أول أسبوعين، ففكّر في كل نفقة.
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	الإحصاءات
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -4931,20 +5197,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	الروبوتات
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	الطرود
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	الاشتراك
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	الأتمتة
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu
@@ -6641,8 +6907,8 @@ Daralt	طيّ
 Yalnız en önemli {0} kart görünsün	اعرض أهم {0} بطاقات فقط
 +{0} daha	+{0} أخرى
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	يصل المندوب متأخرًا بعد أن يجهز الطعام فيبرد على الطاولة: أضف مناديب في هذه المنطقة أو موزّعًا أو تعيينًا أسرع
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	يبرد بسرعة في الطقس البارد: حقائب حرارية للمناديب (المعدات)
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	يبقى في الطريق وقتًا طويلًا (عملاء بعيدون، طلبات مجمّعة): حقائب حرارية (المعدات) أو مركبة أسرع
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	يبرد بسرعة في الطقس البارد: حقائب حرارية للمناديب (الفريق > المعدات)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	يبقى في الطريق وقتًا طويلًا (عملاء بعيدون، طلبات مجمّعة): حقائب حرارية (الفريق > المعدات) أو مركبة أسرع
 kurye geç geliyor	المندوب يتأخر
 soğuk hava	طقس بارد
 yol uzun	طريق طويل
@@ -6652,7 +6918,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	الطعام الس
 Yemeği soğuk götürüyor (~%{0:0})	يوصل الطعام باردًا (~{0:0}%)
 : termal çantası yok	: بلا حقيبة حرارية
 . En çok: {0} %{1:0} ({2})	. الأسوأ: {0} {1:0}% ({2})
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} من المناديب يوصلون الطعام باردًا كثيرًا وليست لديهم حقيبة حرارية (المعدات)
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	. {0} من المناديب يوصلون الطعام باردًا كثيرًا وليست لديهم حقيبة حرارية (الفريق > المعدات)
 {0} ortada	الرهان {0}
 YAZI!	كتابة!
 +{0} · tıkla: devam	+{0} · انقر للمتابعة
@@ -6918,3 +7184,320 @@ SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
 ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
+Haberler	الأخبار
+Şirketin geliri	دخل الشركة
+Sipariş #{0}	طلب #{0}
+Fatura: {0} gün	فاتورة: {0} أيام
+{0:0} dk	{0:0} د
+günlük kâr	الربح اليومي
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	متعاقدة
+{0} yeni	جديدة: {0}
+{0}. bölge	المنطقة {0}
+Son 7 günün günlük ortalama kârı	متوسط الربح اليومي لآخر 7 أيام
+Memnuniyet {0:0}/100	الرضا {0:0}/100
+iş ortağı	شريك أعمال
+%{0:0.#} komisyon	عمولة {0:0.#}%
+Ayrılabilir	قد يغادر
+Yalnız senin	معك فقط
+komisyon %{0:0.#} · sepet {1}–{2}	العمولة {0:0.#}% · السلة {1}–{2}
+Anlaş	تعاقد
+bu ay sipariş	طلبات هذا الشهر
+payın	حصتك
+Ayrıntı	التفاصيل
+Memnuniyet {0:0}/100, ayrılabilir	الرضا {0:0}/100، قد يغادر
+Dükkan zor durumda: {0}	المتجر يواجه صعوبة: {0}
+{0} · sözleşme {1} gün	{0} · العقد {1} يومًا
+Ortaklık seviyesi {0}. bölgede açılır	تُفتح مستويات الشراكة في المنطقة {0}
+{0} sonrası	بعد {0}
+komisyon +2 puan	العمولة +2 نقطة
+en üst komisyon	أعلى عمولة
+Şans %{0:0}	الاحتمال {0:0}%
+Yalnız seninle	معك وحدك
++%15 sipariş	طلبات +15%
++%15 sipariş, −3 puan	طلبات +15%، −3 نقاط
+Öncelikli mutfak	مطبخ بالأولوية
+açık · komisyon −{0:0} puan	مفعّل · العمولة −{0:0} نقاط
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} د، −{2:0} نقاط
+Ortaklık Sv {0}	الشراكة مستوى {0}
+Sv {0}: ×{1:0.#}	مستوى {0}: ×{1:0.#}
+Seviye al	اشترِ مستوى
+{0} seviye al	اشترِ {0} مستويات
+Teklif et (şans %{0:0})	قدّم عرضًا (الاحتمال {0:0}%)
+{0} primle teklif et (şans %{1:0})	عرض مع مكافأة {0} (الاحتمال {1:0}%)
+sepet	السلة
+Tahmini kazanç	الربح المقدّر
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	تقدير تقريبي حسب الربح الفعلي لمتاجرك الأخرى خلال آخر 7 أيام.
+Kendini çıkarır	يسترد تكلفته
+Ağır sipariş gelir	تأتي طلبات ثقيلة
+~{0} günde	خلال ~{0} يومًا
+bir kez ödenir	دفعة واحدة
+Yeni dükkanla kendi anlaşsın	يتعاقد بنفسه مع متاجر جديدة
+Dükkana yatırsın	يستثمر في المتاجر
+her sabah kasadan en çok	من الصندوق كل صباح كحد أقصى
+Maaşı {0}/ay	الراتب {0}/شهر
+{0} · yetenek %{1:0}	{0} · الموهبة {1:0}%
+Uzmanlık	التخصص
+Yeni sözleşme	عقود جديدة
+Yenileme	التجديدات
+Verdiği karar	قرارات اتخذها
+Dükkan seviyesi	مستويات المتاجر
+Bütün müdürler	كل المديرين
+{0} dükkan · {1} anlaşmalı	المتاجر: {0} · المتعاقدة: {1}
+{0} yeni dükkan	متاجر جديدة: {0}
+Bölge müdürü {0}. bölgede açılır	يُفتح مدير المنطقة في المنطقة {0}
+Müdür · seviye {0}	مدير · المستوى {0}
+Sv {0}: {1} gün	مستوى {0}: {1} يومًا
+Sipariş hücumu	موجة طلبات
+sürüyor	جارية
+2 saat sipariş ×{0:0.#}	طلبات ×{0:0.#} لساعتين
+{0} hazır	جاهزة {0}
+Başlat	ابدأ
+Filo merkezi Sv {0}	مركز الأسطول مستوى {0}
++{0} kurye hesabı	حسابات السعاة: +{0}
+{0} kalır	يبقى {0}
+{0} eksik	ينقص {0}
+fatura bugün	الفاتورة اليوم
+{0} gün sonra fatura	الفاتورة بعد {0} يومًا
+Liste	قائمة
+Şirketin değeri	قيمة الشركة
+Ortala	توسيط
+proje seç	اختر مشروعًا
+Ofis Sv {0}	المكتب م. {0}
+ Sv {0}	 م. {0}
+kalıcı bonus	مكافأة دائمة
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} يومًا
+Sıradan çıkar	أزل من الطابور
+Sıraya ekle	أضف إلى الطابور
+Önce "{0}" al	احصل على "{0}" أولًا
+{0} / {1} proje	المشاريع: {0} / {1}
+{0:0} gün	{0:0} يومًا
+Yükselt	رقِّ
+Araştır	ابحث
+Sıradaki: {0}	التالي: {0}
+Günlük kâr	الربح اليومي
+7 günün ortalaması	متوسط 7 أيام
+Satarsan	إذا بعت
+cebinde {0}	لديك {0}
+Son 3 gün	آخر 3 أيام
+Komisyon çarpanı	مضاعف العمولة
+Geliştirmelerin günlük gideri	التكلفة اليومية للتطويرات
+Gidişat	الاتجاهات
+Kaçanlar	الضائعة
+günde {0} · en iyi {1}	{0} يوميًا · الأفضل {1}
+ortalama %{0:0.#} · {1} sipariş	المتوسط {0:0.#}% · {1} طلبًا
+günde ~{0}	~{0} يوميًا
+dönem sonundaki değer	القيمة في نهاية الفترة
+Hangi saatte sipariş kaçıyor?	متى تضيع الطلبات؟
+Kaçan	الضائعة
+Gelen	الواردة
+Kurye açığı	نقص السعاة
+Saat saat	ساعة بساعة
+Son 7 gün, saat saat	آخر 7 أيام، ساعة بساعة
+Haritada	الخريطة
+Ne yapmalı?	ماذا تفعل؟
+kurye eksik	نقص سعاة
+kurye boş	سعاة متفرغون
+dengede	متوازن
+Gece kuryesi az	سعاة الليل قليلون
+gece siparişlerinin %{0:0}'i kaçıyor	يضيع {0:0}% من طلبات الليل
+Aday bul	ابحث عن مرشحين
+{0}, {1} arası	{0}، {1}
+siparişlerin %{0:0}'i kaçıyor	يضيع {0:0}% من الطلبات
+mikro hub kuryeleri oraya yakın bekletir	المركز المصغّر يبقي السعاة قريبين
+prim daha çok kuryeyi çevrimiçi yapar	المكافأة تجلب سعاة أكثر
+Geliştirmeye bak	انظر التطويرات
+Primi artır	ارفع المكافأة
+{0:00}:00 civarı {1:0} kurye eksik	حوالي {0:00}:00 ينقص {1:0} سعاة
+akşam primi şimdi %{0:0}	مكافأة المساء الآن {0:0}%
+akşam primi kapalı	مكافأة المساء متوقفة
+Kurye bul	ابحث عن سعاة
+{0:00}:00 civarı {1:0} kurye boş	حوالي {0:00}:00 يوجد {1:0} سعاة متفرغين
+işletmelere teslimat bu saatlere paket getirir	توصيل الشركات يملأ هذه الساعات
+yeni dükkanla anlaş	تعاقد مع متجر جديد
+Dükkanlara bak	انظر المتاجر
+Her şey yolunda	كل شيء على ما يرام
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	طلبات ضائعة قليلة، والسعاة يكفون في كل ساعة.
+Akşam primi	مكافأة المساء
+Öğle primi	مكافأة الغداء
+Kötü hava	طقس سيئ
+Sürpriz prim	مكافأة مفاجئة
+Haftalık ödül	مكافأة أسبوعية
+Aylık ödül	مكافأة شهرية
+Öne çıkarma	إبراز المتاجر
+otomatik	تلقائي
+sabah, öğle	صباحًا وظهرًا
+sabah	صباحًا
+öğle	ظهرًا
+{0} üye	{0} عضوًا
+her gün {0}–{1}	يوميًا {0}–{1}
+kuryelere ek ödeme	أجر إضافي للسعاة
+Bugün bu saatte iptal	ملغاة اليوم في هذه الساعات
+kötü havada kendiliğinden	يعمل تلقائيًا في الطقس السيئ
+sipariş ×{0:0.00}	الطلبات ×{0:0.00}
+Kurye hava bonusu	مكافأة الطقس للسعاة
+Müşteri hava ücreti	رسوم الطقس على الزبون
+cumartesi, pazar	السبت والأحد
+Sabah {0}–{1}	الصباح {0}–{1}
+Öğle {0}–{1}	الظهر {0}–{1}
+hafta içi, saatini şirket seçer	أيام الأسبوع، والشركة تختار الساعات
+her pazartesi sıfırlanır	تُصفَّر كل اثنين
+her ay başında sıfırlanır	تُصفَّر كل شهر
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	كل ساعٍ يبلغ الهدف يحصل على هذه المكافأة. إن تجاوزت ربح تلك التوصيلات فستخسر.
+Kurye başına ödül	المكافأة لكل ساعٍ
+Hedefi tutturan	بلغوا الهدف
+{0} paketten kârın	ربحك من {0} طردًا
+dükkanlar reklam için öder	المتاجر تدفع للإعلان
+Reklamlı dükkan	متجر مُعلَن عنه
+Teslimat puanı	تقييم التوصيل
+−{0:0.00} yıldız	−{0:0.00} نجمة
+{0} dükkan · {1}	المتاجر: {0} · {1}
+Toplam gelir	إجمالي الدخل
+Üyeler daha sık sipariş verir	الأعضاء يطلبون أكثر
+Aylık üyelik ücreti	رسوم العضوية الشهرية
+{0} üstü sepette teslimat	التوصيل لسلة فوق {0}
+ücretsiz	مجاني
+Kur	أنشئ
+aylık ücret	رسوم شهرية
+{0} (hedef {1:0})	{0} (الهدف {1:0})
+Üyelerin siparişi	طلبات الأعضاء
+Dün kalan	المتبقي أمس
+Toplam üyelik geliri	إجمالي دخل العضوية
+Çevrimiçi kurye	السعاة المتصلون
+artar	يزداد
++1 paket	+1 طرد
+Sipariş reddi	رفض الطلبات
+Her sabah kendi dolsun	تعبئة تلقائية كل صباح
+hedef %{0:0}	الهدف {0:0}%
+Reyonu doldur	املأ هذا القسم
+dolu	ممتلئ
+Kendi marketin	متجرك الخاص
+komisyon yok	بلا عمولة
+bugün sipariş	طلبات اليوم
+bugün brüt kâr	الربح الإجمالي اليوم
+Stokta yoktu	غير متوفر
+{0} toplayıcı	{0} مجهّزين
+Hepsini doldur · {0}	املأ الكل · {0}
+Raflar dolu	الرفوف ممتلئة
+günlük gider	التكلفة اليومية
+brüt marj	الهامش الإجمالي
+Toplayıcı	المجهّزون
+Henüz kilitli	ما زال مقفلًا
+Marketi aç	افتح المتجر
+Popülerlik {0:0.00}	الشعبية {0:0.00}
+{0} · menü {1}/3	{0} · القائمة {1}/3
+dün net	الصافي أمس
+Bugünkü satış	مبيعات اليوم
+Toplam kalan	إجمالي المتبقي
+Açıldığından beri	مفتوح منذ
+marka	علامات
+İlk marka	العلامة الأولى
+Yeni marka	علامة جديدة
+Mutfağı kur	أنشئ المطبخ
+Ödenecek	مستحقات
+Gelir gider	الدخل والإنفاق
+Ek para	مال إضافي
+bugün net	الصافي اليوم
+günlük sabit gider	تكلفة ثابتة يوميًا
+30 günde ödenecek	مستحق خلال 30 يومًا
+kendi ödenir	يُدفع تلقائيًا
+geç	متأخر
+haciz {0} gün sonra	الحجز بعد {0} يومًا
+{0}. fatura / {1}	فاتورة {0} / {1}
+son gün {0}	آخر موعد {0}
+İşletme faturası	فاتورة التشغيل
+Gelecek fatura	الفاتورة التالية
+birikiyor	يتراكم
+her gece kârının %{0:0}'i	{0:0}% من ربحك كل ليلة
+Vergi borcu	دين ضريبي
+her gün %2 büyür	يزيد 2% كل يوم
+Acil banka kredisi	قرض بنكي طارئ
+her gün {0}	{0} كل يوم
+Kredi taksidi	قسط القرض
+{0} kaldı	متبقٍّ {0}
+Kurye kazançları	أرباح السعاة
+{0} kesimi	تسوية {0}
+Yatacak kurye ödemeleri	دفعات السعاة قيد التحويل
+Geçici vergi	ضريبة مقدّمة
+tahmini	تقديري
+Destek maaşları	رواتب الدعم
+ay başında	في بداية الشهر
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	سيأخذ المحصّل {0:0}% من ربحك الليلة
+Ek para bul	دبّر مالًا
+Vergi borcu {0}, her gün %2 büyür	دين ضريبي {0}، يزيد 2% يوميًا
+Fatura için {0} eksik, {1} gün kaldı	ينقص الفاتورة {0}، بقي {1} يومًا
+Şartlar	الشروط
+Ödenecek bir şey yok	لا شيء للدفع
+Ödenenler	فواتير مدفوعة
+{0} günde kazanırsın	ستكسب خلال {0} يومًا
+Ödeyince	عند الدفع
+1 kart seç	اختر بطاقة
+Kâğıdı aç	افتح الورقة
+Borç bul	اقترض
+Tutar her gece büyür.	المبلغ يكبر كل ليلة.
+Taksiti öde	ادفع القسط
+Kurulum kredisi	قرض التأسيس
+Öde · {0}	ادفع · {0}
+Aldığın	ما اقترضته
+Şimdiye dek kestiği	ما أخذه حتى الآن
+Borcu kapat	سدّد الدين
+Ortalama vergi	متوسط الضريبة
+Bu yıl ödenen	مدفوع هذا العام
+Vergi dökümü	تفاصيل الضريبة
+Bu yılın vergisi	ضريبة هذا العام
+Destek ekibine bak	انظر فريق الدعم
+dün	أمس
+Geçen hafta	الأسبوع الماضي
+Erken öde	سداد مبكر
+Kurye sigortası	تأمين السعاة
+Kurye ödemesi	أجور السعاة
+Primler ve ödüller	المكافآت والجوائز
+Paket başı {0}	{0} لكل طرد
+not {0} / {1}	التصنيف {0} / {1}
+%{0:0} ödendi	سُدّد {0:0}%
+borç bitti	سُدّد الدين
+Taksit	القسط
+tahmini {0} · %{1:0.#}	تقديرًا {0} · {1:0.#}%
+henüz anlaşma yok	لا اتفاق بعد
+{0} birikti · kesim {1}	تجمّع {0} · التسوية {1}
+Yatırım turu	جولة استثمار
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	تصبح {0} نقطة معلّقة دائمة عند الإفلاس أو البيع. لديك {1} نقطة دائمة، الدورة {2}. انقر لرؤية بطاقاتك وأنواع الطلبات الخاصة.
+İflas edip yeniden başla	أفلس وابدأ من جديد
+borcun; her gece kârının %{0:0}'i gidiyor	دينك؛ يذهب {0:0}% من ربحك كل ليلة
+birkaç gün borç vermiyor	لا قروض لبضعة أيام
+Borç al	اقترض
+geri ödeme {0}, her gece kârından pay alır	تعيد {0}، ويأخذ حصة من ربحك كل ليلة
+{0} kazandın, {1} kaybettin · net {2}	ربحت {0}، خسرت {1} · الصافي {2}
+şans %{0:0}, günde 1 kez	احتمال {0:0}%، مرة في اليوم
+Yazı tura at	ارمِ العملة
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} فواتير = 1 خبرة
+ilk iflastan sonra açılır	يُفتح بعد أول إفلاس
+Müşteri neden seni seçsin?	لماذا يختارك الزبون؟
+teslim süresi	زمن التوصيل
+geç kalan	متأخرة
+Hizmet gücün	خدمتك
+Şehrin talebi	طلب المدينة
+geçen haftayla aynı	مثل الأسبوع الماضي
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} نقطة منذ أسبوع
+%{0:0} payda rakipler kızar	عند حصة {0:0}% يغضب المنافسون
+Rakipler tetikte; %{0:0} payda saldırırlar	المنافسون متيقظون؛ يهاجمون عند {0:0}%
+Rakipler saldırıda: sık hamle bekle	المنافسون يهاجمون: توقّع تحركات متكررة
+satın aldın	اشتريته
+fiyat kırıyor · {0} gün	يخفض الأسعار · {0} يومًا
+reklam veriyor · {0} gün	يعلن · {0} يومًا
+yatırım aldı · {0} gün	حصل على استثمار · {0} يومًا
+Satın al · {0}	اشترِ · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} يخفض الأسعار: طلبات {1} −{2:0}%، {3} يومًا
+{0} · {1} gün daha	{0} · {1} يومًا أخرى
+{0} müşterisinin %{1:0}'i rakipte	{1:0}% من زبائن {0} لدى المنافسين
+Geri kazan · {0}	استعدهم · {0}
+Kurye hesabı	الحسابات
+Dağıtım	التوزيع
+Avantajlar	المزايا
+İşletmelere	للشركات
+Tablet	جهاز لوحي
+sözleşme {0} gün	العقد {0} يوم
+{0}. günde	في اليوم {0}
+değer {0} olunca	عند قيمة {0}
+her gece	كل ليلة
+ilk haftadan sonra	بعد الأسبوع الأول

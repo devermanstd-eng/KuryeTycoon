@@ -148,7 +148,7 @@ namespace KuryeTycoon
             if (!MarkaKur(0, null, 1, 0.6f, 0)) return false;
             Telemetry.Add("Sanal mutfak: kuruldu");
             EventManager.I.Notify(Dil.F("Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. ", CityMap.DistrictOf(Acik[0].shop.tile), Markalar[0].ad) +
-                                  Dil.L("Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta."));
+                                  Dil.L("Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de."));
             return true;
         }
 

@@ -39,6 +39,7 @@ namespace KuryeTycoon
                 ui = g;
                 kok = new VisualElement();
                 kok.AddToClassList("sekme-icerik");
+                if (sabit) kok.AddToClassList("k-govde");
                 Kur();
             }
             protected abstract void Kur();
@@ -49,6 +50,12 @@ namespace KuryeTycoon
                 if (ust == null) { ust = new VisualElement(); ust.AddToClassList("sekme-ust"); }
                 return ust;
             }
+            /// <summary>Krem (Krem/KremBilesen.cs): sekme pencerenin gövdesini doldurur, dıştaki kaydırma alanına konmaz.</summary>
+            public bool sabit;
+            /// <summary>Krem: başlıkta kapat düğmesinin solundaki alan ve sekme şeridinin yerindeki alt sekmeler. Yoksa null.</summary>
+            public VisualElement sag, basSekme;
+            /// <summary>Krem: sekmenin kayan listesi (test botu kaydırır). Yoksa null.</summary>
+            public virtual ScrollView AnaKaydir => null;
             /// <summary>Sekme açıkken 8 Hz'de çağrılır.</summary>
             public abstract void Yenile();
             /// <summary>Sekme her açıldığında.</summary>
@@ -69,7 +76,8 @@ namespace KuryeTycoon
         {
             bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
             // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104)
-            U.Toon = basladi && OyunToon;   // toon turu (deneme): oyun içi arayüz toon paletle (UiOyunToon.cs)
+            U.Krem = basladi && OyunKrem;   // krem görünüm (UiOyunKrem.cs): açık palet, lacivert toon yerine
+            U.Toon = basladi && OyunToon && !U.Krem;   // toon turu (deneme): oyun içi arayüz toon paletle (UiOyunToon.cs)
             U.Acik = HudV2 && !U.Toon;
             if (!uiHazir)
             {
@@ -102,7 +110,7 @@ namespace KuryeTycoon
 
             float t = Time.unscaledTime;
             bool agir = t >= uiTikZamani;
-            if (agir) uiTikZamani = t + 0.125f;
+            if (agir) { uiTikZamani = t + 0.125f; IpucuDenetle(); }
             try
             {
                 if (hudV2Uygulanan != HudV2) HudV2Uygula();   // Ayarlar > Arayüz görünümü değişti (UiHudV2.cs)
@@ -189,6 +197,7 @@ namespace KuryeTycoon
             katIpucu = U.Gecirgen(uiKok, "katman");
             uiIpucu = U.Yazi(katIpucu, "", "ipucu");
             U.Goster(uiIpucu, false);
+            uiIpucu.RegisterCallback<GeometryChangedEvent>(_ => { if (U.Gorunur(uiIpucu)) IpucuKonum(ipucuYer); });
             // Herhangi bir tıklama ipucunu kapatır
             uiKok.RegisterCallback<PointerDownEvent>(_ => U.Goster(uiIpucu, false), TrickleDown.TrickleDown);
 
@@ -230,19 +239,52 @@ namespace KuryeTycoon
         void Ipucu(VisualElement e, Func<string> metin)
         {
             if (e.pickingMode == PickingMode.Ignore) e.pickingMode = PickingMode.Position;
-            e.RegisterCallback<PointerEnterEvent>(ev => IpucuGoster(metin(), ev.position));
+            e.RegisterCallback<PointerEnterEvent>(ev => { ipucuSahibi = e; IpucuGoster(metin(), ev.position); });
             e.RegisterCallback<PointerMoveEvent>(ev => { if (U.Gorunur(uiIpucu)) IpucuKonum(ev.position); });
             e.RegisterCallback<PointerLeaveEvent>(_ => U.Goster(uiIpucu, false));
         }
 
         void Ipucu(VisualElement e, string metin) => Ipucu(e, () => metin);
 
+        VisualElement ipucuSahibi;   // ipucunu açan öğe
+        Vector2 ipucuYer;            // farenin son bilinen yeri
+        bool ipucuPanel;
+        Tab ipucuSekme;
+
+        /// <summary>
+        /// 8 Hz: pencere ya da sekme değiştiyse, ipucunun öğesi yok olduysa ya da artık farenin altında değilse ipucu kapanır
+        /// (öğe farenin altından kalkınca UI Toolkit her zaman PointerLeave göndermez, balon ekranda asılı kalıyordu).
+        /// </summary>
+        void IpucuDenetle()
+        {
+            bool degisti = ipucuPanel != panelOpen || ipucuSekme != tab;
+            ipucuPanel = panelOpen; ipucuSekme = tab;
+            if (!U.Gorunur(uiIpucu)) return;
+            bool kalsin = !degisti && ipucuSahibi != null && ipucuSahibi.panel != null;
+            if (kalsin)
+            {
+                var alt = ipucuSahibi.panel.Pick(ipucuYer);
+                kalsin = alt != null && (alt == ipucuSahibi || ipucuSahibi.Contains(alt));
+            }
+            if (!kalsin) U.Goster(uiIpucu, false);
+        }
+
+        /// <summary>Krem balon: ilk satır ya da "Ad: açıklama"nın adı kalın ve bir boy büyük.</summary>
+        static string IpucuBaslikli(string m)
+        {
+            int n = m.IndexOf('\n'), i = m.IndexOf(": ", StringComparison.Ordinal), atla = 1;
+            if (n > 0 && n <= 44 && !(i > 1 && i < n)) i = n;
+            else if (i > 1 && i <= 36 && (n < 0 || i < n)) atla = 2;
+            else return m;
+            return "<b><size=18.5>" + m.Substring(0, i) + "</size></b>\n" + m.Substring(i + atla);
+        }
+
         void IpucuGoster(string m, Vector2 p)
         {
             // Ortada bir kutu açıkken arkadakilerin ipucu çıkmaz; büyük kurye kartının kendi ipuçları (yıldızlar, rozet) çıkar
             bool serbest = UiSerbest || (BigCardOpen && UiAcikModal == UiModalTur.Yok);
             if (string.IsNullOrEmpty(m) || !serbest) { U.Goster(uiIpucu, false); return; }
-            U.Metin(uiIpucu, m);
+            U.Metin(uiIpucu, U.Krem ? IpucuBaslikli(m) : m);
             U.Goster(uiIpucu, true);
             IpucuKonum(p);
         }
@@ -251,8 +293,11 @@ namespace KuryeTycoon
         {
             float w = uiKok.layout.width, h = uiKok.layout.height;
             float x = p.x + 16f, y = p.y + 18f;
-            if (x + 330f > w) x = Mathf.Max(4f, p.x - 334f);
-            if (y + 90f > h) y = Mathf.Max(4f, p.y - 80f);
+            ipucuYer = p;
+            // gerçek boyu biliniyorsa ona göre: ekranın kenarında farenin öbür yanına geçer
+            float en = uiIpucu.layout.width > 1f ? uiIpucu.layout.width : 330f, boy = uiIpucu.layout.height > 1f ? uiIpucu.layout.height : 90f;
+            if (x + en + 4f > w) x = Mathf.Max(4f, p.x - en - 8f);
+            if (y + boy + 4f > h) y = Mathf.Max(4f, p.y - boy - 8f);
             uiIpucu.style.left = x;
             uiIpucu.style.top = y;
         }

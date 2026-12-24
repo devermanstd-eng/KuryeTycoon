@@ -95,7 +95,7 @@ namespace KuryeTycoon
                 if (k == null) return;
                 y.Bolum(Dil.L("Haftalık kurye kapsaması"),
                         Dil.L("Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. ") +
-                        Dil.L("Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil)."));
+                        Dil.L("Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil)."));
                 y.KartBasla("kapsama-tablo");
                 y.Tablo(KapsamaBaslik, true);
                 for (int p = 0; p < 4; p++)
@@ -170,7 +170,7 @@ namespace KuryeTycoon
                 y.CokluSecim(aracAdlari, v => ks.acik[v], v => ks.acik[v] = !ks.acik[v]);
                 if (ks.Dolu)
                     y.Uyari(Dil.F("Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor ", ks.Adaylar.Count) +
-                            Dil.F("({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi));
+                            Dil.F("({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi));
             }
 
             void Kontrol(KayitSistemi ks)
@@ -225,7 +225,7 @@ namespace KuryeTycoon
                 y.Kucuk(KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
                 int supheli = 0;
                 foreach (var c in cm.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
-                if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli));
+                if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > \"Selfie iste\").", supheli));
                 int risk = 0, askida = 0;
                 foreach (var c in cm.Couriers)
                 {

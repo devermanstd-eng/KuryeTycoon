@@ -107,6 +107,7 @@ namespace KuryeTycoon
             float shUi = Screen.height / uiScale;
             foreach (Tab t in System.Enum.GetValues(typeof(Tab)))
             {
+                if (SekmeHedefi(t) != t && !U.Krem) continue;   // yalnız krem görünümde olan sekme
                 if (!TabOpen(t)) { kilitli?.Add($"{t}: pencere açılmamış (ekran görüntüsü yok)"); continue; }
                 int sayfa = t == Tab.Finans ? 5 : t == Tab.Ayarlar ? 4 : 1;
                 for (int p = 0; p < sayfa; p++)
@@ -126,7 +127,7 @@ namespace KuryeTycoon
                     for (int s = 0; s < 8; s++)
                     {
                         scroll = new Vector2(0f, s * 520f);
-                        if (UiSekmeVar(t) && pencereKaydir != null) pencereKaydir.scrollOffset = new Vector2(0f, s * 520f);   // UI Toolkit penceresi
+                        if (UiSekmeVar(tab) && AcikKaydir != null) AcikKaydir.scrollOffset = new Vector2(0f, s * 520f);   // UI Toolkit penceresi
                         yield return null;
                         yield return null;   // UI Toolkit düzeni otursun
                         string ad = $"pencere_{++no:000}_{t}" + (sayfa > 1 ? $"_s{p + 1}" : "") + (s > 0 ? $"_asagi{s}" : "") + ".jpg";

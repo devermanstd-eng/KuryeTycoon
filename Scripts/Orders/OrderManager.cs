@@ -31,7 +31,7 @@ namespace KuryeTycoon
             }
         }
 
-        static int KuryeSayisiKurucuHaric
+        internal static int KuryeSayisiKurucuHaric
         {
             get
             {
@@ -57,7 +57,7 @@ namespace KuryeTycoon
             EventManager.I.Push(new GameEvent(Dil.L("Otomatik atama açıldı"),
                 Dil.L("Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n") +
                 Dil.L("Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde ") +
-                Dil.L("\"Otomatik atama\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir."))
+                Dil.L("\"Otomatik dağıtım\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir."))
                 .Ozet(Dil.L("Durum"), Dil.L("kilit açıldı"), 1)
                 .Add(Dil.L("Otomatik atamayı aç"), () => autoAssign = true)
                 .Add(Dil.L("Şimdilik elle devam"), null));
@@ -499,7 +499,7 @@ namespace KuryeTycoon
                 {
                     eczaneUyarildiBugun = true;
                     EventManager.I.Notify(Dil.F("{0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. ", shop.Name) +
-                                          Dil.L("Kuryeler > kart > Eğitim: \"İlaç teslimatı sertifikası\"."));
+                                          Dil.L("Ekip > Kuryeler > kart > Eğitim: \"İlaç teslimatı sertifikası\"."));
                 }
                 return;
             }
@@ -780,7 +780,7 @@ namespace KuryeTycoon
             float now = GameClock.I.TotalMinutes;
             if (now - iptalBildirimAni >= 60f)
             {
-                EventManager.I.Notify(metin + (iptalBekleyen > 0 ? Dil.F(" (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)", iptalBekleyen) : ""));
+                EventManager.I.Notify(metin + (iptalBekleyen > 0 ? Dil.F(" (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)", iptalBekleyen) : ""));
                 iptalBildirimAni = now;
                 iptalBekleyen = 0;
             }

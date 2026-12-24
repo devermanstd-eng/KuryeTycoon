@@ -1,0 +1,28 @@
+#include "pt.h"
+// parca.cpp: saatin kati parcalari (cerceve + plaka, ay, biriken kar)
+// yuzey cikarma: isaretli uzaklik -> ag (dortyuzlu yurutme)
+static Mesh yuzey(function<f(V3)> F,V3 a,V3 b,f h,int mt){int X=(b.x-a.x)/h+2,Y=(b.y-a.y)/h+2,Z=(b.z-a.z)/h+2;vector<f> v((size_t)X*Y*Z);auto I=[&](int i,int j,int k){return ((size_t)k*Y+j)*X+i;};auto P=[&](size_t q){int i=q%X,j=(q/X)%Y,k=q/X/Y;return a+V3{i*h,j*h,k*h};};
+ #pragma omp parallel for
+ for(int k=0;k<Z;k++)for(int j=0;j<Y;j++)for(int i=0;i<X;i++)v[I(i,j,k)]=F(P(I(i,j,k)));
+ Mesh m;map<pair<size_t,size_t>,int> es;auto E=[&](size_t p,size_t q){if(p>q)swap(p,q);auto it=es.find({p,q});if(it!=es.end())return it->second;f t=v[p]/(v[p]-v[q]);t=cl(t,.02f,.98f);return es[{p,q}]=m.V(mix(P(p),P(q),t));};
+ static const int T[6][4]={{0,5,1,6},{0,1,2,6},{0,2,3,6},{0,3,7,6},{0,7,4,6},{0,4,5,6}};
+ for(int k=0;k+1<Z;k++)for(int j=0;j+1<Y;j++)for(int i=0;i+1<X;i++){size_t c[8]={I(i,j,k),I(i+1,j,k),I(i+1,j+1,k),I(i,j+1,k),I(i,j,k+1),I(i+1,j,k+1),I(i+1,j+1,k+1),I(i,j+1,k+1)};int n=0;for(auto q:c)n+=v[q]<0;if(!n||n==8)continue;for(auto&t:T){vector<size_t> in,ds;for(int x:t)(v[c[x]]<0?in:ds).push_back(c[x]);if(in.empty()||ds.empty())continue;vector<int> f_;if(in.size()==1)f_={E(in[0],ds[0]),E(in[0],ds[1]),E(in[0],ds[2])};else if(in.size()==3)f_={E(in[0],ds[0]),E(in[1],ds[0]),E(in[2],ds[0])};else f_={E(in[0],ds[0]),E(in[0],ds[1]),E(in[1],ds[1]),E(in[1],ds[0])};V3 ic{};for(auto q:in)ic+=P(q);ic=ic/in.size();V3 o{};for(int q:f_)o+=m.v[q];o=o/f_.size();V3 N=cross(m.v[f_[1]]-m.v[f_[0]],m.v[f_[2]]-m.v[f_[0]]);if(dot(N,o-ic)<0)reverse(f_.begin(),f_.end());m.F(f_,mt);}}
+ return m;}
+static void ekSdf(Sahne&S,function<f(V3)> F,V3 a,V3 b,f h,int mt){Mesh m=yuzey(F,a,b,h,mt);vector<V3> N(m.v.size());f e=h*.6f;for(size_t i=0;i<N.size();i++){V3 p=m.v[i];N[i]=norm(V3{F(p+V3{e,0,0})-F(p-V3{e,0,0}),F(p+V3{0,e,0})-F(p-V3{0,e,0}),F(p+V3{0,0,e})-F(p-V3{0,0,e})});}S.ekN(m,N);}
+static f smin(f a,f b,f k){f h=cl(.5f+.5f*(b-a)/k);return mix(b,a,h)-k*h*(1-h);}
+static function<void(V3&,V3&,f,f)> on(f x0,f y1,f k){return [=](V3&o,V3&d,f px,f py){o={x0+px/k,y1-py/k,300};d={0,0,-1};};}
+int main(int n,char**a){string md=a[1];int spp=atoi(a[2]);f k=atof(a[3]);Sahne S;Ortam O;O.g={-.55f,.72f,.60f};int W=0,H=0;f x0=0,y1=0;f cz=.3f,sn=6;int sek=5;string cik="ham/"+md+".ham";
+ if(md=="cerceve"){O.gc={1.55f,1.50f,1.42f};O.gr=.10f;O.tepe={.46f,.50f,.60f};O.ufuk={.47f,.47f,.48f};O.zemin={.24f,.21f,.24f};O.kap={6,6,6.2f};
+  int SER=mat(hx(0xf3e6cb),.9f,[](Hit&h){h.cam=.16f;h.a=h.a*(1+.03f*fbm(h.p*.05f));});int INK=mat(hx(0x33244a),.8f,[](Hit&h){h.cam=.25f;});int PRI=mat(hx(0xe0a63c),1.4f,[](Hit&h){h.cam=.22f;});int PLK=mat(hx(0xf8f0de),.55f,[](Hit&h){h.cam=.30f;h.a=h.a*(1+.022f*fbm(h.p*.045f)+.012f*vn(h.p*.5f));});
+  auto hal=[&](vector<V3> pr,int mt,f z=0){S.ek(torna(pr,220,mt,false),Tr(0,0,z)*Rx(90),50);};
+  {vector<V3> p;/*lacivert alt halka*/for(int i=0;i<=12;i++){f t=PI*i/12;p.push_back({96.f+6.f*cosf(t),6*sinf(t)-4,0});}hal(p,INK);}
+  {vector<V3> p;/*seramik*/for(int i=0;i<=28;i++){f t=PI*i/28;f c=cosf(t),s=sinf(t);p.push_back({95.4f+4.6f*copysignf(powf(fabsf(c),.9f),c),1+7.5f*powf(s,.9f),0});}hal(p,SER);}
+  {vector<V3> p;/*pirinc cita*/for(int i=0;i<=16;i++){f t=PI*i/16;p.push_back({90.3f+1.5f*cosf(t),3+2.8f*sinf(t),0});}hal(p,PRI);}
+  {/*plaka: hafif kabarik yarim disk*/Mesh m;int N=180;auto Zf=[&](f x,f y){f r=sqrtf(x*x+y*y);f u=max(r-90.f,y+3.0f);f kn=cl(-u,0,7);return 4.5f*(1-r*r/7800.f)+sqrtf(max(0.f,49-(7-kn)*(7-kn)))*.62f-2.f;};vector<int> id((size_t)(N+1)*(N/2+3),-1);for(int j=0;j<=N/2+1;j++)for(int i=0;i<=N;i++){f x=-90+i*180.f/N,y=-3.0f-j*1.f;f r=sqrtf(x*x+y*y);if(r>91){x*=91/r;y*=91/r;}id[j*(N+1)+i]=m.V({x,y,Zf(x,y)});}for(int j=0;j<=N/2;j++)for(int i=0;i<N;i++){int q=j*(N+1)+i;m.F({id[q],id[q+N+1],id[q+N+2],id[q+1]},PLK);}S.ek(m,M4{},60);}
+  S.ek(boru({{-90,-1.2f,2.5f},{90,-1.2f,2.5f}},{2.1f},20,PRI),M4{},60);S.ek(boru({{-90,-1.2f,-1.f},{90,-1.2f,-1.f}},{3.0f},20,INK),M4{},60);
+  W=lrintf(208*k);H=lrintf(214*k);x0=-104;y1=104;cz=.15f;}
+ else if(md=="yigin"){O.gc={1.5f,1.45f,1.35f};O.gr=.2f;O.tepe={.38f,.46f,.66f};O.ufuk={.40f,.46f,.62f};O.zemin={.2f,.24f,.36f};int B=mat(V3{.92f,.94f,.98f},.12f,[](Hit&h){h.cam=.4f;h.a=h.a*(1+.03f*vn(h.p*1.3f));});Mesh m;int nx=240,nz=40;for(int j=0;j<=nz;j++)for(int i=0;i<=nx;i++){f x=-98+i*196.f/nx,t=(f)j/nz;f u=x/92;f ust=-7+6.f*u*u*u*u+10*powf(fabsf(u),3.f)+2.6f*sinf(x*.055f+1)+1.3f*sinf(x*.13f+2)+1.1f*vn(V3{x*.12f,3,t*2});f a=t*PI*.5f;m.V({x,-26+(ust+26)*sinf(a)+.35f*vn(V3{x*.5f,t*9,1}),16*cosf(a)});}for(int j=0;j<nz;j++)for(int i=0;i<nx;i++){int q=j*(nx+1)+i;m.F({q,q+1,q+nx+2,q+nx+1},B);}S.ek(m,M4{},80);W=184;H=28;x0=-92;y1=12;W*=k;H*=k;cz=0;}
+ else if(md=="ay"){O.gc={1.9f,1.85f,1.72f};O.g={-.66f,.60f,.45f};O.tepe={.22f,.25f,.44f};O.ufuk={.20f,.23f,.42f};O.zemin={.14f,.15f,.30f};int A=mat(hx(0xf0ead8),.25f,[](Hit&h){h.cam=.4f;f m=fbm(h.p*.14f+V3{2,8,1},3);h.a=mix(h.a,hx(0xc3c0cc),ss(.02f,.30f,m)*.75f)*(1+.05f*vn(h.p*1.1f));h.isik=.10f;});
+  struct C{V3 d;f r;};vector<C> c;for(int i=0;i<46;i++){f z=2*h3(i,1,4)-1,q=2*PI*h3(i,2,4),r=sqrtf(1-z*z);c.push_back({{r*cosf(q),r*sinf(q),z},i<6?.30f+.10f*h3(i,3,4):.08f+.13f*h3(i,3,4)});}c[0]={norm(V3{.35f,.42f,.85f}),.33f};c[1]={norm(V3{-.42f,-.12f,.9f}),.26f};c[2]={norm(V3{.30f,-.50f,.8f}),.22f};c[3]={norm(V3{-.2f,.62f,.75f}),.15f};
+  auto F=[=](V3 p){f l=len(p);V3 u=p/max(l,1e-3f);f e=0;for(auto&q:c){f x=len(u-q.d)/q.r;if(x<1.5f){f cu=x<1?-(1-x*x)*.9f:0;f kn=expf(-powf((x-1)/.17f,2))*.42f;e+=(cu+kn)*q.r*3.f;}}return l-12.4f-e;};ekSdf(S,F,{-15,-15,-15},{15,15,15},.33f,A);W=H=30;x0=-15;y1=15;W*=k;H*=k;cz=.1f;}
+ PT p(S,O);p.sekme=sek;p.eps=.04f;auto R=on(x0,y1,k);p.ciz(W,H,spp,[&](f px,f py,V3&o,V3&d){R(o,d,px,py);},cik,cz,sn);}

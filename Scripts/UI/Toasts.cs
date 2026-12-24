@@ -22,6 +22,7 @@ namespace KuryeTycoon
             public int count = 1;
             public string saat = "";   // oyun saati (HUD v2 kartında küçük yazı)
             public bool album;         // u191: albüm ödülü bildirimi (tıklanınca ödül duvarı açılır): daha uzun kalır, başkasıyla birleşmez
+            public string kume;        // krem: aynı kümedeki kötü haberler (iptal, rakip...) görünen tek kartta toplanır
             public bool uzerinde;      // u191: fare üstündeyken kaybolmaz
             public float Life => album ? 14f : type == ToastType.Bad ? 6f : 5f;
         }
@@ -36,21 +37,28 @@ namespace KuryeTycoon
             if (type.Value == ToastType.Good) GameSounds.Play(Sfx.Iyi);
             else if (type.Value == ToastType.Bad) GameSounds.Play(Sfx.Kotu);
             float now = Time.unscaledTime;
+            string kume = U.Krem ? KremBildirimKumesi(type.Value, msg) : null;
             bool album = UstalikAlbumu.BildirimMi(msg);
             // Aynı türden yeni bir kart zaten görünüyorsa onu güncelle (iptal yağmurunda ekran dolmasın).
             // u191: albüm ödülü kartı kendi başına kalır (üstüne başka "iyi" bildirim yazılıp ödül duvarı bağlantısı kaybolmasın).
             if (!album)
             foreach (var t in toasts)
-                if (t.type == type.Value && !t.album && now - t.born < 3f)
+                if (t.type == type.Value && !t.album && (kume == null ? now - t.born < 3f : t.kume == kume && (t.type == ToastType.Bad || now - t.born < 3f)))
                 {
                     t.text = msg;
                     t.count++;
-                    t.born = now;
+                    t.born = kume == null ? now : now - 0.25f;   // krem: kart yerinde güncellenir, yeniden belirmez
                     t.saat = OyunSaati();
                     return;
                 }
-            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now, saat = OyunSaati(), album = album });
+            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now, saat = OyunSaati(), album = album, kume = kume });
             if (toasts.Count > 4) toasts.RemoveAt(toasts.Count - 1);
+        }
+
+        static string KremBildirimKumesi(ToastType tur, string metin)
+        {
+            V2BildirimGorunumu(new Toast { type = tur, text = metin }, out var simge, out var bas, out _);
+            return simge + bas;
         }
 
         static string OyunSaati()

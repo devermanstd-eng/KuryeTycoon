@@ -61,7 +61,7 @@ namespace KuryeTycoon
                        (Mathf.Abs(eg) > 0.05f ? Dil.F(" (son 3 gün {0}, %{1:0})", (eg > 0 ? Dil.L("yükselişte") : Dil.L("düşüşte")), Mathf.Abs(eg) * 100f) : "") + ".\n" +
                        Buyume.CarpanAciklama + Dil.L(" Her büyük kilometre taşı geliri kalıcı olarak artırır.\n") +
                        (Marka.Veri.satilan > 0 || Marka.Veri.puan > 0 ? Dil.F("Marka: {0}.\n", Marka.Ozet) : "") +
-                       Dil.F("Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).", Ft(Marka.SirketDegeri));
+                       Dil.F("Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).", Ft(Marka.SirketDegeri));
             });
             U.Tikla(gKar.kok, () => SekmeyeGit(Tab.Gelistirmeler));
             gItibar = GostergeEkle(sol, Icons.Kind.Star, ItibarRengi, () =>
@@ -77,7 +77,7 @@ namespace KuryeTycoon
                 var up = UpgradeManager.I;
                 if (cm == null) return "";
                 return Dil.F("Şu an çevrimiçi {0} kurye, toplam {1}.", cm.OnlineCount, cm.Couriers.Count) +
-                       (up != null ? Dil.F(" Kurye hesabı sınırı {0} (Gelişim > platform paketi).", up.CourierCap) : "");
+                       (up != null ? Dil.F(" Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).", up.CourierCap) : "");
             });
             gPazar = GostergeEkle(sol, Icons.Kind.Chart, KasaRengi, PazarIpucu);
             U.Tikla(gPazar.kok, () => SekmeyeGit(Tab.Dukkanlar));
@@ -163,7 +163,7 @@ namespace KuryeTycoon
             sb.Append(rv.ShareTrend >= 0f ? Dil.F(" (+{0:0.0} puan).", rv.ShareTrend * 100f) : Dil.F(" (−{0:0.0} puan).", -rv.ShareTrend * 100f));
             foreach (var r in rv.Rakipler)
                 if (!r.satinAlindi) sb.Append(Dil.F("\n{0}: %{1:0} · {2} kurye · itibar {3:0.0}", r.ad, rv.PayiOf(r) * 100f, r.couriers, r.reputation));
-            sb.Append(Dil.L("\nTıkla: Dükkanlar > Rakipler."));
+            sb.Append(Dil.L("\nTıkla: İşletme > Rakipler."));
             return sb.ToString();
         }
 
@@ -292,7 +292,8 @@ namespace KuryeTycoon
         class DurumKart
         {
             public VisualElement kok, serit, simgeKutu, simge, simge3d, kenar;
-            public Label baslik, alt;
+            public Label baslik, alt, git;
+            public string ipucu;
             public Action tik;
         }
 
@@ -315,6 +316,9 @@ namespace KuryeTycoon
             var yazi = U.Gecirgen(k.kok, "durum-yazi");
             k.baslik = U.Kalin(yazi, "", "durum-baslik");
             k.alt = U.Yazi(yazi, "", "durum-alt");
+            if (!U.Krem) return k;
+            k.git = K.Yazi(k.kok, Dil.L("Bak"), "krem-git");   // krem: kartın çözüm düğmesi (basınca kartın kendisi çalışır)
+            Ipucu(k.kok, () => k.ipucu);                          // krem: açıklama kartta değil ipucunda
             return k;
         }
 
@@ -332,6 +336,13 @@ namespace KuryeTycoon
             U.Metin(k.baslik, o.baslik);
             U.Metin(k.alt, o.alt ?? "");
             U.Goster(k.alt, !string.IsNullOrEmpty(o.alt));
+            if (k.git == null) return;
+            k.ipucu = string.IsNullOrEmpty(o.alt) ? o.baslik : o.baslik + "\n" + o.alt;
+            int ay = o.baslik != null ? o.baslik.IndexOf(" (", StringComparison.Ordinal) : -1;
+            U.Metin(k.baslik, ay > 0 ? o.baslik.Substring(0, ay) : o.baslik);   // "(en eskisi 24 dk)" ipucunda
+            U.Goster(k.alt, false);
+            U.Goster(k.git, o.tik != null);
+            U.Sinif(k.kok, "acil", DurumOnemi(o) < 2);
         }
 
         int durumKullanilan;
@@ -356,7 +367,7 @@ namespace KuryeTycoon
             if (CrisisManager.OrdersBlocked)
                 DurumEkle("cokme", Icons.Kind.Warning, U.Kotu, Dil.L("Uygulama çöktü"), Dil.F("{0:0} dk daha sipariş gelmiyor", CrisisManager.OutageMinutesLeft));
             if (eco.taxDebt > 0)
-                DurumEkle("vergi", Icons.Kind.Warning, U.Kotu, Dil.F("Vergi borcu {0}", Ft(eco.taxDebt)), Dil.L("Her gün %2 büyür · tıkla: Finans"),
+                DurumEkle("vergi", Icons.Kind.Warning, U.Kotu, Dil.F("Vergi borcu {0}", Ft(eco.taxDebt)), Dil.L("Her gün %2 büyür · tıkla: Şirket > Para"),
                           () => { financePage = 0; SekmeyeGit(Tab.Finans); });
             if (CrisisManager.I != null)
             {
@@ -430,6 +441,7 @@ namespace KuryeTycoon
             float sag = sagKart > 0f ? sagKart : 12f;
             if (HudV2)
             {
+                if (OyunKrem && kremPara != null) { KremDurumKartlari(); return; }
                 // v2: üstte çubuk yok, sütun en üstten başlar; altta Dikkat kartına ya da durum paneline kadar
                 bool sigarV2 = sw - sag - DurumGenislik > MapLeftGui + 12f;
                 bool gorV2 = durumGoster.Count > 0 && sigarV2;

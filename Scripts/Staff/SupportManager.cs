@@ -165,7 +165,7 @@ namespace KuryeTycoon
         {
             if (UpgradeManager.I != null && Agents.Count >= UpgradeManager.I.SupportCap)
             {
-                EventManager.I.Notify(Dil.F("Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.", UpgradeManager.I.SupportCap));
+                EventManager.I.Notify(Dil.F("Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.", UpgradeManager.I.SupportCap));
                 return;
             }
             if (!Candidates.Remove(c)) return;

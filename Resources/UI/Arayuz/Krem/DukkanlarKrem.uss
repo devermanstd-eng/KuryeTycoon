@@ -1,0 +1,24 @@
+/* Krem arayüz: İşletme › Dükkanlar (Ornek 14, 15, 23). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
+.krem .dk-serit { flex-direction: row; flex-shrink: 0; margin: 0 -10px 10px 0; }
+.krem .dk-bolge { flex-direction: row; align-items: center; height: 55px; padding: 0 8px 0 10px; margin-right: 10px; flex-grow: 1; flex-shrink: 1; flex-basis: auto; min-width: 0; }
+.krem .dk-bolge > .kb-kutucuk-yazi { flex-basis: auto; margin: 0 4px 0 8px; }   /* en adına göre: uzun bölge adı kesilmez */
+.krem .dk-bolge > .k-al > .k-dg { height: 38px; padding: 0 10px 1px 10px; }
+.krem .dk-ust { flex-shrink: 0; margin-bottom: 9px; }
+.krem .k-yazi.dk-siparis { width: 104px; margin-left: 6px; -unity-text-align: middle-right; }
+.krem .k-yazi.dk-kazanc { width: 122px; -unity-text-align: middle-right; }
+.krem .dk-panel { flex-grow: 1; flex-shrink: 0; }
+.krem .k-yazi.dk-sorun { margin: 6px 0 8px 0; flex-shrink: 0; }
+.krem .dk-sayilar { margin: 14px 0 8px 0; }
+.krem .k-yazi.dk-sepet { font-size: 21.7px; margin: 4px 0 6px 0; }
+.krem .dk-seviye { padding: 8px 12px 11px 12px; margin: 8px 0 8px 0; border-radius: 13px; flex-shrink: 0; }
+.krem .dk-miktar { height: 36px; }
+.krem .dk-miktar > .k-secenek-oge { padding: 0 8px 1px 8px; }
+.krem .dk-carpan > .k-buyuk { margin: -3px 0 -4px 0; }
+.krem .dk-carpan > .k-buyuk.k-ara { margin-left: 8px; }
+.krem .dk-donum { margin-bottom: 9px; }
+.krem .dk-mudur { padding: 9px 12px 9px 12px; margin: 10px 0 8px 0; border-radius: 13px; background-color: rgb(255, 246, 220); flex-shrink: 0; }
+.krem .dk-mudur > .kb-bilgi { margin: 3px 0 0 0; }
+.krem .kb-adim { margin-top: 4px; }
+.krem .kb-adim > .k-dg { height: 36px; }
+.krem .dk-adaylar { flex-shrink: 0; }
+.krem .dk-aday-ara { margin-bottom: 9px; }

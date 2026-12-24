@@ -1,4 +1,270 @@
 # Kurye Tycoon · ja (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	晴れ
+Gün sonu	一日の終わり
+Bir kart seç	カードを1枚選ぶ
+Ödenen fatura	支払った請求書
+Dayandığın	続いた日数
+Kalır	残る
+Sıfırlanır	リセット
+Daha çok sipariş için yeni bir dükkanla anlaş.	新しい店舗と契約して注文を増やしましょう。
+Yeni sipariş gelince burada görünür.	新しい注文はここに表示されます。
+Dükkanla anlaş	店舗と契約
+Yoldakileri gör	配達中を見る
+iptal	キャンセル
+§etki-itibar: itibar	§etki-itibar: 評判
+§etki-moral: moral	§etki-moral: 士気
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: 満足度
+§etki-komisyon: komisyon	§etki-komisyon: 手数料
+§etki-azalır: düş|azal	§etki-azalır: 下が|低下|減
+§etki-artar: art|yüksel|korun	§etki-artar: 上が|上昇|守
+{0} haftalık fatura	週払い請求 {0}件
+borç bitince gelir	借金完済後に来る
+bir hafta %70 pazar payı	1週間シェア70%
+{0} bölge	{0}地区
+60. günden sonra	60日目以降
+Yenilik	新事業
+karma modeli seç	混合モデルを選ぶ
+50 çalışan kurye	正社員の配達員50人
+{0} Ortak dükkan	パートナー店 {0}
+1 milyon € değer	企業価値100万€
+aile kredisini öde	家族ローン完済
+{0} yatırım turu	投資ラウンド {0}回
+200 teslimat, 0 kayıp	200件配達・損失0
+ortalama 28 dk altı	平均28分未満
+100 teslimat, 0 geç	100件配達・遅れ0
+1 000 üye	会員1 000人
+1 000 kargo paketi	宅配便1 000個
+500 işletme paketi	法人荷物500個
+otomasyon en üstte	自動化を最大に
+bütün küçük düğümler	小ノードをすべて
+{0} sezon etkinliği	季節イベント {0}回
+4 mutfak markası	キッチン4ブランド
+1 000 mutfak siparişi	キッチン注文1 000件
+{0} Ar-Ge projesi	研究開発 {0}件
+drone pilotu	ドローン試験
+365 gün ayakta	365日続ける
+{0} şirket sat	会社を{0}社売る
+Kingsport'a taşın	キングスポートへ移る
+{0} zamanında seri	連続{0}件定刻
+10 rekor gün	記録更新10日
+10 usta kurye	達人配達員10人
+{0} efsane kurye	伝説の配達員 {0}人
+{0} bölge müdürü	地区マネージャー {0}人
+Servisler	修理店
+Çanta kontrolü	バッグ点検
+Adres kontrolü	住所確認
+Kurye merkezi	配達拠点
+Elektrikli filo	電動車両
+daha çok destek	サポート増
+daha az red	拒否が減る
+moral artar	士気アップ
+daha az arıza	故障が減る
+temiz çanta	清潔なバッグ
+daha az sıra	待ち時間減
+doğru adres	正しい住所
+daha çok sipariş	注文が増える
+daha az yorgun	疲れにくい
++2 paket	荷物+2
+dolaba teslim	ロッカー配達
+yeni müşteriler	新しい客
+otomatik ayar	自動調整
+Süz	絞り込み
+Form	フォーム
+Belge	書類
+kayıt +%60 · 7 gün	登録 +60% · 7日
+öğrenci ×2 · 7 gün	学生 ×2 · 7日
+Sv {0}	Lv {0}
+hazır	準備完了
+yakında	まもなく
+{0:0} saat	{0:0}時間
+{0:0.#} gün	{0:0.#}日
+Bu hafta bu aşamada vazgeçen: {0}	今週この段階で離脱：{0}
+kayıt / gün	登録 / 日
+hesap	アカウント
+Kim ne zaman çalışıyor?	誰がいつ働く？
+{0}: kurye yok	{0}：配達員なし
+{0}: kurye az	{0}：配達員不足
+{0} aday göster	候補者 {0}人を表示
+Geri	戻る
+var	あり
+Başvuru kuralları	応募ルール
+Kimler başvurabilir?	誰が応募できる？
+Belge kontrolü	書類確認
+Hoş geldin primi	入社ボーナス
+ilk {0} paket	最初の{0}件
+Tavsiye ödülü	紹介報酬
+arkadaş getirene	友人を紹介した人に
+En düşük puan	最低評価
+altı askıya alınır	下回ると停止
+Aylık iptal sınırı	月間キャンセル上限
+Selfie kontrolü	自撮り確認
+birkaç saat	数時間
+0,5–1,5 gün	0.5～1.5日
+1,5–3 gün	1.5～3日
+Hesaplar dolu, {0} kişi seni bekliyor	アカウント満杯、{0}人が待機中
++{0} hesap	+{0} アカウント
+{0} kuryenin hesabını başkası kullanıyor olabilir	{0}人のアカウントが他人に使われている可能性
+Bak	見る
+Hesabı askıda: {0} kurye	停止中のアカウント：{0}
++{0} kişi	ほか{0}人
+Bugün şikayetlere kim bakıyor?	今日の苦情対応は？
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	サポート担当がいません。右の応募者を雇いましょう。
+aylık maaş	月給合計
+bu ay çözülen	今月の解決数
+kazandırdı	節約額
+çözdüğü {0} · kazandırdığı {1}	解決 {0} · 節約 {1}
+{0} çözdü	{0}件解決
+Başvurular	応募者
+yetenek	能力
+ikna	説得力
+ertelemez	確実さ
+Operasyon kuralları	運営ルール
+Hangi ekipmanları hatırlatsın?	どの装備を促す？
+Yıpranan çantayı yenile	傷んだバッグを交換
+{0}, şirket öder	{0}、会社負担
+Kirli çantayı uyar	汚れたバッグを注意
+ücretsiz, moral biraz düşer	無料、士気が少し低下
+Yeni kuryeye ne zaman?	新人にはいつ？
+kaç teslimattan sonra	何件の配達後か
+Ay sonu maaşına kasa yetmiyor	月末の給料に資金が足りません
+{0} / 24 saat	{0} / 24時間
+ekipmanı senin yerine hatırlatır	装備の声かけを代行
+{0} aday	候補 {0}人
+{0:0} saat kaldı	残り{0:0}時間
+{0} ne zaman çalışsın?	{0}の勤務時間は？
+aylık maaşlar {0} olur	月給合計は{0}になる
+karda yavaşlamaz	雪でも遅くならない
+yağmurda yavaşlamaz	雨でも遅くならない
+sıcakta yavaşlamaz	暑さでも遅くならない
+yemek sıcak kalır	料理が冷めない
+kaza riski −%60	事故リスク −60%
+telefonu kapanmaz	電池切れなし
+eksik	不足
+depoda	在庫
+tanesi	1個
+Kirli olanları uyar	汚れた人に注意
+Herkeste var.	全員が所持。
+Mevsimi	今が旬
+tamam	完了
+hatırlatıldı	通知済み
+{0} eksik · Hatırlat	{0}人不足 · 通知
+Yenile ({0})	交換（{0}）
+Hepsine hatırlat	全員に通知
+Hazırlan	準備する
+Bu haftanın hedefleri	今週の目標
+Pazartesi 6 yeni hedef gelir	月曜に新しい目標が6つ
++{0} tecrübe puanı	経験値 +{0}
+Yakın	もうすぐ
+Taşlar	節目
+Kilometre taşları	マイルストーン
+ödül alındı: {0}	報酬受取済み：{0}
+ödül: {0}	報酬：{0}
+Efsane kuryeler	伝説の配達員
+Başvurular arasında çok nadir çıkar	応募者にごくまれに現れる
+Sv {0}+	Lv {0}+
+ekipte	在籍中
+henüz görülmedi	未発見
+En tecrübeli: {0}, seviye {1}	最も経験豊富：{0}、レベル{1}
+{0} olunca:	{0}になると：
+{0} seviye kaldı	あと{0}レベル
+Haftalık hedefler · {0} gün kaldı	週間目標 · 残り{0}日
+{0} teslimat yap	{0}件配達する
+{0} kez 4,5+ puan al	4.5以上の評価を{0}回
+{0} gün iptalsiz geçir	キャンセルなしで{0}日
+{0} sıcak yemek ulaştır	温かい料理を{0}件
+{0} dükkanla anlaş	{0}店と契約
+Yeni bir dükkanla anlaş	新しい店と契約
+Boost'ta {0} teslimat	ブースト中に{0}件
+{0} yeni kurye katılsın	新しい配達員{0}人
+Yeni bir kurye katılsın	新しい配達員が加入
+{0} uzak teslimat	遠距離配達 {0}件
+{0} market siparişi	スーパーの注文 {0}件
+Gece {0} teslimat	夜の配達 {0}件
+Yağmurda {0} teslimat	雨の配達 {0}件
+{0} bahşiş toplansın	チップ {0}
+{0} teslimat kârı	配達利益 {0}
+{0} toplu teslimat	まとめ配達 {0}件
+{0} zamanında teslimat	時間どおりの配達 {0}件
+Bu haftanın hedefleri bitti	今週の目標は達成済み
+Haftanın hedefi {0}/{1}	今週の目標 {0}/{1}
+ödül {0}	報酬 {0}
+en üst	最大
+sonra	変更後
+En çok	最大
+Enerji	体力
+puan	評価
+teslimat	配達
+hesabında	口座残高
+Beceriler	スキル
+Eksikleri hatırlat	不足分を通知
+Performans	成績
+Özel eğitimler	特別研修
+Çanta kullanımı: {0} / {1}	バッグ使用回数：{0} / {1}
+Hatırlat	通知
+Taşır: 	運べる重さ：
+motor ya da araba	バイクか車
+Neden?	理由は？
+Tüm saatler	全時間帯
+bugün teslimat	本日の配達
+kazancı	収入
+Kartını aç	カードを開く
+Moral %{0:0} · yorgunluk %{1:0}	士気 {0:0}% · 疲労 {1:0}%
+Seviye {0}	レベル{0}
+{0}. seviye: hız +%4	レベル{0}：速度 +4%
+Başkası kullanıyor olabilir	他人が使っているかも
+Moral düşük, bırakabilir	士気が低い、辞めるかも
+Çantası yıprandı	バッグが傷んでいる
+moral %{0:0}	士気 {0:0}%
+Hesap {0} / {1}	アカウント {0} / {1}
+Hepsi {0}	全員 {0}
+daha yüksek puan	評価アップ
+daha hızlı	速くなる
+daha az hasar	破損が減る
+eczane siparişleri	薬局の注文
+ofis siparişleri	オフィスの注文
+Biten	完了
+Otomatik dağıtım	自動割り当て
+şirket geliri	会社の収入
+mesafe	距離
+Kime verelim?	誰に任せる？
+Ücret	料金
+Adres	住所
+Ekspres	特急
+Araba gerekir	車が必要
+Planlı	予約
+Dolaba	ロッカーへ
+Kurye yok	配達員なし
+reddetti	拒否
+beğenmeyebilir	嫌がるかも
+{0} uygun	候補 {0}人
+Daha az	閉じる
+{0} ürün	{0}品
+Dükkanda sıra	店で行列
+{0} · {1} kişi	{0} · {1}人
+{0} / {1} paket	{0} / {1} 個
+{0:0} dk geç	{0:0}分遅れ
+Şu an yolda kurye yok.	今は配達中の人がいません。
+bugün teslim edilen	本日の配達完了
+toplu teslimat	まとめ配達
+kaybedilen sipariş	逃した注文
+müşteriye ulaşılamadı	客に連絡取れず
+Toplu	まとめ
+Bugün henüz teslimat yok.	今日はまだ配達がありません。
+Sipariş kuralları	注文ルール
+Kârı öncele	利益を優先
+kapalıysa en hızlı kurye	オフなら最速の人
+İade politikası	返金ポリシー
+Kara liste	ブラックリスト
+şaka sipariş veren adresler	いたずら注文の住所
+{0} sipariş bekliyor, {1} kurye boşta	注文{0}件待ち、手すき{1}人
+Prim aç	手当を出す
+{0} / {1} teslimat	{0} / {1} 件
+{0} / {1} kurye	{0} / {1} 人
+{0}/gün	{0}/日
+Rakipler	ライバル
+Büyük hedefler	大きな目標
+Kendi işlerin	自分の店
+Koleksiyon	コレクション
 Satış	営業
 İlişki	関係構築
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	新しい店舗を見つけて注文を呼び込みます：需要効果×1.5、2日ごとに新規契約。
@@ -94,7 +360,7 @@ Sabah 06:00–14:00	朝 06:00～14:00
 Öğle 14:00–22:00	昼 14:00～22:00
 Gece 22:00–06:00	夜 22:00～06:00
 {0} adlı adayın destek başvurusu reddedildi.	{0}さんのサポートへの応募を不採用にしました。
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	オフィスに空きがありません：サポートスタッフは最大{0}人までです。開発 > 本社を拡張しましょう。
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	オフィスに空きがありません：サポートスタッフは最大{0}人までです。会社 > アップグレード > 本社を拡張しましょう。
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	{0}がサポートチームに加わりました（{1}、給与{2}/月）。
 Son maaş: {0}	最終給与：{0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	{0}がサポートチームを退職しました（最終給与{1}）。
@@ -220,11 +486,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	{0}開業（棚、冷蔵庫、改装）
 {0} açılışı iade (yer bulunamadı)	{0}開業費の返金（場所が見つかりません）
 Açık bölgede depo için boş yer bulunamadı.	開放済みエリアに倉庫用の空き物件が見つかりませんでした。
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	{0}がオープンしました！倉庫の場所：{1}。棚は空です：ストア画面から在庫を仕入れましょう。
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	{0}がオープンしました！倉庫の場所：{1}。棚は空です：事業 > 自分の店から在庫を仕入れましょう。
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	{0}を拡張しました：{1}。在庫も注文も増え、ピッカーは{2}人になります。
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}：{1}の在庫を仕入れられませんでした。自由資金が足りません。
 {0}: {1} stok alındı.	{0}：在庫{1}を仕入れました。
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}：棚が空で注文を取り逃しました！ストア画面から在庫を仕入れましょう（または自動仕入れをオンに）。
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}：棚が空で注文を取り逃しました！事業 > 自分の店から在庫を仕入れましょう（または自動仕入れをオンに）。
 {0} kira ve elektrik	{0}の家賃と電気代
 {0} toplayıcı ({1} kişi)	{0}のピッカー（{1}人）
 {0} geniş çeşit (raf, soğutma)	{0}の豊富な品ぞろえ（棚、冷蔵）
@@ -497,7 +763,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	新しい請求書：{0} {1} ·
 İşletme: 	営業： 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	先週の営業費用（会社の成長とともに増えます）：
 İşletme faturası ({0}. hafta)	営業費の請求書（第{0}週）
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	新しい請求書：{0} {1} · 期限は{2}日後。内訳：財務 > 請求書。
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	新しい請求書：{0} {1} · 期限は{2}日後。内訳：会社 > お金。
 Geçici vergi ({0})	予定納税（{0}）
 Vergi zamanı	納税の時間
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}：{1}。\n\n{2}\n\n期限：{3}日後。 
@@ -731,7 +997,7 @@ Kurye sosyal katkısı	配達員の社会保険負担
 (21–35 kuryede %3, 36+ kuryede %6).	（配達員21～35人で3%、36人以上で6%）。
 Şirket büyüdü, işletme giderleri arttı: günde {0}	会社が成長し、営業費用が増えました：1日{0}
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 （全額{0}。上限：配達利益の{1:0}%{2}）
-. Kalemler: Finans > Özet.	。内訳：財務 > 概要。
+. Kalemler: Şirket > Para.	。内訳：会社 > お金。
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	薬局セット（市販薬、ケア用品）
 Eczane: kapıda teslim, kimlik sorulmaz.	薬局：玄関先で受け渡し、身分証の確認なし。
@@ -813,7 +1079,7 @@ payının değeri en az {0} olmalı	あなたの持ち分の価値が{0}以上�
 {0}: müşteriler rakibe alıştı	{0}：お客様がライバルに慣れてしまいました
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	価格競争に対抗しなかったため、{0}エリアのお客様の一部がライバルのアプリに慣れてしまいました。 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	このエリアの注文は恒久的に{0:0}%減少します（エリアのロイヤルティ{1:0}%）。\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	良いサービス（評判4.2以上）を続ければ、お客様は少しずつ戻ってきます。店舗 > ライバルの「顧客奪還キャンペーン」なら、損失の半分をすぐに取り戻せます。
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	良いサービス（評判4.2以上）を続ければ、お客様は少しずつ戻ってきます。事業 > ライバルの「顧客奪還キャンペーン」なら、損失の半分をすぐに取り戻せます。
 Geri kazanma kampanyası ({0})	顧客奪還キャンペーン（{0}）
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	{0}エリアで顧客奪還キャンペーン：割引クーポンと広告。 
 Bölge sadakati %{0:0} → %{1:0}.	エリアのロイヤルティ {0:0}% → {1:0}%。
@@ -1030,7 +1296,7 @@ Makaron (6)|1490|Y	マカロン（6個）|1490|Y
 şirketin {0}. gününden sonra	会社の{0}日目以降
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	バーチャルキッチンの開設（厨房、設備、最初のブランド）
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	バーチャルキッチンがオープンしました（{0}）：最初のブランド{1}がアプリに登場。 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	手数料なし、食材費は売上の32%。新ブランドやメニュー開発は事業 > キッチンで。
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	手数料なし、食材費は売上の32%。新ブランドやメニュー開発は事業 > 自分の店で。
 Sanal mutfak: yeni marka ({0})	バーチャルキッチン：新ブランド（{0}）
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	新しいバーチャルブランド：{0}（{1}）。同じ厨房で調理します。調理スタッフ費が1日{2}追加されました。
 Sanal mutfak: {0} menü geliştirme	バーチャルキッチン：{0}のメニュー開発
@@ -1263,11 +1529,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	ピークボ
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	ボーナスと予約配達 + 必要に応じて配達員募集を開始/停止
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	ボーナス、予約配達、募集 + 店舗での待ち時間が長いと優先調理の契約
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · ゲームを閉じている間の収益{0:0}%、最大{1:0}時間
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	最大のプラットフォームパッケージを使用中です：エリアに車両センターを建てるか拡張しましょう（事業 > エリア、{0}、+{1}アカウント）。
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	先に「{0}」エリアを開放し（事業 > 店舗、{1}）、それから開発で配達員パッケージをアップグレードしましょう。
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	配達員パッケージのアップグレードには{0}。またはエリアに車両センターを建てましょう（事業 > エリア、{1}、+{2}アカウント）。
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	最大のプラットフォームパッケージを使用中です：エリアに車両センターを建てるか拡張しましょう（事業 > 店舗、{0}、+{1}アカウント）。
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	先に「{0}」エリアを開放し（事業 > 店舗、{1}）、それから会社 > アップグレードで配達員パッケージをアップグレードしましょう。
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	配達員パッケージのアップグレードには{0}。またはエリアに車両センターを建てましょう（事業 > 店舗、{1}、+{2}アカウント）。
 Kurye paketini yükseltmek için {0}.	配達員パッケージのアップグレードには{0}。
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	開発で配達員パッケージをアップグレードする（{0}）か、配達員と契約を解除しましょう。
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	会社 > アップグレードで配達員パッケージをアップグレードする（{0}）か、配達員と契約を解除しましょう。
 önce merkez ofisi büyüt ({0})	先に本社を拡張（{0}）
 Geliştirme: {0} → {1}	アップグレード：{0} → {1}
 {0} tamamlandı: {1}	{0}完了：{1}
@@ -1561,13 +1827,13 @@ market siparişleri ~%{0:0} fazla	食料品の注文が約{0:0}%増
 market siparişleri az	食料品の注文が減少
 siparişlerin ~%{0:0}'i etkinlik alanından	注文の約{0:0}%がイベント会場周辺から
 Dün {0} sipariş iptal oldu ya da kaçtı. 	昨日は{0}件の注文がキャンセルまたは取り逃しになりました。 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	配達員アカウントが上限です：開発でプラットフォームのレベルを上げましょう。
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	登録手続き中の候補者が{0}人います：募集画面から新人ボーナスや広告で早めましょう。
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	募集画面で広告を出すか、新人ボーナスをオンにしましょう。
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	配達員アカウントが上限です：会社 > アップグレードでプラットフォームのレベルを上げましょう。
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	登録手続き中の候補者が{0}人います：チーム > 応募者から新人ボーナスや広告で早めましょう。
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	チーム > 応募者で広告を出すか、新人ボーナスをオンにしましょう。
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	ヒント：夜のピーク（18:00～21:00）が近づいています。配達員は{0}{1}人で、この店舗数なら最低{2}人がおすすめです。{3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	ヒント：昼のピーク（12:00～14:00）が近づいていますが、配達員は{0}人だけです。待たされた注文はキャンセルになります — 
-Kayıtlar'dan kayıt kampanyası başlat.	募集画面から募集キャンペーンを始めましょう。
-Gelişim'den kurye sınırını artır.	開発で配達員の上限を増やしましょう。
+Ekip > Başvurular'dan kayıt kampanyası başlat.	チーム > 応募者から募集キャンペーンを始めましょう。
+Şirket > Geliştirme'den kurye sınırını artır.	会社 > アップグレードで配達員の上限を増やしましょう。
 Mesaj — {0}: {1}	メッセージ — {0}：{1}
 Mesaj — {0}: {1} (cevap bekliyor)	メッセージ — {0}：{1}（返信待ち）
 Cevap gelmedi, kurye kendi karar verdi: 	返信がなかったので、配達員が自分で判断しました： 
@@ -1837,7 +2103,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	天気{0}（�
 {0} kurye izinde/hasta	配達員{0}人が休暇中／病欠
 grip dalgası sürüyor	インフルエンザ流行中
 Yarının planı ({0}): 	明日の計画（{0}）： 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 提案：夜は忙しくなります。キャンペーンで夜間ボーナスをオンにできます。
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 提案：夜は忙しくなります。事業 > キャンペーンで夜間ボーナスをオンにできます。
 Yaklaşan etkinlik: {0}	近づくイベント：{0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	{0}が3日後に始まります（{1}、{2}日間）。{3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	イベント期間中の目標：先週の平均と同じ配達件数、かつキャンセル＋取り逃しが通常より6ポイント以内であること。 
@@ -2126,7 +2392,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	昨日は{0:0}時間オンラインだった。稼働時間は1日約{1:0}時間
 kimlik kontrolünde selfie tutmadı	本人確認でセルフィーが一致しなかった
 hesabıyla teslimat yapan kişi kaza yaptı	本人のアカウントで配達していた人物が事故を起こした
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0}に不審な点があります：{1}。他人がアカウントを使っている？配達員 > カード >「セルフィーを要求」。
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0}に不審な点があります：{1}。他人がアカウントを使っている？チーム > 配達員 >「セルフィーを要求」。
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	注文#{0}のお客様：「来た配達員がアプリの写真と違う人だった」
 #{0} teslimatı bir {1} için fazla hızlıydı	配達#{0}は{1}にしては速すぎました
 istediğin selfie tutmadı	要求したセルフィーが一致しなかった
@@ -2146,7 +2412,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	監査の罰金：アカ
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	監査で、あなたのアカウントが他人に使われていたことが判明しました。再発した場合はアカウントを閉鎖します。
 Denetim: hesap paylaşımı	監査：アカウント共有
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	月末の監査で、配達員アカウント{0}件（{1}）が他人に使われていたことが判明しました。 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	罰金：{0}、評判が低下しました。募集 > アカウントのルール > 本人確認で防げます。
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	罰金：{0}、評判が低下しました。チーム > 応募者 > ルール > 自撮り確認で防げます。
 Hızlı	迅速
 Sıkı	厳格
 Kayıt formu	登録フォーム
@@ -2218,10 +2484,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	誰も�
 Neredeyse yorulmaz: yorgunluk yarıya iner.	ほとんど疲れない：疲労が半減。
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	創業当初からいるかのよう：ほとんど辞めず、配達ごとに経験が2倍。
 Efsane kurye: {0}	伝説の配達員：{0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	伝説の配達員が応募してきました：{0}。{1} チーム > 募集にいます、お見逃しなく！
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	伝説の配達員が応募してきました：{0}。{1} チーム > 応募者にいます、お見逃しなく！
 Efsane koleksiyonu: {0}	伝説コレクション：{0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	{0}がチームに加わりました。{1}\n\nコレクションの伝説は{2}/{3}人 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	（チーム > 伝説）。コレクションはゲームをまたいで引き継がれます。
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	（目標 > コレクション）。コレクションはゲームをまたいで引き継がれます。
 Gece kuşu	夜型
 Sabahçı	朝型
 Güler yüzlü	愛想がいい
@@ -2410,7 +2676,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	速度
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	上部バーか1〜8キーで時間を早送りできます。続けるには2x以上を選んでください。
 Hazırsın!	準備完了！
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	資金とローンの返済は財務で確認しましょう。年末には税金があるので、資金に余裕を残しておきましょう。 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	資金とローンの返済は会社 > お金で確認しましょう。年末には税金があるので、資金に余裕を残しておきましょう。 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	薄く表示されたメニューは今後数日で開放されます。Esc＝メニュー（保存／終了）。
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2634,12 +2900,12 @@ Ekonomi	経済
 Harita	マップ
 Gelişmiş	詳細
 Arayüz	インターフェース
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	ロック中のメニュー：開発は{0}日目、キャンペーンは{1}日目、グラフは{2}日目、サポートは{3}日目、 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	ロック中のメニュー：アップグレードは{0}日目、キャンペーンは{1}日目、統計は{2}日目、サポートは{3}日目、 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	マーケットは{0}日目（または条件達成時）、レビューは最初のお客様レビューで開放されます。「最初から全メニューを開放」ですべてすぐに開放されます。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	UIスタイル（v2 ハッピー：明るいパネル、3Dアイコン、メニューは下 · クラシック：ダーク、メニューは左）
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	ウィンドウを開いたらマップを右にずらす（ウィンドウがマップを隠さない）
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	マップに配達利益を表示（浮かび上がる「+0.88 €」表示）
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	説明を「?」吹き出しではなく常に表示（配達員募集）
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	説明を「?」吹き出しではなく常に表示（応募者）
 Bütün menüleri baştan aç (deneyimli oyuncular için)	最初から全メニューを開放（上級者向け）
 Başlangıç rehberini yeniden göster	スタートガイドをもう一度表示
 Başlangıç rehberini kapat	スタートガイドを閉じる
@@ -2695,7 +2961,7 @@ Vergi	税金
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	12月31日に（収入−経費）に対して支払います。経費は控除されます。年の途中でも予告なしに税金や手数料が発生します： 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	地方事業税、消費税の差額、税務調査、自治体の手数料、労働安全基金など。税金が還付されることもあります。資金には常に余裕を残しておきましょう。
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	年末に、その年の利益（収入−経費）に対して累進課税されます。経費は控除されます。 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	3か月ごとに予定納税が前払いで請求されます（財務 > 税金）。
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	3か月ごとに予定納税が前払いで請求されます（会社 > お金）。
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	利益の各区分にそれぞれの税率がかかります：会社が大きくなるほど、利益の上の部分により高い税率がかかります。
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	ゲームがカクつく場合は品質を下げてください。自動：ゲームがフレームレートを見て自動調整します。 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	高：やわらかい影、アンビエントオクルージョン、ミニチュア風ぼかし、ブルーム。低：くっきりした影、低い解像度、 
@@ -2849,7 +3115,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	自社キ�
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	ビジネスパートナー · 法人向け配達（手数料なし、1件ごとの料金）
 Senin kargo deponun · paket dağıtımı	自社の宅配便倉庫 · 荷物の配送
 Senin marketin · komisyonsuz	自社マーケット · 手数料なし
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	同じキッチンで{0}ブランドを調理中。詳細は事業 > キッチンで。
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	同じキッチンで{0}ブランドを調理中。詳細は事業 > 自分の店で。
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	メニュー {0}/3 · 人気度 {1:0.00} · 今日の注文{2}件
 Dün net	昨日の純利益
 satış − malzeme − gider	売上 − 材料費 − 経費
@@ -3245,7 +3511,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	バッグが汚れた配達員{0}人 · 傷んだバッグ{1}個
 Çantası kirli olanların hepsini uyar	バッグが汚れた全員に注意
 Çanta yıpranması	バッグの消耗
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	配達{0}件で保温バッグが傷みます。新しいものは配達員画面から購入できます。
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	配達{0}件で保温バッグが傷みます。新しいものはチーム > 配達員から購入できます。
 {0} çanta yıpranmış	傷んだバッグ{0}個
 Yıpranmış çanta yok	傷んだバッグなし
 Kurye bazında	配達員ごと
@@ -3639,7 +3905,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	1日の�
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	配達員アカウントが上限です：手続きを終えた{0}人がアカウントを待っています。{1}
 Haftalık kurye kapsaması	週間配達員カバー率
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	数字：その曜日のその時間帯に働く配達員数。赤：注文はあるが配達員がいない。黄：配達員が少ない。 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	灰：その時間帯は注文が少ない。配達員は勤務時間に基づいてカウントされます（配達員募集の候補者は含みません）。
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	灰：その時間帯は注文が少ない。配達員は勤務時間に基づいてカウントされます（チーム > 応募者の候補者は含みません）。
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}：注文{2}（平日）、{3}（週末）
 {0} eksik ({1}). {2}	{0}人不足（{1}）。{2}
 {0} çalışan adayları göster	その時間帯に働く候補者{0}人を表示
@@ -3657,7 +3923,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}：締切
  ({0} bekliyor)	 （{0}人待機中）
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	配達員アカウントが上限で、{0}人が手続き中です：新しい応募は自動的に待機リストに入ります 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	（{0}人）。開発で配達員アカウントの上限を増やすと手続きに入ります。
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	（{0}人）。会社 > アップグレードで配達員アカウントの上限を増やすと手続きに入ります。
 Kontrol sıkılığı	審査の厳しさ
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	書類、運転免許と保険（原動機付き車両）、就労許可を確認します。
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	早い：審査は数時間で、全員合格します（いい加減な配達員も）。
@@ -3681,7 +3947,7 @@ Kural yok	ルールなし
 Müşteri puanı en az (son ~30 teslimat):	最低顧客評価（直近約30件の配達）：
 Ayda teslim almayı iptal en fazla:	月間の受け取りキャンセル上限：
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	本人確認（セルフィー）：アカウントを他人に使わせている配達員を見つけます：
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	{0}人の配達員に不審な点があります：他人がアカウントを使っている可能性があります（配達員 > カード > 「セルフィーを依頼」）。
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	{0}人の配達員に不審な点があります：他人がアカウントを使っている可能性があります（チーム > 配達員 > 「セルフィーを依頼」）。
 {0} kuryenin puanı sınıra yakın.	{0}人の配達員の評価が基準に近づいています。
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	現在アカウント停止中：配達員{0}人（配達員画面のカードに表示）。
 Süreçteki adaylar ({0})	手続き中の候補者（{0}）
@@ -4138,7 +4404,7 @@ Alındı	取得済み
 {0} puan · puanın yetmiyor	{0}ポイント · ポイント不足
 Otomatik atama (dispatcher)	自動割り当て（ディスパッチャー）
 Atamada kârı öncele (kapalıysa en hızlı kurye)	割り当てで利益を優先（オフ：最速の配達員）
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	基本割り当て：最も近い配達員に依頼します。スマート割り当ては開発メニューにあります。
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	基本割り当て：最も近い配達員に依頼します。スマート割り当ては会社 > アップグレードメニューにあります。
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	混雑：待機中の注文が待機中の配達員より多い状態です。注文しないお客様がおり（一部は低評価を残します）、配達エリアが縮小しました。対策：配達員を増やすかブーストを。配達員アカウントが上限なら、新しい店舗とは契約しないでください。
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	返金ポリシー（お客様が「届かない／欠品があった」と返金を求めた場合）：
 Kara liste: şaka sipariş veren adreslerden sipariş alma	ブラックリスト：いたずら注文をする住所からの注文を受けない
@@ -4198,7 +4464,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	自動割り当ての開放条件：{0}。
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	今日失った注文：{0} · まとめ配達：{1}  （カーソルを合わせると詳細）
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	ケータリング研修済みの配達員：{0}（バイク／車）。時間通りの配達で：ボーナス、評判、店舗の満足度。
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	ケータリング研修済みの配達員がいません：配達員 > カード > 研修（バイクか車の配達員）。
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	ケータリング研修済みの配達員がいません：チーム > 配達員 > カード > 研修（バイクか車の配達員）。
 BEKLEYEN ({0})	待機中（{0}）
 YOLDA ({0} + {1} ROBOTTA)	配達中（{0}＋ロボット{1}）
 YOLDA ({0})	配達中（{0}）
@@ -4406,7 +4672,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	サポートはすでに#{0}について店舗に電話しました。準備完了まで約{1:0}分。
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	サポート（{0}）が{1}に電話しました：#{2}は優先され、約{3:0}分後に準備完了。
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	シフト中のサポートがいません。{0}が自分で店舗と話し、#{1}が少し早まりました（約{2:0}分）。
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	シフト中のサポートスタッフがいません。{0}は待ち続けています（約{1:0}分）。サポートでスタッフを採用できます。
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	シフト中のサポートスタッフがいません。{0}は待ち続けています（約{1:0}分）。チーム > サポートでスタッフを採用できます。
 Bugün henüz tamamlanan görev yok.	今日完了したタスクはまだありません。
 {0}'dan teslim alındı	{0}で受け取り済み
 Müşteriye ulaşılamadı	お客様に連絡がつきませんでした
@@ -4427,12 +4693,12 @@ Son 7 günün ortalama net kârı: {0}/gün	過去7日間の平均純利益：{0
  (son 3 gün {0}, %{1:0})	 （直近3日間 {0}、{1:0}%）
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 大きなマイルストーンを達成するたびに収入が永続的に増えます。\n
 Marka: {0}.\n	ブランド：{0}。\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	会社の価値 {0}（開発 > 成長：会社を売却し、ブランドポイントを持って新しい街で始められます）。
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	会社の価値 {0}（会社 > アップグレード：会社を売却し、ブランドポイントを持って新しい街で始められます）。
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	評判 {0:0.00} / 5。過去14日間のお客様評価の平均（キャンセルは星1つ、遅延配達は 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	最低でも星0.5減、混雑で注文をやめたお客様の4分の1が星2つを付けます）。 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	今日 {0}{1:0.00}。評判が上がるほど注文が増えます。
 Şu an çevrimiçi {0} kurye, toplam {1}.	現在オンラインの配達員{0}人、合計{1}人。
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 配達員アカウント上限{0}（開発 > プラットフォームパッケージ）。
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 配達員アカウント上限{0}（会社 > アップグレード：プラットフォームパッケージ）。
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	連続記録：{0}件連続で時間通りの配達（会社記録{1}）。遅延やキャンセルで記録が途切れます。 
 Rekor gün sayısı {0}, en kârlı gün {1}.	記録的な日数{0}、最も利益の出た日{1}。
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}、{1} {2} · {3} · {4} · {5}年目 · 会社の{6}日目
@@ -4442,7 +4708,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	市場シェ
  (+{0:0.0} puan).	 （+{0:0.0}ポイント）。
  (−{0:0.0} puan).	 （−{0:0.0}ポイント）。
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}：{1:0}% · 配達員{2}人 · 評判{3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\nクリック：店舗 > ライバル。
+\nTıkla: İşletme > Rakipler.	\nクリック：事業 > ライバル。
 günlük kâr · ×{0:0.00}	1日の利益 · ×{0:0.00}
 çevrimiçi · hesaplar dolu	オンライン · アカウント上限
 seri · rekor {0}	連続記録 · 最高{0}
@@ -4452,7 +4718,7 @@ pazar payı	市場シェア
 Uygulama çöktü	アプリがダウン
 {0:0} dk daha sipariş gelmiyor	あと{0:0}分間注文が入りません
 Vergi borcu {0}	税金の滞納 {0}
-Her gün %2 büyür · tıkla: Finans	毎日2%増加 · クリック：財務
+Her gün %2 büyür · tıkla: Şirket > Para	毎日2%増加 · クリック：会社 > お金
 {0} gün daha	あと{0}日
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1}日 · そこの注文 −{2:0}%
 Taksit {0} · {1}	返済 {0} · {1}
@@ -4568,7 +4834,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	準備
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -4767,7 +5033,7 @@ nakit ödenmedi	現金未払い
 kart çalıntı çıktı	カードが盗難品と判明
 Kayıp {0}, {1} boşuna gitti. 	損失 {0}、{1}が無駄になりました。 
 Adres kara listeye alındı.	この住所をブラックリストに登録しました。
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	注文 > ブラックリストがオンなら、この住所からは再び注文できません。
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	注文 > ルール > ブラックリストがオンなら、この住所からは再び注文できません。
 soğuk geldi	冷めて届いた
 eksik geldi	品物が足りなかった
 İade #{0} (müşteri: "{1}")	返金 #{0}（顧客：「{1}」）
@@ -4792,7 +5058,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	注意：ケータリング研
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	法人注文のオファー：{0}、{1}人分のランチ（{2}）、配達 {3}。 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	配達料 {0} + 時間内ボーナス {1}。注文ウィンドウから受注してください。
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	法人注文を受注しました：{0}、配達 {1}。
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 ケータリング研修済み（バイク／車）の配達員がいません：配達員 > カード > 研修。
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 ケータリング研修済み（バイク／車）の配達員がいません：チーム > 配達員 > カード > 研修。
 Kurumsal sipariş primi ({0})	法人注文ボーナス（{0}）
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	法人注文を時間通りに配達しました：{0}は満足しています。ボーナス {1}。
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	法人注文が{0:0}分遅れで配達されました：{1}はボーナスを支払いませんでした。
@@ -4821,7 +5087,7 @@ Normal müşteri	普通の顧客
 Otomatik atama açıldı	自動割り当てが解放されました
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	注文を自分で配達員に割り振る方法を覚えました：どの配達員が空いているか、どれが近いか、現金上限、車両の航続距離、重量。\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	これからはソフトウェアに任せられます：自動割り当てが新しい注文ごとに最適な配達員へオファーを出します（注文ウィンドウの 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	「自動割り当て」スイッチ。いつでもオフにして手動に戻せます）。スマート割り当て（まとめ配達、需要ピーク対応）は開発の Dispatcher ソフトウェアで手に入ります。
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	「自動割り当て」スイッチ。いつでもオフにして手動に戻せます）。スマート割り当て（まとめ配達、需要ピーク対応）は会社 > アップグレードの Dispatcher ソフトウェアで手に入ります。
 kilit açıldı	解放
 Otomatik atamayı aç	自動割り当てをオンにする
 Şimdilik elle devam	当面は手動で続ける
@@ -4830,7 +5096,7 @@ Otomatik atamayı aç	自動割り当てをオンにする
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	注文#{0}の顧客にまったく連絡がつきませんでした。注文は{1}の手元に残りました 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	（顧客は代金を支払済み、料理は配達員のものに）。
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	{0}から注文が入りましたが、医薬品認定の配達員がオンラインにいないため受けられませんでした。 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	配達員 > カード > 研修：「医薬品配達認定」。
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	チーム > 配達員 > カード > 研修：「医薬品配達認定」。
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	{0}から{1}の重い注文が入りましたが、車の配達員がいないため受けられませんでした。
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	{0}から{1}の注文が入りましたが、運べる配達員がいないため受けられませんでした。
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	{0}から{1}離れた場所への注文が入りましたが、その距離まで行ける配達員がいません 
@@ -4849,7 +5115,7 @@ mutfak çok yoğun	キッチンが混みすぎている
 müşteri fikrini değiştirdi	顧客の気が変わった
 {0:0} dk kurye bulunamadı, vazgeçti	{0:0}分間配達員が見つからず、諦めた
 söz verilen saati {0:0} dk geçti, vazgeçti	約束の時間を{0:0}分過ぎ、諦めた
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 （直近1時間でさらに{0}件のキャンセル：配達員募集を確認してください。）
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 （直近1時間でさらに{0}件のキャンセル：チーム > 応募者を確認してください。）
 Boşa gidiş ücreti #{0}: {1}	空振り料金 #{0}：{1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	店舗で待っていたため、空振り料金を受け取りました
 yoldaydı, yeni işe geçti	移動中だったため、新しい仕事に移りました
@@ -4922,7 +5188,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	ゲームのバランス基準となる難易度。開始資金 
 : ilk iki hafta kasa dar, her harcamayı düşün.	：最初の2週間は資金が厳しいので、出費はよく考えましょう。
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	統計
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -4931,20 +5197,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	ロボット
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	宅配便
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	サブスク
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	自動化
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu
@@ -6641,8 +6907,8 @@ Daralt	たたむ
 Yalnız en önemli {0} kart görünsün	重要なカード{0}枚だけ表示
 +{0} daha	ほか+{0}
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	料理ができてから配達員が遅れて着き、カウンターで冷めています：この地区に配達員を増やすか、ディスパッチャーや割り当ての高速化を
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	寒いとすぐ冷めます：配達員に保温バッグを（装備）
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	移動時間が長すぎます（遠い客、まとめ配達）：保温バッグ（装備）か速い乗り物を
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	寒いとすぐ冷めます：配達員に保温バッグを（チーム > 装備）
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	移動時間が長すぎます（遠い客、まとめ配達）：保温バッグ（チーム > 装備）か速い乗り物を
 kurye geç geliyor	配達員の到着が遅い
 soğuk hava	寒い天気
 yol uzun	長い移動
@@ -6652,7 +6918,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	温かい料理：�
 Yemeği soğuk götürüyor (~%{0:0})	料理を冷めた状態で届ける（約{0:0}%）
 : termal çantası yok	：保温バッグなし
 . En çok: {0} %{1:0} ({2})	。最も多いのは{0} {1:0}%（{2}）
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。配達員{0}人がよく料理を冷めた状態で届け、保温バッグを持っていません（装備）
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	。配達員{0}人がよく料理を冷めた状態で届け、保温バッグを持っていません（チーム > 装備）
 {0} ortada	賭け金 {0}
 YAZI!	表！
 +{0} · tıkla: devam	+{0} · クリックで続ける
@@ -6918,3 +7184,320 @@ SAYFA	ページ
 EK · KISAYOLLAR	別紙 · ショートカット
 KAPAT	閉じる
 ŞİRKET KURULUŞ DOSYASI	会社設立ファイル
+Haberler	ニュース
+Şirketin geliri	会社の収入
+Sipariş #{0}	注文 #{0}
+Fatura: {0} gün	請求: {0}日
+{0:0} dk	{0:0} 分
+günlük kâr	1日の利益
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	契約済み
+{0} yeni	新規{0}件
+{0}. bölge	エリア{0}
+Son 7 günün günlük ortalama kârı	過去7日間の1日平均利益
+Memnuniyet {0:0}/100	満足度 {0:0}/100
+iş ortağı	ビジネスパートナー
+%{0:0.#} komisyon	手数料 {0:0.#}%
+Ayrılabilir	離脱のおそれ
+Yalnız senin	専属
+komisyon %{0:0.#} · sepet {1}–{2}	手数料 {0:0.#}% · 注文額 {1}–{2}
+Anlaş	契約
+bu ay sipariş	今月の注文
+payın	あなたのシェア
+Ayrıntı	詳細
+Memnuniyet {0:0}/100, ayrılabilir	満足度 {0:0}/100、離脱のおそれ
+Dükkan zor durumda: {0}	経営難の店舗：{0}
+{0} · sözleşme {1} gün	{0} · 契約残り{1}日
+Ortaklık seviyesi {0}. bölgede açılır	提携レベルはエリア{0}で解放
+{0} sonrası	{0}以降
+komisyon +2 puan	手数料 +2ポイント
+en üst komisyon	手数料は上限
+Şans %{0:0}	確率 {0:0}%
+Yalnız seninle	専属契約
++%15 sipariş	注文 +15%
++%15 sipariş, −3 puan	注文 +15%、−3ポイント
+Öncelikli mutfak	優先調理
+açık · komisyon −{0:0} puan	有効 · 手数料 −{0:0}ポイント
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0}分、−{2:0}ポイント
+Ortaklık Sv {0}	提携 Lv{0}
+Sv {0}: ×{1:0.#}	Lv{0}: ×{1:0.#}
+Seviye al	レベル購入
+{0} seviye al	{0}レベル購入
+Teklif et (şans %{0:0})	提案する（確率 {0:0}%）
+{0} primle teklif et (şans %{1:0})	{0}の契約金つきで提案（確率 {1:0}%）
+sepet	注文額
+Tahmini kazanç	予想収益
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	ほかの店舗の過去7日間の実績に基づくおおよその予想です。
+Kendini çıkarır	元が取れるまで
+Ağır sipariş gelir	重い注文が入る
+~{0} günde	約{0}日
+bir kez ödenir	初回のみ
+Yeni dükkanla kendi anlaşsın	新店舗と自動で契約
+Dükkana yatırsın	店舗に投資
+her sabah kasadan en çok	毎朝、資金からの上限
+Maaşı {0}/ay	給与 {0}/月
+{0} · yetenek %{1:0}	{0} · 能力 {1:0}%
+Uzmanlık	専門
+Yeni sözleşme	新規契約
+Yenileme	契約更新
+Verdiği karar	下した判断
+Dükkan seviyesi	店舗レベル
+Bütün müdürler	マネージャー全員
+{0} dükkan · {1} anlaşmalı	店舗{0}件 · 契約済み{1}件
+{0} yeni dükkan	新店舗{0}件
+Bölge müdürü {0}. bölgede açılır	エリアマネージャーはエリア{0}で解放
+Müdür · seviye {0}	マネージャー · レベル{0}
+Sv {0}: {1} gün	Lv{0}: あと{1}日
+Sipariş hücumu	注文ラッシュ
+sürüyor	実施中
+2 saat sipariş ×{0:0.#}	2時間 注文×{0:0.#}
+{0} hazır	{0}に再使用可
+Başlat	開始
+Filo merkezi Sv {0}	車両センター Lv{0}
++{0} kurye hesabı	配達員アカウント +{0}件
+{0} kalır	残り {0}
+{0} eksik	{0} 不足
+fatura bugün	今日が支払い期限
+{0} gün sonra fatura	請求書まで{0}日
+Liste	リスト
+Şirketin değeri	会社の価値
+Ortala	中央へ
+proje seç	研究を選ぶ
+Ofis Sv {0}	オフィス Lv{0}
+ Sv {0}	 Lv{0}
+kalıcı bonus	永続ボーナス
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#}日
+Sıradan çıkar	待機から外す
+Sıraya ekle	待機に追加
+Önce "{0}" al	先に「{0}」を取得
+{0} / {1} proje	研究 {0} / {1}
+{0:0} gün	{0:0}日
+Yükselt	アップグレード
+Araştır	研究する
+Sıradaki: {0}	次：{0}
+Günlük kâr	1日の利益
+7 günün ortalaması	7日間の平均
+Satarsan	売却すると
+cebinde {0}	所持 {0}
+Son 3 gün	直近3日
+Komisyon çarpanı	手数料倍率
+Geliştirmelerin günlük gideri	アップグレードの1日コスト
+Gidişat	推移
+Kaçanlar	取り逃し
+günde {0} · en iyi {1}	1日{0} · 最高 {1}
+ortalama %{0:0.#} · {1} sipariş	平均 {0:0.#}% · 注文{1}件
+günde ~{0}	1日約{0}
+dönem sonundaki değer	期間末の値
+Hangi saatte sipariş kaçıyor?	取り逃しが多い時間は？
+Kaçan	取り逃し
+Gelen	受注
+Kurye açığı	配達員不足
+Saat saat	時間別
+Son 7 gün, saat saat	過去7日間、時間別
+Haritada	地図
+Ne yapmalı?	どうする？
+kurye eksik	不足
+kurye boş	手すき
+dengede	均衡
+Gece kuryesi az	夜の配達員が少ない
+gece siparişlerinin %{0:0}'i kaçıyor	夜の注文の{0:0}%を取り逃し
+Aday bul	応募者を見る
+{0}, {1} arası	{0}、{1}
+siparişlerin %{0:0}'i kaçıyor	注文の{0:0}%を取り逃し
+mikro hub kuryeleri oraya yakın bekletir	マイクロハブで配達員が近くに待機
+prim daha çok kuryeyi çevrimiçi yapar	ボーナスで配達員が増える
+Geliştirmeye bak	アップグレードへ
+Primi artır	ボーナスを上げる
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00ごろ配達員が{1:0}人不足
+akşam primi şimdi %{0:0}	夜のボーナスは現在{0:0}%
+akşam primi kapalı	夜のボーナスはオフ
+Kurye bul	配達員を探す
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00ごろ配達員{1:0}人が手すき
+işletmelere teslimat bu saatlere paket getirir	法人配送がこの時間を埋める
+yeni dükkanla anlaş	新しい店舗と契約しよう
+Dükkanlara bak	店舗を見る
+Her şey yolunda	すべて順調
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	取り逃しは少なく、どの時間も配達員は足りています。
+Akşam primi	夜のボーナス
+Öğle primi	昼のボーナス
+Kötü hava	悪天候
+Sürpriz prim	サプライズボーナス
+Haftalık ödül	週間報酬
+Aylık ödül	月間報酬
+Öne çıkarma	おすすめ表示
+otomatik	自動
+sabah, öğle	朝・昼
+sabah	朝
+öğle	昼
+{0} üye	会員{0}人
+her gün {0}–{1}	毎日 {0}〜{1}時
+kuryelere ek ödeme	配達員への上乗せ
+Bugün bu saatte iptal	今日この時間のキャンセル
+kötü havada kendiliğinden	悪天候で自動オン
+sipariş ×{0:0.00}	注文 ×{0:0.00}
+Kurye hava bonusu	配達員の悪天候手当
+Müşteri hava ücreti	お客様の悪天候料金
+cumartesi, pazar	土・日
+Sabah {0}–{1}	朝 {0}〜{1}時
+Öğle {0}–{1}	昼 {0}〜{1}時
+hafta içi, saatini şirket seçer	平日、時間は会社が決定
+her pazartesi sıfırlanır	毎週月曜にリセット
+her ay başında sıfırlanır	毎月初にリセット
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	目標を達成した配達員全員に支払われます。その配達の利益を超えると赤字です。
+Kurye başına ödül	1人あたりの報酬
+Hedefi tutturan	達成者
+{0} paketten kârın	{0}件の利益
+dükkanlar reklam için öder	店舗が広告費を支払う
+Reklamlı dükkan	広告中の店舗
+Teslimat puanı	配達の評価
+−{0:0.00} yıldız	−{0:0.00} 星
+{0} dükkan · {1}	店舗{0}件 · {1}
+Toplam gelir	累計収入
+Üyeler daha sık sipariş verir	会員は注文回数が増える
+Aylık üyelik ücreti	月会費
+{0} üstü sepette teslimat	{0}以上の注文の配達料
+ücretsiz	無料
+Kur	導入
+aylık ücret	月額料金
+{0} (hedef {1:0})	{0}（目標 {1:0}）
+Üyelerin siparişi	会員の注文
+Dün kalan	昨日の残り
+Toplam üyelik geliri	会費収入の累計
+Çevrimiçi kurye	オンラインの配達員
+artar	増える
++1 paket	+1件
+Sipariş reddi	注文の拒否
+Her sabah kendi dolsun	毎朝自動で補充
+hedef %{0:0}	目標 {0:0}%
+Reyonu doldur	売り場を補充
+dolu	満杯
+Kendi marketin	自社マーケット
+komisyon yok	手数料なし
+bugün sipariş	今日の注文
+bugün brüt kâr	今日の粗利
+Stokta yoktu	在庫切れ
+{0} toplayıcı	ピッキング係{0}人
+Hepsini doldur · {0}	すべて補充 · {0}
+Raflar dolu	棚は満杯
+günlük gider	1日のコスト
+brüt marj	粗利率
+Toplayıcı	ピッキング係
+Henüz kilitli	まだロック中
+Marketi aç	マーケットを開く
+Popülerlik {0:0.00}	人気度 {0:0.00}
+{0} · menü {1}/3	{0} · メニュー {1}/3
+dün net	昨日の純利益
+Bugünkü satış	今日の売上
+Toplam kalan	累計の残り
+Açıldığından beri	開店から
+marka	ブランド
+İlk marka	最初のブランド
+Yeni marka	新ブランド
+Mutfağı kur	キッチンを開く
+Ödenecek	支払い予定
+Gelir gider	収支
+Ek para	追加資金
+bugün net	今日の純利益
+günlük sabit gider	1日の固定費
+30 günde ödenecek	30日以内の支払い
+kendi ödenir	自動支払い
+geç	遅延
+haciz {0} gün sonra	差し押さえまで{0}日
+{0}. fatura / {1}	請求書 {0} / {1}
+son gün {0}	期限 {0}
+İşletme faturası	運営費の請求書
+Gelecek fatura	次の請求書
+birikiyor	積み立て中
+her gece kârının %{0:0}'i	毎晩、利益の{0:0}%
+Vergi borcu	税金の滞納
+her gün %2 büyür	毎日2%増える
+Acil banka kredisi	銀行の緊急融資
+her gün {0}	毎日{0}
+Kredi taksidi	ローン返済
+{0} kaldı	残り {0}
+Kurye kazançları	配達員の報酬
+{0} kesimi	{0} 締め
+Yatacak kurye ödemeleri	振込予定の報酬
+Geçici vergi	予定納税
+tahmini	見込み
+Destek maaşları	サポートの給与
+ay başında	月初
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	今夜、取立人が利益の{0:0}%を持っていく
+Ek para bul	資金を調達
+Vergi borcu {0}, her gün %2 büyür	税金の滞納{0}、毎日2%増加
+Fatura için {0} eksik, {1} gün kaldı	請求書に{0}不足、残り{1}日
+Şartlar	条件
+Ödenecek bir şey yok	支払いはありません
+Ödenenler	支払い済み
+{0} günde kazanırsın	{0}日で稼げる額
+Ödeyince	支払うと
+1 kart seç	カードを1枚選択
+Kâğıdı aç	請求書を開く
+Borç bul	借りる
+Tutar her gece büyür.	金額は毎晩増えます。
+Taksiti öde	返済する
+Kurulum kredisi	開業ローン
+Öde · {0}	支払う · {0}
+Aldığın	借りた額
+Şimdiye dek kestiği	これまでの取り分
+Borcu kapat	完済する
+Ortalama vergi	平均税率
+Bu yıl ödenen	今年の納付額
+Vergi dökümü	税金の内訳
+Bu yılın vergisi	今年の税金
+Destek ekibine bak	サポートチームを見る
+dün	昨日
+Geçen hafta	先週
+Erken öde	繰り上げ返済
+Kurye sigortası	配達員の保険
+Kurye ödemesi	配達員への支払い
+Primler ve ödüller	ボーナスと報酬
+Paket başı {0}	1件あたり{0}
+not {0} / {1}	信用 {0} / {1}
+%{0:0} ödendi	{0:0}% 返済済み
+borç bitti	完済しました
+Taksit	返済
+tahmini {0} · %{1:0.#}	見込み{0} · {1:0.#}%
+henüz anlaşma yok	まだ契約なし
+{0} birikti · kesim {1}	{0}が貯まり中 · {1}締め
+Yatırım turu	資金調達ラウンド
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	保留中の{0}ポイントは破産か売却で確定します。確定ポイントは{1}、{2}周目。クリックでカードと特別注文の種類を表示します。
+İflas edip yeniden başla	破産してやり直す
+borcun; her gece kârının %{0:0}'i gidiyor	借金。毎晩、利益の{0:0}%が引かれます
+birkaç gün borç vermiyor	数日は貸してくれない
+Borç al	借りる
+geri ödeme {0}, her gece kârından pay alır	返済額{0}、毎晩利益の一部を取る
+{0} kazandın, {1} kaybettin · net {2}	{0}勝{1}敗 · 差引 {2}
+şans %{0:0}, günde 1 kez	確率{0:0}%、1日1回
+Yazı tura at	コインを投げる
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · 請求書{1}で経験1
+ilk iflastan sonra açılır	最初の破産後に解放
+Müşteri neden seni seçsin?	お客様に選ばれる理由は？
+teslim süresi	配達時間
+geç kalan	遅延
+Hizmet gücün	サービス力
+Şehrin talebi	街の需要
+geçen haftayla aynı	先週と同じ
+geçen haftadan {0}{1:0.#} puan	先週比 {0}{1:0.#}ポイント
+%{0:0} payda rakipler kızar	シェア{0:0}%でライバルが怒る
+Rakipler tetikte; %{0:0} payda saldırırlar	ライバルは警戒中。シェア{0:0}%で攻撃
+Rakipler saldırıda: sık hamle bekle	ライバルが攻勢。頻繁な動きに注意
+satın aldın	買収済み
+fiyat kırıyor · {0} gün	値下げ中 · {0}日
+reklam veriyor · {0} gün	広告中 · {0}日
+yatırım aldı · {0} gün	資金調達 · {0}日
+Satın al · {0}	買収 · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0}が値下げ：{1}の注文 −{2:0}%、{3}日
+{0} · {1} gün daha	{0} · あと{1}日
+{0} müşterisinin %{1:0}'i rakipte	{0}の顧客の{1:0}%がライバルに
+Geri kazan · {0}	取り戻す · {0}
+Kurye hesabı	アカウント
+Dağıtım	配車
+Avantajlar	特典
+İşletmelere	法人向け
+Tablet	タブレット
+sözleşme {0} gün	契約 {0}日
+{0}. günde	{0}日目
+değer {0} olunca	価値{0}で
+her gece	毎晩
+ilk haftadan sonra	1週目のあと

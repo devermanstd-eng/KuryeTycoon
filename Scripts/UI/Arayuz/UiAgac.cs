@@ -460,9 +460,10 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ durum
 
-        AgDurum AgacDurumu(AgacGorsel g)
+        AgDurum AgacDurumu(AgacGorsel g) => AgacDurumu(g.d);
+
+        AgDurum AgacDurumu(AgacDugum d)
         {
-            var d = g.d;
             var up = UpgradeManager.I;
             var e = EconomyManager.I;
             if (!GelisimAgaci.Acik(d)) return AgDurum.Gizli;
@@ -723,20 +724,28 @@ namespace KuryeTycoon
                     else g.sallanma = t;
                     return;
             }
+            AgacAl(d, () => AgacSatinAlindi(g), () => { g.sallanma = Time.unscaledTime; agacBarFlas = Time.unscaledTime; });
+        }
+
+        /// <summary>
+        /// Düğümün alımı (bu ağaç ve krem Geliştirme penceresi ortak): Ar-Ge projesini başlatır ya da sıraya koyar, geliştirmeyi
+        /// yükseltir, küçük bonusu alır. Pahalıysa onay sorar. oldu: alındı; olmadi: kilit ya da para yetmedi.
+        /// </summary>
+        void AgacAl(AgacDugum d, System.Action oldu, System.Action olmadi)
+        {
             if (d.arge != null)
             {
                 var a = ArGe.I;
                 var p = ArGe.Bul(d.arge);
-                if (a == null || p == null || a.Engel(p).Length > 0) { g.sallanma = t; return; }
-                bool siraya = !string.IsNullOrEmpty(a.aktif);
-                if (siraya)
+                if (a == null || p == null || a.Engel(p).Length > 0) { olmadi(); return; }
+                if (!string.IsNullOrEmpty(a.aktif))   // bir proje sürüyor: sıraya girer, bedeli sırası gelince
                 {
-                    if (a.Baslat(p)) AgacSatinAlindi(g); else g.sallanma = t;
+                    if (a.Baslat(p)) oldu(); else olmadi();
                     return;
                 }
                 ConfirmIfExpensive(p.bedel, "Ar-Ge",
                     Dil.F("{0}: {1:0} oyun günü sürer, bitince {2}. Bedel {3} peşin. Serbest kasan {4}.", p.ad, p.gun, p.etki, Ft(p.bedel), Ft(EconomyManager.I.FreeCash)),
-                    () => { if (a.Baslat(p)) AgacSatinAlindi(g); else { g.sallanma = Time.unscaledTime; agacBarFlas = Time.unscaledTime; } });
+                    () => { if (a.Baslat(p)) oldu(); else olmadi(); });
                 return;
             }
             if (d.buyuk)
@@ -744,15 +753,15 @@ namespace KuryeTycoon
                 var up = UpgradeManager.I;
                 int lv = up.Level(d.kind);
                 int cost = up.NextCost(d.kind);
-                if (cost < 0 || up.IsLocked(d.kind)) { g.sallanma = t; return; }
+                if (cost < 0 || up.IsLocked(d.kind)) { olmadi(); return; }
                 var def = UpgradeManager.Def(d.kind);
                 ConfirmIfExpensive(cost, Dil.L("Geliştirme"),
                     Dil.F("{0}: {1}. Kurulum {2}, sonra günlük {3} gider. ", def.name, def.LevelText(lv + 1), Ft(cost), Ft(def.DailyAt(lv + 1))) +
                     Dil.F("Serbest kasan {0}. Kurulum bedeli geri gelmez.", Ft(EconomyManager.I.FreeCash)),
-                    () => { if (up.Buy(d.kind)) AgacSatinAlindi(g); else { g.sallanma = Time.unscaledTime; agacBarFlas = Time.unscaledTime; } });
+                    () => { if (up.Buy(d.kind)) oldu(); else olmadi(); });
             }
-            else if (GelisimAgaci.KucukAl(d)) AgacSatinAlindi(g);
-            else { g.sallanma = t; agacBarFlas = t; GameSounds.Play(Sfx.Kotu); }
+            else if (GelisimAgaci.KucukAl(d)) oldu();
+            else { olmadi(); GameSounds.Play(Sfx.Kotu); }
         }
 
         void AgacSatinAlindi(AgacGorsel g)

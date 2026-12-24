@@ -1,0 +1,32 @@
+/* Krem arayüz: Şirket › Para (Ornek 18, 19, 24). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
+.krem .pk-gun { width: 58px; height: 46px; flex-shrink: 0; align-items: center; justify-content: center; margin-right: 11px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 11px; background-color: rgb(230, 218, 189); }
+.krem .pk-gun.acil { background-color: rgb(248, 207, 197); }
+.krem .pk-gun.yakin { background-color: rgb(255, 225, 154); }
+.krem .pk-gun > .k-orta { margin: -3px 0 -7px 0; }
+.krem .k-yazi.pk-gun-ad { font-size: 14.5px; }
+.krem .pk-gun.gece { background-color: rgb(226, 214, 244); }
+.krem .pk-gun.gece > .k-yazi.pk-gun-ad { width: 52px; font-size: 13.5px; white-space: normal; -unity-text-align: middle-center; }
+.krem .pk-ozet { flex-shrink: 0; padding: 11px 14px 9px 12px; margin-bottom: 10px; }
+.krem .k-yazi.pk-tutar { margin: 6px 0 2px 0; flex-shrink: 0; }
+.krem .pk-cubuk-alt { justify-content: space-between; margin-top: 4px; flex-shrink: 0; }
+
+.krem .pk-gg-kart { padding: 11px 17px 13px 18px; }
+.krem .pk-gg-bas { height: 28px; flex-shrink: 0; padding-right: 14px; }
+.krem .pk-gg-dis { flex-shrink: 0; }
+.krem .pk-gg-dis > .k-cizgi { margin: 3px 0 3px 0; }
+.krem .pk-gg { height: 40px; flex-shrink: 0; }
+.krem .k-yazi.pk-gg-ad { width: 178px; flex-shrink: 0; }
+.krem .pk-gg-kap { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 26px; }
+.krem .pk-gg-dolu { height: 26px; min-width: 6px; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 8px; }
+.krem .k-yazi.pk-gg-a { width: 134px; flex-shrink: 0; -unity-text-align: middle-right; }
+.krem .k-yazi.pk-gg-b { width: 92px; flex-shrink: 0; -unity-text-align: middle-right; }
+.krem .pk-gg-alt { flex-shrink: 0; margin-top: 8px; }
+.krem .pk-gg-sag { width: 388px; flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.krem .pk-kredi { padding: 12px 15px 14px 15px; margin-bottom: 9px; flex-shrink: 0; }
+.krem .pk-gg-sag .kb-kutucuk { min-height: 62px; margin-bottom: 9px; }
+
+.krem .pk-ekler { align-items: stretch; flex-shrink: 0; }
+.krem .pk-ek { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 268px; padding: 15px 17px 16px 17px; margin-right: 15px; }
+.krem .pk-ek.kb-son { margin-right: 0; }
+.krem .k-yazi.pk-ek-sayi { margin: 6px 0 2px 0; }
+.krem .pk-serit { height: 66px; margin-top: 13px; padding: 0 17px 0 17px; }

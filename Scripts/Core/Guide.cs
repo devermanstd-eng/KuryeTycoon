@@ -39,7 +39,7 @@ namespace KuryeTycoon
 
         const int FeatureCount = 6;
         static string[] _FeatureNames_d; static int _FeatureNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
-        public static string[] FeatureNames => Dil.Kur(ref _FeatureNames_d, ref _FeatureNames_s, () => new string[] { Dil.L("Gelişim"), Dil.L("Kampanya"), Dil.L("Destek"), Dil.L("Market"), Dil.L("Grafik"), Dil.L("Yorumlar") });
+        public static string[] FeatureNames => Dil.Kur(ref _FeatureNames_d, ref _FeatureNames_s, () => new string[] { Dil.L("Geliştirme"), Dil.L("Kampanya"), Dil.L("Destek"), Dil.L("Market"), Dil.L("İstatistik"), Dil.L("Yorumlar") });
 
         public int TutorialStep { get; private set; }
         /// <summary>Kurulum ekranında ve eski kayıtlarda rehber yok; yeni oyunda InitNew açar.</summary>

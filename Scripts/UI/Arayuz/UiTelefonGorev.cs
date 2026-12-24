@@ -345,7 +345,7 @@ namespace KuryeTycoon
                 o.readyAt = now + wait * 0.75f;
                 EventManager.I.Notify(Dil.F("Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).", c.ShortName, o.id, wait * 0.75f));
             }
-            else EventManager.I.Notify(Dil.F("Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.", c.ShortName, wait));
+            else EventManager.I.Notify(Dil.F("Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.", c.ShortName, wait));
         }
 
         // ====================================================================== önceki görev

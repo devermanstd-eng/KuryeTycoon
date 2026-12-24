@@ -1,0 +1,66 @@
+/* Krem arayüz: HUD (Ornek 6; UiOyunKrem.cs, Krem/HudKrem.cs). Ortak sınıflar: KremOrtak.uss */
+
+/* sol üst: plaket, en yakın hedef, sıradaki alım */
+.krem.hud-v2 .krem-plaket-alt { font-size: 16.7px; bottom: 9px; color: rgb(102, 89, 120); }
+.krem .krem-hedef,
+.krem .krem-alim { position: absolute; left: 18px; width: 326px; }
+.krem .krem-hedef { top: 112px; padding: 8px 14px 6px 14px; }
+.krem .krem-hedef:hover,
+.krem .krem-alim:hover { background-color: rgb(255, 238, 192); }
+.krem .krem-hedef > .k-cubuk { margin: 5px 0 4px 0; }
+.krem .krem-senaryo { margin-bottom: 5px; }
+.krem .krem-alim { flex-direction: row; align-items: center; min-height: 76px; padding: 6px 13px 4px 12px; }
+.krem .krem-alim-yazi { margin: 0 10px 0 10px; }
+.krem .krem-alim .k-al > .k-dg { height: 45px; }
+.krem .krem-alim .k-al > .k-dg > .k-yazi { font-size: 21.7px; }
+
+/* sağ üst: kasa, günlük kâr, itibar */
+.krem .krem-para { top: 22px; right: 236px; width: 450px; height: 88px; }
+.krem .krem-para.uc { top: 14px; height: 106px; width: 480px; }
+.krem .krem-kasa-yazi { margin-left: 124px; }
+.krem.hud-v2 .krem-kasa-deger { font-size: 36px; margin: -5px 0 -8px 0; }
+.krem .krem-gun-kar { flex-direction: row; align-items: center; align-self: flex-start; padding: 0 8px 0 0; border-radius: 8px; }
+.krem .krem-gun-kar:hover { background-color: rgb(255, 238, 192); }
+.krem .krem-gun-kar > .k-yazi { margin-left: 5px; }
+.krem .k-yazi.krem-kar { margin-top: -5px; }
+
+/* araçlar · çevrimiçi · pazar payı */
+.krem .krem-arac { position: absolute; top: 126px; right: 236px; width: 450px; height: 62px; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 8px 0 6px; }
+.krem .krem-arac-grup { flex-direction: row; align-items: center; height: 46px; padding: 0 7px 0 7px; border-radius: 12px; }
+.krem .krem-arac-grup:hover { background-color: rgb(255, 238, 192); }
+.krem .krem-arac-oge { flex-direction: row; align-items: center; margin-right: 9px; }
+.krem .krem-arac-simge { width: 50px; height: 50px; margin-top: -4px; }
+.krem .krem-arac-sayi { margin-left: 5px; }
+.krem .krem-arac .krem-ayrac { height: 36px; margin: 0 5px 0 0; }
+.krem .krem-pay > .krem-ayrac { margin-right: 11px; }
+.krem .krem-pasta { width: 32px; height: 34px; flex-shrink: 0; }
+
+/* yuvarlak saat (SaatKrem.cs): gökyüzünün kırpması çerçevenin pirinç çıtasının altında kalır; yazılar plakaya basılmış gibi (altı açık gölge) */
+.krem .sa-gok { position: absolute; left: 13px; top: 13px; width: 182px; height: 182px; border-radius: 91px; overflow: hidden; }
+.krem .sa-ic { position: absolute; left: -13px; top: -13px; width: 208px; height: 214px; }
+.krem .sa-hane { position: absolute; top: 104px; width: 32px; height: 52px; font-size: 41px; margin: 0; padding: 0; white-space: nowrap; color: rgb(43, 29, 58); -unity-text-align: middle-center; text-shadow: 0 1.2px 0 rgba(255, 255, 255, 0.85); }
+.krem .sa-h0 { left: 42.5px; }
+.krem .sa-h1 { left: 68px; }
+.krem .sa-iki { left: 88px; }
+.krem .sa-h2 { left: 108px; }
+.krem .sa-h3 { left: 133.5px; }
+.krem .k-yazi.sa-alt { position: absolute; left: 0; right: 0; height: 20px; font-size: 14.5px; -unity-text-align: middle-center; text-shadow: 0 1.2px 0 rgba(255, 255, 255, 0.85); }
+.krem .k-yazi.sa-tarih { top: 144px; }
+.krem .k-yazi.sa-hava { top: 161px; }
+.krem .sa-fatura { position: absolute; top: 189px; height: 29px; align-self: center; flex-direction: row; align-items: center; padding: 0 9px 0 7px; border-width: 2.5px; border-bottom-width: 5px; border-color: rgb(43, 29, 58); border-radius: 14px; background-color: rgb(255, 195, 31); }
+.krem .sa-fatura > .k-yazi { margin-left: 5px; font-size: 15px; }
+.krem .sa-fatura:hover { background-color: rgb(255, 219, 122); }
+.krem .sa-fatura.gecikti { background-color: rgb(200, 55, 45); }
+.krem .sa-fatura.gecikti > .k-yazi { color: rgb(255, 255, 255); }
+.krem .sa-fatura.gecikti:hover { background-color: rgb(222, 80, 66); }
+
+/* haber kartları: önemli olan sarı, sağında "Bak" */
+.krem.hud-v2 .durum-kart,
+.krem.hud-v2 .durum-kart:hover { padding: 4px 9px 9px 9px; min-height: 58px; margin-bottom: 6px; }
+.krem.hud-v2 .durum-kart.acil > .v2z-yuz { background-color: rgb(255, 225, 154); }
+.krem.hud-v2 .durum-kart.acil:hover > .v2z-yuz { background-color: rgb(255, 216, 120); }
+.krem.hud-v2 .durum-baslik { font-size: 16.7px; max-height: 44px; overflow: hidden; }
+.krem.hud-v2 .durum-3d { width: 36px; height: 36px; min-width: 36px; }
+.krem.hud-v2 .durum-yazi { flex-grow: 1; flex-shrink: 1; }
+.krem .k-yazi.krem-git { height: 36px; padding: 0 12px 2px 12px; margin-left: 8px; border-width: 2.5px; border-bottom-width: 6px; border-color: rgb(43, 29, 58); border-radius: 12px; background-color: rgb(255, 195, 31); -unity-text-align: middle-center; flex-shrink: 0; }
+.krem.hud-v2 .olay-yazi { font-size: 15px; }

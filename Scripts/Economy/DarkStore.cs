@@ -169,7 +169,7 @@ namespace KuryeTycoon
             UpdateWeight();
             if (City3D.I != null) City3D.I.DukkanBinasiYenile(s);   // u152: yalnız depo binası (eskiden bütün şehir yeniden kuruluyordu)
             CityMap.I.RefreshColors();
-            EventManager.I.Notify(Dil.F("{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.", StoreName, CityMap.DistrictNames[CityMap.RegionOf(s.tile)]));
+            EventManager.I.Notify(Dil.F("{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.", StoreName, CityMap.DistrictNames[CityMap.RegionOf(s.tile)]));
             return true;
         }
 
@@ -244,7 +244,7 @@ namespace KuryeTycoon
                 if (!lowWarnedToday)
                 {
                     lowWarnedToday = true;
-                    EventManager.I.Notify(Dil.F("{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).", StoreName));
+                    EventManager.I.Notify(Dil.F("{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).", StoreName));
                 }
                 return false;
             }

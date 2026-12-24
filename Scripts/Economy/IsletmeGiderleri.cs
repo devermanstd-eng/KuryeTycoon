@@ -138,7 +138,7 @@ namespace KuryeTycoon
             if (sonKademe >= 0 && kademe > sonKademe && kesilen > 0)
                 EventManager.I.Notify(Dil.F("Şirket büyüdü, işletme giderleri arttı: günde {0}", GameData.Ft(kesilen)) +
                                       (kesilen < tam ? Dil.F(" (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})", GameData.Ft(tam), oran * 100f, (neden.Length > 0 ? ", " + neden : "")) : "") +
-                                      Dil.L(". Kalemler: Finans > Özet."));
+                                      Dil.L(". Kalemler: Şirket > Para."));
             sonKademe = kademe;
         }
     }

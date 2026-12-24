@@ -31,6 +31,7 @@ namespace KuryeTycoon
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
                 e.Use();
+                if (K.Kapat()) return;   // krem: önce kartın açılır kutusu
                 deferred = CloseBigCard;
             }
         }
@@ -122,6 +123,13 @@ namespace KuryeTycoon
             if (c != null && (CourierManager.I == null || !CourierManager.I.Couriers.Contains(c))) { bigCardCourier = null; c = null; }
             // Olay kartı, Esc menüsü ya da onay kutusu açıkken gizli (onlar perdeleriyle üstte; kapanınca kart geri gelir)
             bool gor = c != null && UiAcikModal == UiModalTur.Yok && GameClock.I != null && EconomyManager.I != null;
+            if (U.Krem)   // krem: sade kart (Krem/KuryeKartiKrem.cs)
+            {
+                U.Goster(bkPerde, false);
+                KremKartYenile(gor ? c : null, agir);
+                return;
+            }
+            if (kremKart != null) U.Goster(kremKart.kok, false);
             U.Goster(bkPerde, gor);
             if (!gor) { bkKirli = true; return; }
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;

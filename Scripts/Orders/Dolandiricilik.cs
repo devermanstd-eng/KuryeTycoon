@@ -155,7 +155,7 @@ namespace KuryeTycoon
             bool sessiz = bilinen || KaraListe;
             (sessiz ? (System.Action<string>)EventManager.I.NotifyQuiet : EventManager.I.Notify)(Dil.F("#{0} şaka siparişiymiş: adreste kimse yok ({1}). ", o.id, (o.cashPay ? Dil.L("nakit ödenmedi") : Dil.L("kart çalıntı çıktı"))) +
                                   Dil.F("Kayıp {0}, {1} boşuna gitti. ", Ft(kayip), c.ShortName) +
-                                  (KaraListe ? Dil.L("Adres kara listeye alındı.") : Dil.L("Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.")));
+                                  (KaraListe ? Dil.L("Adres kara listeye alındı.") : Dil.L("Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.")));
         }
 
         // ================================================================== iade talebi

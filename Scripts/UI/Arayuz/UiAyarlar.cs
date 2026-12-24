@@ -76,7 +76,7 @@ namespace KuryeTycoon
             {
                 DilAyari(y);   // u165
                 y.Bolum(Dil.L("Arayüz"),
-                        Dil.F("Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., ", Guide.GelisimDay, Guide.KampanyaDay, Guide.GrafikDay, Guide.DestekDay) +
+                        Dil.F("Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., ", Guide.GelisimDay, Guide.KampanyaDay, Guide.GrafikDay, Guide.DestekDay) +
                         Dil.F("Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. \"Bütün menüleri baştan aç\" hepsini hemen açar.", Guide.MarketDay));
                 y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)"));
                 y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
@@ -85,7 +85,7 @@ namespace KuryeTycoon
                 y.Onay(Dil.L("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)"), PushMapSetting, v => PushMapSetting = v);
                 y.Onay(Dil.L("Haritada teslimat kârını göster (uçan \"+0,88 €\" yazıları)"), ShowPopsSetting, v => ShowPopsSetting = v);
                 SesAyarlari(y, true);
-                y.Onay(Dil.L("Açıklamaları \"?\" balonu yerine hep açık göster (Kayıtlar)"), ShowAllDetails, v => ShowAllDetails = v);
+                y.Onay(Dil.L("Açıklamaları \"?\" balonu yerine hep açık göster (Başvurular)"), ShowAllDetails, v => ShowAllDetails = v);
                 y.Onay(Dil.L("Bütün menüleri baştan aç (deneyimli oyuncular için)"), Guide.AllMenusSetting, v => Guide.AllMenusSetting = v);
                 var g = Guide.I;
                 if (g != null)
@@ -179,7 +179,7 @@ namespace KuryeTycoon
                     ? Dil.L("31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: ") +
                       Dil.L("yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.")
                     : Dil.L("Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. ") +
-                      Dil.L("3 ayda bir geçici vergi peşin istenir (Finans > Vergi)."));
+                      Dil.L("3 ayda bir geçici vergi peşin istenir (Şirket > Para)."));
                 y.Kucuk(EconomyManager.TaxBracketText);
                 y.Yardim(Dil.L("Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir."));
             }

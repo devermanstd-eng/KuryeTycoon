@@ -26,6 +26,7 @@ namespace KuryeTycoon
                 case Tab.Mutfak: return Feature.Market;
                 case Tab.ArGe: return Feature.Gelisim;
                 case Tab.Bolgeler: return Feature.Gelisim;
+                case Tab.KendiIsler: return Feature.Market;
                 case Tab.Mesajlar: return Feature.Mesajlar;
                 default: return null;
             }
@@ -33,6 +34,9 @@ namespace KuryeTycoon
 
         static bool TabOpen(Tab t)
         {
+            if (t == Tab.BuyukHedefler && (!Faturalar.Etkin || Faturalar.I == null)) return false;   // büyük hedefler fatura döngüsünün parçası
+            if (t == Tab.KendiIsler && DarkStore.I != null && SanalMutfak.I != null && !DarkStore.I.IsOpen && !SanalMutfak.I.IsOpen &&
+                DarkStore.I.LockReason.Length > 0 && SanalMutfak.I.KilitNedeni.Length > 0) return false;   // market de mutfak da kilitliyken boş pencere
             var f = FeatureOf(t);
             return f == null || Guide.I == null || Guide.I.IsOpen(f.Value);
         }

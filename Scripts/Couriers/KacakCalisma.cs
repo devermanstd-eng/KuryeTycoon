@@ -121,7 +121,7 @@ namespace KuryeTycoon
             c.kacakSuphe = Mathf.Min(1f, c.kacakSuphe + miktar);
             c.kacakIpucu = neden;
             if (!onceki && Supheli(c))
-                EventManager.I.Notify(Dil.F("{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > \"Selfie iste\".", c.ShortName, neden));
+                EventManager.I.Notify(Dil.F("{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > \"Selfie iste\".", c.ShortName, neden));
         }
 
         // ================================================================== teslimat
@@ -237,7 +237,7 @@ namespace KuryeTycoon
             Telemetry.Add("Kaçak çalışma: denetimde ortaya çıktı", kacaklar.Count);
             EventManager.I.Push(new GameEvent(Dil.L("Denetim: hesap paylaşımı"),
                 Dil.F("Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. ", kacaklar.Count, string.Join(", ", adlar)) +
-                Dil.F("Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.", Ft(ceza))));
+                Dil.F("Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.", Ft(ceza))));
         }
     }
 }

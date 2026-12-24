@@ -19,10 +19,49 @@ namespace KuryeTycoon
             Yazici y;
             int sonSaat = -1;
 
-            static readonly int[] DilimBas = { 8, 11, 14, 17, 20, 23 };
-            static readonly int[] DilimBit = { 11, 14, 17, 20, 23, 32 };   // 23–08 (ertesi sabah)
+            internal static readonly int[] DilimBas = { 8, 11, 14, 17, 20, 23 };
+            internal static readonly int[] DilimBit = { 11, 14, 17, 20, 23, 32 };   // 23–08 (ertesi sabah)
             static string[] _DilimAd_d; static int _DilimAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
-            static string[] DilimAd => Dil.Kur(ref _DilimAd_d, ref _DilimAd_s, () => new string[] { "08–11", "11–14", "14–17", "17–20", "20–23", Dil.L("Gece") });
+            internal static string[] DilimAd => Dil.Kur(ref _DilimAd_d, ref _DilimAd_s, () => new string[] { "08–11", "11–14", "14–17", "17–20", "20–23", Dil.L("Gece") });
+
+            /// <summary>Verinin öne çıkan yerleri (bu pencere ve krem İstatistik › Kaçanlar ortak).</summary>
+            internal struct Bulgu
+            {
+                public int kotuB, kotuD;       // en çok kaçıran bölge ve saat dilimi (-1: yeterli veri yok)
+                public float kotuO;
+                public int acikSaat, bostaSaat;   // en büyük kurye açığı ve en boş gündüz saati (-1: yok)
+                public float enAcik, enBosta;
+            }
+
+            internal static Bulgu Bul(SaatAnalizi.Ozet o, int acik)
+            {
+                var r = new Bulgu { kotuB = -1, kotuD = -1, acikSaat = -1, bostaSaat = -1 };
+                for (int b = 1; b <= acik; b++)
+                    for (int d = 0; d < DilimAd.Length; d++)
+                    {
+                        if (o.Hacim(b, DilimBas[d], DilimBit[d]) < 15) continue;   // az veri: yanıltmasın
+                        float k = o.KacanOrani(b, DilimBas[d], DilimBit[d]);
+                        if (k > r.kotuO) { r.kotuO = k; r.kotuD = d; r.kotuB = b; }
+                    }
+                for (int h = 0; h < SaatAnalizi.Saat; h++)
+                {
+                    float a = o.ortBekleyen[h] - o.ortBosta[h];
+                    if (a > r.enAcik) { r.enAcik = a; r.acikSaat = h; }
+                }
+                for (int h = 9; h < 21; h++)
+                {
+                    float a = o.ortBosta[h] - o.ortBekleyen[h];
+                    if (a > r.enBosta) { r.enBosta = a; r.bostaSaat = h; }
+                }
+                return r;
+            }
+
+            /// <summary>Krem İstatistik penceresinin döküm kutusu: bu pencerenin bütün içeriği verilen yazıcıya.</summary>
+            internal static void Dokum(GameUI g, Yazici hedef)
+            {
+                if (GameClock.I == null || CityMap.I == null) return;
+                new UiAnalitik { ui = g, y = hedef }.Icerik();
+            }
 
             protected override void Kur() { y = new Yazici(ui, kok); }
 
@@ -34,8 +73,14 @@ namespace KuryeTycoon
                 int anahtar = GameClock.I.Day * 24 + GameClock.I.Hour;
                 if (anahtar == sonSaat) return;
                 sonSaat = anahtar;
-                var o = SaatAnalizi.Topla();
                 y.Basla();
+                Icerik();
+                y.Bitir();
+            }
+
+            void Icerik()
+            {
+                var o = SaatAnalizi.Topla();
                 y.Yazi(Dil.L("Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi."));
                 y.Yardim(Dil.L("Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, ") +
                          Dil.L("yoğunluk ya da ağırlık yüzünden gelmeyen ya da iptal olan sipariş. Kurye açığı 10 dakikada bir ölçülür: kurye bekleyen ") +
@@ -44,33 +89,15 @@ namespace KuryeTycoon
                 if (o.gunSayisi == 0 || o.toplamSiparis + o.toplamKacan == 0)
                 {
                     y.Kucuk(Dil.L("Veri birkaç saatlik oyundan sonra görünür."));
-                    y.Bitir();
                     return;
                 }
 
                 // ---------------------------------------------------------------- özet
                 int acik = Mathf.Clamp(CityMap.I.UnlockLevel, 1, SaatAnalizi.Bolge - 1);
                 float genel = o.toplamKacan / (float)Mathf.Max(1, o.toplamSiparis + o.toplamKacan);
-                int enKotuD = -1, enKotuB = -1; float enKotuO = 0f;
-                for (int b = 1; b <= acik; b++)
-                    for (int d = 0; d < DilimAd.Length; d++)
-                    {
-                        if (o.Hacim(b, DilimBas[d], DilimBit[d]) < 15) continue;   // az veri: yanıltmasın
-                        float r = o.KacanOrani(b, DilimBas[d], DilimBit[d]);
-                        if (r > enKotuO) { enKotuO = r; enKotuD = d; enKotuB = b; }
-                    }
-                int acikSaat = -1; float enAcik = 0f;
-                for (int h = 0; h < SaatAnalizi.Saat; h++)
-                {
-                    float a = o.ortBekleyen[h] - o.ortBosta[h];
-                    if (a > enAcik) { enAcik = a; acikSaat = h; }
-                }
-                int bostaSaat = -1; float enBosta = 0f;
-                for (int h = 9; h < 21; h++)
-                {
-                    float a = o.ortBosta[h] - o.ortBekleyen[h];
-                    if (a > enBosta) { enBosta = a; bostaSaat = h; }
-                }
+                var bl = Bul(o, acik);
+                int enKotuD = bl.kotuD, enKotuB = bl.kotuB, acikSaat = bl.acikSaat, bostaSaat = bl.bostaSaat;
+                float enKotuO = bl.kotuO, enAcik = bl.enAcik, enBosta = bl.enBosta;
 
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kaçan sipariş"), $"%{genel * 100f:0.#}", Dil.F("{0} / {1} · {2} gün", o.toplamKacan, o.toplamSiparis + o.toplamKacan, o.gunSayisi),
@@ -139,7 +166,6 @@ namespace KuryeTycoon
                 foreach (var m in oneri) y.Noktali(m, U.Uyari, "kucuk");
                 y.Bosluk(4);
                 y.Dugme(Dil.L("Haritada kaçan siparişleri göster"), () => { ui.SetHeat(HeatMode.Kacan); ui.panelOpen = false; }, true, "kucuk-dg");
-                y.Bitir();
             }
 
             static List<string> Oneriler(SaatAnalizi.Ozet o, int acik, int kotuB, int kotuD, float kotuO, int acikSaat, float enAcik, int bostaSaat, float enBosta)

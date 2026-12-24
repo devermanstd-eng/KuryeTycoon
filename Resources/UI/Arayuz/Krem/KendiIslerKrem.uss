@@ -1,0 +1,22 @@
+/* Krem arayüz: İşletme › Kendi işlerin (Ornek 25). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
+.krem .ki-ust { flex-shrink: 0; margin-bottom: 9px; }
+.krem .k-yazi.ki-yer { -unity-text-align: middle-right; }
+.krem .ki-reyon { flex-direction: row; align-items: center; height: 65px; padding: 0 11px 0 15px; margin-bottom: 8px; flex-shrink: 0; }
+.krem .k-yazi.ki-ad { width: 140px; margin-right: 12px; flex-shrink: 0; }
+.krem .ki-cesit { width: 262px; margin: 0 10px 0 12px; flex-shrink: 0; }
+.krem .ki-cesit > .k-secenek-oge { padding: 0 5px 1px 5px; }
+.krem .ki-doldur { width: 104px; }
+.krem .ki-doldur > .k-dg { padding: 0 4px 1px 4px; }
+.krem .ki-oto { margin-top: 8px; }
+.krem .ki-hedef { width: 206px; flex-shrink: 0; }
+.krem .ki-hedef > .k-dg { height: 36px; width: 40px; }
+.krem .ki-hedef > .k-adim-orta > .k-orta { font-size: 16.7px; }
+.krem .ki-bos { min-height: 260px; }
+.krem .ki-sayilar { margin: 14px 0 0 0; }
+.krem .k-yazi.ki-kilit { margin-bottom: 9px; flex-shrink: 0; -unity-text-align: middle-center; }
+.krem .ki-ikinci { margin-top: 11px; align-self: stretch; }
+.krem .ki-marka { margin-bottom: 8px; }
+.krem .ki-populer { width: 90px; }
+.krem .k-yazi.ki-satis { width: 104px; -unity-text-align: middle-right; }
+.krem .ki-menu { width: 138px; }
+.krem .ki-menu > .k-dg { padding: 0 6px 1px 6px; }

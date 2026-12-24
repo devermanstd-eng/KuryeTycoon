@@ -1,0 +1,12 @@
+/* Krem arayüz: İşletme › Rakipler (Ornek 16). Ortak sınıflar: KremOrtak.uss, "kb-": GelisimKrem.uss */
+.krem .rk-satir { flex-direction: row; align-items: center; height: 66px; padding: 0 14px 0 14px; margin-bottom: 9px; flex-shrink: 0; }
+.krem .rk-renk { width: 37px; height: 37px; flex-shrink: 0; border-width: 2.5px; border-color: rgb(43, 29, 58); border-radius: 10px; }
+.krem .rk-ad { width: 178px; flex-shrink: 1; min-width: 90px; margin: 0 12px 0 12px; }
+.krem .rk-ad > .k-orta { margin: -3px 0 -3px 0; }
+.krem .k-yazi.rk-pay { width: 62px; flex-shrink: 0; -unity-text-align: middle-right; }
+.krem .rk-olcu { width: 60px; margin-left: 11px; flex-shrink: 0; }
+.krem .rk-olcu > .k-yazi { margin-left: 5px; }
+.krem .rk-kriz { margin-top: 9px; }
+.krem .rk-sayilar { margin: 12px 0 0 0; }
+.krem .rk-esik { padding: 11px 13px 11px 13px; margin-top: 8px; border-radius: 13px; flex-shrink: 0; }
+.krem .rk-esik > .k-cubuk { margin: 6px 0 2px 0; }

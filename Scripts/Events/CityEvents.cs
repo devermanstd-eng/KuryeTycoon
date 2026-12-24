@@ -334,9 +334,9 @@ namespace KuryeTycoon
             {
                 hintDay = day;
                 string why = lastDayBad ? Dil.F("Dün {0} sipariş iptal oldu ya da kaçtı. ", dunKayip) : "";
-                string how = !canHire ? Dil.L("Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.")
-                           : apps > 0 ? Dil.F("Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.", apps)
-                           : Dil.L("Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.");
+                string how = !canHire ? Dil.L("Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.")
+                           : apps > 0 ? Dil.F("Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.", apps)
+                           : Dil.L("Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.");
                 // Kurye sayısı öneriyi zaten geçiyorsa "en az N önerilir" yanıltıcıydı (100 kuryeye "en az 12")
                 EventManager.I.Notify(couriers >= want
                     ? Dil.F("İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}", why, how)
@@ -346,7 +346,7 @@ namespace KuryeTycoon
             {
                 lunchHintDay = day;
                 EventManager.I.Notify(Dil.F("İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — ", couriers) +
-                                      (canHire ? Dil.L("Kayıtlar'dan kayıt kampanyası başlat.") : Dil.L("Gelişim'den kurye sınırını artır.")));
+                                      (canHire ? Dil.L("Ekip > Başvurular'dan kayıt kampanyası başlat.") : Dil.L("Şirket > Geliştirme'den kurye sınırını artır.")));
             }
         }
 

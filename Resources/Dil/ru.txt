@@ -1,4 +1,270 @@
 # Kurye Tycoon · ru (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Açık 	Ясно
+Gün sonu	Конец дня
+Bir kart seç	Выберите карту
+Ödenen fatura	Оплачено счетов
+Dayandığın	Вы продержались
+Kalır	Остаётся
+Sıfırlanır	Обнуляется
+Daha çok sipariş için yeni bir dükkanla anlaş.	Заключите договор с новым заведением, чтобы получать больше заказов.
+Yeni sipariş gelince burada görünür.	Новые заказы появятся здесь.
+Dükkanla anlaş	Найти заведение
+Yoldakileri gör	Смотреть в пути
+iptal	отменено
+§etki-itibar: itibar	§etki-itibar: репутаци
+§etki-moral: moral	§etki-moral: морал
+§etki-memnuniyet: memnuniyet	§etki-memnuniyet: удовлетворённость
+§etki-komisyon: komisyon	§etki-komisyon: комисси
+§etki-azalır: düş|azal	§etki-azalır: пада|сниж|меньше
+§etki-artar: art|yüksel|korun	§etki-artar: раст|сохран|защищ
+{0} haftalık fatura	Недельных счетов: {0}
+borç bitince gelir	придёт после долга
+bir hafta %70 pazar payı	70% рынка за неделю
+{0} bölge	Районов: {0}
+60. günden sonra	после 60-го дня
+Yenilik	Новое
+karma modeli seç	выбери смешанную
+50 çalışan kurye	50 курьеров в штате
+{0} Ortak dükkan	Партнёров: {0}
+1 milyon € değer	стоимость 1 млн €
+aile kredisini öde	верни долг семье
+{0} yatırım turu	Раундов: {0}
+200 teslimat, 0 kayıp	200 доставок, 0 потерь
+ortalama 28 dk altı	в среднем до 28 мин
+100 teslimat, 0 geç	100 заказов вовремя
+1 000 üye	1 000 участников
+1 000 kargo paketi	1 000 посылок
+500 işletme paketi	500 посылок фирмам
+otomasyon en üstte	автоматика: максимум
+bütün küçük düğümler	все малые узлы
+{0} sezon etkinliği	Сезонных событий: {0}
+4 mutfak markası	4 бренда кухни
+1 000 mutfak siparişi	1 000 заказов кухни
+{0} Ar-Ge projesi	Проектов НИОКР: {0}
+drone pilotu	пилот дронов
+365 gün ayakta	365 дней работы
+{0} şirket sat	Продать компаний: {0}
+Kingsport'a taşın	переезд в Кингспорт
+{0} zamanında seri	{0} вовремя подряд
+10 rekor gün	10 рекордных дней
+10 usta kurye	10 курьеров-мастеров
+{0} efsane kurye	Легенд: {0}
+{0} bölge müdürü	Управляющих: {0}
+Servisler	Сервисы
+Çanta kontrolü	Проверка сумок
+Adres kontrolü	Проверка адресов
+Kurye merkezi	Курьерский центр
+Elektrikli filo	Электропарк
+daha çok destek	больше поддержки
+daha az red	меньше отказов
+moral artar	мораль растёт
+daha az arıza	меньше поломок
+temiz çanta	чистые сумки
+daha az sıra	меньше очередей
+doğru adres	верный адрес
+daha çok sipariş	больше заказов
+daha az yorgun	меньше усталости
++2 paket	+2 посылки
+dolaba teslim	доставка в ячейку
+yeni müşteriler	новые клиенты
+otomatik ayar	настраивается сама
+Süz	Фильтр
+Form	Анкета
+Belge	Документы
+kayıt +%60 · 7 gün	регистрации +60% · 7 дней
+öğrenci ×2 · 7 gün	студенты ×2 · 7 дней
+Sv {0}	Ур. {0}
+hazır	готов
+yakında	скоро
+{0:0} saat	{0:0} ч
+{0:0.#} gün	{0:0.#} дн.
+Bu hafta bu aşamada vazgeçen: {0}	Отказались на этом этапе за неделю: {0}
+kayıt / gün	заявок / день
+hesap	аккаунты
+Kim ne zaman çalışıyor?	Кто когда работает?
+{0}: kurye yok	{0}: нет курьеров
+{0}: kurye az	{0}: мало курьеров
+{0} aday göster	Показать: {0}
+Geri	Назад
+var	есть
+Başvuru kuralları	Правила приёма
+Kimler başvurabilir?	Кто может подать заявку?
+Belge kontrolü	Проверка документов
+Hoş geldin primi	Приветственный бонус
+ilk {0} paket	первые {0} заказов
+Tavsiye ödülü	Награда за друга
+arkadaş getirene	за приведённого друга
+En düşük puan	Минимальная оценка
+altı askıya alınır	ниже — блокировка
+Aylık iptal sınırı	Лимит отмен в месяц
+Selfie kontrolü	Проверка селфи
+birkaç saat	несколько часов
+0,5–1,5 gün	0,5–1,5 дня
+1,5–3 gün	1,5–3 дня
+Hesaplar dolu, {0} kişi seni bekliyor	Аккаунты заняты, ждут: {0}
++{0} hesap	аккаунты: +{0}
+{0} kuryenin hesabını başkası kullanıyor olabilir	Возможно, чужие руки: {0} акк.
+Bak	Смотреть
+Hesabı askıda: {0} kurye	Заблокировано аккаунтов: {0}
++{0} kişi	ещё {0}
+Bugün şikayetlere kim bakıyor?	Кто сегодня отвечает на жалобы?
+Henüz destek personelin yok. Sağdaki başvurulardan birini işe al.	Поддержки пока нет. Наймите кандидата справа.
+aylık maaş	зарплаты в месяц
+bu ay çözülen	решено за месяц
+kazandırdı	сэкономлено
+çözdüğü {0} · kazandırdığı {1}	решено {0} · сэкономлено {1}
+{0} çözdü	решено: {0}
+Başvurular	Заявки
+yetenek	навык
+ikna	убеждение
+ertelemez	надёжность
+Operasyon kuralları	Правила операций
+Hangi ekipmanları hatırlatsın?	О каком снаряжении напоминать?
+Yıpranan çantayı yenile	Менять изношенные сумки
+{0}, şirket öder	{0}, платит компания
+Kirli çantayı uyar	Напоминать о грязной сумке
+ücretsiz, moral biraz düşer	бесплатно, мораль чуть падает
+Yeni kuryeye ne zaman?	Когда новичку?
+kaç teslimattan sonra	после скольких доставок
+Ay sonu maaşına kasa yetmiyor	Не хватает на зарплаты в конце месяца
+{0} / 24 saat	{0} / 24 ч
+ekipmanı senin yerine hatırlatır	напоминает о снаряжении за вас
+{0} aday	кандидатов: {0}
+{0:0} saat kaldı	осталось {0:0} ч
+{0} ne zaman çalışsın?	Когда работает {0}?
+aylık maaşlar {0} olur	зарплаты станут {0} в месяц
+karda yavaşlamaz	не замедляется в снег
+yağmurda yavaşlamaz	не замедляется в дождь
+sıcakta yavaşlamaz	не замедляется в жару
+yemek sıcak kalır	еда остаётся горячей
+kaza riski −%60	риск аварии −60%
+telefonu kapanmaz	телефон не садится
+eksik	не хватает
+depoda	на складе
+tanesi	за штуку
+Kirli olanları uyar	Напомнить всем
+Herkeste var.	Есть у всех.
+Mevsimi	Сезон
+tamam	готово
+hatırlatıldı	напомнили
+{0} eksik · Hatırlat	Нет у {0} · Напомнить
+Yenile ({0})	Заменить ({0})
+Hepsine hatırlat	Напомнить всем
+Hazırlan	Готовиться
+Bu haftanın hedefleri	Цели недели
+Pazartesi 6 yeni hedef gelir	В понедельник 6 новых целей
++{0} tecrübe puanı	+{0} очков опыта
+Yakın	Близко
+Taşlar	Вехи
+Kilometre taşları	Вехи
+ödül alındı: {0}	награда получена: {0}
+ödül: {0}	награда: {0}
+Efsane kuryeler	Легендарные курьеры
+Başvurular arasında çok nadir çıkar	Очень редко среди заявок
+Sv {0}+	Ур. {0}+
+ekipte	в команде
+henüz görülmedi	ещё не встречен
+En tecrübeli: {0}, seviye {1}	Самый опытный: {0}, уровень {1}
+{0} olunca:	На ранге «{0}»:
+{0} seviye kaldı	осталось уровней: {0}
+Haftalık hedefler · {0} gün kaldı	Цели недели · осталось {0} дн.
+{0} teslimat yap	Доставок: {0}
+{0} kez 4,5+ puan al	Оценка 4,5+: {0} раз
+{0} gün iptalsiz geçir	Дней без отмен: {0}
+{0} sıcak yemek ulaştır	Горячих блюд: {0}
+{0} dükkanla anlaş	Договоров с заведениями: {0}
+Yeni bir dükkanla anlaş	Новый договор с заведением
+Boost'ta {0} teslimat	Доставок в буст: {0}
+{0} yeni kurye katılsın	Новых курьеров: {0}
+Yeni bir kurye katılsın	Новый курьер в команде
+{0} uzak teslimat	Дальних доставок: {0}
+{0} market siparişi	Заказов из магазина: {0}
+Gece {0} teslimat	Ночных доставок: {0}
+Yağmurda {0} teslimat	Доставок в дождь: {0}
+{0} bahşiş toplansın	Чаевые: {0}
+{0} teslimat kârı	Прибыль с доставок: {0}
+{0} toplu teslimat	Групповых доставок: {0}
+{0} zamanında teslimat	Доставок вовремя: {0}
+Bu haftanın hedefleri bitti	Цели недели выполнены
+Haftanın hedefi {0}/{1}	Цель недели {0}/{1}
+ödül {0}	награда {0}
+en üst	максимум
+sonra	после
+En çok	Макс.
+Enerji	Энергия
+puan	оценка
+teslimat	доставки
+hesabında	на счету
+Beceriler	Навыки
+Eksikleri hatırlat	Напомнить о нехватке
+Performans	Показатели
+Özel eğitimler	Спецкурсы
+Çanta kullanımı: {0} / {1}	Износ сумки: {0} / {1}
+Hatırlat	Напомнить
+Taşır: 	Перевозит: 
+motor ya da araba	мотоцикл или авто
+Neden?	Почему?
+Tüm saatler	Все часы
+bugün teslimat	доставок сегодня
+kazancı	заработок
+Kartını aç	Открыть карту
+Moral %{0:0} · yorgunluk %{1:0}	Мораль {0:0}% · усталость {1:0}%
+Seviye {0}	Уровень {0}
+{0}. seviye: hız +%4	Уровень {0}: скорость +4%
+Başkası kullanıyor olabilir	Возможно, чужой человек
+Moral düşük, bırakabilir	Мораль низкая, может уйти
+Çantası yıprandı	Сумка износилась
+moral %{0:0}	мораль {0:0}%
+Hesap {0} / {1}	Аккаунты {0} / {1}
+Hepsi {0}	Все {0}
+daha yüksek puan	оценки выше
+daha hızlı	быстрее
+daha az hasar	меньше повреждений
+eczane siparişleri	заказы из аптек
+ofis siparişleri	офисные заказы
+Biten	Готово
+Otomatik dağıtım	Автораспределение
+şirket geliri	доход компании
+mesafe	расстояние
+Kime verelim?	Кому отдать?
+Ücret	Плата
+Adres	Адрес
+Ekspres	Экспресс
+Araba gerekir	Нужна машина
+Planlı	Ко времени
+Dolaba	В постамат
+Kurye yok	Нет курьера
+reddetti	отказ
+beğenmeyebilir	может не понравиться
+{0} uygun	подходят: {0}
+Daha az	Меньше
+{0} ürün	товаров: {0}
+Dükkanda sıra	Очередь в заведении
+{0} · {1} kişi	{0} · {1} чел.
+{0} / {1} paket	{0} / {1} заказов
+{0:0} dk geç	опоздание {0:0} мин
+Şu an yolda kurye yok.	Сейчас никого в пути.
+bugün teslim edilen	доставлено сегодня
+toplu teslimat	групповые
+kaybedilen sipariş	потеряно заказов
+müşteriye ulaşılamadı	клиент недоступен
+Toplu	Групповой
+Bugün henüz teslimat yok.	Сегодня доставок ещё нет.
+Sipariş kuralları	Правила заказов
+Kârı öncele	Сначала прибыль
+kapalıysa en hızlı kurye	выкл.: самый быстрый
+İade politikası	Политика возвратов
+Kara liste	Чёрный список
+şaka sipariş veren adresler	адреса ложных заказов
+{0} sipariş bekliyor, {1} kurye boşta	Ждут заказов: {0}, свободны: {1}
+Prim aç	Включить премию
+{0} / {1} teslimat	{0} / {1} доставок
+{0} / {1} kurye	{0} / {1} курьеров
+{0}/gün	{0}/день
+Rakipler	Конкуренты
+Büyük hedefler	Большие цели
+Kendi işlerin	Свой бизнес
+Koleksiyon	Коллекция
 Satış	Продажи
 İlişki	Отношения
 Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.	Находит новые заведения и приносит заказы: влияние на спрос ×1,5, новый контракт раз в два дня.
@@ -94,7 +360,7 @@ Sabah 06:00–14:00	Утро 06:00–14:00
 Öğle 14:00–22:00	День 14:00–22:00
 Gece 22:00–06:00	Ночь 22:00–06:00
 {0} adlı adayın destek başvurusu reddedildi.	Заявка кандидата {0} в службу поддержки отклонена.
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	В офисе нет места: работать могут не больше {0} сотрудников поддержки. Расширьте Развитие > Главный офис.
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	В офисе нет места: работать могут не больше {0} сотрудников поддержки. Расширьте «Компания» > «Улучшение» > «Главный офис».
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	{0} присоединяется к службе поддержки ({1}, зарплата {2}/мес.).
 Son maaş: {0}	Последняя зарплата: {0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	{0} покидает службу поддержки (последняя зарплата {1}).
@@ -220,11 +486,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	{0}: открытие (полки, холодильники, ремонт)
 {0} açılışı iade (yer bulunamadı)	{0}: возврат за открытие (место не найдено)
 Açık bölgede depo için boş yer bulunamadı.	В открытых районах нет свободного места для склада.
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	{0}: открытие! Склад: {1}. Полки пусты: закупите товар в окне «Маркет».
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	{0}: открытие! Склад: {1}. Полки пусты: закупите товар в разделе «Бизнес» > «Свой бизнес».
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	{0}: расширение — {1}. Больше товара, больше заказов, сборщиков: {2}.
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}: не удалось закупить товар на {1}, не хватает свободной кассы.
 {0}: {1} stok alındı.	{0}: закуплено товара на {1}.
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}: полки пусты, заказ упущен! Закупите товар в окне «Маркет» (или включите автозакупку).
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}: полки пусты, заказ упущен! Закупите товар в разделе «Бизнес» > «Свой бизнес» (или включите автозакупку).
 {0} kira ve elektrik	{0}: аренда и электричество
 {0} toplayıcı ({1} kişi)	{0}: сборщики (человек: {1})
 {0} geniş çeşit (raf, soğutma)	{0}: широкий ассортимент (полки, охлаждение)
@@ -497,7 +763,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	Новый счёт: {0} {1} ·
 İşletme: 	Бизнес: 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	Операционные расходы за прошлую неделю (растут вместе с компанией):
 İşletme faturası ({0}. hafta)	Операционный счёт (неделя {0})
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	Новый счёт: {0} {1} · срок через {2} дн. Подробности: «Финансы» > «Счета».
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	Новый счёт: {0} {1} · срок через {2} дн. Подробности: «Компания» > «Деньги».
 Geçici vergi ({0})	Авансовый налог ({0})
 Vergi zamanı	Пора платить налог
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}: {1}.\n\n{2}\n\nСрок оплаты — через {3} дн. 
@@ -731,7 +997,7 @@ Kurye sosyal katkısı	Социальный взнос за курьеров
 (21–35 kuryede %3, 36+ kuryede %6).	(3% при 21–35 курьерах, 6% при 36+).
 Şirket büyüdü, işletme giderleri arttı: günde {0}	Компания выросла, операционные расходы увеличились: {0} в день
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 (полная сумма {0}; потолок: {1:0}% прибыли от доставки{2})
-. Kalemler: Finans > Özet.	. Подробности: «Финансы» > «Сводка».
+. Kalemler: Şirket > Para.	. Подробности: «Компания» > «Деньги».
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	Аптечный заказ (безрецептурные лекарства, средства ухода)
 Eczane: kapıda teslim, kimlik sorulmaz.	Аптека: передать у двери, документы не нужны.
@@ -813,7 +1079,7 @@ payının değeri en az {0} olmalı	ваша доля должна стоить 
 {0}: müşteriler rakibe alıştı	{0}: клиенты привыкли к конкуренту
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	Поскольку вы не ответили в ценовой войне, часть клиентов в районе {0} привыкла к приложению конкурента. 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	Заказы в этом районе навсегда ниже на {0:0}% (лояльность района {1:0}%).\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	При хорошем сервисе (репутация от 4,2) клиенты постепенно возвращаются. Кампания по возврату клиентов в разделе «Заведения» > «Конкуренты» сразу возвращает половину потерь.
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	При хорошем сервисе (репутация от 4,2) клиенты постепенно возвращаются. Кампания по возврату клиентов в разделе «Бизнес» > «Конкуренты» сразу возвращает половину потерь.
 Geri kazanma kampanyası ({0})	Кампания по возврату клиентов ({0})
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	Кампания по возврату клиентов в районе {0}: купоны на скидку и реклама. 
 Bölge sadakati %{0:0} → %{1:0}.	Лояльность района {0:0}% → {1:0}%.
@@ -1030,7 +1296,7 @@ Makaron (6)|1490|Y	Макаронс (6 шт.)|1490|Y
 şirketin {0}. gününden sonra	после {0}-го дня компании
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	Запуск виртуальной кухни (кухня, оборудование, первый бренд)
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	Виртуальная кухня открыта ({0}): ваш первый бренд {1} уже в приложении. 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	Без комиссии, ингредиенты — 32% от корзины; новые бренды и развитие меню — в разделе «Бизнес» > «Кухня».
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	Без комиссии, ингредиенты — 32% от корзины; новые бренды и развитие меню — в разделе «Бизнес» > «Свой бизнес».
 Sanal mutfak: yeni marka ({0})	Виртуальная кухня: новый бренд ({0})
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	Новый виртуальный бренд: {0} ({1}). Готовит на той же кухне; добавлено {2} в день на поваров.
 Sanal mutfak: {0} menü geliştirme	Виртуальная кухня: развитие меню {0}
@@ -1263,11 +1529,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	сама в�
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	надбавки и доставка ко времени + открывает и закрывает набор курьеров по необходимости
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	надбавки, доставка ко времени, набор + договоры о приоритетном приготовлении при долгом ожидании в заведениях
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · доход при закрытой игре {0:0}%, до {1:0} ч
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	У вас самый большой пакет платформы: постройте или расширьте курьерский центр в районе («Бизнес» > «Районы», {0}, +{1} аккаунтов).
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	Сначала откройте район «{0}» («Бизнес» > «Заведения», {1}), затем улучшите курьерский пакет в «Развитии».
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	Чтобы улучшить курьерский пакет, {0}. Или постройте курьерский центр в районе («Бизнес» > «Районы», {1}, +{2} аккаунтов).
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	У вас самый большой пакет платформы: постройте или расширьте курьерский центр в районе («Бизнес» > «Заведения», {0}, +{1} аккаунтов).
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	Сначала откройте район «{0}» («Бизнес» > «Заведения», {1}), затем улучшите курьерский пакет в разделе «Компания» > «Улучшение».
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	Чтобы улучшить курьерский пакет, {0}. Или постройте курьерский центр в районе («Бизнес» > «Заведения», {1}, +{2} аккаунтов).
 Kurye paketini yükseltmek için {0}.	Чтобы улучшить курьерский пакет, {0}.
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Улучшите курьерский пакет в «Развитии» ({0}) или расстаньтесь с одним из курьеров.
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Улучшите курьерский пакет в разделе «Компания» > «Улучшение» ({0}) или расстаньтесь с одним из курьеров.
 önce merkez ofisi büyüt ({0})	сначала расширьте главный офис ({0})
 Geliştirme: {0} → {1}	Улучшение: {0} → {1}
 {0} tamamlandı: {1}	{0}: готово — {1}
@@ -1561,13 +1827,13 @@ market siparişleri ~%{0:0} fazla	заказов продуктов пример
 market siparişleri az	заказов продуктов меньше
 siparişlerin ~%{0:0}'i etkinlik alanından	~{0:0}% заказов — из района события
 Dün {0} sipariş iptal oldu ya da kaçtı. 	Вчера отменено или упущено заказов: {0}. 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	Лимит аккаунтов курьеров исчерпан: повысьте уровень платформы в «Развитии».
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	Кандидатов в процессе регистрации: {0}. Ускорьте его в разделе «Набор» бонусом для новых курьеров или рекламой.
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	Дайте рекламу или включите бонус для новых курьеров в разделе «Набор».
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	Лимит аккаунтов курьеров исчерпан: повысьте уровень платформы в разделе «Компания» > «Улучшение».
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	Кандидатов в процессе регистрации: {0}. Ускорьте его в разделе «Команда» > «Заявки» бонусом для новых курьеров или рекламой.
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	Дайте рекламу или включите бонус для новых курьеров в разделе «Команда» > «Заявки».
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	Совет: приближается вечерний пик (18:00–21:00). Курьеров у вас: {0}{1}, для такого числа заведений рекомендуется не меньше {2}. {3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	Совет: приближается обеденный пик (12:00–14:00), а курьеров у вас всего {0}. Заказы, которые ждут, отменяются — 
-Kayıtlar'dan kayıt kampanyası başlat.	запустите кампанию по набору в разделе «Набор».
-Gelişim'den kurye sınırını artır.	Повысьте лимит курьеров в «Развитии».
+Ekip > Başvurular'dan kayıt kampanyası başlat.	запустите кампанию по набору в разделе «Команда» > «Заявки».
+Şirket > Geliştirme'den kurye sınırını artır.	Повысьте лимит курьеров в разделе «Компания» > «Улучшение».
 Mesaj — {0}: {1}	Сообщение — {0}: {1}
 Mesaj — {0}: {1} (cevap bekliyor)	Сообщение — {0}: {1} (ждёт ответа)
 Cevap gelmedi, kurye kendi karar verdi: 	Ответа не было, курьер решил сам: 
@@ -1837,7 +2103,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	погода: 
 {0} kurye izinde/hasta	курьеры в отпуске/на больничном: {0}
 grip dalgası sürüyor	идёт волна гриппа
 Yarının planı ({0}): 	План на завтра ({0}): 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 Совет: вечер будет загруженным, можно включить вечернюю надбавку в разделе «Кампании».
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 Совет: вечер будет загруженным, можно включить вечернюю надбавку в разделе «Бизнес» > «Акция».
 Yaklaşan etkinlik: {0}	Скоро событие: {0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	{0} начнётся через 3 дня ({1}, дней: {2}). {3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	Цель на время события: столько же доставок, сколько в среднем на прошлой неделе, а отменённых + упущенных заказов — не больше чем на 6 п. п. выше обычного. 
@@ -2126,7 +2392,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	вчера онлайн {0:0} ч, обычно работает ~{1:0} ч в день
 kimlik kontrolünde selfie tutmadı	селфи не совпало при проверке личности
 hesabıyla teslimat yapan kişi kaza yaptı	человек, доставлявший с его аккаунта, попал в ДТП
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0} под подозрением: {1}. Аккаунтом пользуется кто-то другой? «Курьеры» > карточка > «Запросить селфи».
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0} под подозрением: {1}. Аккаунтом пользуется кто-то другой? «Команда» > «Курьеры» > «Запросить селфи».
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	Клиент #{0}: «приехавший курьер не похож на фото в приложении»
 #{0} teslimatı bir {1} için fazla hızlıydı	Доставка #{0} слишком быстрая для транспорта «{1}»
 istediğin selfie tutmadı	запрошенное селфи не совпало
@@ -2146,7 +2412,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	Штраф по пров
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	Проверка показала, что вашим аккаунтом пользовался другой человек. При повторе ваш аккаунт будет закрыт.
 Denetim: hesap paylaşımı	Проверка: передача аккаунтов
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	Проверка в конце месяца показала, что аккаунтами курьеров ({0}: {1}) пользовались другие люди. 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	Штраф: {0}, репутация упала. Чтобы этого избежать: «Набор» > «Правила аккаунтов» > «Проверка личности».
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	Штраф: {0}, репутация упала. Чтобы этого избежать: «Команда» > «Заявки» > «Правила» > «Проверка селфи».
 Hızlı	Быстрый
 Sıkı	Строгий
 Kayıt formu	Анкета
@@ -2218,10 +2484,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	Это�
 Neredeyse yorulmaz: yorgunluk yarıya iner.	Почти не устаёт: усталость вдвое меньше.
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	Будто работает здесь с первых дней компании: почти никогда не уходит, каждая доставка даёт двойной опыт.
 Efsane kurye: {0}	Легендарный курьер: {0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	Подал заявку легендарный курьер: {0}. {1} Раздел «Команда» > «Набор» — не упустите!
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	Подал заявку легендарный курьер: {0}. {1} Раздел «Команда» > «Заявки» — не упустите!
 Efsane koleksiyonu: {0}	Коллекция легенд: {0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	{0} теперь в вашей команде. {1}\n\nВ коллекции легенд: {2}/{3} 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	(«Команда» > «Легенды»). Коллекция сохраняется между играми.
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	(«Цели» > «Коллекция»). Коллекция сохраняется между играми.
 Gece kuşu	Сова
 Sabahçı	Жаворонок
 Güler yüzlü	Дружелюбный
@@ -2410,7 +2676,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	Скорость
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	Ускоряйте время на верхней панели или клавишами 1–8. Чтобы продолжить, выберите 2x или выше.
 Hazırsın!	Всё готово!
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	Следите за кассой и платежами по кредиту в «Финансах»; в конце года — налог, держите запас в кассе. 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	Следите за кассой и платежами по кредиту в разделе «Компания» > «Деньги»; в конце года — налог, держите запас в кассе. 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	Блёклые меню откроются в следующие дни. Esc — меню (сохранить / выйти).
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2634,12 +2900,12 @@ Ekonomi	Экономика
 Harita	Карта
 Gelişmiş	Расширенные
 Arayüz	Интерфейс
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	Закрытые меню: Развитие — день {0}, Акции — день {1}, Графики — день {2}, Поддержка — день {3}, 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	Закрытые меню: Улучшение — день {0}, Акции — день {1}, Статистика — день {2}, Поддержка — день {3}, 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	Маркет — день {0} (или при выполнении условия), Отзывы — с первым отзывом клиента. «Открыть все меню сразу» открывает их немедленно.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	Стиль интерфейса (v2 Весёлый: светлые панели, 3D-значки, меню снизу · Классический: тёмный, меню слева)
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	Сдвигать карту вправо при открытии окна (окна не закрывают карту)
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	Показывать прибыль с доставки на карте (всплывающие «+0,88 €»)
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	Всегда показывать описания вместо подсказок «?» (Набор)
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	Всегда показывать описания вместо подсказок «?» (Заявки)
 Bütün menüleri baştan aç (deneyimli oyuncular için)	Открыть все меню сразу (для опытных игроков)
 Başlangıç rehberini yeniden göster	Показать вводное руководство снова
 Başlangıç rehberini kapat	Закрыть вводное руководство
@@ -2695,7 +2961,7 @@ Vergi	Налог
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	Платится 31 декабря с (доходы − расходы); расходы вычитаются из налоговой базы. В течение года бывают и внезапные налоги и сборы: 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	местный налог на бизнес, доплата НДС, налоговые проверки, муниципальные сборы, фонд охраны труда. Иногда приходит и возврат налога. Всегда держите в кассе запас.
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	В конце года с прибыли за год (доходы − расходы) платится прогрессивный налог; расходы вычитаются из налоговой базы. 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	Каждые 3 месяца взимается авансовый налог («Финансы > Налог»).
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	Каждые 3 месяца взимается авансовый налог («Компания» > «Деньги»).
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	Каждая часть прибыли облагается по своей ставке: чем больше компания, тем выше ставка на верхнюю часть прибыли.
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	Если игра тормозит, снизьте качество. Авто: игра следит за частотой кадров и настраивается сама. 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	Высокое: мягкие тени, затенение окружения, эффект миниатюры, свечение. Низкое: жёсткие тени, меньшее разрешение, 
@@ -2849,7 +3115,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	Ваша к
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	Ваш бизнес-партнёр · доставка для бизнеса (без комиссии, оплата за посылку)
 Senin kargo deponun · paket dağıtımı	Ваш склад посылок · доставка посылок
 Senin marketin · komisyonsuz	Ваш маркет · без комиссии
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	На одной кухне готовят брендов: {0}; подробности в «Бизнес > Кухня».
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	На одной кухне готовят брендов: {0}; подробности в «Бизнес» > «Свой бизнес».
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	меню {0}/3 · популярность {1:0.00} · заказов сегодня: {2}
 Dün net	Вчера чистыми
 satış − malzeme − gider	продажи − ингредиенты − расходы
@@ -3245,7 +3511,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	Грязных сумок: {0} · изношенных: {1}
 Çantası kirli olanların hepsini uyar	Сделать замечание всем с грязной сумкой
 Çanta yıpranması	Износ сумок
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	После {0} доставок термосумка изнашивается; новую можно купить в окне «Курьеры».
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	После {0} доставок термосумка изнашивается; новую можно купить в разделе «Команда» > «Курьеры».
 {0} çanta yıpranmış	Изношенных сумок: {0}
 Yıpranmış çanta yok	Изношенных сумок нет
 Kurye bazında	По курьерам
@@ -3639,7 +3905,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	Ожид
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	Аккаунты курьеров заполнены: аккаунта ждут прошедших процесс — {0}. {1}
 Haftalık kurye kapsaması	Охват курьерами по неделе
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	Цифры: курьеры, работающие в этот день недели в эти часы. Красный: заказы есть, курьеров нет. Жёлтый: курьеров мало. 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	Серый: в эти часы мало заказов. Курьеры считаются по их часам работы (кандидаты из «Набора» не учитываются).
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	Серый: в эти часы мало заказов. Курьеры считаются по их часам работы (кандидаты из раздела «Команда» > «Заявки» не учитываются).
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}: заказы {2} (будни), {3} (выходные)
 {0} eksik ({1}). {2}	Не хватает: {0} ({1}). {2}
 {0} çalışan adayları göster	Показать кандидатов на это время: {0}
@@ -3657,7 +3923,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}: закрыт
  ({0} bekliyor)	 (ожидают: {0})
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	Аккаунты курьеров заполнены, а в процессе {0} чел.: новые регистрации автоматически попадают в лист ожидания 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	({0} чел.). Они войдут в процесс, когда вы повысите лимит аккаунтов курьеров в «Развитии».
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	({0} чел.). Они войдут в процесс, когда вы повысите лимит аккаунтов курьеров в разделе «Компания» > «Улучшение».
 Kontrol sıkılığı	Строгость проверки
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	Проверяются документы, права и страховка (для моторного транспорта), разрешение на работу.
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	Быстрая: проверка занимает несколько часов, проходят все (и неаккуратные курьеры тоже).
@@ -3681,7 +3947,7 @@ Kural yok	Без правила
 Müşteri puanı en az (son ~30 teslimat):	Мин. оценка клиентов (последние ~30 доставок):
 Ayda teslim almayı iptal en fazla:	Макс. отменённых заборов заказа в месяц:
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	Подтверждение личности (селфи): выявляет тех, кто даёт пользоваться своим аккаунтом другим:
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	Подозрительных курьеров: {0} — их аккаунтом может пользоваться кто-то другой («Курьеры» > карточка > «Запросить селфи»).
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	Подозрительных курьеров: {0} — их аккаунтом может пользоваться кто-то другой («Команда» > «Курьеры» > «Запросить селфи»).
 {0} kuryenin puanı sınıra yakın.	Курьеров с оценкой у самой границы: {0}.
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	Сейчас заблокировано курьеров: {0} (видно на их карточке в окне «Курьеры»).
 Süreçteki adaylar ({0})	Кандидаты в процессе ({0})
@@ -4138,7 +4404,7 @@ Alındı	Куплено
 {0} puan · puanın yetmiyor	{0} очк. · не хватает очков
 Otomatik atama (dispatcher)	Автоназначение (диспетчер)
 Atamada kârı öncele (kapalıysa en hızlı kurye)	При назначении приоритет прибыли (выкл. — самый быстрый курьер)
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	Простое назначение: предлагает ближайшему курьеру. Умное назначение — в меню «Развитие».
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	Простое назначение: предлагает ближайшему курьеру. Умное назначение — в меню «Компания» > «Улучшение».
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	ПЕРЕГРУЗКА: ожидающих заказов больше, чем свободных курьеров. Часть клиентов не заказывает (некоторые ставят низкую оценку), зона доставки сократилась. Решение: больше курьеров или буст; если аккаунты курьеров заполнены, не берите новые заведения.
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	Политика возвратов (если клиент говорит «не привезли / чего-то не хватает» и просит возврат):
 Kara liste: şaka sipariş veren adreslerden sipariş alma	Чёрный список: не принимать заказы с адресов, откуда делают ложные заказы
@@ -4198,7 +4464,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	Автоназначение откроется: {0}.
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	Потеряно заказов сегодня: {0} · пакетных доставок: {1}  (наведите для подробностей)
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	Курьеров с обучением кейтерингу: {0} (мотоцикл/машина). Доставка вовремя: бонус, репутация, удовлетворённость заведения.
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	У вас нет курьеров с обучением кейтерингу: «Курьеры» > карточка > «Обучение» (курьер на мотоцикле или машине).
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	У вас нет курьеров с обучением кейтерингу: «Команда» > «Курьеры» > карточка > «Обучение» (курьер на мотоцикле или машине).
 BEKLEYEN ({0})	ОЖИДАЮТ ({0})
 YOLDA ({0} + {1} ROBOTTA)	В ПУТИ ({0} + {1} У РОБОТОВ)
 YOLDA ({0})	В ПУТИ ({0})
@@ -4406,7 +4672,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	Поддержка уже звонила в заведение по #{0}. Будет готов через ~{1:0} мин.
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	Поддержка ({0}) позвонила в {1}: #{2} подняли в очереди, будет готов через ~{3:0} мин.
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	В смене нет поддержки; {0} сам(а) поговорил(а) с заведением, #{1} немного ускорился (~{2:0} мин).
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	В смене нет сотрудников поддержки. {0} продолжает ждать (~{1:0} мин). Нанять сотрудников можно в разделе «Поддержка».
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	В смене нет сотрудников поддержки. {0} продолжает ждать (~{1:0} мин). Нанять сотрудников можно в разделе «Команда» > «Поддержка».
 Bugün henüz tamamlanan görev yok.	Сегодня выполненных заданий пока нет.
 {0}'dan teslim alındı	Забрано: {0}
 Müşteriye ulaşılamadı	Не удалось связаться с клиентом
@@ -4427,12 +4693,12 @@ Son 7 günün ortalama net kârı: {0}/gün	Средняя чистая приб
  (son 3 gün {0}, %{1:0})	 (последние 3 дня {0}, {1:0}%)
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 Каждый крупный рубеж навсегда повышает доход.\n
 Marka: {0}.\n	Бренд: {0}.\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Стоимость компании {0} («Развитие» > «Рост»: компанию можно продать и начать в новом городе с очками бренда).
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Стоимость компании {0} («Компания» > «Улучшение»: компанию можно продать и начать в новом городе с очками бренда).
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	Репутация {0:0.00} / 5. Средняя оценка клиентов за последние 14 дней (отмена считается за 1 звезду; опоздание 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	стоит минимум ползвезды; четверть клиентов, отказавшихся из-за перегрузки, ставит 2 звезды). 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	Сегодня {0}{1:0.00}. Чем выше репутация, тем больше заказов.
 Şu an çevrimiçi {0} kurye, toplam {1}.	Сейчас в сети курьеров: {0}, всего {1}.
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 Лимит аккаунтов курьеров: {0} («Развитие» > пакет платформы).
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 Лимит аккаунтов курьеров: {0} («Компания» > «Улучшение»: пакет платформы).
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	Серия: доставок вовремя подряд — {0} (рекорд компании {1}). Опоздание или отмена прерывают серию. 
 Rekor gün sayısı {0}, en kârlı gün {1}.	Рекорд дней: {0}, самый прибыльный день {1}.
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}, {1} {2} · {3} · {4} · Год {5} · день компании: {6}
@@ -4442,7 +4708,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	Ваша д�
  (+{0:0.0} puan).	 (+{0:0.0} п.).
  (−{0:0.0} puan).	 (−{0:0.0} п.).
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}: {1:0}% · курьеров: {2} · репутация {3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\nНажмите: «Заведения» > «Конкуренты».
+\nTıkla: İşletme > Rakipler.	\nНажмите: «Бизнес» > «Конкуренты».
 günlük kâr · ×{0:0.00}	прибыль в день · ×{0:0.00}
 çevrimiçi · hesaplar dolu	в сети · аккаунты заполнены
 seri · rekor {0}	серия · рекорд {0}
@@ -4452,7 +4718,7 @@ pazar payı	доля рынка
 Uygulama çöktü	Сбой приложения
 {0:0} dk daha sipariş gelmiyor	заказов не будет ещё {0:0} мин
 Vergi borcu {0}	Налоговый долг {0}
-Her gün %2 büyür · tıkla: Finans	Растёт на 2% в день · нажмите: «Финансы»
+Her gün %2 büyür · tıkla: Şirket > Para	Растёт на 2% в день · нажмите: «Компания» > «Деньги»
 {0} gün daha	ещё {0} дн.
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1} дн. · заказы там −{2:0}%
 Taksit {0} · {1}	Платёж {0} · {1}
@@ -4568,7 +4834,7 @@ paket binaları	paket binaları
 paket ağaçları	paket ağaçları
 atölye şablonları	atölye şablonları
 paket yolları	paket yolları
-hazırlık	hazırlık
+hazırlık	готовка
 ön hesap başlatma	ön hesap başlatma
 , [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]	, [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]
 , [ertelenen hazır model {0}]	, [ertelenen hazır model {0}]
@@ -4767,7 +5033,7 @@ nakit ödenmedi	не оплачен наличными
 kart çalıntı çıktı	карта оказалась украденной
 Kayıp {0}, {1} boşuna gitti. 	Убыток {0}, {1} — впустую. 
 Adres kara listeye alındı.	Адрес внесён в чёрный список.
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	Если включено «Заказы > Чёрный список», с этого адреса больше нельзя будет заказать.
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	Если включено «Заказы > Правила > Чёрный список», с этого адреса больше нельзя будет заказать.
 soğuk geldi	приехал холодным
 eksik geldi	привезли не всё
 İade #{0} (müşteri: "{1}")	Возврат #{0} (клиент: «{1}»)
@@ -4792,7 +5058,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	Внимание: нет ку�
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	Предложение корпоративного заказа: {0}, обед на {1} чел. ({2}), доставка {3}. 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	Плата за доставку {0} + премия за пунктуальность {1}. Принять можно в окне «Заказы».
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	Корпоративный заказ принят: {0}, доставка {1}.
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 У вас нет курьеров (на мотоцикле/машине) с обучением кейтерингу: «Курьеры > карточка > Обучение».
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 У вас нет курьеров (на мотоцикле/машине) с обучением кейтерингу: «Команда > Курьеры > карточка > Обучение».
 Kurumsal sipariş primi ({0})	Премия за корпоративный заказ ({0})
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	Корпоративный заказ доставлен вовремя, клиент доволен: {0}. Премия {1}.
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	Корпоративный заказ доставлен с опозданием на {0:0} мин: клиент «{1}» не выплатил премию.
@@ -4821,7 +5087,7 @@ Normal müşteri	Обычный клиент
 Otomatik atama açıldı	Открыто автоназначение
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	Вы научились сами распределять заказы между курьерами: кто свободен, кто ближе, лимит наличных, запас хода и грузоподъёмность.\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	Теперь это можно доверить программе: автоназначение предлагает каждый новый заказ самому подходящему курьеру (переключатель «Автоназначение» в окне «Заказы»; 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	его можно в любой момент выключить и вернуться к ручному режиму). Умное назначение (пакетные доставки, пиковый спрос) появится вместе с программой Dispatcher в разделе «Развитие».
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	его можно в любой момент выключить и вернуться к ручному режиму). Умное назначение (пакетные доставки, пиковый спрос) появится вместе с программой Dispatcher в разделе «Компания» > «Улучшение».
 kilit açıldı	открыто
 Otomatik atamayı aç	Включить автоназначение
 Şimdilik elle devam	Пока вручную
@@ -4830,7 +5096,7 @@ Otomatik atamayı aç	Включить автоназначение
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	С клиентом #{0} так и не удалось связаться. Заказ остался у курьера {1} 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	(клиент оплатил, еда досталась курьеру).
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	Пришёл заказ из {0}, но в сети нет курьеров с сертификатом на доставку лекарств — принять не удалось. 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	«Курьеры > карточка > Обучение»: «Сертификат на доставку лекарств».
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	«Команда > Курьеры > карточка > Обучение»: «Сертификат на доставку лекарств».
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	Пришёл тяжёлый заказ ({1}) из {0}, но у вас нет курьеров на машине — принять не удалось.
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	Пришёл заказ из {0} ({1}), но ни один курьер не может его увезти — принять не удалось.
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	Пришёл заказ из {0} на расстояние {1}, но у вас нет курьеров с таким запасом хода 
@@ -4849,7 +5115,7 @@ mutfak çok yoğun	кухня перегружена
 müşteri fikrini değiştirdi	клиент передумал
 {0:0} dk kurye bulunamadı, vazgeçti	курьера не было {0:0} мин, клиент передумал
 söz verilen saati {0:0} dk geçti, vazgeçti	обещанное время превышено на {0:0} мин, клиент передумал
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 (За последний час ещё отмен: {0} — загляните в «Набор».)
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 (За последний час ещё отмен: {0} — загляните в раздел «Команда» > «Заявки».)
 Boşa gidiş ücreti #{0}: {1}	Плата за напрасную поездку #{0}: {1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	ждал в заведении, получил плату за напрасную поездку
 yoldaydı, yeni işe geçti	был в пути, взял новый заказ
@@ -4922,7 +5188,7 @@ Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kay�
 Oyunun dengelendiği seviye. Başlangıç kasası 	Уровень, под который сбалансирована игра. Стартовая касса 
 : ilk iki hafta kasa dar, her harcamayı düşün.	: первые две недели денег в обрез, обдумывайте каждую трату.
 Saat	Saat
-İstatistik	İstatistik
+İstatistik	Статистика
 Hava	Hava
 Şehir Haritası	Şehir Haritası
 3D Şehir	3D Şehir
@@ -4931,20 +5197,20 @@ Hava Efektleri	Hava Efektleri
 Harita Kamerası	Harita Kamerası
 Kurye Yönetimi	Kurye Yönetimi
 Kurye Kayıtları	Kurye Kayıtları
-Robotlar	Robotlar
+Robotlar	Роботы
 Kurumsal Siparişler	Kurumsal Siparişler
 Şehir Etkinlikleri	Şehir Etkinlikleri
 Krizler	Krizler
 Kurye Mesajları	Kurye Mesajları
 Hizmet Seviyeleri	Hizmet Seviyeleri
-Kargo	Kargo
+Kargo	Посылки
 Gün Planı	Gün Planı
-Abonelik	Abonelik
+Abonelik	Подписка
 Restoran Reklamları	Restoran Reklamları
 İşletme Teslimatı	İşletme Teslimatı
 Sezon Etkinlikleri	Sezon Etkinlikleri
 Kutlamalar	Kutlamalar
-Otomasyon	Otomasyon
+Otomasyon	Автоматизация
 Hata Ayıklama	Hata Ayıklama
 Destek Ekibi	Destek Ekibi
 Operasyon Sorumlusu	Operasyon Sorumlusu
@@ -6641,8 +6907,8 @@ Daralt	Свернуть
 Yalnız en önemli {0} kart görünsün	Показывать только {0} самые важные карточки
 +{0} daha	Ещё +{0}
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	курьер приходит поздно, когда еда уже готова, и она остывает на стойке: добавь курьеров в этом районе, диспетчера или ускорь назначение
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	в холод быстро остывает: термосумки для курьеров (Снаряжение)
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	слишком долго в пути (далёкие клиенты, сборные заказы): термосумки (Снаряжение) или более быстрый транспорт
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	в холод быстро остывает: термосумки для курьеров («Команда» > «Снаряжение»)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	слишком долго в пути (далёкие клиенты, сборные заказы): термосумки («Команда» > «Снаряжение») или более быстрый транспорт
 kurye geç geliyor	курьер опаздывает
 soğuk hava	холодная погода
 yol uzun	долгий путь
@@ -6652,7 +6918,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Горячая ед
 Yemeği soğuk götürüyor (~%{0:0})	Привозит еду холодной (~{0:0}%)
 : termal çantası yok	: нет термосумки
 . En çok: {0} %{1:0} ({2})	. Хуже всего: {0} {1:0}% ({2})
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} курьеров часто привозят еду холодной и не имеют термосумки (Снаряжение)
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	. {0} курьеров часто привозят еду холодной и не имеют термосумки («Команда» > «Снаряжение»)
 {0} ortada	На кону {0}
 YAZI!	ОРЁЛ!
 +{0} · tıkla: devam	+{0} · нажми: дальше
@@ -6918,3 +7184,320 @@ SAYFA	СТРАНИЦА
 EK · KISAYOLLAR	ПРИЛОЖЕНИЕ · ГОРЯЧИЕ КЛАВИШИ
 KAPAT	ЗАКРЫТЬ
 ŞİRKET KURULUŞ DOSYASI	ДЕЛО О РЕГИСТРАЦИИ КОМПАНИИ
+Haberler	Новости
+Şirketin geliri	Доход компании
+Sipariş #{0}	Заказ #{0}
+Fatura: {0} gün	Счёт: {0} дн.
+{0:0} dk	{0:0} мин
+günlük kâr	прибыль в день
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	С договором
+{0} yeni	Новых: {0}
+{0}. bölge	Район {0}
+Son 7 günün günlük ortalama kârı	Средняя прибыль в день за последние 7 дней
+Memnuniyet {0:0}/100	Удовлетворённость {0:0}/100
+iş ortağı	деловой партнёр
+%{0:0.#} komisyon	комиссия {0:0.#}%
+Ayrılabilir	Может уйти
+Yalnız senin	Только с вами
+komisyon %{0:0.#} · sepet {1}–{2}	комиссия {0:0.#}% · корзина {1}–{2}
+Anlaş	Договор
+bu ay sipariş	заказов за месяц
+payın	ваша доля
+Ayrıntı	Подробности
+Memnuniyet {0:0}/100, ayrılabilir	Удовлетворённость {0:0}/100, может уйти
+Dükkan zor durumda: {0}	У заведения трудности: {0}
+{0} · sözleşme {1} gün	{0} · договор: {1} дн.
+Ortaklık seviyesi {0}. bölgede açılır	Уровни партнёрства открываются в районе {0}
+{0} sonrası	после {0}
+komisyon +2 puan	комиссия +2 пункта
+en üst komisyon	максимальная комиссия
+Şans %{0:0}	Шанс {0:0}%
+Yalnız seninle	Только с вами
++%15 sipariş	+15% заказов
++%15 sipariş, −3 puan	+15% заказов, −3 пункта
+Öncelikli mutfak	Приоритет на кухне
+açık · komisyon −{0:0} puan	включён · комиссия −{0:0} п.
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} мин, −{2:0} п.
+Ortaklık Sv {0}	Партнёрство, ур. {0}
+Sv {0}: ×{1:0.#}	Ур. {0}: ×{1:0.#}
+Seviye al	Купить уровень
+{0} seviye al	Купить уровней: {0}
+Teklif et (şans %{0:0})	Предложить (шанс {0:0}%)
+{0} primle teklif et (şans %{1:0})	Предложить с бонусом {0} (шанс {1:0}%)
+sepet	корзина
+Tahmini kazanç	Ожидаемый доход
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	Примерная оценка по реальной прибыли других ваших заведений за 7 дней.
+Kendini çıkarır	Окупится
+Ağır sipariş gelir	Бывают тяжёлые заказы
+~{0} günde	за ~{0} дн.
+bir kez ödenir	разовый платёж
+Yeni dükkanla kendi anlaşsın	Сам заключает договоры
+Dükkana yatırsın	Вкладывает в заведения
+her sabah kasadan en çok	из кассы каждое утро, не более
+Maaşı {0}/ay	Зарплата {0}/мес.
+{0} · yetenek %{1:0}	{0} · талант {1:0}%
+Uzmanlık	Специализация
+Yeni sözleşme	Новые договоры
+Yenileme	Продления
+Verdiği karar	Принятые решения
+Dükkan seviyesi	Уровни заведений
+Bütün müdürler	Все управляющие
+{0} dükkan · {1} anlaşmalı	Заведений: {0} · с договором: {1}
+{0} yeni dükkan	Новых заведений: {0}
+Bölge müdürü {0}. bölgede açılır	Управляющий районом — с района {0}
+Müdür · seviye {0}	Управляющий · уровень {0}
+Sv {0}: {1} gün	Ур. {0}: {1} дн.
+Sipariş hücumu	Наплыв заказов
+sürüyor	идёт
+2 saat sipariş ×{0:0.#}	2 ч заказов ×{0:0.#}
+{0} hazır	готово {0}
+Başlat	Начать
+Filo merkezi Sv {0}	Центр автопарка, ур. {0}
++{0} kurye hesabı	Аккаунтов курьеров: +{0}
+{0} kalır	останется {0}
+{0} eksik	не хватает {0}
+fatura bugün	счёт сегодня
+{0} gün sonra fatura	счёт через {0} дн.
+Liste	Список
+Şirketin değeri	Стоимость компании
+Ortala	По центру
+proje seç	выберите проект
+Ofis Sv {0}	Офис, ур. {0}
+ Sv {0}	 ур. {0}
+kalıcı bonus	постоянный бонус
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} дн.
+Sıradan çıkar	Убрать из очереди
+Sıraya ekle	В очередь
+Önce "{0}" al	Сначала «{0}»
+{0} / {1} proje	Проекты: {0} / {1}
+{0:0} gün	{0:0} дн.
+Yükselt	Улучшить
+Araştır	Исследовать
+Sıradaki: {0}	Далее: {0}
+Günlük kâr	Прибыль в день
+7 günün ortalaması	среднее за 7 дней
+Satarsan	При продаже
+cebinde {0}	у вас {0}
+Son 3 gün	Последние 3 дня
+Komisyon çarpanı	Множитель комиссии
+Geliştirmelerin günlük gideri	Расходы на улучшения в день
+Gidişat	Динамика
+Kaçanlar	Потери
+günde {0} · en iyi {1}	{0} в день · лучший: {1}
+ortalama %{0:0.#} · {1} sipariş	в среднем {0:0.#}% · заказов: {1}
+günde ~{0}	~{0} в день
+dönem sonundaki değer	значение на конец периода
+Hangi saatte sipariş kaçıyor?	Когда теряются заказы?
+Kaçan	Потеряно
+Gelen	Поступило
+Kurye açığı	Нехватка курьеров
+Saat saat	По часам
+Son 7 gün, saat saat	Последние 7 дней, по часам
+Haritada	На карте
+Ne yapmalı?	Что делать?
+kurye eksik	не хватает
+kurye boş	свободны
+dengede	баланс
+Gece kuryesi az	Мало ночных курьеров
+gece siparişlerinin %{0:0}'i kaçıyor	теряется {0:0}% ночных заказов
+Aday bul	Найти кандидатов
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	теряется {0:0}% заказов
+mikro hub kuryeleri oraya yakın bekletir	микрохаб держит курьеров рядом
+prim daha çok kuryeyi çevrimiçi yapar	премия выводит на линию больше курьеров
+Geliştirmeye bak	К улучшениям
+Primi artır	Поднять премию
+{0:00}:00 civarı {1:0} kurye eksik	Около {0:00}:00 не хватает курьеров: {1:0}
+akşam primi şimdi %{0:0}	вечерняя премия сейчас {0:0}%
+akşam primi kapalı	вечерняя премия выключена
+Kurye bul	Найти курьеров
+{0:00}:00 civarı {1:0} kurye boş	Около {0:00}:00 свободно курьеров: {1:0}
+işletmelere teslimat bu saatlere paket getirir	доставка для бизнеса заполнит эти часы
+yeni dükkanla anlaş	заключите договор с новым заведением
+Dükkanlara bak	К заведениям
+Her şey yolunda	Всё в порядке
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Потерь мало, курьеров хватает в любое время.
+Akşam primi	Вечерняя премия
+Öğle primi	Обеденная премия
+Kötü hava	Непогода
+Sürpriz prim	Внезапная премия
+Haftalık ödül	Награда за неделю
+Aylık ödül	Награда за месяц
+Öne çıkarma	Продвижение
+otomatik	автоматически
+sabah, öğle	утро, обед
+sabah	утро
+öğle	обед
+{0} üye	Участников: {0}
+her gün {0}–{1}	ежедневно {0}–{1}
+kuryelere ek ödeme	доплата курьерам
+Bugün bu saatte iptal	Отменено сегодня в эти часы
+kötü havada kendiliğinden	включается в непогоду
+sipariş ×{0:0.00}	заказы ×{0:0.00}
+Kurye hava bonusu	Погодная доплата курьеру
+Müşteri hava ücreti	Погодный сбор с клиента
+cumartesi, pazar	суббота, воскресенье
+Sabah {0}–{1}	Утро {0}–{1}
+Öğle {0}–{1}	Обед {0}–{1}
+hafta içi, saatini şirket seçer	по будням, часы выбирает компания
+her pazartesi sıfırlanır	сбрасывается по понедельникам
+her ay başında sıfırlanır	сбрасывается каждый месяц
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Награду получает каждый курьер, выполнивший цель. Если она больше прибыли с этих доставок, вы теряете деньги.
+Kurye başına ödül	Награда на курьера
+Hedefi tutturan	Выполнили цель
+{0} paketten kârın	Ваша прибыль с {0} посылок
+dükkanlar reklam için öder	заведения платят за рекламу
+Reklamlı dükkan	Заведение с рекламой
+Teslimat puanı	Оценка доставки
+−{0:0.00} yıldız	−{0:0.00} звезды
+{0} dükkan · {1}	Заведений: {0} · {1}
+Toplam gelir	Всего доход
+Üyeler daha sık sipariş verir	Участники заказывают чаще
+Aylık üyelik ücreti	Ежемесячный взнос
+{0} üstü sepette teslimat	Доставка при корзине от {0}
+ücretsiz	бесплатно
+Kur	Запустить
+aylık ücret	плата в месяц
+{0} (hedef {1:0})	{0} (цель {1:0})
+Üyelerin siparişi	Заказы участников
+Dün kalan	Осталось вчера
+Toplam üyelik geliri	Всего с подписок
+Çevrimiçi kurye	Курьеры на линии
+artar	больше
++1 paket	+1 посылка
+Sipariş reddi	Отказы от заказов
+Her sabah kendi dolsun	Пополнять каждое утро
+hedef %{0:0}	цель {0:0}%
+Reyonu doldur	Пополнить отдел
+dolu	полный
+Kendi marketin	Ваш магазин
+komisyon yok	без комиссии
+bugün sipariş	заказов сегодня
+bugün brüt kâr	валовая прибыль сегодня
+Stokta yoktu	Не было в наличии
+{0} toplayıcı	Сборщиков: {0}
+Hepsini doldur · {0}	Пополнить всё · {0}
+Raflar dolu	Полки заполнены
+günlük gider	расход в день
+brüt marj	валовая маржа
+Toplayıcı	Сборщики
+Henüz kilitli	Пока закрыто
+Marketi aç	Открыть магазин
+Popülerlik {0:0.00}	Популярность {0:0.00}
+{0} · menü {1}/3	{0} · меню {1}/3
+dün net	чистыми вчера
+Bugünkü satış	Продажи сегодня
+Toplam kalan	Всего осталось
+Açıldığından beri	Работает
+marka	бренда
+İlk marka	Первый бренд
+Yeni marka	Новый бренд
+Mutfağı kur	Открыть кухню
+Ödenecek	К оплате
+Gelir gider	Доходы и расходы
+Ek para	Доп. деньги
+bugün net	чистыми сегодня
+günlük sabit gider	постоянный расход в день
+30 günde ödenecek	к оплате за 30 дней
+kendi ödenir	автоплатёж
+geç	просроч.
+haciz {0} gün sonra	арест имущества через {0} дн.
+{0}. fatura / {1}	счёт {0} / {1}
+son gün {0}	срок {0}
+İşletme faturası	Операционный счёт
+Gelecek fatura	Следующий счёт
+birikiyor	накапливается
+her gece kârının %{0:0}'i	каждую ночь {0:0}% прибыли
+Vergi borcu	Налоговый долг
+her gün %2 büyür	растёт на 2% в день
+Acil banka kredisi	Экстренный кредит
+her gün {0}	{0} каждый день
+Kredi taksidi	Платёж по кредиту
+{0} kaldı	осталось {0}
+Kurye kazançları	Заработок курьеров
+{0} kesimi	расчёт {0}
+Yatacak kurye ödemeleri	Выплаты курьерам в пути
+Geçici vergi	Авансовый налог
+tahmini	оценка
+Destek maaşları	Зарплаты поддержки
+ay başında	в начале месяца
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	Коллектор заберёт сегодня {0:0}% прибыли
+Ek para bul	Найти деньги
+Vergi borcu {0}, her gün %2 büyür	Налоговый долг {0}, +2% в день
+Fatura için {0} eksik, {1} gün kaldı	На счёт не хватает {0}, осталось {1} дн.
+Şartlar	Условия
+Ödenecek bir şey yok	Платить нечего
+Ödenenler	Оплаченные счета
+{0} günde kazanırsın	Заработаете за {0} дн.
+Ödeyince	После оплаты
+1 kart seç	выбор 1 карты
+Kâğıdı aç	Открыть бланк
+Borç bul	Занять
+Tutar her gece büyür.	Сумма растёт каждую ночь.
+Taksiti öde	Внести платёж
+Kurulum kredisi	Стартовый кредит
+Öde · {0}	Оплатить · {0}
+Aldığın	Вы взяли
+Şimdiye dek kestiği	Уже забрал
+Borcu kapat	Закрыть долг
+Ortalama vergi	Средний налог
+Bu yıl ödenen	Уплачено за год
+Vergi dökümü	Подробнее о налоге
+Bu yılın vergisi	Налог за год
+Destek ekibine bak	К команде поддержки
+dün	вчера
+Geçen hafta	Прошлая неделя
+Erken öde	Досрочно
+Kurye sigortası	Страховка курьеров
+Kurye ödemesi	Оплата курьерам
+Primler ve ödüller	Премии и награды
+Paket başı {0}	{0} за посылку
+not {0} / {1}	рейтинг {0} / {1}
+%{0:0} ödendi	выплачено {0:0}%
+borç bitti	долг погашен
+Taksit	Платёж
+tahmini {0} · %{1:0.#}	ок. {0} · {1:0.#}%
+henüz anlaşma yok	пока без договора
+{0} birikti · kesim {1}	накоплено {0} · расчёт {1}
+Yatırım turu	Инвестиционный раунд
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	Ожидающие очки ({0}) станут постоянными при банкротстве или продаже. Постоянных очков: {1}, цикл {2}. Нажмите, чтобы увидеть карты и особые типы заказов.
+İflas edip yeniden başla	Обанкротиться и начать заново
+borcun; her gece kârının %{0:0}'i gidiyor	ваш долг; каждую ночь уходит {0:0}% прибыли
+birkaç gün borç vermiyor	несколько дней не даёт в долг
+Borç al	Взять в долг
+geri ödeme {0}, her gece kârından pay alır	вернуть {0}, каждую ночь берёт долю прибыли
+{0} kazandın, {1} kaybettin · net {2}	побед {0}, поражений {1} · итог {2}
+şans %{0:0}, günde 1 kez	шанс {0:0}%, раз в день
+Yazı tura at	Бросить монету
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} по счетам = 1 опыт
+ilk iflastan sonra açılır	откроется после первого банкротства
+Müşteri neden seni seçsin?	Почему выберут вас?
+teslim süresi	время доставки
+geç kalan	опоздания
+Hizmet gücün	Ваш сервис
+Şehrin talebi	Спрос в городе
+geçen haftayla aynı	как на прошлой неделе
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} п. за неделю
+%{0:0} payda rakipler kızar	При доле {0:0}% конкуренты злятся
+Rakipler tetikte; %{0:0} payda saldırırlar	Конкуренты настороже; атакуют при доле {0:0}%
+Rakipler saldırıda: sık hamle bekle	Конкуренты атакуют: ждите частых ходов
+satın aldın	вы купили
+fiyat kırıyor · {0} gün	сбивает цены · {0} дн.
+reklam veriyor · {0} gün	рекламируется · {0} дн.
+yatırım aldı · {0} gün	получил инвестиции · {0} дн.
+Satın al · {0}	Купить · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} сбивает цены: заказы {1} −{2:0}%, {3} дн.
+{0} · {1} gün daha	{0} · ещё {1} дн.
+{0} müşterisinin %{1:0}'i rakipte	{1:0}% клиентов {0} у конкурентов
+Geri kazan · {0}	Вернуть · {0}
+Kurye hesabı	Аккаунты
+Dağıtım	Диспетчер
+Avantajlar	Бонусы
+İşletmelere	Бизнесу
+Tablet	Планшет
+sözleşme {0} gün	договор {0} дн.
+{0}. günde	на {0}-й день
+değer {0} olunca	при цене {0}
+her gece	по ночам
+ilk haftadan sonra	после 1-й недели
