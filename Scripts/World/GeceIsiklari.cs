@@ -326,7 +326,7 @@ namespace KuryeTycoon
             }
 
             bool on = Gorsel3D.Active && DayNight.Enabled && GameClock.I != null && MapCamera.I != null &&
-                      MapCamera.I.ShowModels && entries.Count > 0;
+                      (MapCamera.I.ShowModels || HedefSehir.Acik) && entries.Count > 0;     // hedef şehir uzaktan da ışıl ışıl
             if (!on)
             {
                 if (active) { active = false; ApplyAll(true); HideLights(); }
@@ -352,7 +352,11 @@ namespace KuryeTycoon
             if (timer <= 0f) { timer = 0.25f; ApplyAll(false); }
 
             lightTimer -= Time.unscaledDeltaTime;
-            if (lightTimer <= 0f) { lightTimer = 0.4f; UpdateLights(); }
+            if (lightTimer <= 0f)
+            {
+                lightTimer = 0.4f;
+                if (MapCamera.I.ShowModels) UpdateLights(); else HideLights();     // gerçek ışık kaynakları yalnız yakında
+            }
         }
 
         void ApplyAll(bool allOff)
