@@ -326,7 +326,7 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- mesh'e araç ölçülerini yazma
         // TEXCOORD2: ön dingil x, arka dingil x, ön cam alt ve üst yükseklik (cam yoksa 0, 0)
-        // TEXCOORD3: boy, parça türü (0 gövde, 1 cam, 2 far, 3 stop, 4 gece yanan tabela), teker altı y
+        // TEXCOORD3: boy, parça türü (0 gövde, 1 cam, 2 far, 3 stop, 4 gece yanan tabela, 5 otobüs camı), teker altı y
         // TEXCOORD4 (yalnız GarajToon): araçtaki konum (x arkaya artı, y yukarı, z yana; metre), normalin x'i
 
         static bool Yakin(Color32 c, byte r, byte g, byte b) => Mathf.Abs(c.r - r) < 5 && Mathf.Abs(c.g - g) < 5 && Mathf.Abs(c.b - b) < 5;
@@ -337,7 +337,8 @@ namespace KuryeTycoon
             tur == 6f || Yakin(c, 0x3d, 0x48, 0x56) || Yakin(c, 0x4a, 0x57, 0x67) || Yakin(c, 0x36, 0x3c, 0x48) || Yakin(c, 0x44, 0x50, 0x5f) || Yakin(c, 0x55, 0x64, 0x75) ? (byte)1
             : Yakin(c, 0xff, 0xf3, 0xd4) || Yakin(c, 0xf2, 0xea, 0xd2) ? (byte)2
             : Yakin(c, 0xc8, 0x1f, 0x2a) || Yakin(c, 0xb5, 0x34, 0x2f) || Yakin(c, 0x74, 0x1c, 0x22) ? (byte)3
-            : Yakin(c, 0xff, 0xe6, 0xa0) || Yakin(c, 0x8f, 0xe6, 0xd2) ? (byte)4 : (byte)0;      // taksi tabelası, uygulama imi (arac_hizmet.h)
+            : Yakin(c, 0xff, 0xe6, 0xa0) || Yakin(c, 0x8f, 0xe6, 0xd2) || Yakin(c, 0xff, 0xb0, 0x2e) ? (byte)4      // taksi tabelası, uygulama imi, otobüsün hat göstergesi
+            : Yakin(c, 0x35, 0x50, 0x5e) ? (byte)5 : (byte)0;                                                          // otobüsün yan camı (arac_otobus.h)
 
         /// <summary>Hedef şehir taşıt şablonunun mesh'lerine ölçülerini yazar (bir kez). HedefRay de çağırır (gece cam ışığı).</summary>
         public static void Olc(int sablon)
