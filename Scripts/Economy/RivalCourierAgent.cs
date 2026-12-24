@@ -62,12 +62,29 @@ namespace KuryeTycoon
             if (options.Count == 0)
             {
                 // Açık bölgede rakibin dükkanı yok: şehirde dolaşır
-                GoTo(CityMap.I.GetDoor(CityMap.I.RandomCustomerTile(new Vector2Int(-10, -10))));
+                MusteriyeGit();
                 state = S.ToCustomer;
                 return;
             }
-            GoTo(options[Random.Range(0, options.Count)].door);
+            var d = options[Random.Range(0, options.Count)];
+            Hedef(d.tile, d.door, true);
             state = S.ToShop;
+        }
+
+        KapiyaYanas kapida;                       // u402: görüntü binanın önüne kayar (yalnız görsel)
+        Vector2Int hedefBina, hedefKapi;
+        bool hedefDukkan;
+
+        void Hedef(Vector2Int bina, Vector2Int kapi, bool dukkan)
+        {
+            hedefBina = bina; hedefKapi = kapi; hedefDukkan = dukkan;
+            GoTo(kapi);
+        }
+
+        void MusteriyeGit()
+        {
+            var t = CityMap.I.RandomCustomerTile(new Vector2Int(-10, -10));
+            Hedef(t, CityMap.I.GetDoor(t), false);
         }
 
         bool Move(float dm)
@@ -108,7 +125,7 @@ namespace KuryeTycoon
                         if (now >= waitUntil)
                         {
                             carrying = true;
-                            GoTo(CityMap.I.GetDoor(CityMap.I.RandomCustomerTile(new Vector2Int(-10, -10))));
+                            MusteriyeGit();
                             state = S.ToCustomer;
                         }
                         break;
@@ -124,6 +141,7 @@ namespace KuryeTycoon
             // u362 (C4-3): yeni şehirde görüntü sürüş şeridine oturur; mantık konumu aynı
             if (YeniSehir.Acik) transform.position = YolOturt.Dunya(Position, Position - lastPos, ref oturt, Time.deltaTime);
             else transform.position = CityMap.ToWorld(Position);
+            transform.position = CityMap.ToWorld(kapida.Guncelle(Position, transform.position, hedefKapi != hedefBina, hedefDukkan, hedefBina, hedefKapi, 1f, Time.deltaTime));   // u402: kapıda teslim
             bool walking = dm > 0f && (state == S.ToShop || state == S.ToCustomer);
             bool inside = state == S.AtDoor && carrying;           // binada teslim ediyor
             if (model != null)

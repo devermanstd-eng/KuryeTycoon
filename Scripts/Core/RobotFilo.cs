@@ -43,6 +43,7 @@ namespace KuryeTycoon
             public Transform tr;
             public SpriteRenderer govde, halka;
             public bool drone;
+            public KapiyaYanas kapida;      // u402: görüntü binanın önüne kayar (yalnız görsel)
             public float Dakika => drone ? KareDakika * DroneHizCarpani : KareDakika;
             public string Ad => drone ? Dil.F("Drone {0}", no) : Dil.F("Robot {0}", no);
         }
@@ -109,7 +110,11 @@ namespace KuryeTycoon
             foreach (var r in Robotlar)
             {
                 if (r.tr == null) continue;
-                r.tr.position = CityMap.ToWorld(r.pos);
+                bool dukkanda = r.durum == Durum.Dukkana || r.durum == Durum.Dukkanda;
+                bool binaVar = r.order != null && (!dukkanda || r.order.shop != null);
+                r.tr.position = CityMap.ToWorld(r.kapida.Guncelle(r.pos, r.pos, binaVar, dukkanda,
+                    !binaVar ? default : dukkanda ? r.order.shop.tile : r.order.customerTile,
+                    !binaVar ? default : dukkanda ? r.order.shop.door : r.order.customerDoor, 1f, Time.deltaTime));
                 bool iceride = r.durum == Durum.Bosta;   // merkezde şarjda
                 r.govde.enabled = !iceride;
                 r.halka.enabled = !iceride;
