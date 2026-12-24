@@ -35,7 +35,7 @@ namespace KuryeTycoon
         const float Fov = 70f;
         const float YakinKesme = 0.01f;      // 10 cm
         const float UzakKesme = 300f;
-        const float AsagiEgim = 0.15f;       // gidon da görünsün diye hafif aşağı bakış
+        const float AsagiEgim = 0.22f;       // gidon da görünsün diye hafif aşağı bakış
         const float ArabaEgim = 0.06f;
         const float DonusHizi = 5f;          // dönüşlerde yön yumuşatma (1/sn)
         const float MaxHiz = 4f;             // oyun hızı sınırı

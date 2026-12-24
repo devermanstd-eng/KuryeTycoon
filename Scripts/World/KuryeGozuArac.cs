@@ -6,7 +6,7 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurye gözünde (KuryeGozuKamera) kuryenin aracının sürücü gözünden görünen kısmı (u398):
     ///  • Bisiklet: gidon, zil, telefon, eller ve kollar, ön teker. • E-scooter: gidon, ekran, dikey direk, ön teker.
-    ///  • Motosiklet: geniş gidon, gösterge, aynalar, ön siper. • Araba: direksiyon, gösterge paneli, kaput, direkler, dikiz aynası.
+    ///  • Motosiklet: geniş gidon, gösterge, aynalar, ön siper, depo. • Araba: direksiyon, gösterge paneli, kaput, direkler, dikiz aynası.
     /// Hepsi basit şekillerden koddan kurulur (model dosyası yok). Ölçüler metre; kök ölçeği kurye modeline göre
     /// (1,8 m = 0,36 kare). Eksenler: x sağ, y yukarı, z ileri; başlangıç noktası göz. Gidon ve direksiyon dönüşle birlikte
     /// döner, ibre harekete göre kalkar, tekerler döner. Araba sağdan direksiyonlu (Londra tipi şehir, soldan akış).
@@ -129,9 +129,13 @@ namespace KuryeTycoon
             Kutu(gidon, new Vector3(0f, 0.05f, 0.09f), new Vector3(0.27f, 0.13f, 0.05f), Siyah, new Vector3(35f, 0f, 0f));
             Gosterge(gidon, new Vector3(-0.065f, 0.066f, 0.061f), 0.05f, 35f);
             Gosterge(gidon, new Vector3(0.065f, 0.066f, 0.061f), 0.05f, 35f);
-            // ön siper (şirket rengi) ve depo
-            Kure(gidon, new Vector3(0f, -0.03f, 0.20f), new Vector3(0.38f, 0.22f, 0.20f), sirket);
-            Kure(kok.transform, new Vector3(0f, -0.72f, 0.36f), new Vector3(0.30f, 0.26f, 0.52f), sirket);
+            // gövde: ön siper ve far yuvası (gidonla döner), depo, yan paneller, sele ucu
+            Kure(gidon, new Vector3(0f, -0.09f, 0.21f), new Vector3(0.50f, 0.32f, 0.30f), sirket);
+            Kure(kok.transform, new Vector3(0f, -0.70f, 0.50f), new Vector3(0.36f, 0.34f, 0.62f), sirket);
+            Boru(kok.transform, new Vector3(0f, -0.535f, 0.46f), new Vector3(0f, -0.518f, 0.465f), 0.045f, Metal);   // depo kapağı
+            foreach (float x in new[] { -0.21f, 0.21f })
+                Kure(kok.transform, new Vector3(x, -0.74f, 0.66f), new Vector3(0.16f, 0.34f, 0.60f), Koyu);
+            Kure(kok.transform, new Vector3(0f, -0.80f, 0.10f), new Vector3(0.30f, 0.16f, 0.50f), Siyah);
             // aynalar
             foreach (float x in new[] { -1f, 1f })
             {
