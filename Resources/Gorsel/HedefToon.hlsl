@@ -276,4 +276,23 @@ float3 HS_Ton(int t, float ndl, float lit, float kuytu, float3 p)
     if (t == HS_ISIK || t == HS_LAMBA) k = float3(1.0, 1.0, 1.0);
     return k;
 }
+
+// HS_Ton'un yakın hâli: ışık-gölge eşiği bıçak gibi kesilmez, yumuşak normalli eğri yüzey ve pah hacim olarak görünür. Eşiklerin ortası
+// HS_Ton ile aynı (0,33 ve ~0,04): yüzeylerin ortalama tonu değişmez. Piksel 11 cm'den büyükken HS_Ton aynen; 5 cm'den küçükken tam yumuşak.
+// ny: normalin yukarı bileşeni (gölgede de üst yüz biraz açık, alt yüz biraz koyu)
+float3 HS_TonYakin(int t, float ndl, float lit, float kuytu, float3 p, float ny, float mpp)
+{
+    float pay = saturate((0.11 - mpp) / 0.06);
+    HS_DAL if (pay <= 0.0 || t == HS_ISIK || t == HS_LAMBA) return HS_Ton(t, ndl, lit, kuytu, p);
+    float3 T0 = float3(1.13, 1.075, 0.95);
+    float3 T1 = float3(0.885, 0.815, 0.825);
+    float3 T2 = float3(0.615, 0.565, 0.69);
+    float g = smoothstep(0.12, 0.88, lit);
+    float s1 = t == HS_YAPRAK ? smoothstep(0.34, 0.68, ndl) : smoothstep(0.16, 0.50, ndl);
+    float s2 = t == HS_YAPRAK ? smoothstep(-0.08, 0.26, ndl) : smoothstep(-0.07, 0.15, ndl);
+    float3 k = lerp(T2 * (0.955 + 0.075 * ny), lerp(T1, T0, s1) * (0.97 + 0.05 * saturate(ndl)), s2 * g);
+    if (t == HS_CAM) k = lerp(k, float3(0.95, 0.93, 0.95), 0.45);
+    HS_DAL if (pay >= 1.0) return k;
+    return lerp(HS_Ton(t, ndl, lit, kuytu, p), k, pay);
+}
 #endif
