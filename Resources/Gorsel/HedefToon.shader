@@ -164,7 +164,7 @@ Shader "KuryeTycoon/HedefToon"
                     else c = HD_Parla(t, c, Nm, Vm, mpp, gok);
                 }
                 if (_Kir > 0.01h)            // toz ve çamur: ıslaklık ve kardan önce, aracın kendi koordinatında
-                    c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
+                    c = KR_Boya(c, i.aracYer.xyz, i.aracYer.w, (float)_Kir, mpp, parca == 5 ? 1 : parca, i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w);
 
                 float yukari = saturate(-N.z);
                 if (_Kilitli > 0.5h)
@@ -237,6 +237,8 @@ Shader "KuryeTycoon/HedefToon"
                 dogru = HH_Isima(t, sd, dogru, (float3)_EmissionColor.rgb, yukari, UNITY_MATRIX_M._m03 * 14.0, UNITY_MATRIX_M._m13 * 14.0);
                 if (t == HS_CAM && max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b)) > 0.02h) dogru *= camIsik;      // yanan pencerede perde ve lamba havuzu
                 if (parca == 4) dogru = lerp(dogru, SRGBToLinear((float3)i.color.rgb) * 1.35, saturate(_GT_Gece));      // taksi tabelası gece yanar (u423)
+                if (parca == 5)      // şehir otobüsünün içi gece ılık ışıklı: tavana doğru biraz daha parlak (u424)
+                    dogru += float3(1.00, 0.70, 0.38) * (0.16 + 0.12 * saturate((i.aracYer.y - 1.0) / 1.4)) * saturate(_GT_Gece);
                 if (_CamIsik > 0.001h && parca > 0 && parca < 4)
                 {
                     float3 ci = parca == 1 ? float3(1.00, 0.76, 0.44) * 0.75 : (parca == 2 ? float3(1.00, 0.94, 0.80) * 2.2 : float3(1.00, 0.08, 0.05) * 1.2);
