@@ -55,3 +55,13 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 
 - `garaj.h`: `gr_sirket` (şirketin garajı; yeri `uret.cpp` `merkezYaz` ile `hedef_merkez.json`'a yazılır, `CityMap.HQTile` oradan okur), `gr_kosk` (meydandaki kitap köşkü), `gr_kultur` (kiliselerin yerini alan kültür evi).
 - Plandaki `mezarlik` çokgenleri artık çiçek bahçesidir (`uret.cpp` `kir()`: halka ve çapraz yollar, tarhlar, köşk, çardak). Alan adı veri uyumu için değişmedi.
+
+## Levhalar, çıkmaz sokaklar, bisiklet yolları, reklam panoları (u417)
+
+- Modeller `tabela.h` (`tb_*`), yerleşim `levha.h`. Levha şablonları `b_lv_<ad>` (yalnız yakında), büyükleri `g_lv_<ad>`, aynı direkte iki levha `b_lc_<ad>`; hepsi `OR` listesinde, toplu çizilir. Kullanılmayan çeşitler `levhaSablon` > `KL` ile dosyaya girmez.
+- `levhaYerlestir` şehir, `kirLevha` kır ve çevre yolu kuralları: sağda, bordürden 0,5 m, aynı yöne bakan iki levha arası 11 m, önünde ağaç ya da direk yok. Yeni kural `yolLevha(kenar, s, yön, ad, çeşit)` ile eklenir.
+- Çıkmaz: `cikmazBul` tek kollu sokak uçları; ağzında levha, yer varsa dipte 6,7 m yarıçaplı dönüş cebi (`cikmazCiz`).
+- Bisiklet: `bisSec` kavşaktan düz süren toplayıcı yolları zincir yapıp seçer (o yollarda sığınak ve kenar parkı yok); `bisKavsak` kavşak geçidi ve bisiklet ışığı; `bisSahil` nehir boyu yolu. Kurye yol bulmasına girmez.
+- Reklam: `rekYol`, `rekKir`, `rekBina` gövdeleri koyar; `reklamYaz` yüzleri `TB_YUZ` tablosundan `hedef_reklam.bytes`'a (`RKL1`) yazar. Duvar ve çatı panosu yalnız dükkân kurulamayan (arsasız) ya da büyük özel yapılarda.
+- `cevre()` sonunda ve `kir()` başında `rs` sabitlenir: sokaktaki değişiklik parkların ve kırdaki yapıların yerini oynatmaz.
+- `COK="x z uzaklık eğim yarıçap;..."`: tek çalıştırmada birden çok önizleme. `YERLER=1`: `@lv`, `@cikmaz1` (cepli), `@cikmaz0`, `@sahil`, `@rek<tür>`.

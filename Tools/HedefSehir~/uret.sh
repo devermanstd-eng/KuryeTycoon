@@ -11,4 +11,5 @@ gzip -9 -n -c "$G/h.ham" > ../../Resources/YeniSehir/hedef_sehir.bytes
 gzip -9 -n -c "$G/h.ham.yakin" > ../../Resources/YeniSehir/hedef_yakin.bytes
 gzip -9 -n -c "$G/h.ham.cevre" > ../../Resources/YeniSehir/hedef_cevre.bytes
 cp "$G/h.ham.merkez" ../../Resources/YeniSehir/hedef_merkez.json
+cp "$G/h.ham.reklam" ../../Resources/YeniSehir/hedef_reklam.bytes
 ls -la ../../Resources/YeniSehir/hedef_*.bytes
