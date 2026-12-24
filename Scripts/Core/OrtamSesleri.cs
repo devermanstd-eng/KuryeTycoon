@@ -42,6 +42,7 @@ namespace KuryeTycoon
         const int Sehir = 0, Yagmur = 1, Ruzgar = 2, Circir = 3;
 
         readonly AudioSource[] kaynak = new AudioSource[4];
+        readonly float[] hedef = new float[4];      // katmanların istenen sesi (her karede yeniden hesaplanır)
         readonly AudioClip[] klip = new AudioClip[4];
         readonly List<AudioClip> kuslar = new List<AudioClip>();
         AudioSource kusKaynak;
@@ -139,7 +140,7 @@ namespace KuryeTycoon
             bool oyunda = Acik && gb != null && gb.Started && clk != null;
             float genel = oyunda ? Seviye : 0f;
 
-            var hedef = new float[4];
+            System.Array.Clear(hedef, 0, hedef.Length);
             if (!oyunda && Acik && (anaMenuYagmur > 0f || anaMenuRuzgar > 0f) && Time.realtimeSinceStartup - anaMenuHavaZaman < 0.5f)
             {
                 genel = Seviye;   // ana menüde hava (yalnız yağmur ve rüzgâr katmanları, kısık)

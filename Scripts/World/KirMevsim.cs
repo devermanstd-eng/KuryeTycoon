@@ -26,7 +26,22 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ZorlaSifirla() => Zorla = -1;
 
+        static float[] sonuc;
+        static (int zorla, bool saat, int ay, int gun, bool sicak) sonucAnahtar;
+
+        /// <summary>Mevsim ağırlıkları (toplamı 1). Karede birçok yerden sorulur; gün, hava ya da deneme değişmedikçe aynı dizi döner: YAZILMAZ.</summary>
         public static float[] Agirliklar()
+        {
+            var c = GameClock.I;
+            bool sicak = WeatherSystem.I != null && WeatherSystem.I.Current == WeatherKind.Sicak;
+            var anahtar = (Zorla, c != null, c != null ? c.Month : 0, c != null ? c.DayOfMonth : 0, sicak);
+            if (sonuc != null && anahtar == sonucAnahtar) return sonuc;
+            sonuc = Hesapla();
+            sonucAnahtar = anahtar;
+            return sonuc;
+        }
+
+        static float[] Hesapla()
         {
             var w = new float[5];
             if (Zorla >= 0 && Zorla < 5) { w[Zorla] = 1f; return w; }
