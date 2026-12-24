@@ -106,3 +106,11 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Yazılar: `ar_yazi` yuvarlak harf (`harf.h`, dükkân tabelalarıyla aynı takım), `ar_led` çizgi harf (yalnız plaka ve LED). Tur otobüsü `ObO.tur` ile aynı gövdeden çıkar.
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.  Araçlarda `box` ve `frus` da `ar_yf` ile yuvarlanır (`core.h` `YUVF`, yalnız `ar_son` içinde açık); 6,5 cm'den ince çıta olduğu gibi kalır.
+
+## Eşyalar: yumuşak hat (24.12)
+
+- `yumusak.h` (`ys_`): yuvarlak kenarlı kutu, gövde, torna, boru, küre, kumaş; normaller birleşik. `{ Ys_Mat m(METAL); ... }` bloğunda düz yüzler o türden olur.
+- `esya_yakin.h` (kutu, bank, çit, lamba, durak ...) ve `esya_mobilya.h` (bahçe, bisiklet, kapı ...): `es_` üreticileri LOD0 ve LOD1'i çizer; LOD2 `sokak.h` / `bahce.h`'deki eski sade biçim. Bitkiler henüz eski.
+- `cit_cizim.h` `citCiz`: çit yerleşimi kutu yerine bunu çağırır; ince çekirdek çevreye, tahta / harpuşta modülleri (`b_cit_t`, `b_cit_d`) `OR` listesine girer.
+- `SK_CEVRE`: sabit çevreye çizilen eşya (her uzaklıkta aynı mesh) orta ayrıntıda kalır.
+- `e_telkulube` artık bilet otomatı çizer, `e_posta` sarı / mavi posta kutusu; adlar yerleşim bozulmasın diye aynı.
