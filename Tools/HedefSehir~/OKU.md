@@ -106,3 +106,10 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Yazılar: `ar_yazi` yuvarlak harf (`harf.h`, dükkân tabelalarıyla aynı takım), `ar_led` çizgi harf (yalnız plaka ve LED). Tur otobüsü `ObO.tur` ile aynı gövdeden çıkar.
 - `arac_ambulans.h`: tavan çubuğu burundan `AM_CUBUK` geride ve aracın en yüksek yeri; `HedefTrafik` aynı sayıyı kullanır. Park türü 12 ambulans, 62: zar çekilir, araç konmaz.
 - Yakın düzeyde yumuşaklık: `ar_kabuk` belirgin kırıkları pahlar ve normalleri birleştirir, `ar_yk` yuvarlak kenarlı kutu, `ar_bom` üst yüzeyin kabarması. Köşe tablosu `AR_V0 / AR_D0` ortaktır: yüze oturan parçalar (`ar_yuzP`) da onu okur.  Araçlarda `box` ve `frus` da `ar_yf` ile yuvarlanır (`core.h` `YUVF`, yalnız `ar_son` içinde açık); 6,5 cm'den ince çıta olduğu gibi kalır.
+## Yakın plan bina ayrıntısı (LOD0)
+
+- `detay.h`: yuvarlak kenarlı çıta, çerçeve, tabla, silme profili (`kn_profil`: (v, y) noktaları aşağıdan yukarı), mahya, fener. `pencere.h`: `kn_pen` / `kn_kapi` / `kn_garaj` ile eski `window` / `door` / `chimney` / `skylight` yardımcılarının LOD0 hâli. LOD1 ve LOD2 `yapilar.h`'de, değişmedi.
+- `kn_b` LOD0'da kutunun görünen kenarlarını kendisi yuvarlar (kısa kenarı 3,2 cm'den büyükse); `kn_cb` yuvarlak çubuktur. Koyu demir rengi `kn_tur` ile `METAL` olur, doğrama ve kapı `BOYALI`.
+- Tuğla derzi, kiremit, perde ve cam yansıması geometriyle yapılmaz: `HedefDetay.hlsl` çizer. Cam saydam değildir; iç denizlikteki eşya (`kn_iceri`) için cam 20 cm geri alınır, ışığı yanan odanın içi `kn_isikli`.
+- Bir pencerenin bütün camları aynı gece grubundadır (`Tri.cg`, `CamG`). `cg = -2`: dar ama eteği uzayan duvar köşesi (`etek`).
+- `SADE`: arka cephede ucuz doğrama. Üst üste iki yüz arasında en az 2 cm bırak.
