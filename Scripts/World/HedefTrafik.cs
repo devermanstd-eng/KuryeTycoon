@@ -34,7 +34,7 @@ namespace KuryeTycoon
             public Vector2[] p; public float[] a, h;          // noktalar, yay uzunluğu, zeminden yükseklik (üst geçit)
             public float L, hiz;
             public int dug, isikDug, faz, sinif;
-            public bool yolVer, halka;
+            public bool yolVer, halka, ustte;                 // ustte: bir bölümü üst geçitte
             public int donus;                                 // kavşak bağlantısı: -1 sola, 1 sağa, 0 düz
             public int[] son, cak;
             public int[] gecNo; public float[] gecS;          // ışıksız yaya geçitleri: numarası, durulacak yer
@@ -156,7 +156,7 @@ namespace KuryeTycoon
                 int n = BitConverter.ToUInt16(b, q); q += 2;
                 var r = y[i] = new Yol { p = new Vector2[n], h = new float[n], a = new float[n] };
                 for (int k = 0; k < n; k++) { float x = F(); r.p[k] = new Vector2(x, F()); }
-                for (int k = 0; k < n; k++) r.h[k] = b[q++] / 30f / M;
+                for (int k = 0; k < n; k++) { r.h[k] = b[q++] / 30f / M; r.ustte |= r.h[k] > 0f; }
                 for (int k = 1; k < n; k++) r.a[k] = r.a[k - 1] + (r.p[k] - r.p[k - 1]).magnitude;
                 r.L = r.a[n - 1];
                 r.hiz = F(); r.dug = S(); r.isikDug = S(); r.faz = (sbyte)b[q++];
@@ -851,6 +851,52 @@ namespace KuryeTycoon
             if (!gorusVar) return true;
             for (int i = 0; i < 6; i++) if (duzlemler[i].GetDistanceToPoint(p) < -4f) return false;
             return true;
+        }
+
+        // ---------------------------------------------------------------- far huzmeleri
+
+        Arac farArac;                             // huzmesi çizilen araç (temsilci bir kez kurulur, kare başına çöp yok)
+        Func<float, float> farYuksek;
+
+        /// <summary>Yolda giden ve ekranda olan her aracın huzmesini verir (u420). Park eden araç sönüktür.</summary>
+        public static void Farlar(FarHuzmeleri far) { if (ornek != null) ornek.FarlarCiz(far); }
+
+        void FarlarCiz(FarHuzmeleri far)
+        {
+            if (dugumler == null) return;
+            GorusHazirla();
+            if (farYuksek == null) farYuksek = d => OnYukseklik(farArac, farArac.boy * 0.5f + d);
+            foreach (var a in araclar)
+            {
+                if (a.durum == Durum.Disarida || a.durum == Durum.Parkta || !Gorus(a.yer)) continue;
+                Vector3 ileri = a.t.localRotation * Vector3.right;
+                var yon = new Vector2(ileri.x, ileri.y);
+                if (yon.sqrMagnitude < 1e-6f) continue;
+                yon.Normalize();
+                // önündeki üç yoldan biri üst geçitteyse yükseklik şeritten okunur
+                bool ustte = false;
+                for (int y = a.yol, k = 0; y >= 0 && k < 3 && !ustte; k++) { ustte = yollar[y].ustte; y = Sonraki(a, y); }
+                farArac = a;
+                far.Ekle((Vector2)a.yer + yon * (a.boy * 0.5f - 0.1f / M), yon, a.agir ? 0.8f : 0.62f, Mathf.Max(0.30f, a.en * 2.1f), ustte ? farYuksek : null);
+            }
+            farArac = null;
+        }
+
+        int Sonraki(Arac a, int yol) => yol == a.yol ? a.nx : yollar[yol].son.Length > 0 ? yollar[yol].son[0] : -1;
+
+        /// <summary>Aracın ortasından fark kadar ilerideki yolun araziden yüksekliği (üst geçit).</summary>
+        float OnYukseklik(Arac a, float fark)
+        {
+            int y = a.yol;
+            float s = a.s + fark;
+            for (int k = 0; k < 4 && s > yollar[y].L; k++)
+            {
+                int c = Sonraki(a, y);
+                if (c < 0) break;
+                s -= yollar[y].L; y = c;
+            }
+            Nokta(y, Mathf.Min(s, yollar[y].L), out _, out float h);
+            return h;
         }
 
         // ---------------------------------------------------------------- sinyal ve stop lambaları

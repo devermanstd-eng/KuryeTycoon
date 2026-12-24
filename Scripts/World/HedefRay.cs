@@ -95,7 +95,6 @@ namespace KuryeTycoon
             public int sonDurak = -1;
             public float gecitBekle;                  // tramvay kavşakta araç bekliyor (sn)
             public bool gorunur = true;
-            public Transform huzme;
             public readonly List<Renderer> cizer = new List<Renderer>();
             public readonly List<Material[]> gunduz = new List<Material[]>();
             public bool gece;
@@ -134,7 +133,8 @@ namespace KuryeTycoon
         System.Random rng;
         readonly Plane[] duzlemler = new Plane[6];
         Material huzmeMat;
-        Mesh huzmeMesh;
+        HuzmeOrgu huzmeler;
+        readonly float[] huzmeZ = new float[HuzmeOrgu.Satir];
 
         void Awake() { ornek = this; City3D.Built += Kur; }
 
@@ -148,7 +148,7 @@ namespace KuryeTycoon
             City3D.Built -= Kur;
             Kaldir();
             if (huzmeMat != null) Destroy(huzmeMat);
-            if (huzmeMesh != null) Destroy(huzmeMesh);
+            huzmeler?.Sil();
             foreach (var m in geceMat.Values) if (m != null) Destroy(m);
             geceMat.Clear();
             if (ornek == this) ornek = null;
@@ -158,6 +158,7 @@ namespace KuryeTycoon
         {
             if (kok != null) Destroy(kok.gameObject);
             kok = null; hatlar = null; kuruluSehir = null;
+            HuzmeTemizle();
             kapali.Clear();
         }
 
@@ -387,7 +388,6 @@ namespace KuryeTycoon
         {
             h.trenler.Remove(t);
             if (t.kok != null) Destroy(t.kok.gameObject);
-            if (t.huzme != null) Destroy(t.huzme.gameObject);
         }
 
         Tur AnaTur(bool don)
@@ -599,43 +599,28 @@ namespace KuryeTycoon
                 w.t.localPosition = (a + b) * 0.5f;
                 w.t.localRotation = Quaternion.LookRotation(-yukari, Vector3.Cross(-yukari, ileri));      // yerel +X ileri, −Z yukarı
             }
-            // önündeki raya düşen ışık
-            bool isik = gece > 0.02f && (h.kapali || (t.c + t.yon * t.yari > 0f && t.c + t.yon * t.yari < h.L));
-            if (isik && t.huzme == null) t.huzme = HuzmeYap();
-            if (t.huzme == null) return;
-            if (t.huzme.gameObject.activeSelf != isik) t.huzme.gameObject.SetActive(isik);
-            if (!isik) return;
+            // önündeki raya düşen ışık: yüksekliği ray boyunca örneklenir (u420: düz dörtgen tümsekte yola giriyordu)
+            float burun = t.c + t.yon * t.yari;
+            if (gece <= 0.02f || huzmeler == null || (!h.kapali && (burun <= 0f || burun >= h.L))) return;
             float boy = t.tur == Tur.Tramvay ? 11f : 24f;
-            Vector3 p0 = Nokta(h, t.c + t.yon * (t.yari - 0.3f)), p1 = Nokta(h, t.c + t.yon * (t.yari + boy));
-            var yon = p1 - p0;
-            var yk = Vector3.ProjectOnPlane(Vector3.back, yon.normalized).normalized;
-            t.huzme.position = p0 + yk * 0.012f;
-            t.huzme.rotation = Quaternion.LookRotation(-yk, Vector3.Cross(-yk, yon.normalized));
-            t.huzme.localScale = new Vector3(yon.magnitude, (t.tur == Tur.Tramvay ? 5f : 7f) / M, 1f);
+            Vector3 p0 = Nokta(h, burun - t.yon * 0.3f), p1 = Nokta(h, burun + t.yon * boy);
+            var yon = (Vector2)(p1 - p0);
+            if (yon.sqrMagnitude < 1e-8f) return;
+            if (t.tur == Tur.Tramvay) { huzmeler.Yolda(p0, yon.normalized, yon.magnitude, 5f / M, null); return; }      // caddede yol yüzeyine yatar
+            for (int i = 0; i < HuzmeOrgu.Satir; i++)
+                huzmeZ[i] = Nokta(h, burun + t.yon * (-0.3f + (boy + 0.3f) * i / (HuzmeOrgu.Satir - 1))).z - 0.05f / M;
+            huzmeler.Rayda(p0, yon.normalized, yon.magnitude, 7f / M, huzmeZ);
         }
 
-        Transform HuzmeYap()
+        void HuzmeTemizle() { if (huzmeler == null) return; huzmeler.Baslat(); huzmeler.Bitir(); }
+
+        void HuzmeKur()
         {
-            if (huzmeMat == null)
-            {
-                var sh = Shader.Find("KuryeTycoon/YerIsigi");
-                if (sh == null) return null;
-                huzmeMat = new Material(sh) { name = "Tren far huzmesi", enableInstancing = true };
-                huzmeMesh = new Mesh { name = "Tren far huzmesi" };      // x boyuna 0..1, y enine (FarHuzmeleri ile aynı)
-                huzmeMesh.SetVertices(new List<Vector3> { new Vector3(0f, -0.5f, 0f), new Vector3(1f, -0.5f, 0f), new Vector3(1f, 0.5f, 0f), new Vector3(0f, 0.5f, 0f) });
-                huzmeMesh.SetUVs(0, new List<Vector2> { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) });
-                huzmeMesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
-                huzmeMesh.SetNormals(new List<Vector3> { Vector3.back, Vector3.back, Vector3.back, Vector3.back });
-                huzmeMesh.RecalculateBounds();
-            }
-            var go = new GameObject("Tren huzmesi");
-            go.transform.SetParent(kok, false);
-            go.AddComponent<MeshFilter>().sharedMesh = huzmeMesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = huzmeMat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            r.receiveShadows = false;
-            return go.transform;
+            if (huzmeler != null || huzmeMat != null) return;
+            var sh = Shader.Find("KuryeTycoon/YerIsigi");
+            if (sh == null) return;
+            huzmeMat = new Material(sh) { name = "Tren far huzmesi" };
+            huzmeler = new HuzmeOrgu("Tren huzmeleri", transform, huzmeMat);
         }
 
         // Gece malzemesi: camlar ve farlar yanar. Taşıtta cam ya köşe işaretlidir (_CamIsik) ya da kendi malzeme grubundadır (Cam / Vitrin / Isik).
@@ -692,7 +677,7 @@ namespace KuryeTycoon
             if (kuruluSehir == null) { Kaldir(); return; }   // şehir silindi (ana menüye dönüş)
             bool acik = Traffic.Enabled;                     // Ayarlar > trafik kapalıysa raylı taşıtlar da yok
             if (kok.gameObject.activeSelf != acik) kok.gameObject.SetActive(acik);
-            if (!acik) { kapali.Clear(); return; }
+            if (!acik) { kapali.Clear(); HuzmeTemizle(); return; }
 
             var saat = GameClock.I;
             if (saat != null && !saat.Paused && !saat.EventPause)
@@ -709,6 +694,8 @@ namespace KuryeTycoon
             GeometryUtility.CalculateFrustumPlanes(cam, duzlemler);
             float karanlik = DayNight.Enabled ? DayNight.Night01 : 0f;
             float guc = Mathf.InverseLerp(0.2f, 0.7f, karanlik);
+            if (guc > 0.02f) HuzmeKur();
+            huzmeler?.Baslat();
             if (huzmeMat != null)
             {
                 var a = DioramaAyari.Gecerli;
@@ -724,12 +711,12 @@ namespace KuryeTycoon
                     {
                         t.gorunur = g;
                         t.kok.gameObject.SetActive(g);
-                        if (!g && t.huzme != null) t.huzme.gameObject.SetActive(false);
                     }
                     if (!g) continue;
                     Isikla(t, t.gece ? karanlik > 0.18f : karanlik > 0.25f);
                     Yerlestir(h, t, guc);
                 }
+            huzmeler?.Bitir();
         }
     }
 }
