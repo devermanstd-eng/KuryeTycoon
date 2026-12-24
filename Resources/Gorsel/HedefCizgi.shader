@@ -85,12 +85,17 @@ Shader "KuryeTycoon/HedefCizgi"
                     uv = clamp((floor(q + 0.5) + 0.5) * t, 0.5 * t, 1.0 - 0.5 * t);
                 }
                 float c = Derin(uv);
+                float bulut = saturate(SAMPLE_TEXTURE2D_LOD(_HV_BulutMaske, sampler_HV_BulutMaske, renkUV, 0).r), acikYer = 1.0 - bulut;
+                float cHava = c;                // sis ve ışık bulutun kendi yüksekliğinde hesaplanır: altındaki binanın izi çıkmaz
                 // dünyadaki yer (metre, y yukarı): perspektifte ışın derinlikle, ortografikte ekranla açılır
                 bool hava = _HH_Yaprak.w > 0.5 && _HH_Kam.w > 0.0;
                 float3 dn = float3(0.0, 0.0, 0.0);
                 if (hava)
                 {
-                    float d = c / 14.0;
+                    float3 isin = _HH_Isin0.xyz + _HH_IsinX.xyz * uv.x + _HH_IsinY.xyz * uv.y;
+                    if (bulut > 0.0 && unity_OrthoParams.w < 0.5 && isin.z > 0.01)
+                        cHava = lerp(c, min(c, max(0.0, -11.0 - _HH_Kam.z) / isin.z * 14.0), smoothstep(0.05, 0.6, bulut));
+                    float d = cHava / 14.0;
                     float yay = unity_OrthoParams.w > 0.5 ? 1.0 : d;
                     float3 w = _HH_Kam.xyz + _HH_Isin0.xyz * d + (_HH_IsinX.xyz * uv.x + _HH_IsinY.xyz * uv.y) * yay;
                     dn = float3(w.x, -w.z, w.y) * 14.0;
@@ -106,7 +111,6 @@ Shader "KuryeTycoon/HedefCizgi"
                 // pikselin metresi büyüdükçe söner
                 float mpp = unity_OrthoParams.w > 0.5 ? unity_OrthoParams.y * 2.0 * 14.0 * t.y : c * 2.0 * t.y / max(abs(UNITY_MATRIX_P._m11), 1e-4);
                 float ol = HD_Kontur(max(Bosluk(c, dSag, dSol), Bosluk(c, dUst, dAlt)), mpp);
-                float acikYer = 1.0 - saturate(SAMPLE_TEXTURE2D_LOD(_HV_BulutMaske, sampler_HV_BulutMaske, renkUV, 0).r);
                 ol *= saturate((0.60 - mpp) / 0.35) * _Guc * acikYer;
                 float3 s = LinearToSRGB(saturate(renk.rgb));
                 float3 fazla = max((float3)renk.rgb - 1.0, 0.0);           // lamba ve pencere parlaklığı (ışıma) korunur
@@ -119,7 +123,7 @@ Shader "KuryeTycoon/HedefCizgi"
                 s = lerp(s, s * float3(0.32, 0.28, 0.42), saturate(ol));
                 if (hava)
                 {
-                    s = HH_Ekran(s, dn, c / _HH_Kam.w, uv.x, uv.y);
+                    s = HH_Ekran(s, dn, cHava / _HH_Kam.w, uv.x, uv.y);
                     if (_Firca.y > 0.0) s = FD_Renk(s, px, _Firca.y, _Firca.z);
                     return half4(SRGBToLinear(max(s, 0.0)) + fazla * (1.0 - 0.6 * _HH_Hava.z), renk.a);
                 }

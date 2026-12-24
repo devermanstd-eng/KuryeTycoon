@@ -132,8 +132,8 @@ Shader "KuryeTycoon/HavaBulutKart"
 
                 // sahnenin pozlaması bire yakın renkleri düz beyaza çeker: ışıklı yüz 0,9'da kalır
                 float koyu = saturate(i.s.y);
-                float3 acikR = _HV_BulutAcik.rgb * lerp(float3(0.90, 0.90, 0.905), float3(1.02, 0.97, 0.90), koyu);
-                float3 koyuR = _HV_BulutKoyu.rgb * lerp(float3(0.80, 0.86, 0.84), float3(0.62, 0.60, 0.55), koyu);
+                float3 acikR = _HV_BulutAcik.rgb * lerp(float3(0.90, 0.90, 0.905), float3(1.42, 1.34, 1.20), koyu);
+                float3 koyuR = _HV_BulutKoyu.rgb * lerp(float3(0.80, 0.86, 0.84), float3(1.12, 1.06, 0.92), koyu);
                 float3 c = koyuR * (0.55 + 0.75 * oyuk) * (1.0 - t) + acikR * t;
                 float gok = oyuk;
                 c *= lerp(float3(1.0, 1.0, 1.0), float3(0.40, 0.39, 0.56), _HV_Isik.x);
