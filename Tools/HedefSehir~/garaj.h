@@ -69,3 +69,6 @@ static void gr_kultur(const Fr&F){OBJ++;KH h=kn_tohum();const size_t bi=T.size()
  // saat feneri: çatının önünde kare gövde, dört yüzde saat, bakır külah
  {OBJ++;f u=w/2,v=GV+4.6f,c=1.15f,y0=H+1.6f,y1=H+4.3f;kn_b(F,u-c,u+c,v-c,v+c,y0,y1,ts,LINE,KDIK);if(LOD<2){for(int s=0;s<4;s++)oz_saat(oz_yuz(F,u-c,u+c,v-c,v+c,s),c,y1-.95f,.62f);kn_b(F,u-c-.1f,u+c+.1f,v-c-.1f,v+c+.1f,y0+.6f,y0+.78f,ts*.93f);}kn_b(F,u-c-.18f,u+c+.18f,v-c-.18f,v+c+.18f,y1,y1+.2f,ts,LINE,KHEP|KT);kn_kirma(F,u-c-.1f,u+c+.1f,v-c-.1f,v+c+.1f,y1+.2f,1.1f,hx(0x5f8276),SLATE,.05f);}
  if(LOD<2){for(int i=0;i<2;i++){Fr G{F.p(i?9.6f:1.4f,-.9f),F.U,F.V};sk_saksi(G,i*3);}Fr B{F.p(3.4f,-1.f),F.U*-1,F.V*-1};sk_bank(B,1);}ts_buda(bi,.015f,.3f);}
+#undef box
+#undef kn_b
+#undef kn_cb
