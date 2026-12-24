@@ -12,9 +12,11 @@ struct Ys_B{V3 o,x,y,z;V3 P(f a,f b,f c)const{return o+x*a+y*b+z*c;}V3 N(f a,f b
  Ys_B dx(f a)const{Ys_B B=*this;B.y=y*cosf(a)+z*sinf(a);B.z=z*cosf(a)-y*sinf(a);return B;}  // x çevresinde döndür
  Ys_B dy(f a)const{Ys_B B=*this;B.x=x*cosf(a)+z*sinf(a);B.z=z*cosf(a)-x*sinf(a);return B;}  // dik eksende
  Ys_B dz(f a)const{Ys_B B=*this;B.x=x*cosf(a)+y*sinf(a);B.y=y*cosf(a)-x*sinf(a);return B;}};// z çevresinde
+// PLAIN yerine kullanılacak tür: { Ys_Mat m(METAL); ... } bloğundaki bütün ys_ yüzleri METAL olur (açıkça verilen tür değişmez)
+static Mat YS_DUZ=PLAIN;struct Ys_Mat{Mat e;Ys_Mat(Mat m):e(YS_DUZ){YS_DUZ=m;}~Ys_Mat(){YS_DUZ=e;}};
 // çerçeveden eksen takımı: x = u, y = yukarı, z = v
 static Ys_B ys_b(const Fr&F,f u=0,f v=0,f y=0){return{F.P(u,v,y),F.u3(),UP,F.v3()};}
-static void ys_t(V3 a,V3 b,V3 c,V3 na,V3 nb,V3 nc,V3 col,Mat m=PLAIN,P2 ua={0,0},P2 ub={0,0},P2 uc={0,0}){V3 k=cross(b-a,c-a);if(dot(k,k)<1e-11f)return;tri(a,b,c,na,col,m,ua,ub,uc);Tri&t=T.back();t.n[1]=nb;t.n[2]=nc;}
+static void ys_t(V3 a,V3 b,V3 c,V3 na,V3 nb,V3 nc,V3 col,Mat m=PLAIN,P2 ua={0,0},P2 ub={0,0},P2 uc={0,0}){V3 k=cross(b-a,c-a);if(dot(k,k)<1e-11f)return;if(m==PLAIN)m=YS_DUZ;tri(a,b,c,na,col,m,ua,ub,uc);Tri&t=T.back();t.n[1]=nb;t.n[2]=nc;}
 static void ys_q(V3 a,V3 b,V3 c,V3 d,V3 na,V3 nb,V3 nc,V3 nd,V3 col,Mat m=PLAIN,P2 ua={0,0},P2 ub={0,0},P2 uc={0,0},P2 ud={0,0}){ys_t(a,b,c,na,nb,nc,col,m,ua,ub,uc);ys_t(a,c,d,na,nc,nd,col,m,ua,uc,ud);}
 // ------------------------------------------------------------------ profil
 struct Ys_K{f r,y;}; // yarıçap, yükseklik
