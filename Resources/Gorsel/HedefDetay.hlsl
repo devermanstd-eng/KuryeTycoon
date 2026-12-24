@@ -152,10 +152,11 @@ float3 HD_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp)
     }
     else if (t == HS_CIM)
     {
-        c *= lerp(float3(1.07, 1.05, 0.97), float3(0.92, 0.95, 0.96), smoothstep(0.34, 0.60, HS_F(p.x * 0.4, p.z * 0.4, 9)));
+        c *= float3(0.93, 1.04, 0.88);      // HS_Boya ile aynı: taze ton, yarı kontrast, iki kat ölçek
+        c *= lerp(float3(1.035, 1.025, 0.985), float3(0.96, 0.975, 0.98), smoothstep(0.34, 0.60, HS_F(p.x * 0.2, p.z * 0.2, 9)));
         float genis = HS_FEsik(p.x * 0.012, p.z * 0.012, 33, 0.40, 0.57);
-        if (genis > 0.57) c *= float3(1.05, 1.02, 0.90);
-        else if (genis < 0.40) c *= float3(0.93, 0.96, 0.97);
+        if (genis > 0.57) c *= float3(1.025, 1.01, 0.95);
+        else if (genis < 0.40) c *= float3(0.965, 0.98, 0.985);
         // ot tutamları: öbek öbek, ince uzun fırça darbeleri; dipleri koyu, uçları açık
         float ob = HS_N(p.x * 2.7, p.z * 2.7, 41);
         float ot = HS_N(p.x * 17.0 + ob * 3.0, p.z * 6.0, 42) * 0.55 + HS_N(p.x * 31.0 - ob * 4.0, p.z * 11.0, 43) * 0.45;
