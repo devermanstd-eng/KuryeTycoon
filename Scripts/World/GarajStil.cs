@@ -153,6 +153,8 @@ namespace KuryeTycoon
         }
         bool cizgiDenendi;
 
+        static readonly int FircaId = Shader.PropertyToID("_Firca");
+
         /// <summary>Yalnız ölçüm (Editor/HizOlcum.cs): geçişi geçici olarak atlar, GPU süresindeki farkı görmek için. Kayda girmez.</summary>
         public static bool OlcumCizgisiz, OlcumFircasiz;
 
@@ -164,8 +166,12 @@ namespace KuryeTycoon
             if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
             HedefHava.KameraYaz(cam);
             if (!OlcumCizgisiz) CizgiEkle(cam);   // u401
-            if (firca == null || !FircaFiltre.Acik || OlcumFircasiz) return;
             int s = FircaFiltre.Siddet;
+            bool fircaVar = FircaFiltre.Acik && !OlcumFircasiz;
+            // hedef şehirde fırça kontur geçişinin içinde: bir tam ekran geçiş eksik (HedefCizgi.shader > _Firca)
+            bool birlikte = HedefSehir.Acik && cizgi != null && !OlcumCizgisiz;
+            if (birlikte) cizgiMat.SetVector(FircaId, fircaVar ? new Vector4(FircaGuc[s], FircaGren[s], FircaGece[s], FircaFiltre.SabitTohum) : Vector4.zero);
+            if (firca == null || !fircaVar || birlikte) return;
             fircaMat.SetFloat("_Guc", FircaGuc[s]);
             fircaMat.SetFloat("_Gren", FircaGren[s]);
             fircaMat.SetFloat("_GeceTon", FircaGece[s]);
@@ -212,7 +218,7 @@ namespace KuryeTycoon
             if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : TaramaSuresi; Tara(); }
             SehirTara();
             olcumSayac -= Time.unscaledDeltaTime;
-            if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = 3f; Olc(); }
+            if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = HedefSehir.Acik ? 12f : 3f; Olc(); }      // ölçüm bütün şehri bir kez daha çizer; hedef şehirde eşikleri yalnız insanlar okur
             // u364: yeni şehirde gece kararması (eski şehirde 0: eskisiyle aynı)
             Shader.SetGlobalFloat(GtGece, YeniSehir.Acik && DayNight.Enabled ? DayNight.Night01 : 0f);
             TaniBak();

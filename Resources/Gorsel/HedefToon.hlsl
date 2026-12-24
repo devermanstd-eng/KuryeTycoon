@@ -95,6 +95,14 @@ float HS_Sonum(float birim, float piksel)
     return saturate((birim / max(piksel, 1e-5) - 1.6) / 2.4);
 }
 
+// Boya lekesi: HS_F'nin ilk iki katmanı; üçüncünün payı en çok 1,5 / 255, ortalamasıyla yazılır
+float HS_Leke(float3 p, float sf)
+{
+    float x = (p.x + p.y * 0.7) * 0.35 + sf * 3.1;
+    float y = (p.z + p.y * 0.9) * 0.35;
+    return HS_N(x, y, 0) * 0.55 + HS_N(x * 2.1 + 3.0, y * 2.1, 1) * 0.28 + 0.085;
+}
+
 // Asfalt: geniş ton değişimi ve onarım yaması
 float3 HS_Asfalt(float3 c, float3 p)
 {
@@ -240,8 +248,36 @@ float3 HS_Boya(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout fl
         if (HS_FEsik(p.x * 0.7, p.z * 0.7, 12, -1.0, 0.57) > 0.57) c *= 0.95;
     }
     // bütün yüzeylerde çok hafif boya lekesi
-    float leke = HS_F((p.x + p.y * 0.7) * 0.35 + sf * 3.1, (p.z + p.y * 0.9) * 0.35, 0);
+    float leke = HS_Leke(p, sf);
     return c * (0.965 + 0.07 * leke);
+}
+
+// Bütün şehir görünümü: tuğla, kiremit, derz piksele sığmaz, HS_Boya'nın ortalaması kalır (çarpanlar ölçüldü). Geniş tonlar tek katman.
+// Orada her piksel birkaç üçgenle boyanır: gölgelendiricinin maliyeti katlanır.
+float3 HS_BoyaUzak(int t, float3 c, float3 p, float2 uv, int sd, float mpp, inout float durt)
+{
+    if (t == HS_SU || t == HS_TARLA) return HS_Boya(t, c, p, uv, sd, mpp, durt);
+    if (t == HS_CIM)
+    {
+        c *= lerp(float3(1.09, 1.06, 0.95), float3(0.90, 0.93, 0.93), smoothstep(0.32, 0.62, HS_N(p.x * 0.4, p.z * 0.4, 9)));
+        return c * lerp(float3(0.93, 0.96, 0.97), float3(1.05, 1.02, 0.90), smoothstep(0.36, 0.60, HS_N(p.x * 0.012, p.z * 0.012, 33)));
+    }
+    if (t == HS_ASFALT) return c * lerp(1.05, 0.93, smoothstep(0.32, 0.64, HS_N(p.x * 0.11, p.z * 0.11, 17)));
+    if (t == HS_YAPRAK)
+    {
+        float n = HS_N(p.x * 1.1 + p.y * 0.8, p.z * 1.1 - p.y * 0.6, 1);
+        durt = (n - 0.5) * 0.80;
+        return c * lerp(float3(0.94, 0.965, 0.99), float3(1.06, 1.04, 0.955), smoothstep(0.30, 0.70, n));
+    }
+    if (t == HS_TENTE) return lerp(c, float3(0.937, 0.902, 0.824), 0.44);
+    if (t == HS_TUGLA) c *= float3(0.964, 0.962, 0.968);
+    else if (t == HS_SIVA) c *= float3(0.981, 0.979, 0.983);
+    else if (t == HS_ARDUVAZ || t == HS_KIREMIT) c *= float3(0.970, 0.972, 0.963);
+    else if (t == HS_DUZCATI) c *= float3(0.976, 0.973, 0.982);
+    else if (t == HS_KALDIRIM || t == HS_PATIKA) c *= float3(0.972, 0.970, 0.975);
+    else if (t == HS_PLAK || t == HS_AHSAP) c *= 0.985;
+    else if (t == HS_TAS) c *= 0.96;
+    return c * (0.965 + 0.07 * HS_N((p.x + p.y * 0.7) * 0.35 + (float)sd * 3.1, (p.z + p.y * 0.9) * 0.35, 0));
 }
 
 // Gölge kenarının el çizimi titremesi: gölge okuma noktasının kayması (metre)

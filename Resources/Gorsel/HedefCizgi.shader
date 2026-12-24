@@ -27,6 +27,8 @@ Shader "KuryeTycoon/HedefCizgi"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
             float _Guc;
+            float4 _Firca;                              // fırça efekti (GarajStil): kenar kayması px, gren, gece tonu, tohum; 0 kapalı
+            #include "FircaDesen.hlsl"
             float _HD_Temas;                            // GrafikKalitesi: temas gölgesi 1 açık, 0 kapalı
 
             // Metre cinsinden göz derinliği (1 birim = 14 m)
@@ -71,6 +73,15 @@ Shader "KuryeTycoon/HedefCizgi"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.texcoord;
                 float2 t = 1.0 / _ScaledScreenParams.xy;      // çizilen doku (çözünürlük ölçeği küçükken ekrandan küçük)
+                // fırça: kenar dalgası. Renk pikseller arasından, derinlik en yakın pikselden okunur
+                float2 px = uv * _ScreenParams.xy;
+                float2 renkUV = uv;
+                if (_Firca.x > 0.0)
+                {
+                    float2 q = (px + FD_Kay(px, _Firca.w, _Firca.x)) * (_ScaledScreenParams.xy / _ScreenParams.xy) - 0.5;
+                    renkUV = clamp((floor(q) + 0.5 + smoothstep(0.2, 0.8, frac(q))) * t, 0.5 * t, 1.0 - 0.5 * t);
+                    uv = clamp((floor(q + 0.5) + 0.5) * t, 0.5 * t, 1.0 - 0.5 * t);
+                }
                 float c = Derin(uv);
                 // dünyadaki yer (metre, y yukarı): perspektifte ışın derinlikle, ortografikte ekranla açılır
                 bool hava = _HH_Yaprak.w > 0.5 && _HH_Kam.w > 0.0;
@@ -82,10 +93,10 @@ Shader "KuryeTycoon/HedefCizgi"
                     float3 w = _HH_Kam.xyz + _HH_Isin0.xyz * d + (_HH_IsinX.xyz * uv.x + _HH_IsinY.xyz * uv.y) * yay;
                     dn = float3(w.x, -w.z, w.y) * 14.0;
                 }
-                float2 okuma = uv;
+                float2 okuma = renkUV;
                 if (hava && _HH_Ruzgar.w > 0.01 && _HH_Zaman.w > 0.5)
-                    okuma.x = clamp(uv.x + HH_Titreme(uv.x / t.x, uv.y / t.y, HH_IzOku(dn.x, dn.z).g) * t.x, 0.5 * t.x, 1.0 - 0.5 * t.x);
-                half4 renk = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, okuma);
+                    okuma.x = clamp(renkUV.x + HH_Titreme(uv.x / t.x, uv.y / t.y, HH_IzOku(dn.x, dn.z).g) * t.x, 0.5 * t.x, 1.0 - 0.5 * t.x);
+                half4 renk = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, okuma);
                 float dSag = Derin(uv + float2(t.x, 0.0));
                 float dSol = Derin(uv - float2(t.x, 0.0));
                 float dUst = Derin(uv + float2(0.0, t.y));
@@ -106,8 +117,10 @@ Shader "KuryeTycoon/HedefCizgi"
                 if (hava)
                 {
                     s = HH_Ekran(s, dn, c / _HH_Kam.w, uv.x, uv.y);
+                    if (_Firca.y > 0.0) s = FD_Renk(s, px, _Firca.y, _Firca.z);
                     return half4(SRGBToLinear(max(s, 0.0)) + fazla * (1.0 - 0.6 * _HH_Hava.z), renk.a);
                 }
+                if (_Firca.y > 0.0) s = FD_Renk(s, px, _Firca.y, _Firca.z);
                 return half4(SRGBToLinear(max(s, 0.0)) + fazla, renk.a);
             }
             ENDHLSL
