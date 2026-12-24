@@ -225,6 +225,7 @@ namespace KuryeTycoon
                     y.Kucuk(Dil.L("Havayı dene:"));
                     y.Secim(havaAdlari, havalar.IndexOf(WeatherSystem.I.Current), v => WeatherSystem.I.Restore(havalar[v]), true);
                 }
+                y.Onay(Dil.L("Rakip kuryeleri haritada göster (yalnız görüntü: rakiplerin siparişleri ve pazar payı değişmez)"), RivalFleet.Goster, v => RivalFleet.Goster = v);
                 y.Onay(Dil.L("Trafik: arabalar, otobüsler, yayalar (kapatmak performansı artırır)"), Traffic.Enabled,
                        v => { Traffic.Enabled = v; if (Traffic.I != null) Traffic.I.Build(); });
                 if (Traffic.Enabled)

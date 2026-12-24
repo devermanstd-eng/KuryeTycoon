@@ -18,6 +18,21 @@ namespace KuryeTycoon
 
         public readonly List<RivalCourierAgent> Agents = new List<RivalCourierAgent>();
 
+        const string GosterKey = "KuryeTycoon.RakipKuryeler";
+        static int gosterCache = -1;
+        /// <summary>
+        /// Rakip kuryeler haritada görünsün mü (Ayarlar > Harita; varsayılan açık). Yalnız görüntü: rakiplerin siparişi, pazar payı
+        /// ve hamleleri RivalCompany'de hesaplanır, kapatmak oyunu değiştirmez.
+        /// </summary>
+        public static bool Goster
+        {
+            get { if (gosterCache < 0) gosterCache = PlayerPrefs.GetInt(GosterKey, 1); return gosterCache == 1; }
+            set { gosterCache = value ? 1 : 0; PlayerPrefs.SetInt(GosterKey, gosterCache); PlayerPrefs.Save(); }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void GosterSifirla() { gosterCache = -1; }
+
         void Awake() { I = this; }
 
         /// <summary>Saate göre rakip kuryelerinin ne kadarı çalışıyor.</summary>
@@ -34,6 +49,15 @@ namespace KuryeTycoon
         void Update()
         {
             if (GameBootstrap.I == null || !GameBootstrap.I.Started || RivalCompany.I == null || CityMap.I == null) return;
+            // u405: ayardan kapalıysa haritadakiler hemen kalkar; açılınca sayı birkaç saniyede yerine gelir. Toplu test (batchmode)
+            // ayara bakmaz: kuryeler rastgele sayı tükettiği için aynı tohum her bilgisayarda aynı sonucu versin.
+            if (!Goster && !Application.isBatchMode)
+            {
+                if (Agents.Count == 0) return;
+                foreach (var a in Agents) if (a != null) Destroy(a.gameObject);
+                Agents.Clear();
+                return;
+            }
             int want = Mathf.Min(maxVisible, Mathf.RoundToInt(RivalCompany.I.couriers * OnlineShare(GameClock.I.Hour)));
 
             // Fazlası işini bitirince (paketsizken) ayrılır, eksikse merkezden değil rastgele bir yoldan katılır

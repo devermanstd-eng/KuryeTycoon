@@ -2719,6 +2719,7 @@ Gece ve gündüz: akşam turuncu ışık, gece karanlık, pencere ışıkları v
 Hava efektleri: yağmur, kar, rüzgâr, güneş, şimşek, kar örtüsü	날씨 효과: 비, 눈, 바람, 햇살, 번개, 쌓인 눈
 Havayı dene:	날씨 체험:
 Trafik: arabalar, otobüsler, yayalar (kapatmak performansı artırır)	교통: 자동차, 버스, 보행자(끄면 성능이 좋아져요)
+Rakip kuryeleri haritada göster (yalnız görüntü: rakiplerin siparişleri ve pazar payı değişmez)	지도에 경쟁사 배달원 표시(화면에만 적용: 경쟁사의 주문과 시장 점유율은 그대로예요)
 Şehir paketinden {0} araç ve {1} insan modeli kullanılıyor.	도시 팩의 차량 모델 {0}개와 인물 모델 {1}개를 사용 중이에요.
 Şehir paketinin araç ve insanları kurulu değil: basit kutular kullanılıyor. (Kurye Tycoon > Şehir Paketini Kur'u tekrar çalıştır.)	도시 팩의 차량과 인물이 설치되지 않아 단순한 상자를 사용 중이에요. (Kurye Tycoon > 도시 팩 설치를 다시 실행하세요.)
 Araç yönü düzeltme (burnu ters gidiyorsa):	차량 방향 보정(차가 뒤로 달리면):
