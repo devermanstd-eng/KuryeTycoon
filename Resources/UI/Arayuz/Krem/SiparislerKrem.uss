@@ -34,3 +34,5 @@
 .krem .ks-aciklama { margin: 2px 0 8px 41px; }
 .krem .ks-gun { height: 66px; padding: 0 16px 0 14px; margin-top: 10px; justify-content: center; flex-shrink: 0; }
 .krem .k-yazi.ks-gun-ad { margin: 0 10px 0 12px; }
+.krem .k-yazi.ks-bos-yazi { margin-top: 5px; max-width: 460px; }
+.krem .k-dg.ks-bos-dg { margin-top: 15px; }

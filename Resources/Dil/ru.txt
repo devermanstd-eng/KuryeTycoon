@@ -1,4 +1,8 @@
 # Kurye Tycoon · ru (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Daha çok sipariş için yeni bir dükkanla anlaş.	Заключите договор с новым заведением, чтобы получать больше заказов.
+Yeni sipariş gelince burada görünür.	Новые заказы появятся здесь.
+Dükkanla anlaş	Найти заведение
+Yoldakileri gör	Смотреть в пути
 iptal	отменено
 §etki-itibar: itibar	§etki-itibar: репутаци
 §etki-moral: moral	§etki-moral: морал

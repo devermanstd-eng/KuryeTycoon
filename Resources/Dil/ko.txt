@@ -1,4 +1,8 @@
 # Kurye Tycoon · ko (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Daha çok sipariş için yeni bir dükkanla anlaş.	새 가게와 계약해서 주문을 늘리세요.
+Yeni sipariş gelince burada görünür.	새 주문이 여기에 표시돼요.
+Dükkanla anlaş	가게와 계약
+Yoldakileri gör	배달 중 보기
 iptal	취소
 §etki-itibar: itibar	§etki-itibar: 평판
 §etki-moral: moral	§etki-moral: 사기

@@ -86,6 +86,8 @@ namespace KuryeTycoon
                 kaydirlar[0] = K.Kaydir(sol);
                 liste = new K.Sanal<Order, Order, Satir>(kaydirlar[0], 73f, o => o, SatirKur, s => s.s.kok, SatirYenile);
                 bosKutu = K.BosDurum(sol, "canta", Dil.L("Bekleyen sipariş yok.")).kok;
+                bosYazi = K.Yazi(bosKutu, "", "k-soluk", "k-sar", "ks-bos-yazi");
+                bosDg = K.Dugme(bosKutu, "", () => bosTik?.Invoke(), "k-byk", "ks-bos-dg");
 
                 // Otomatik dağıtım
                 otoKilit = K.Kart(sol, "k-serit", "soluk", "ks-oto");
@@ -137,6 +139,38 @@ namespace KuryeTycoon
                 dUcret = K.Dugme(alt, Dil.L("Ücret"), UcretiAc, "k-esnek", "k-ara");
                 dAdresDg = K.Dugme(alt, Dil.L("Adres"), AdresiAc, "k-esnek", "k-ara");
                 detayAlt = alt;
+            }
+
+            Label bosYazi;
+            Button bosDg;
+            System.Action bosTik;
+            float bosAni = -10f;
+
+            /// <summary>
+            /// Bekleyen yokken listenin yerinde en işe yarar adım: kuryeler yetişiyorsa ve kasanın yettiği sözleşmesiz dükkan varsa onunla
+            /// anlaşmak (Haberler'deki "anlaş" kartıyla aynı koşul), yoksa yoldaki siparişler. Para harcatmaz, yalnız pencereyi açar.
+            /// </summary>
+            void BosAdim()
+            {
+                if (Time.unscaledTime - bosAni < 1f) return;
+                bosAni = Time.unscaledTime;
+                var om = OrderManager.I;
+                var map = CityMap.I;
+                bool dukkan = false;
+                if (!om.IsBusy && map != null && TabOpen(Tab.Dukkanlar))
+                    foreach (var s in map.Shops)
+                    {
+                        if (s.own || s.contracted || s.mutfak || s.isletme || s.kargo || !map.IsUnlocked(s.tile) || DukkanSagligi.Kapali(s)) continue;
+                        if (GameClock.I.Day < s.resignBlockedUntil || s.def.contractCost > EconomyManager.I.FreeCash) continue;
+                        dukkan = true;
+                        break;
+                    }
+                bool yolda = !dukkan && om.Active.Count > 0;
+                U.Metin(bosYazi, dukkan ? Dil.L("Daha çok sipariş için yeni bir dükkanla anlaş.") : Dil.L("Yeni sipariş gelince burada görünür."));
+                U.Goster(bosDg, dukkan || yolda);
+                U.Sinif(bosDg, "k-ana", dukkan);
+                if (dukkan) { U.Metin(bosDg, Dil.L("Dükkanla anlaş")); bosTik = () => ui.SekmeyeGit(Tab.Dukkanlar); }
+                else if (yolda) { U.Metin(bosDg, Dil.L("Yoldakileri gör")); bosTik = () => { sayfa = 1; Yenile(); }; }
             }
 
             VisualElement detayAlt;
@@ -607,6 +641,7 @@ namespace KuryeTycoon
 
                 if (secili == null || !om.Pending.Contains(secili)) { secili = om.Pending.Count > 0 ? om.Pending[0] : null; hepsi = false; }
                 U.Goster(bosKutu, om.Pending.Count == 0);
+                if (om.Pending.Count == 0) BosAdim(); else bosAni = -10f;
                 U.Goster(liste.kaydir, om.Pending.Count > 0);
                 liste.Esitle(om.Pending);
 

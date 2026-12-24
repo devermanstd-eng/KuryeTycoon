@@ -1,4 +1,8 @@
 # Kurye Tycoon · es (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Daha çok sipariş için yeni bir dükkanla anlaş.	Firma con una tienda nueva para recibir más pedidos.
+Yeni sipariş gelince burada görünür.	Los pedidos nuevos aparecerán aquí.
+Dükkanla anlaş	Firmar tienda
+Yoldakileri gör	Ver en camino
 iptal	cancelados
 §etki-itibar: itibar	§etki-itibar: reputación
 §etki-moral: moral	§etki-moral: moral

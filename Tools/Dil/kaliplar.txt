@@ -5630,3 +5630,7 @@ Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-komisyon: komisyon
 Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-azalır: düş|azal
 Scripts/UI/Arayuz/Krem/OlayKartiKrem.cs	§etki-artar: art|yüksel|korun
 Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	iptal
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Daha çok sipariş için yeni bir dükkanla anlaş.
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Yeni sipariş gelince burada görünür.
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Dükkanla anlaş
+Scripts/UI/Arayuz/Krem/SiparislerKrem.cs	Yoldakileri gör

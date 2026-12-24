@@ -1,4 +1,8 @@
 # Kurye Tycoon · zh (Türkçe<TAB>çeviri). Tools/Dil/dil_sar.py kalıpları listeler; Dil.cs okur.
+Daha çok sipariş için yeni bir dükkanla anlaş.	与新商家签约，获得更多订单。
+Yeni sipariş gelince burada görünür.	新订单会显示在这里。
+Dükkanla anlaş	签约商家
+Yoldakileri gör	查看配送中
 iptal	取消
 §etki-itibar: itibar	§etki-itibar: 口碑
 §etki-moral: moral	§etki-moral: 士气
