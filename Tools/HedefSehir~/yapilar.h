@@ -460,7 +460,7 @@ static void kn_sira(KDuvar&D,f u0,f u1,int n,f g,f y,f hh,const KPen&p,KH h,int 
 static void kn_giydirme(KDuvar&D,f a,f b,f y0,f fl,int nk,f ara,f sp,V3 dolu,V3 kayit,f kanat,KH h,int s,f isik=.16f){int n=max(2,(int)roundf((b-a)/ara));f gz=(b-a)/n,y1=y0+fl*nk;V3 cg=hx(0x5d7282);
  if(LOD==2){if(sp>.12f)D.pano(a,b,y0,y1,-.1f,mix(dolu,kayit,.2f),LINE);for(int k=0;k<nk;k++)D.pano(a+.1f,b-.1f,y0+fl*k+fl*sp,y0+fl*(k+1)-.12f,-.22f,mix(cg,kayit,.14f),GLASS);return;}
  D.del(a,b,y0,y1);f d=LOD?0:.14f;for(int k=0;k<nk;k++){f y=y0+fl*k,ys=y+fl*sp;D.pano(a,b,y,ys,d,dolu,LINE);if(LOD){int m=max(1,n/2);for(int i=0;i<m;i++){f r=h(320+s,k*20+i);D.pano(a+(b-a)*i/m,a+(b-a)*(i+1)/m,ys,y+fl,d,r<isik*.6f?hx(0xd8b070):mix(KN_CAM[(int)(r*4.99f)],cg,.5f),r<isik*.6f?EMIT:GLASS);}continue;}
-  for(int i=0;i<n;i++){f r=h(320+s,k*50+i);V3 c=mix(KN_CAM[(int)(kn_kes(r*13)*4.99f)],cg,.4f);if(kn_kes(r*71)>.8f)c=mix(c,hx(0xb9b3a8),.35f);D.pano(a+gz*i,a+gz*(i+1),ys,y+fl,d,r<isik?hx(0xe0b46c):c,r<isik?EMIT:GLASS);}
+  for(int i=0;i<n;i++){f r=h(320+s,k*50+i);V3 c=mix(KN_CAM[(int)(kn_kes(r*13)*4.99f)],cg,.4f);if(kn_kes(r*71)>.8f)c=mix(c,hx(0xb9b3a8),.35f);D.pano(a+gz*i,a+gz*(i+1),ys,y+fl,d,r<isik?hx(0xe0b46c):c,r<isik?EMIT:GLASS);if(r<isik)kn_isikli(D.F,a+gz*i+.06f,a+gz*(i+1)-.06f,ys+.05f,y+fl-.06f,d,hx(0xe0b46c),h.alt(k*50+i),s);}
   kn_b(D.F,a,b,.02f,d,ys-.07f,ys+.05f,kayit,LINE,KO|KU);kn_b(D.F,a,b,.02f,d,y+fl-.06f,y+fl+.02f,kayit,LINE,KO|KU);}
  if(!LOD){quad(D.P(a,0,y0),D.P(a,d,y0),D.P(a,d,y1),D.P(a,0,y1),D.F.u3(),D.c*.85f,LINE);quad(D.P(b,0,y0),D.P(b,d,y0),D.P(b,d,y1),D.P(b,0,y1),D.F.u3()*-1,D.c*.85f,LINE);for(int i=0;i<=n;i++){f u=clampf(a+gz*i,a+.05f,b-.05f);kn_b(D.F,u-.05f,u+.05f,-kanat,d,y0,y1,kayit,LINE,KO|KL|KR);}}}
 // bina girişi: camlı çift kanat, yan camlar, saçak

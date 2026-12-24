@@ -115,7 +115,7 @@ static void ts_banka_ic(const Fr&F,f u0,f u1,f v0,f v1,f y,f h,V3 c){if(LOD)retu
  f z=v1-1.3f;dk_kut(F,u0+.5f,u1-.5f,z,z+.6f,y,y+1.1f,hx(0xa87848),hx(0xe6d2a8));int m=max(2,(int)(w/2.2f));for(int i=0;i<m;i++){f p=u0+.5f+(w-1)*(i+.5f)/m;dk_kut(F,p-.5f,p+.5f,z+.15f,z+.2f,y+1.1f,y+1.9f,hx(0xbfd8da),hx(0xbfd8da));dk_kut(F,p-.34f,p+.34f,v1-.12f,v1-.05f,y+2.1f,y+2.45f,c,c);dk_kut(F,p-.2f,p+.2f,z+.32f,z+.45f,y+1.1f,y+1.42f,TS_KOMUR,TS_KOMUR);}
  for(int i=0;i<4;i++){f p=u0+w*.3f+i*w*.13f;dk_kut(F,p-.04f,p+.04f,v0+1.2f,v0+1.28f,y,y+.95f,hx(0xc79a3e),hx(0xc79a3e));if(i<3)dk_kut(F,p+.04f,p+w*.13f-.04f,v0+1.22f,v0+1.26f,y+.82f,y+.88f,c,c);}}
 // direkli küçük bayrak (1,5 x 1): dalgalı, iki yüzlü; kaidesi yerde
-static void ts_bayrak(const Fr&F,f u,f v,f h,V3 a,V3 b,f y=0,f en=1.5f){if(LOD==2)return;OBJ++;kn_b(F,u-.16f,u+.16f,v-.16f,v+.16f,y,y+.3f,TS_BET,LINE,KHEP);oz_sil(F,u,v,y+.3f,y+h,.06f,.035f,6,hx(0xe4e2dc),PLAIN,true);f z=y+h-.12f,b0=en*.66f;int n=LOD?1:3;for(int i=0;i<n;i++){auto P=[&](int j,f q){f t=j/(f)n;return F.P(u+.06f+en*t,v+(LOD?0:sinf(t*5.f)*.1f),z-q*b0-t*.1f);};for(int r=0;r<(LOD?1:3);r++){f q0=LOD?0:r/3.f,q1=LOD?1:(r+1)/3.f;oz_levha(P(i,q1),P(i+1,q1),P(i+1,q0),P(i,q0),F.v3()*-1,r==1?b:a);}}}
+static void ts_bayrak(const Fr&F,f u,f v,f h,V3 a,V3 b,f y=0,f en=1.5f){if(LOD==2)return;OBJ++;kn_b(F,u-.16f,u+.16f,v-.16f,v+.16f,y,y+.3f,TS_BET,LINE,KHEP);oz_sil(F,u,v,y+.3f,y+h,.06f,.035f,6,hx(0xe4e2dc),PLAIN,true);f z=y+h-.12f,b0=en*.66f;if(!LOD){vt_kure(F.P(u,v,y+h+.03f),.06f,.06f,10,hx(0xd6ab4e));vt_bayrak(F.P(u+.05f,v,z),F.u3(),F.v3(),en,b0,{a,b,a},false,u*1.7f);return;}int n=LOD?1:3;for(int i=0;i<n;i++){auto P=[&](int j,f q){f t=j/(f)n;return F.P(u+.06f+en*t,v+(LOD?0:sinf(t*5.f)*.1f),z-q*b0-t*.1f);};for(int r=0;r<(LOD?1:3);r++){f q0=LOD?0:r/3.f,q1=LOD?1:(r+1)/3.f;oz_levha(P(i,q1),P(i+1,q1),P(i+1,q0),P(i,q0),F.v3()*-1,r==1?b:a);}}}
 static void ts_banka(const Fr&F,f w,f d,int k){
  k%=2;OBJ++;KH h=kn_tohum();ts_zemin(F,w,d);
  const f u0=.8f,u1=17.2f,v0=7.1f,v1=13.8f,l=u1-u0,dl=v1-v0,zk=.52f;
@@ -323,7 +323,7 @@ static void ts_itfaiye(const Fr&F0,f w,f d,int k){
 }
 // ------------------------------------------------------------------ SANAYİ ORTAK PARÇALARI
 // yükleme kapısı (kn duvarında): döşeme 1,2 m yukarıda; siyah körük, tampon, rampa dili, numara, ışık. dolu: önüne kamyon yanaşmış (kapı açık, içi koyu)
-static void ts_dok(KDuvar&D,f c,int no,V3 kor,int dur){OBJ++;const f y0=1.2f,y1=4.3f,g=1.35f;V3 si=hx(0x33343c),kc=hx(0xd3d5d4);
+static void ts_dok(KDuvar&D,f c,int no,V3 kor,int dur){OBJ++;if(!LOD)VT_ENGEL.push_back({c-2.f,c+2.f,0,6.6f});const f y0=1.2f,y1=4.3f,g=1.35f;V3 si=hx(0x33343c),kc=hx(0xd3d5d4);
  if(LOD==2){D.pano(c-g-.35f,c+g+.35f,y0-.1f,y1+.45f,-.16f,mix(si,kc,dur?.2f:.5f),PLAIN);return;}
  D.del(c-g,c+g,y0,y1);f d=LOD?0:.3f;if(!LOD){V3 s=si*1.2f;quad(D.P(c-g,0,y0),D.P(c-g,d,y0),D.P(c-g,d,y1),D.P(c-g,0,y1),D.F.u3(),s,LINE);quad(D.P(c+g,0,y0),D.P(c+g,d,y0),D.P(c+g,d,y1),D.P(c+g,0,y1),D.F.u3()*-1,s,LINE);quad(D.P(c-g,0,y0),D.P(c+g,0,y0),D.P(c+g,d,y0),D.P(c-g,d,y0),UP,hx(0x8f9296),LINE);}
  if(dur==1&&!LOD){/*kapı açık: içeride istif*/const f dd=1.55f;V3 ic=hx(0x6a5240);D.pano(c-g,c+g,y0,y1,dd,ic,EMIT);for(int s=0;s<2;s++)quad(D.P(s?c+g:c-g,d,y0),D.P(s?c+g:c-g,dd,y0),D.P(s?c+g:c-g,dd,y1),D.P(s?c+g:c-g,d,y1),D.F.u3()*(s?-1:1),ic*.85f,EMIT);quad(D.P(c-g,d,y0),D.P(c+g,d,y0),D.P(c+g,dd,y0),D.P(c-g,dd,y0),UP,hx(0x8a7a68),EMIT);vt_b(D.F,c-g,c+g,d-.02f,d+.08f,y1-.42f,y1,kc,METAL,KO|KT,.03f);VtM m(EMIT);static const f B[5][5]={{-1.15f,.62f,.45f,.95f,.0f},{-.35f,.75f,.5f,1.05f,0},{.5f,.62f,.42f,.7f,0},{-1.1f,.55f,.55f,.6f,.95f},{.52f,.5f,.5f,.5f,.7f}};for(auto&q:B){V3 k=mix(hx(0xc79a62),hx(0xa87848),fabsf(q[0])*.6f);vt_b(D.F,c+q[0],c+q[0]+q[1],q[2],q[2]+.7f,y0+q[4],y0+q[4]+q[3]-.02f,k,EMIT,KYUZ,.025f,1);quad(D.P(c+q[0]+q[1]*.44f,q[2]-.004f,y0+q[4]),D.P(c+q[0]+q[1]*.56f,q[2]-.004f,y0+q[4]),D.P(c+q[0]+q[1]*.56f,q[2]-.004f,y0+q[4]+q[3]-.03f),D.P(c+q[0]+q[1]*.44f,q[2]-.004f,y0+q[4]+q[3]-.03f),D.dis(),k*1.18f,EMIT);}}
@@ -361,7 +361,7 @@ static void ts_kantar(const Fr&F,f u,f v0,f v1){OBJ++;f a=u-1.6f,b=u+1.6f,y=.3f;
  if(LOD==2)return;for(int s=0;s<2;s++)kn_b(F,s?b-.16f:a+.04f,s?b-.04f:a+.16f,v0+1.7f,v1-1.7f,y,y+.14f,TS_SARI,LINE);if(LOD)return;int n=5;for(int i=1;i<n;i++)kn_yer(F,a+.2f,b-.2f,v0+1.6f+(v1-v0-3.2f)*i/n-.04f,v0+1.6f+(v1-v0-3.2f)*i/n+.04f,y+.025f,c*.75f,LINE);
  f z=v0+2.f;dk_dir(F,b+.8f,z,0,2.6f,.07f,TS_KOMUR);kn_b(F,b+.1f,b+1.5f,z-.12f,z+.12f,2.6f,3.4f,TS_KOMUR,LINE,KHEP|KT);dk_yaz(dk_dz(mkFace(F.p(b+.8f,z-.12f),F.U,F.V*-1),0,2.78f,.03f),"18.40",.42f,hx(0xff7a50),false,0,0,EMIT);}
 // sandviç panel dikişleri ve sac etek (X yüzünde)
-static void ts_dikis(KDuvar&D,f y0,f y1,V3 c,f adim=3.f){if(LOD)return;int n=max(1,(int)roundf(D.l/adim));for(int i=1;i<n;i++){f u=D.l*i/n;for(auto&g:D.bos(u-.04f,u+.04f,y0,y1))D.pano(g.first,g.second,y0,y1,-.022f,c,LINE);}}
+static void ts_dikis(KDuvar&D,f y0,f y1,V3 c,f adim=3.f){if(LOD)return;int n=max(1,(int)roundf(D.l/adim));for(int i=1;i<n;i++){f u=D.l*i/n;for(auto&g:D.bos(u-.04f,u+.04f,y0,y1)){/*yarım yuvarlak panel kaburgası*/f a=g.first,b=g.second;const Fr&F=D.F;if(b-a<.06f){D.pano(a,b,y0,y1,-.022f,c,LINE);continue;}const f X[]={0,.26f,.74f,1},Z[]={0,-.032f,-.032f,0};V3 N[4]={norm(F.u3()*-1.f-F.v3()*.5f),norm(F.u3()*-.5f-F.v3()),norm(F.u3()*.5f-F.v3()),norm(F.u3()-F.v3()*.5f)};for(int j=0;j<3;j++){size_t z=T.size();V3 p=D.P(a+(b-a)*X[j],Z[j],y0),q=D.P(a+(b-a)*X[j+1],Z[j+1],y0),h=UP*(y1-y0);tri(p,q,q+h,N[j],c,LINE);T[z].n[1]=T[z].n[2]=N[j+1];tri(p,q+h,p+h,N[j],c,LINE);T[z+1].n[1]=N[j+1];}}}}
 // cephe önünde çelik saçak (askı çubuklu)
 static void ts_sacak(const Fr&G,f a,f b,f y,f dep,V3 c){kn_b(G,a,b,-dep,0,y,y+.28f,c,LINE,KYUZ|KT);if(LOD)return;int n=max(1,(int)((b-a)/5));for(int i=0;i<=n;i++){f u=a+.2f+(b-a-.4f)*i/n;kn_cb(G.P(u,-dep+.2f,y+.28f),G.P(u,0,y+1.5f),.035f,IRON);}}
 // arsa çevresi: çit; önde sokak tarafı açık bırakılan aralıklar (u0,u1 çiftleri)
@@ -394,7 +394,7 @@ static void ts_gidafab(const Fr&F0,f w,f d,int k){
     if(!LOD)for(int j=1;j<8;j++){f v=b0+(b1-b0)*j/8;V3 u=UP*.03f,z=F.v3()*.05f;V3 a=F.P(x,v,y0)+u,b=F.P(m,v,y0+2.6f)+u;quad(a-z,b-z,b+z,a+z,UP,hx(0x74787f),LINE);}
     if(LOD<2)for(int j=0;j<2;j++){f v=b0+7+j*12.f,t0=.3f,t1=.75f;auto P=[&](f t,f vv){return F.P(x+(m-x)*t,vv,y0+2.6f*t+.07f);};quad(P(t0,v),P(t0,v+3.2f),P(t1,v+3.2f),P(t1,v),UP,hx(0xb9ccd2),GLASS);}}
    if(LOD<2)kn_b(F,x0+6.6f,x0+7.4f,b0+3,b1-3,y0+2.35f,y0+3.05f,hx(0xa7abb0),LINE,KDIK|KU);}}
- if(LOD<2)for(int s=0;s<2;s++){Face X=mkFace(F.p(s?a0:a0,s?b1:b0),F.U,F.V*(s?1:-1));for(int i=0;i<3;i++)if(!LOD)kn_b(X.F,i==1?26.6f:3.f+i*18.5f,i==1?26.78f:3.18f+i*18.5f,-.2f,0,.2f,H-1.3f,ko,LINE,KO|KL|KR);}
+ if(LOD<2)for(int s=0;s<2;s++){Face X=mkFace(F.p(s?a0:a0,s?b1:b0),F.U,F.V*(s?1:-1));static const f IU[2][3]={{3.f,24.9f,41.45f},{7.f,23.8f,41.45f}};for(int i=0;i<3;i++)if(!LOD)vt_inis(X.F,IU[s][i],.0f,H-(k?1.5f:1.35f),mix(ko,hx(0x8f9296),.35f));}
  // dış yüzde büyük yazı
  {Face X=mkFace(F.p(a0,b0),F.U,F.V*-1);ts_yaz(dk_dz(X,33.5f,(k?6.55f+.0f:8.05f),.05f),k?"FLOUR MILL":"FOOD FACTORY",.72f,ana,true);}
  // rampa önü saçak ve çizgiler, kamyonlar
@@ -453,7 +453,7 @@ static void ts_modernfab(const Fr&F0,f w,f d,int k){
   if(LOD==2)D.pano(0,D.l,6.1f,6.9f,-.1f,ana,LINE);if(LOD<2){D.serit(0,.6f,hx(0x8f8a84));D.serit(6.1f,6.9f,ana);if(!LOD)D.serit(HH-.5f,HH-.12f,k?ana:ko);}
   // renk geçişli düşey panolar (köşe süsü)
   if(LOD<2&&(s==0||s==3)&&!arka)for(int i=0;i<(LOD?2:4);i++){f u=s==0?.6f+i*1.3f+16.5f+.0f:L-1.6f-i*1.3f;if(s==0)continue;for(auto&g:D.bos(u,u+.9f,7.1f,HH-.7f))D.pano(g.first,g.second,7.1f,HH-.7f,-.03f,mix(ana,pn,.2f+i*.2f),LINE);}
-  ts_dikis(D,.65f,6.05f,dik,3.55f);ts_dikis(D,6.95f,HH-.6f,dik,3.55f);if(!LOD&&HH>14)for(int i=0;i<3;i++)D.serit(12.2f+i*1.7f,12.5f+i*1.7f,mix(pn,ana,.35f+i*.25f));};
+  ts_dikis(D,.65f,6.05f,dik,3.55f);ts_dikis(D,6.95f,HH-.6f,dik,3.55f);vt_fabcephe(D,HH-.6f,D.c);if(!LOD&&HH>14)for(int i=0;i<3;i++)D.serit(12.2f+i*1.7f,12.5f+i*1.7f,mix(pn,ana,.35f+i*.25f));};
  kn_govde(F,a0,a1,b0,bm,0,H,pn,PLAIN,[&](KDuvar&D,int s){hol(D,s,H,false);},0,0,k?13:15);kn_duzcati(F,a0,a1,b0,bm,H-.8f,.8f,pn,k?ana:ko,hx(0xb7b4b2));
  if(k){OBJ++;kn_govde(F,a0,a1,bm,b1,0,HB,pn,PLAIN,[&](KDuvar&D,int s){if(s==0){D.y0=H-.8f;if(!LOD)for(int i=0;i<3;i++)D.serit(12.2f+i*1.7f,12.5f+i*1.7f,mix(pn,ana,.35f+i*.25f));ts_dikis(D,H+.1f,12.1f,dik,3.55f);return;}hol(D,s,HB,true);});kn_duzcati(F,a0,a1,bm,b1,HB-.8f,.8f,pn,ana,hx(0xb7b4b2));}
  // rampa sırası: kamyonlar, çizgiler, saçak
