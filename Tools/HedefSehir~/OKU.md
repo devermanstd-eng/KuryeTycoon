@@ -124,6 +124,8 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `yumusak.h` (`ys_`): yuvarlak kenarlı kutu, gövde, torna, boru, küre, kumaş; normaller birleşik. `{ Ys_Mat m(METAL); ... }` bloğunda düz yüzler o türden olur.
 - `esya_yakin.h` (kutu, bank, çit, lamba, durak ...) ve `esya_mobilya.h` (bahçe, bisiklet, kapı ...): `es_` üreticileri LOD0 ve LOD1'i çizer; LOD2 `sokak.h` / `bahce.h`'deki eski sade biçim. Bitkiler henüz eski.
 - `cit_cizim.h` `citKutu`: çit yerleşimi (`citler`, `bahcecit.h` `citCiz`) kutu yerine bunu çağırır; ince çekirdek çevreye, tahta / harpuşta modülleri (`b_cit_t`, `b_cit_d`) `OR` listesine girer.
+- `esya_park.h`: büfe, pano, şarj, oyun parkı, moloz, anıt, fıskiye, bariyer, pergola, yol çalışması, garaj, levha sırtı, logar ve ızgara kabartması.
+- Çit yamaçta: modüllerin beş eğim çeşidi var (`ES_EGIM`); `citEgim` arazi kurulduktan sonra çeşidi seçer. LOD1 üçgeni eski değerin 2 katını geçmesin.
 - `SK_CEVRE`: sabit çevreye çizilen eşya (her uzaklıkta aynı mesh) orta ayrıntıda kalır.
 - `e_telkulube` artık bilet otomatı çizer, `e_posta` sarı / mavi posta kutusu; adlar yerleşim bozulmasın diye aynı.
 
