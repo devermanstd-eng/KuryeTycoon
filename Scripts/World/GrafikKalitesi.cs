@@ -174,7 +174,7 @@ namespace KuryeTycoon
 
         const string OlcekKey = "KuryeTycoon.CozunurlukOlcegi";
         /// <summary>Seçilebilen ölçekler (yüzde), arayüzdeki sırayla.</summary>
-        public static readonly int[] Olcekler = { 100, 90, 80 };
+        public static readonly int[] Olcekler = { 100, 90, 75 };
         static int olcekCache = -1;
 
         /// <summary>
@@ -183,13 +183,13 @@ namespace KuryeTycoon
         /// </summary>
         static bool CokPiksel => (long)Screen.width * Screen.height > 3000000L;
 
-        /// <summary>Çözünürlük ölçeği (100, 90, 80). Seçilmediyse çok pikselli ekranda 90, ötekilerde 100.</summary>
+        /// <summary>Çözünürlük ölçeği (100, 90, 75). Seçilmediyse çok pikselli ekranda 75, ötekilerde 100 (24.12: M1 ölçümü, yük pikselde).</summary>
         public static int CozunurlukOlcegi
         {
             get
             {
                 if (olcekCache < 0) olcekCache = PlayerPrefs.GetInt(OlcekKey, 0);
-                return System.Array.IndexOf(Olcekler, olcekCache) >= 0 ? olcekCache : CokPiksel ? 90 : 100;
+                return System.Array.IndexOf(Olcekler, olcekCache) >= 0 ? olcekCache : CokPiksel ? 75 : 100;
             }
             set
             {
@@ -289,7 +289,7 @@ namespace KuryeTycoon
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", oShadowRes);
                     // Retina'da MSAA yok: kenar yumuşatma zaten SMAA (KenarYumusatma). İkisi birden ~4,3 milyon pikselde M2 Air'i
                     // boğuyordu (25.11: Yüksek, efektler kapalı 22 FPS; Orta 44 FPS). Retina'da piksel küçük, SMAA yeter.
-                    a.msaaSampleCount = retina ? 1 : oMsaa;
+                    a.msaaSampleCount = retina ? 1 : Mathf.Min(oMsaa, Screen.height > 900 ? 2 : 4);      // 1080p: 2x + SMAA, 4x'e yakın
                     a.supportsHDR = oHdr;
                 }
                 else if (sv == Orta)

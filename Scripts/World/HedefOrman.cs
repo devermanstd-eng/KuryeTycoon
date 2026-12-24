@@ -9,7 +9,8 @@ namespace KuryeTycoon
     /// nesne kurulmaz: 16 karelik parçalara ayrılır, görünen parçalar Graphics.RenderMeshInstanced ile çizilir. Parça kameraya yakınsa
     /// ayrıntılı, uzaksa en basit model. u404: bütünü uzakta olan 64 karelik bölge tek seferde çizilir (en uzak görünümde ~15.700 çağrı
     /// yerine ~1.000). u408: bahçe ve avlu eşyası (şablon adı "b_" ile başlar: tarh, masa, kulübe, çöp kutusu, çayır öbeği) de bu listededir;
-    /// yalnız yakında çizilir. 24.12: bütün bölgeler uzaktayken ve çoğu ekrandayken hepsi tek parça çizilir (~400 çağrı yerine ~60). Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
+    /// yalnız yakında çizilir. 24.12: yakın parçada görüş ve ayrıntı düzeyi kopya kopya seçilir (<see cref="CizYakin"/>; ekranın bir ucundaki tek
+    /// ağaç 224 m'lik parçanın bütün eşyasını en ayrıntılı modelle çizdiriyordu: yakın karede 2,5-4,5 milyon üçgen). Bütün bölgeler uzaktayken ve çoğu ekrandayken hepsi tek parça çizilir (~400 çağrı yerine ~60). Süs: kilit, mevsim nesnesi, tıklama yok (mevsim rengi gölgelendiricide).
     /// </summary>
     public class HedefOrman : MonoBehaviour
     {
@@ -22,7 +23,9 @@ namespace KuryeTycoon
             public HedefSehir.Sablon sablon;
             public readonly List<Matrix4x4> liste = new List<Matrix4x4>();
             public Matrix4x4[][] parca;
+            public float boy;            // en büyük ölçüsü (kare)
             public bool sus;             // bahçe / avlu eşyası: yalnız yakında
+            public bool agac, uzakBos;
             public bool yatik;           // yoldaki kapak: gölge düşürmez
         }
 
@@ -102,6 +105,8 @@ namespace KuryeTycoon
             return s != null && s.ad.StartsWith(ad.Substring(0, cizgi + 1), System.StringComparison.Ordinal) ? yeni : sablon;
         }
 
+        static float Boy(int sablon) { var s = HedefSehir.SablonBilgisi(sablon); return Mathf.Max(s.boy, Mathf.Max(s.en, s.derin)) / 14f; }
+
         static bool Sus(int sablon) => HedefSehir.SablonBilgisi(sablon).ad.StartsWith("b_", System.StringComparison.Ordinal);
 
         /// <summary>u411: yolda / kaldırımda düz duran kapak, ızgara, hissedilir taş.</summary>
@@ -110,7 +115,7 @@ namespace KuryeTycoon
         static void Ekle(Parca p, int sablon, Vector3 yer, Matrix4x4 m)
         {
             p.sinir.Encapsulate(yer);
-            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon), sus = Sus(sablon), yatik = Yatik(sablon) };
+            if (!p.gruplar.TryGetValue(sablon, out var g)) p.gruplar[sablon] = g = new Grup { sablon = HedefSehir.SablonBilgisi(sablon), sus = Sus(sablon), yatik = Yatik(sablon), boy = Boy(sablon), agac = HedefSehir.SablonBilgisi(sablon).ad.StartsWith("agac", System.StringComparison.Ordinal) };
             g.liste.Add(m);
         }
 
@@ -135,6 +140,7 @@ namespace KuryeTycoon
             var cam = Camera.main;
             if (cam == null || bolgeler.Count == 0) return;
             GeometryUtility.CalculateFrustumPlanes(cam, duzlemler);
+            for (int k = 0; k < 6; k++) { var n = duzlemler[k].normal; duzlemV[k] = new Vector4(n.x, n.y, n.z, duzlemler[k].distance); }
             var kam = cam.transform.position;
             float tan = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             gorunen.Clear();
@@ -152,7 +158,7 @@ namespace KuryeTycoon
                 {
                     if (!GeometryUtility.TestPlanesAABB(duzlemler, p.sinir)) continue;
                     float oran = Oran(cam, kam, tan, p.sinir);
-                    Ciz(p, oran > 0.16f ? 0 : oran > UzakOran ? 1 : 2, oran);
+                    CizYakin(p, oran, kam, cam.orthographic ? 0f : tan, cam.orthographic ? 0.6f / oran : 0f);
                 }
             }
         }
@@ -164,6 +170,70 @@ namespace KuryeTycoon
         /// <summary>Ağacın (~8 m) ekran boyuna oranı.</summary>
         static float Oran(Camera cam, Vector3 kam, float tan, Bounds s) =>
             0.6f / (cam.orthographic ? cam.orthographicSize * 2f : Mathf.Max(0.05f, Mathf.Sqrt(s.SqrDistance(kam)) * tan));
+
+        // Kopya kopya seçim: ekran boyuna oranı bundan büyükse ayrıntılı / orta model (bahçe eşyası ve levha küçük: eşiği kendi boyuna göre)
+        const float YakinPay = 0.030f, OrtaPay = 0.010f;      // 1080 satırda ~32 ve ~11 piksel
+        const float AgacYakin = 0.16f;
+        readonly Matrix4x4[][] tampon = { new Matrix4x4[EnCok], new Matrix4x4[EnCok], new Matrix4x4[EnCok] };
+        readonly int[] tamponSay = new int[3];
+        readonly Vector4[] duzlemV = new Vector4[6];
+
+        /// <summary>
+        /// Yakın parça: görünmeyen kopya atlanır, her kopya kendi uzaklığına göre üç modelden biriyle çizilir. Gölgesi ekrana düşebilecek
+        /// kopya (boyunun birkaç katı dışarıda) atlanmaz. tan 0: ortografik, ekran yüksekliği boyOrto.
+        /// </summary>
+        void CizYakin(Parca p, float parcaOran, Vector3 kam, float tan, float boyOrto)
+        {
+            foreach (var g in p.gruplar.Values)
+            {
+                if (g.sus && parcaOran < SusOran) continue;
+                bool golge = !g.yatik && parcaOran > (g.sus ? SusOran * 2f : GolgeOran);
+                float pay = golge ? g.boy * 3.5f + 0.1f : g.boy + 0.05f;
+                g.uzakBos = g.sablon.uzak == null || g.sablon.uzak.vertexCount == 0;      // uzak modeli olmayan küçük eşya
+                tamponSay[0] = tamponSay[1] = tamponSay[2] = 0;
+                foreach (var dizi in g.parca)
+                    for (int i = 0; i < dizi.Length; i++)
+                    {
+                        float x = dizi[i].m03, y = dizi[i].m13, z = dizi[i].m23;
+                        bool ic = true;
+                        for (int k = 0; k < 6; k++)
+                        {
+                            var n = duzlemV[k];
+                            if (n.x * x + n.y * y + n.z * z + n.w < -pay) { ic = false; break; }
+                        }
+                        if (!ic) continue;
+                        float dx = x - kam.x, dy = y - kam.y, dz = z - kam.z;
+                        float ekran = tan > 0f ? Mathf.Max(0.05f, Mathf.Sqrt(dx * dx + dy * dy + dz * dz)) * tan : boyOrto;
+                        float agacOran = 0.6f / ekran;
+                        if (g.sus && agacOran < SusOran) continue;
+                        float kendi = g.boy / ekran;
+                        int lod = agacOran > AgacYakin || !g.agac ? (kendi > YakinPay ? 0 : kendi > OrtaPay || g.uzakBos ? 1 : 2) : agacOran > UzakOran ? 1 : 2;
+                        var t = tampon[lod];
+                        t[tamponSay[lod]++] = dizi[i];
+                        if (tamponSay[lod] == EnCok) { Gonder(p, g, lod, golge); tamponSay[lod] = 0; }
+                    }
+                for (int lod = 0; lod < 3; lod++) if (tamponSay[lod] > 0) Gonder(p, g, lod, golge);
+            }
+        }
+
+        void Gonder(Parca p, Grup g, int lod, bool golge)
+        {
+            var s = g.sablon;
+            var mesh = lod == 0 ? s.yakin : lod == 1 ? s.orta : s.uzak;
+            var ms = lod == 0 ? s.yakinMat : lod == 1 ? s.ortaMat : s.uzakMat;
+            if (mesh == null) return;
+            for (int alt = 0; alt < ms.Length && alt < mesh.subMeshCount; alt++)
+            {
+                var rp = new RenderParams(ms[alt])
+                {
+                    worldBounds = p.sinir,
+                    shadowCastingMode = golge ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                    receiveShadows = true,
+                    layer = gameObject.layer
+                };
+                Graphics.RenderMeshInstanced(rp, mesh, alt, tampon[lod], tamponSay[lod]);
+            }
+        }
 
         void Ciz(Parca p, int lod, float oran)
         {
