@@ -502,7 +502,7 @@ namespace KuryeTycoon
             {
                 var p = g[i]; var q = g[(i + 1) % n];
                 float dp = p.x * a + p.y * b - c, dq = q.x * a + q.y * b - c;
-                if (dp >= 0f) r.Add(p);
+                if (dp >= -1e-6f) r.Add(p);   // u420: kıl payı dıştaki köşe de alınır; atılırsa parça eksilir, yolda delik kalırdı
                 if ((dp > 1e-6f && dq < -1e-6f) || (dp < -1e-6f && dq > 1e-6f)) r.Add(Vector3.Lerp(p, q, dp / (dp - dq)));
             }
         }
