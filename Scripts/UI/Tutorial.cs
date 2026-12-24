@@ -59,7 +59,7 @@ namespace KuryeTycoon
             new TutorialStepDef
             {
                 title = Dil.L("Hazırsın!"), gorsel = PlatformDuyurulari.RehberHazir,
-                text = Dil.L("Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. ") +
+                text = Dil.L("Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. ") +
                        Dil.L("Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).")
             },
         });

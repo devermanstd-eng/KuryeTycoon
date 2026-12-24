@@ -113,8 +113,8 @@ namespace KuryeTycoon
             if (s.sogukTezgah >= s.sogukYol && s.sogukTezgah >= s.sogukHava)
                 return Dil.L("yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama");
             if (s.sogukHava >= s.sogukYol)
-                return Dil.L("soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)");
-            return Dil.L("yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç");
+                return Dil.L("soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)");
+            return Dil.L("yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç");
         }
 
         static string SebepKisa(Shop s) =>
@@ -157,7 +157,7 @@ namespace KuryeTycoon
             int cantasiz = 0;
             if (CourierManager.I != null)
                 foreach (var c in CourierManager.I.Couriers) if (KuryeSoguk(c) && !c.Has(EquipmentKind.TermalCanta)) cantasiz++;
-            if (cantasiz > 0) satir += Dil.F(". {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)", cantasiz);
+            if (cantasiz > 0) satir += Dil.F(". {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)", cantasiz);
             return satir;
         }
     }

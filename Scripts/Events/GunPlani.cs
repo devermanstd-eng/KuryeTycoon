@@ -120,7 +120,7 @@ namespace KuryeTycoon
             string metin = Dil.F("Yarının planı ({0}): ", clk.DateOf(yarin)) + string.Join(" · ", parcalar) + ".";
             var camp = CampaignManager.I;
             if (aksamYogun && camp != null && !camp.aksamPrimi)
-                metin += Dil.L(" Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.");
+                metin += Dil.L(" Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.");
             return metin;
         }
 

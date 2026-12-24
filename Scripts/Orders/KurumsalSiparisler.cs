@@ -143,7 +143,7 @@ namespace KuryeTycoon
             t.kabul = true;
             int egitimli = KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering);
             EventManager.I.Notify(Dil.F("Kurumsal sipariş kabul edildi: {0}, teslim {1}.", t.ofisAdi, Saat(t.teslimAt)) +
-                                  (egitimli == 0 ? Dil.L(" Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.") : ""));
+                                  (egitimli == 0 ? Dil.L(" Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.") : ""));
         }
 
         public void Reddet(Teklif t)

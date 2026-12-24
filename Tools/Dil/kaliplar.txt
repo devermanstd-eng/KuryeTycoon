@@ -292,7 +292,7 @@ Scripts/Staff/SupportManager.cs	Sabah 06:00–14:00
 Scripts/Staff/SupportManager.cs	Öğle 14:00–22:00
 Scripts/Staff/SupportManager.cs	Gece 22:00–06:00
 Scripts/Staff/SupportManager.cs	{0} adlı adayın destek başvurusu reddedildi.
-Scripts/Staff/SupportManager.cs	Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.
+Scripts/Staff/SupportManager.cs	Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.
 Scripts/Staff/SupportManager.cs	{0} destek ekibine katıldı ({1}, maaş {2}/ay).
 Scripts/Staff/SupportManager.cs	Son maaş: {0}
 Scripts/Staff/SupportManager.cs	{0} destek ekibinden ayrıldı (son maaşı {1}).
@@ -424,12 +424,12 @@ Scripts/Economy/DarkStore.cs	Önce {0} bölgesini aç.
 Scripts/Economy/DarkStore.cs	{0} açılışı (raf, soğutucu, tadilat)
 Scripts/Economy/DarkStore.cs	{0} açılışı iade (yer bulunamadı)
 Scripts/Economy/DarkStore.cs	Açık bölgede depo için boş yer bulunamadı.
-Scripts/Economy/DarkStore.cs	{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.
+Scripts/Economy/DarkStore.cs	{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.
 Scripts/Economy/DarkStore.cs	{0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.
 Scripts/Economy/DarkStore.cs	{0}: {1} için stok alınamadı, serbest kasa yetersiz.
 Scripts/Economy/DarkStore.cs	{0} stok: {1}
 Scripts/Economy/DarkStore.cs	{0}: {1} stok alındı.
-Scripts/Economy/DarkStore.cs	{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).
+Scripts/Economy/DarkStore.cs	{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).
 Scripts/Economy/DarkStore.cs	{0} kira ve elektrik
 Scripts/Economy/DarkStore.cs	{0} toplayıcı ({1} kişi)
 Scripts/Economy/DarkStore.cs	{0} geniş çeşit (raf, soğutma)
@@ -707,7 +707,7 @@ Scripts/Economy/Faturalar.cs	Yeni fatura: {0} {1} · son gün {2} gün sonra.
 Scripts/Economy/Faturalar.cs	İşletme: 
 Scripts/Economy/Faturalar.cs	Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):
 Scripts/Economy/Faturalar.cs	İşletme faturası ({0}. hafta)
-Scripts/Economy/Faturalar.cs	Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.
+Scripts/Economy/Faturalar.cs	Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.
 Scripts/Economy/Faturalar.cs	Geçici vergi ({0})
 Scripts/Economy/Faturalar.cs	Vergi zamanı
 Scripts/Economy/Faturalar.cs	{0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 
@@ -951,7 +951,7 @@ Scripts/Economy/IsletmeGiderleri.cs	{0} kurye: platform çalışanları yasası 
 Scripts/Economy/IsletmeGiderleri.cs	(21–35 kuryede %3, 36+ kuryede %6).
 Scripts/Economy/IsletmeGiderleri.cs	Şirket büyüdü, işletme giderleri arttı: günde {0}
 Scripts/Economy/IsletmeGiderleri.cs	 (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})
-Scripts/Economy/IsletmeGiderleri.cs	. Kalemler: Finans > Özet.
+Scripts/Economy/IsletmeGiderleri.cs	. Kalemler: Şirket > Para.
 Scripts/Economy/IsletmeTeslimati.cs	CarePlus Pharmacy
 Scripts/Economy/IsletmeTeslimati.cs	Eczane paketi (reçetesiz ilaç, bakım ürünü)
 Scripts/Economy/IsletmeTeslimati.cs	Eczane: kapıda teslim, kimlik sorulmaz.
@@ -1033,7 +1033,7 @@ Scripts/Economy/Marka.cs	{0} şirket sattın · komisyon +%{1:0} kalıcı
 Scripts/Economy/RakipBolgeleri.cs	{0}: müşteriler rakibe alıştı
 Scripts/Economy/RakipBolgeleri.cs	Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 
 Scripts/Economy/RakipBolgeleri.cs	Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n
-Scripts/Economy/RakipBolgeleri.cs	İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.
+Scripts/Economy/RakipBolgeleri.cs	İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.
 Scripts/Economy/RakipBolgeleri.cs	Geri kazanma kampanyası ({0})
 Scripts/Economy/RakipBolgeleri.cs	{0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 
 Scripts/Economy/RakipBolgeleri.cs	Bölge sadakati %{0:0} → %{1:0}.
@@ -1252,7 +1252,7 @@ Scripts/Economy/SanalMutfak.cs	önce "{0}" bölgesini aç
 Scripts/Economy/SanalMutfak.cs	şirketin {0}. gününden sonra
 Scripts/Economy/SanalMutfak.cs	Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)
 Scripts/Economy/SanalMutfak.cs	Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 
-Scripts/Economy/SanalMutfak.cs	Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.
+Scripts/Economy/SanalMutfak.cs	Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.
 Scripts/Economy/SanalMutfak.cs	Sanal mutfak: yeni marka ({0})
 Scripts/Economy/SanalMutfak.cs	Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.
 Scripts/Economy/SanalMutfak.cs	Sanal mutfak: {0} menü geliştirme
@@ -1485,11 +1485,11 @@ Scripts/Economy/UpgradeManager.cs	yoğun saat primlerini ve planlı teslimatı k
 Scripts/Economy/UpgradeManager.cs	primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır
 Scripts/Economy/UpgradeManager.cs	primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması
 Scripts/Economy/UpgradeManager.cs	 · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat
-Scripts/Economy/UpgradeManager.cs	En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).
-Scripts/Economy/UpgradeManager.cs	Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.
-Scripts/Economy/UpgradeManager.cs	Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).
+Scripts/Economy/UpgradeManager.cs	En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).
+Scripts/Economy/UpgradeManager.cs	Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.
+Scripts/Economy/UpgradeManager.cs	Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).
 Scripts/Economy/UpgradeManager.cs	Kurye paketini yükseltmek için {0}.
-Scripts/Economy/UpgradeManager.cs	Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.
+Scripts/Economy/UpgradeManager.cs	Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.
 Scripts/Economy/UpgradeManager.cs	önce merkez ofisi büyüt ({0})
 Scripts/Economy/UpgradeManager.cs	Geliştirme: {0} → {1}
 Scripts/Economy/UpgradeManager.cs	{0} tamamlandı: {1}
@@ -1847,14 +1847,14 @@ Scripts/Events/CityEvents.cs	market siparişleri ~%{0:0} fazla
 Scripts/Events/CityEvents.cs	market siparişleri az
 Scripts/Events/CityEvents.cs	siparişlerin ~%{0:0}'i etkinlik alanından
 Scripts/Events/CityEvents.cs	Dün {0} sipariş iptal oldu ya da kaçtı. 
-Scripts/Events/CityEvents.cs	Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.
-Scripts/Events/CityEvents.cs	Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.
-Scripts/Events/CityEvents.cs	Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.
+Scripts/Events/CityEvents.cs	Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.
+Scripts/Events/CityEvents.cs	Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.
+Scripts/Events/CityEvents.cs	Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.
 Scripts/Events/CityEvents.cs	İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}
 Scripts/Events/CityEvents.cs	İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}
 Scripts/Events/CityEvents.cs	İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 
-Scripts/Events/CityEvents.cs	Kayıtlar'dan kayıt kampanyası başlat.
-Scripts/Events/CityEvents.cs	Gelişim'den kurye sınırını artır.
+Scripts/Events/CityEvents.cs	Ekip > Başvurular'dan kayıt kampanyası başlat.
+Scripts/Events/CityEvents.cs	Şirket > Geliştirme'den kurye sınırını artır.
 Scripts/Events/CourierMessages.cs	Mesaj — {0}: {1}
 Scripts/Events/CourierMessages.cs	Mesaj — {0}: {1} (cevap bekliyor)
 Scripts/Events/CourierMessages.cs	Cevap gelmedi, kurye kendi karar verdi: 
@@ -2127,7 +2127,7 @@ Scripts/Events/GunPlani.cs	hava {0}
 Scripts/Events/GunPlani.cs	{0} kurye izinde/hasta
 Scripts/Events/GunPlani.cs	grip dalgası sürüyor
 Scripts/Events/GunPlani.cs	Yarının planı ({0}): 
-Scripts/Events/GunPlani.cs	 Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.
+Scripts/Events/GunPlani.cs	 Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.
 Scripts/Events/SezonEtkinlikleri.cs	Yaklaşan etkinlik: {0}
 Scripts/Events/SezonEtkinlikleri.cs	{0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n
 Scripts/Events/SezonEtkinlikleri.cs	Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 
@@ -2439,7 +2439,7 @@ Scripts/Couriers/KacakCalisma.cs	Kontrol yok: bedava, ama hesabını kiralayan k
 Scripts/Couriers/KacakCalisma.cs	dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat
 Scripts/Couriers/KacakCalisma.cs	kimlik kontrolünde selfie tutmadı
 Scripts/Couriers/KacakCalisma.cs	hesabıyla teslimat yapan kişi kaza yaptı
-Scripts/Couriers/KacakCalisma.cs	{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".
+Scripts/Couriers/KacakCalisma.cs	{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".
 Scripts/Couriers/KacakCalisma.cs	#{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"
 Scripts/Couriers/KacakCalisma.cs	#{0} teslimatı bir {1} için fazla hızlıydı
 Scripts/Couriers/KacakCalisma.cs	istediğin selfie tutmadı
@@ -2459,7 +2459,7 @@ Scripts/Couriers/KacakCalisma.cs	Denetim cezası: hesap paylaşımı (kaçak ça
 Scripts/Couriers/KacakCalisma.cs	Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.
 Scripts/Couriers/KacakCalisma.cs	Denetim: hesap paylaşımı
 Scripts/Couriers/KacakCalisma.cs	Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 
-Scripts/Couriers/KacakCalisma.cs	Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.
+Scripts/Couriers/KacakCalisma.cs	Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.
 Scripts/Couriers/KayitSistemi.cs	Hızlı
 Scripts/Couriers/KayitSistemi.cs	Sıkı
 Scripts/Couriers/KayitSistemi.cs	Kayıt formu
@@ -2532,10 +2532,10 @@ Scripts/Couriers/KuryeKariyer.cs	Herkes onu tanır: müşteriler +0,5 yıldız v
 Scripts/Couriers/KuryeKariyer.cs	Neredeyse yorulmaz: yorgunluk yarıya iner.
 Scripts/Couriers/KuryeKariyer.cs	Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.
 Scripts/Couriers/KuryeKariyer.cs	Efsane kurye: {0}
-Scripts/Couriers/KuryeKariyer.cs	Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!
+Scripts/Couriers/KuryeKariyer.cs	Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!
 Scripts/Couriers/KuryeKariyer.cs	Efsane koleksiyonu: {0}
 Scripts/Couriers/KuryeKariyer.cs	{0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 
-Scripts/Couriers/KuryeKariyer.cs	(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.
+Scripts/Couriers/KuryeKariyer.cs	(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.
 Scripts/Couriers/KuryeOzellik.cs	Sabahçı
 Scripts/Couriers/KuryeOzellik.cs	Güler yüzlü
 Scripts/Couriers/KuryeOzellik.cs	Kestirmeci
@@ -2710,7 +2710,7 @@ Scripts/UI/Tutorial.cs	Her pazartesi 6 hedef gelir. Tamamladığın hedefin öd�
 Scripts/UI/Tutorial.cs	Hız
 Scripts/UI/Tutorial.cs	Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.
 Scripts/UI/Tutorial.cs	Hazırsın!
-Scripts/UI/Tutorial.cs	Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 
+Scripts/UI/Tutorial.cs	Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 
 Scripts/UI/Tutorial.cs	Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).
 Scripts/UI/UITheme.cs	Segoe UI
 Scripts/UI/UITheme.cs	SF Pro Text
@@ -2946,12 +2946,12 @@ Scripts/UI/Arayuz/UiAyarlar.cs	Ekonomi
 Scripts/UI/Arayuz/UiAyarlar.cs	Harita
 Scripts/UI/Arayuz/UiAyarlar.cs	Gelişmiş
 Scripts/UI/Arayuz/UiAyarlar.cs	Arayüz
-Scripts/UI/Arayuz/UiAyarlar.cs	Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 
+Scripts/UI/Arayuz/UiAyarlar.cs	Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 
 Scripts/UI/Arayuz/UiAyarlar.cs	Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.
 Scripts/UI/Arayuz/UiAyarlar.cs	Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)
 Scripts/UI/Arayuz/UiAyarlar.cs	Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)
 Scripts/UI/Arayuz/UiAyarlar.cs	Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)
-Scripts/UI/Arayuz/UiAyarlar.cs	Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)
+Scripts/UI/Arayuz/UiAyarlar.cs	Açıklamaları "?" balonu yerine hep açık göster (Başvurular)
 Scripts/UI/Arayuz/UiAyarlar.cs	Bütün menüleri baştan aç (deneyimli oyuncular için)
 Scripts/UI/Arayuz/UiAyarlar.cs	Başlangıç rehberini yeniden göster
 Scripts/UI/Arayuz/UiAyarlar.cs	Başlangıç rehberini kapat
@@ -3007,7 +3007,7 @@ Scripts/UI/Arayuz/UiAyarlar.cs	Vergi
 Scripts/UI/Arayuz/UiAyarlar.cs	31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 
 Scripts/UI/Arayuz/UiAyarlar.cs	yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.
 Scripts/UI/Arayuz/UiAyarlar.cs	Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 
-Scripts/UI/Arayuz/UiAyarlar.cs	3 ayda bir geçici vergi peşin istenir (Finans > Vergi).
+Scripts/UI/Arayuz/UiAyarlar.cs	3 ayda bir geçici vergi peşin istenir (Şirket > Para).
 Scripts/UI/Arayuz/UiAyarlar.cs	Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.
 Scripts/UI/Arayuz/UiAyarlar.cs	Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 
 Scripts/UI/Arayuz/UiAyarlar.cs	Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 
@@ -3169,7 +3169,7 @@ Scripts/UI/Arayuz/UiBinaKarti.cs	Senin mutfağın · sadece uygulamada satılan 
 Scripts/UI/Arayuz/UiBinaKarti.cs	İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)
 Scripts/UI/Arayuz/UiBinaKarti.cs	Senin kargo deponun · paket dağıtımı
 Scripts/UI/Arayuz/UiBinaKarti.cs	Senin marketin · komisyonsuz
-Scripts/UI/Arayuz/UiBinaKarti.cs	Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.
+Scripts/UI/Arayuz/UiBinaKarti.cs	Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.
 Scripts/UI/Arayuz/UiBinaKarti.cs	menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş
 Scripts/UI/Arayuz/UiBinaKarti.cs	Dün net
 Scripts/UI/Arayuz/UiBinaKarti.cs	satış − malzeme − gider
@@ -3587,7 +3587,7 @@ Scripts/UI/Arayuz/UiEkipman.cs	{0} teslimattan sonra çanta yıpranır, yenisi g
 Scripts/UI/Arayuz/UiEkipman.cs	{0} kuryenin çantası kirli · {1} çanta yıpranmış
 Scripts/UI/Arayuz/UiEkipman.cs	Çantası kirli olanların hepsini uyar
 Scripts/UI/Arayuz/UiEkipman.cs	Çanta yıpranması
-Scripts/UI/Arayuz/UiEkipman.cs	{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.
+Scripts/UI/Arayuz/UiEkipman.cs	{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.
 Scripts/UI/Arayuz/UiEkipman.cs	{0} çanta yıpranmış
 Scripts/UI/Arayuz/UiEkipman.cs	Yıpranmış çanta yok
 Scripts/UI/Arayuz/UiEkipman.cs	Kurye bazında
@@ -3989,7 +3989,7 @@ Scripts/UI/Arayuz/UiKayitlar.cs	Tahmini günlük kayıt: itibar, bonus çarpanı
 Scripts/UI/Arayuz/UiKayitlar.cs	Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}
 Scripts/UI/Arayuz/UiKayitlar.cs	Haftalık kurye kapsaması
 Scripts/UI/Arayuz/UiKayitlar.cs	Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 
-Scripts/UI/Arayuz/UiKayitlar.cs	Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).
+Scripts/UI/Arayuz/UiKayitlar.cs	Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).
 Scripts/UI/Arayuz/UiKayitlar.cs	{0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)
 Scripts/UI/Arayuz/UiKayitlar.cs	{0} eksik ({1}). {2}
 Scripts/UI/Arayuz/UiKayitlar.cs	{0} çalışan adayları göster
@@ -4007,7 +4007,7 @@ Scripts/UI/Arayuz/UiKayitlar.cs	{0}: açık
 Scripts/UI/Arayuz/UiKayitlar.cs	{0}: kapalı
 Scripts/UI/Arayuz/UiKayitlar.cs	 ({0} bekliyor)
 Scripts/UI/Arayuz/UiKayitlar.cs	Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 
-Scripts/UI/Arayuz/UiKayitlar.cs	({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.
+Scripts/UI/Arayuz/UiKayitlar.cs	({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.
 Scripts/UI/Arayuz/UiKayitlar.cs	Kontrol sıkılığı
 Scripts/UI/Arayuz/UiKayitlar.cs	Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.
 Scripts/UI/Arayuz/UiKayitlar.cs	Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).
@@ -4031,7 +4031,7 @@ Scripts/UI/Arayuz/UiKayitlar.cs	Kural yok
 Scripts/UI/Arayuz/UiKayitlar.cs	Müşteri puanı en az (son ~30 teslimat):
 Scripts/UI/Arayuz/UiKayitlar.cs	Ayda teslim almayı iptal en fazla:
 Scripts/UI/Arayuz/UiKayitlar.cs	Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:
-Scripts/UI/Arayuz/UiKayitlar.cs	{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").
+Scripts/UI/Arayuz/UiKayitlar.cs	{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").
 Scripts/UI/Arayuz/UiKayitlar.cs	{0} kuryenin puanı sınıra yakın.
 Scripts/UI/Arayuz/UiKayitlar.cs	Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).
 Scripts/UI/Arayuz/UiKayitlar.cs	Süreçteki adaylar ({0})
@@ -4531,7 +4531,7 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	şimdi
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Geçerlilik
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama (dispatcher)
 Scripts/UI/Arayuz/UiSiparisler.cs	Atamada kârı öncele (kapalıysa en hızlı kurye)
-Scripts/UI/Arayuz/UiSiparisler.cs	Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.
+Scripts/UI/Arayuz/UiSiparisler.cs	Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.
 Scripts/UI/Arayuz/UiSiparisler.cs	YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.
 Scripts/UI/Arayuz/UiSiparisler.cs	İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):
 Scripts/UI/Arayuz/UiSiparisler.cs	Kara liste: şaka sipariş veren adreslerden sipariş alma
@@ -4596,7 +4596,7 @@ Scripts/UI/Arayuz/UiSiparisler.cs	Elle atama: her siparişi bir kuryeye sen ver 
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama açılır: {0}.
 Scripts/UI/Arayuz/UiSiparisler.cs	Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)
 Scripts/UI/Arayuz/UiSiparisler.cs	Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.
-Scripts/UI/Arayuz/UiSiparisler.cs	Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).
+Scripts/UI/Arayuz/UiSiparisler.cs	Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).
 Scripts/UI/Arayuz/UiSiparisler.cs	BEKLEYEN ({0})
 Scripts/UI/Arayuz/UiSiparisler.cs	YOLDA ({0} + {1} ROBOTTA)
 Scripts/UI/Arayuz/UiSiparisler.cs	YOLDA ({0})
@@ -4804,7 +4804,7 @@ Scripts/UI/Arayuz/UiTelefonGorev.cs	Destek: #{0} dükkanda hazır görünüyor, 
 Scripts/UI/Arayuz/UiTelefonGorev.cs	Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.
 Scripts/UI/Arayuz/UiTelefonGorev.cs	Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.
 Scripts/UI/Arayuz/UiTelefonGorev.cs	Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).
-Scripts/UI/Arayuz/UiTelefonGorev.cs	Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.
+Scripts/UI/Arayuz/UiTelefonGorev.cs	Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.
 Scripts/UI/Arayuz/UiTelefonGorev.cs	Bugün henüz tamamlanan görev yok.
 Scripts/UI/Arayuz/UiTelefonGorev.cs	{0}'dan teslim alındı
 Scripts/UI/Arayuz/UiTelefonGorev.cs	Müşteriye ulaşılamadı
@@ -4825,12 +4825,12 @@ Scripts/UI/Arayuz/UiUstCubuk.cs	Son 7 günün ortalama net kârı: {0}/gün
 Scripts/UI/Arayuz/UiUstCubuk.cs	 (son 3 gün {0}, %{1:0})
 Scripts/UI/Arayuz/UiUstCubuk.cs	 Her büyük kilometre taşı geliri kalıcı olarak artırır.\n
 Scripts/UI/Arayuz/UiUstCubuk.cs	Marka: {0}.\n
-Scripts/UI/Arayuz/UiUstCubuk.cs	Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).
+Scripts/UI/Arayuz/UiUstCubuk.cs	Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).
 Scripts/UI/Arayuz/UiUstCubuk.cs	İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 
 Scripts/UI/Arayuz/UiUstCubuk.cs	en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 
 Scripts/UI/Arayuz/UiUstCubuk.cs	Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.
 Scripts/UI/Arayuz/UiUstCubuk.cs	Şu an çevrimiçi {0} kurye, toplam {1}.
-Scripts/UI/Arayuz/UiUstCubuk.cs	 Kurye hesabı sınırı {0} (Gelişim > platform paketi).
+Scripts/UI/Arayuz/UiUstCubuk.cs	 Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).
 Scripts/UI/Arayuz/UiUstCubuk.cs	Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 
 Scripts/UI/Arayuz/UiUstCubuk.cs	Rekor gün sayısı {0}, en kârlı gün {1}.
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü
@@ -4840,7 +4840,7 @@ Scripts/UI/Arayuz/UiUstCubuk.cs	Pazar payın: geçen hafta şehirdeki teslimatla
 Scripts/UI/Arayuz/UiUstCubuk.cs	 (+{0:0.0} puan).
 Scripts/UI/Arayuz/UiUstCubuk.cs	 (−{0:0.0} puan).
 Scripts/UI/Arayuz/UiUstCubuk.cs	\n{0}: %{1:0} · {2} kurye · itibar {3:0.0}
-Scripts/UI/Arayuz/UiUstCubuk.cs	\nTıkla: Dükkanlar > Rakipler.
+Scripts/UI/Arayuz/UiUstCubuk.cs	\nTıkla: İşletme > Rakipler.
 Scripts/UI/Arayuz/UiUstCubuk.cs	harcanabilir {0}
 Scripts/UI/Arayuz/UiUstCubuk.cs	günlük kâr · ×{0:0.00}
 Scripts/UI/Arayuz/UiUstCubuk.cs	çevrimiçi · hesaplar dolu
@@ -4851,7 +4851,7 @@ Scripts/UI/Arayuz/UiUstCubuk.cs	pazar payı
 Scripts/UI/Arayuz/UiUstCubuk.cs	Uygulama çöktü
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0:0} dk daha sipariş gelmiyor
 Scripts/UI/Arayuz/UiUstCubuk.cs	Vergi borcu {0}
-Scripts/UI/Arayuz/UiUstCubuk.cs	Her gün %2 büyür · tıkla: Finans
+Scripts/UI/Arayuz/UiUstCubuk.cs	Her gün %2 büyür · tıkla: Şirket > Para
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0} gün daha
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0} · {1} gün · oradaki siparişler −%{2:0}
 Scripts/UI/Arayuz/UiUstCubuk.cs	Taksit {0} · {1}
@@ -5098,7 +5098,7 @@ Scripts/Orders/Dolandiricilik.cs	#{0} şaka siparişiymiş: adreste kimse yok ({
 Scripts/Orders/Dolandiricilik.cs	kart çalıntı çıktı
 Scripts/Orders/Dolandiricilik.cs	Kayıp {0}, {1} boşuna gitti. 
 Scripts/Orders/Dolandiricilik.cs	Adres kara listeye alındı.
-Scripts/Orders/Dolandiricilik.cs	Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.
+Scripts/Orders/Dolandiricilik.cs	Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.
 Scripts/Orders/Dolandiricilik.cs	soğuk geldi
 Scripts/Orders/Dolandiricilik.cs	gelmedi
 Scripts/Orders/Dolandiricilik.cs	eksik geldi
@@ -5124,7 +5124,7 @@ Scripts/Orders/KurumsalSiparisler.cs	Dikkat: çevrimiçi catering eğitimli kury
 Scripts/Orders/KurumsalSiparisler.cs	Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 
 Scripts/Orders/KurumsalSiparisler.cs	Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.
 Scripts/Orders/KurumsalSiparisler.cs	Kurumsal sipariş kabul edildi: {0}, teslim {1}.
-Scripts/Orders/KurumsalSiparisler.cs	 Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.
+Scripts/Orders/KurumsalSiparisler.cs	 Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.
 Scripts/Orders/KurumsalSiparisler.cs	Kurumsal sipariş primi ({0})
 Scripts/Orders/KurumsalSiparisler.cs	Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.
 Scripts/Orders/KurumsalSiparisler.cs	Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.
@@ -5153,7 +5153,7 @@ Scripts/Orders/OrderManager.cs	{0} / {1} teslimat ya da {2} / {3} kurye
 Scripts/Orders/OrderManager.cs	Otomatik atama açıldı
 Scripts/Orders/OrderManager.cs	Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n
 Scripts/Orders/OrderManager.cs	Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 
-Scripts/Orders/OrderManager.cs	"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.
+Scripts/Orders/OrderManager.cs	"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.
 Scripts/Orders/OrderManager.cs	kilit açıldı
 Scripts/Orders/OrderManager.cs	Otomatik atamayı aç
 Scripts/Orders/OrderManager.cs	Şimdilik elle devam
@@ -5163,7 +5163,7 @@ Scripts/Orders/OrderManager.cs	#{0} müşterisi birkaç dakika sonra geldi, sipa
 Scripts/Orders/OrderManager.cs	#{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 
 Scripts/Orders/OrderManager.cs	(müşteri ücreti ödedi, yemek kuryenin oldu).
 Scripts/Orders/OrderManager.cs	{0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 
-Scripts/Orders/OrderManager.cs	Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".
+Scripts/Orders/OrderManager.cs	Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".
 Scripts/Orders/OrderManager.cs	{0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.
 Scripts/Orders/OrderManager.cs	{0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.
 Scripts/Orders/OrderManager.cs	{0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 
@@ -5181,7 +5181,7 @@ Scripts/Orders/OrderManager.cs	mutfak çok yoğun
 Scripts/Orders/OrderManager.cs	müşteri fikrini değiştirdi
 Scripts/Orders/OrderManager.cs	{0:0} dk kurye bulunamadı, vazgeçti
 Scripts/Orders/OrderManager.cs	söz verilen saati {0:0} dk geçti, vazgeçti
-Scripts/Orders/OrderManager.cs	 (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)
+Scripts/Orders/OrderManager.cs	 (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)
 Scripts/Orders/OrderManager.cs	Boşa gidiş ücreti #{0}: {1}
 Scripts/Orders/OrderManager.cs	dükkanda bekliyordu, boşa gidiş ücreti aldı
 Scripts/Orders/OrderManager.cs	yoldaydı, yeni işe geçti
@@ -5236,8 +5236,8 @@ Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: hazır olduktan sonra r
 Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: soğuk havada çabuk soğudu (termal çanta yardımcı olur).
 Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: yolda çok uzun kaldı.
 Scripts/Orders/SicakYemek.cs	yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama
-Scripts/Orders/SicakYemek.cs	soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)
-Scripts/Orders/SicakYemek.cs	yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç
+Scripts/Orders/SicakYemek.cs	soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)
+Scripts/Orders/SicakYemek.cs	yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç
 Scripts/Orders/SicakYemek.cs	kurye geç geliyor
 Scripts/Orders/SicakYemek.cs	soğuk hava
 Scripts/Orders/SicakYemek.cs	yol uzun
@@ -5250,7 +5250,7 @@ Scripts/Orders/SicakYemek.cs	{0}'i restoranda kurye beklerken
 Scripts/Orders/SicakYemek.cs	{0}'i soğuk hava yüzünden
 Scripts/Orders/SicakYemek.cs	{0} sıcak yemek soğuk gitti
 Scripts/Orders/SicakYemek.cs	. En çok: {0} %{1:0} ({2})
-Scripts/Orders/SicakYemek.cs	. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)
+Scripts/Orders/SicakYemek.cs	. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)
 Scripts/Core/Anlatici.cs	Sakin
 Scripts/Core/Anlatici.cs	Rastgele
 Scripts/Core/Anlatici.cs	Kötü olaylar seyrek; büyük bir olaydan sonra bir hafta nefes aldırır, zor günlerden sonra bazen küçük bir yardım gelir. Şehri kurmaya odaklanmak için.

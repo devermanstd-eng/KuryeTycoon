@@ -221,7 +221,7 @@ namespace KuryeTycoon
                 var b = K.Sira(genel);
                 K.Yazi(b, Dil.L("Kim ne zaman çalışıyor?"), "k-orta", "k-tek", "k-esnek");
                 K.Soru(b, () => Dil.L("Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. ") +
-                                Dil.L("Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil)."));
+                                Dil.L("Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil)."));
                 string[] gunler = { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") };
                 var g = K.Sira(genel, "kb2-gunler");
                 K.Yazi(g, "", "kb2-bolum");
@@ -433,7 +433,7 @@ namespace KuryeTycoon
                         metin = Dil.F("Hesaplar dolu, {0} kişi seni bekliyor", ks.HesapBekleyen),
                         ipucu = Dil.F("Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}", ks.HesapBekleyen, up.CourierCapHint) +
                                 (ks.Dolu ? "\n" + Dil.F("Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor ", ks.Adaylar.Count) +
-                                           Dil.F("({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi) : ""),
+                                           Dil.F("({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi) : ""),
                         dugme = bedel < 0 ? null : Dil.F("+{0} hesap", up.PlatformEkHesap) + " · " + Ft(bedel),
                         tik = bedel < 0 ? null : alinir ? ui.KremHesapAl : (System.Action)GelistirmeyeGit,
                     });
@@ -446,7 +446,7 @@ namespace KuryeTycoon
                     if (ks.MinPuan > 0f && c.puanAdet >= 20 && c.puanOrt < ks.MinPuan + 0.15f) risk++;
                 }
                 if (supheli > 0) uyariListe.Add(new K.UyariOge { metin = Dil.F("{0} kuryenin hesabını başkası kullanıyor olabilir", supheli), dugme = Dil.L("Bak"), tik = KuryelereGit,
-                                                                 ipucu = Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli) });
+                                                                 ipucu = Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > \"Selfie iste\").", supheli) });
                 if (risk > 0) uyariListe.Add(new K.UyariOge { metin = Dil.F("{0} kuryenin puanı sınıra yakın.", risk), dugme = Dil.L("Bak"), tik = KuryelereGit });
                 if (askida > 0) uyariListe.Add(new K.UyariOge { metin = Dil.F("Hesabı askıda: {0} kurye", askida), dugme = Dil.L("Bak"), tik = KuryelereGit });
                 uyari.Ayarla(uyariListe);

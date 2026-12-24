@@ -349,7 +349,7 @@ Sabah 06:00–14:00	Manhã 06:00–14:00
 Öğle 14:00–22:00	Tarde 14:00–22:00
 Gece 22:00–06:00	Noite 22:00–06:00
 {0} adlı adayın destek başvurusu reddedildi.	A candidatura de {0} para o suporte foi recusada.
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	Não há espaço no escritório: no máximo {0} atendentes de suporte podem trabalhar. Amplie Melhorias > Sede.
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	Não há espaço no escritório: no máximo {0} atendentes de suporte podem trabalhar. Amplie Empresa > Melhoria > Sede.
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	{0} entrou na equipe de suporte ({1}, salário {2}/mês).
 Son maaş: {0}	Último salário: {0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	{0} saiu da equipe de suporte (último salário {1}).
@@ -475,11 +475,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	Inauguração de {0} (prateleiras, geladeiras, reforma)
 {0} açılışı iade (yer bulunamadı)	Reembolso da inauguração de {0} (local não encontrado)
 Açık bölgede depo için boş yer bulunamadı.	Não há local livre para depósito nas regiões liberadas.
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	{0} foi inaugurado! Local do depósito: {1}. As prateleiras estão vazias: compre estoque na janela Mercado.
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	{0} foi inaugurado! Local do depósito: {1}. As prateleiras estão vazias: compre estoque em Negócio > Seus negócios.
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	{0} cresceu: {1}. Mais estoque, mais pedidos, {2} separadores.
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}: não foi possível comprar estoque de {1}, caixa livre insuficiente.
 {0}: {1} stok alındı.	{0}: estoque de {1} comprado.
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}: prateleiras vazias, um pedido foi perdido! Compre estoque na janela Mercado (ou ative o estoque automático).
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}: prateleiras vazias, um pedido foi perdido! Compre estoque em Negócio > Seus negócios (ou ative o estoque automático).
 {0} kira ve elektrik	{0}: aluguel e energia
 {0} toplayıcı ({1} kişi)	{0}: separadores ({1} pessoas)
 {0} geniş çeşit (raf, soğutma)	{0}: sortimento amplo (prateleiras, refrigeração)
@@ -752,7 +752,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	Nova conta: {0} {1} · vence em
 İşletme: 	Operacional: 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	Custos operacionais da semana passada (crescem conforme a empresa cresce):
 İşletme faturası ({0}. hafta)	Conta operacional (semana {0})
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	Nova conta: {0} {1} · vence em {2} dias. Itens: Finanças > Contas.
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	Nova conta: {0} {1} · vence em {2} dias. Itens: Empresa > Dinheiro.
 Geçici vergi ({0})	Imposto provisório ({0})
 Vergi zamanı	Hora do imposto
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}: {1}.\n\n{2}\n\nVence em {3} dias. 
@@ -986,7 +986,7 @@ Kurye sosyal katkısı	Contribuição social dos entregadores
 (21–35 kuryede %3, 36+ kuryede %6).	(3% com 21–35 entregadores, 6% com 36+).
 Şirket büyüdü, işletme giderleri arttı: günde {0}	A empresa cresceu e os custos operacionais subiram: {0} por dia
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 (valor total {0}; teto: {1:0}% do lucro das entregas{2})
-. Kalemler: Finans > Özet.	. Itens: Finanças > Resumo.
+. Kalemler: Şirket > Para.	. Itens: Empresa > Dinheiro.
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	Pacote de farmácia (remédios sem receita, produtos de cuidado)
 Eczane: kapıda teslim, kimlik sorulmaz.	Farmácia: entregar na porta, sem pedir documento.
@@ -1068,7 +1068,7 @@ payının değeri en az {0} olmalı	sua participação precisa valer pelo menos 
 {0}: müşteriler rakibe alıştı	{0}: os clientes se acostumaram com o rival
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	Como você não reagiu à guerra de preços, parte dos clientes em {0} se acostumou com o app do rival. 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	Os pedidos nesta região ficaram permanentemente {0:0}% menores (fidelidade da região {1:0}%).\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	Com um bom serviço (reputação 4,2 ou mais), os clientes voltam aos poucos. A campanha de reconquista em Lojas > Rivais recupera metade da perda na hora.
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	Com um bom serviço (reputação 4,2 ou mais), os clientes voltam aos poucos. A campanha de reconquista em Negócio > Rivais recupera metade da perda na hora.
 Geri kazanma kampanyası ({0})	Campanha de reconquista ({0})
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	Campanha de reconquista em {0}: cupons de desconto e anúncios. 
 Bölge sadakati %{0:0} → %{1:0}.	Fidelidade da região {0:0}% → {1:0}%.
@@ -1285,7 +1285,7 @@ Makaron (6)|1490|Y	Macarons (6)|1490|Y
 şirketin {0}. gününden sonra	após o dia {0} da empresa
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	Instalação da cozinha virtual (cozinha, equipamento, primeira marca)
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	Cozinha virtual aberta ({0}): sua primeira marca, {1}, está no app. 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	Sem comissão, os ingredientes são 32% da cesta; novas marcas e desenvolvimento de cardápio em Negócios > Cozinha.
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	Sem comissão, os ingredientes são 32% da cesta; novas marcas e desenvolvimento de cardápio em Negócio > Seus negócios.
 Sanal mutfak: yeni marka ({0})	Cozinha virtual: nova marca ({0})
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	Nova marca virtual: {0} ({1}). É preparada na mesma cozinha; {2} por dia em custos de cozinheiros adicionados.
 Sanal mutfak: {0} menü geliştirme	Cozinha virtual: desenvolvimento do cardápio de {0}
@@ -1518,11 +1518,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	ativa/desati
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	bônus e entrega agendada + abre/fecha os cadastros de entregadores conforme a necessidade
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	bônus, entrega agendada, cadastros + acordos de preparo prioritário quando a espera nas lojas aumenta
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · ganhos com o jogo fechado {0:0}%, até {1:0} horas
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	Você está no maior pacote da plataforma: monte ou amplie uma central da frota em uma região (Negócios > Regiões, {0}, +{1} contas).
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	Primeiro libere a região "{0}" (Negócios > Lojas, {1}) e depois melhore o pacote de entregadores em Melhorias.
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	Para melhorar o pacote de entregadores, {0}. Ou monte uma central da frota em uma região (Negócios > Regiões, {1}, +{2} contas).
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	Você está no maior pacote da plataforma: monte ou amplie uma central da frota em uma região (Negócio > Lojas, {0}, +{1} contas).
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	Primeiro libere a região "{0}" (Negócios > Lojas, {1}) e depois melhore o pacote de entregadores em Empresa > Melhoria.
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	Para melhorar o pacote de entregadores, {0}. Ou monte uma central da frota em uma região (Negócio > Lojas, {1}, +{2} contas).
 Kurye paketini yükseltmek için {0}.	Para melhorar o pacote de entregadores, {0}.
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Melhore o pacote de entregadores em Melhorias ({0}) ou dispense um entregador.
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	Melhore o pacote de entregadores em Empresa > Melhoria ({0}) ou dispense um entregador.
 önce merkez ofisi büyüt ({0})	amplie a sede primeiro ({0})
 Geliştirme: {0} → {1}	Melhoria: {0} → {1}
 {0} tamamlandı: {1}	{0} concluído: {1}
@@ -1816,13 +1816,13 @@ market siparişleri ~%{0:0} fazla	pedidos de mercado ~{0:0}% maiores
 market siparişleri az	pedidos de mercado menores
 siparişlerin ~%{0:0}'i etkinlik alanından	~{0:0}% dos pedidos vêm da área do evento
 Dün {0} sipariş iptal oldu ya da kaçtı. 	Ontem {0} pedidos foram cancelados ou perdidos. 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	O limite de contas de entregador está cheio: aumente o nível da plataforma em Melhorias.
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	{0} candidatos estão em processo de cadastro: acelere em Cadastros com bônus para novos entregadores ou anúncios.
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	Faça anúncios ou ative um bônus para novos entregadores em Cadastros.
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	O limite de contas de entregador está cheio: aumente o nível da plataforma em Empresa > Melhoria.
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	{0} candidatos estão em processo de cadastro: acelere em Equipe > Candidaturas com bônus para novos entregadores ou anúncios.
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	Faça anúncios ou ative um bônus para novos entregadores em Equipe > Candidaturas.
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	Dica: o pico da noite (18:00–21:00) está chegando. Você tem {0}{1} entregadores; para tantas lojas, recomenda-se pelo menos {2}. {3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	Dica: o pico do almoço (12:00–14:00) está chegando e você só tem {0} entregadores. Pedidos que esperam são cancelados — 
-Kayıtlar'dan kayıt kampanyası başlat.	comece uma campanha de cadastro em Cadastros.
-Gelişim'den kurye sınırını artır.	Aumente o limite de entregadores em Melhorias.
+Ekip > Başvurular'dan kayıt kampanyası başlat.	comece uma campanha de cadastro em Equipe > Candidaturas.
+Şirket > Geliştirme'den kurye sınırını artır.	Aumente o limite de entregadores em Empresa > Melhoria.
 Mesaj — {0}: {1}	Mensagem — {0}: {1}
 Mesaj — {0}: {1} (cevap bekliyor)	Mensagem — {0}: {1} (aguardando resposta)
 Cevap gelmedi, kurye kendi karar verdi: 	Sem resposta, o entregador decidiu sozinho: 
@@ -2092,7 +2092,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	clima {0} (ped
 {0} kurye izinde/hasta	{0} entregadores de folga/doentes
 grip dalgası sürüyor	onda de gripe em andamento
 Yarının planı ({0}): 	Plano de amanhã ({0}): 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 Sugestão: a noite vai ser movimentada, você pode ativar o bônus noturno em Campanhas.
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 Sugestão: a noite vai ser movimentada, você pode ativar o bônus noturno em Negócio > Campanha.
 Yaklaşan etkinlik: {0}	Evento chegando: {0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	{0} começa daqui a 3 dias ({1}, {2} dias). {3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	Meta durante o evento: tantas entregas quanto a média da última semana, com cancelados + perdidos no máximo 6 pontos acima do normal. 
@@ -2381,7 +2381,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	ficou on-line {0:0} horas ontem, trabalha ~{1:0} horas por dia
 kimlik kontrolünde selfie tutmadı	a selfie não bateu na verificação de identidade
 hesabıyla teslimat yapan kişi kaza yaptı	a pessoa que fazia entregas com a conta sofreu um acidente
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0} está sob suspeita: {1}. Outra pessoa está usando a conta? Entregadores > cartão > "Pedir selfie".
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0} está sob suspeita: {1}. Outra pessoa está usando a conta? Equipe > Entregadores > "Pedir selfie".
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	Cliente nº {0}: "o entregador que veio não parecia com a foto do app"
 #{0} teslimatı bir {1} için fazla hızlıydı	A entrega nº {0} foi rápida demais para quem vai de {1}
 istediğin selfie tutmadı	a selfie que você pediu não bateu
@@ -2401,7 +2401,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	Multa da fiscalização:
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	A fiscalização descobriu que sua conta foi usada por outra pessoa. Se repetir, sua conta será encerrada.
 Denetim: hesap paylaşımı	Fiscalização: compartilhamento de conta
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	A fiscalização de fim de mês descobriu que {0} contas de entregador ({1}) foram usadas por outras pessoas. 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	Multa: {0}, a reputação caiu. Cadastros > Regras de conta > Verificação de identidade evita isso.
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	Multa: {0}, a reputação caiu. Equipe > Candidaturas > Regras > Verificação por selfie evita isso.
 Hızlı	Rápido
 Sıkı	Rigoroso
 Kayıt formu	Formulário de cadastro
@@ -2473,10 +2473,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	Todo mu
 Neredeyse yorulmaz: yorgunluk yarıya iner.	Quase nunca se cansa: cansaço pela metade.
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	Como se estivesse aqui desde os primeiros dias da empresa: quase nunca sai, cada entrega dá o dobro de experiência.
 Efsane kurye: {0}	Entregador lendário: {0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	Um entregador lendário se candidatou: {0}. {1} Em Equipe > Cadastros, não perca!
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	Um entregador lendário se candidatou: {0}. {1} Em Equipe > Candidaturas, não perca!
 Efsane koleksiyonu: {0}	Coleção de lendas: {0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	{0} entrou para a sua equipe. {1}\n\nA coleção tem {2}/{3} lendas 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	(Equipe > Lendas). A coleção é mantida entre partidas.
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	(Metas > Coleção). A coleção é mantida entre partidas.
 Gece kuşu	Coruja
 Sabahçı	Madrugador
 Güler yüzlü	Simpático
@@ -2665,7 +2665,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	Velocidade
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	Acelere o tempo pela barra superior ou com as teclas 1–8. Escolha 2x ou mais para continuar.
 Hazırsın!	Tudo pronto!
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	Acompanhe seu caixa e as parcelas dos empréstimos em Finanças; há imposto no fim do ano, mantenha uma reserva no caixa. 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	Acompanhe seu caixa e as parcelas dos empréstimos em Empresa > Dinheiro; há imposto no fim do ano, mantenha uma reserva no caixa. 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	Menus apagados serão liberados nos próximos dias. Esc = menu (salvar / sair).
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2889,12 +2889,12 @@ Ekonomi	Economia
 Harita	Mapa
 Gelişmiş	Avançado
 Arayüz	Interface
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	Menus bloqueados: Melhorias no dia {0}, Campanhas no dia {1}, Gráficos no dia {2}, Suporte no dia {3}, 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	Menus bloqueados: Melhoria no dia {0}, Campanhas no dia {1}, Estatísticas no dia {2}, Suporte no dia {3}, 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	Mercado no dia {0} (ou quando a condição for cumprida), Avaliações abrem com a primeira avaliação de cliente. "Liberar todos os menus desde o início" abre todos na hora.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	Estilo da interface (v2 Alegre: painéis claros, ícones 3D, menu embaixo · Clássico: escuro, menu à esquerda)
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	Deslocar o mapa para a direita quando uma janela abrir (janelas não cobrem o mapa)
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	Mostrar o lucro das entregas no mapa (textos flutuantes "+€0,88")
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	Sempre mostrar as descrições em vez dos balões "?" (Cadastros)
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	Sempre mostrar as descrições em vez dos balões "?" (Candidaturas)
 Bütün menüleri baştan aç (deneyimli oyuncular için)	Liberar todos os menus desde o início (para jogadores experientes)
 Başlangıç rehberini yeniden göster	Mostrar o guia inicial novamente
 Başlangıç rehberini kapat	Fechar o guia inicial
@@ -2950,7 +2950,7 @@ Vergi	Imposto
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	Pago em 31 de dezembro sobre (receita − despesas); as despesas são dedutíveis. Impostos e taxas inesperados também surgem durante o ano: 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	imposto municipal sobre empresas, diferenças de ICMS, fiscalizações, taxas da prefeitura, fundo de segurança do trabalho. Às vezes também vem uma restituição. Mantenha sempre uma reserva no caixa.
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	No fim do ano, paga-se imposto progressivo sobre o lucro do ano (receita − despesas); as despesas são dedutíveis. 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	Um imposto provisório é cobrado adiantado a cada 3 meses (Finanças > Imposto).
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	Um imposto provisório é cobrado adiantado a cada 3 meses (Empresa > Dinheiro).
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	Cada faixa de lucro é tributada com sua própria alíquota: conforme a empresa cresce, a parte mais alta do lucro paga uma alíquota maior.
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	Se o jogo travar, reduza a qualidade. Automático: o jogo observa a taxa de quadros e se ajusta sozinho. 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	Alta: sombras suaves, oclusão de ambiente, desfoque tilt-shift, bloom. Baixa: sombras duras, resolução menor, 
@@ -3104,7 +3104,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	Sua cozinha
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	Seu parceiro comercial · entrega para empresas (sem comissão, taxa por pacote)
 Senin kargo deponun · paket dağıtımı	Seu depósito de encomendas · distribuição de pacotes
 Senin marketin · komisyonsuz	Seu mercado · sem comissão
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	{0} marcas cozinham na mesma cozinha; detalhes em Negócio > Cozinha.
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	{0} marcas cozinham na mesma cozinha; detalhes em Negócio > Seus negócios.
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	cardápio {0}/3 · popularidade {1:0.00} · {2} pedidos hoje
 Dün net	Líquido de ontem
 satış − malzeme − gider	vendas − ingredientes − custos
@@ -3500,7 +3500,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	{0} entregadores com bag suja · {1} bags gastas
 Çantası kirli olanların hepsini uyar	Avisar todos com bag suja
 Çanta yıpranması	Desgaste da bag
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	Após {0} entregas, a bag térmica se desgasta; uma nova é comprada na janela Entregadores.
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	Após {0} entregas, a bag térmica se desgasta; uma nova é comprada em Equipe > Entregadores.
 {0} çanta yıpranmış	{0} bags gastas
 Yıpranmış çanta yok	Nenhuma bag gasta
 Kurye bazında	Por entregador
@@ -3894,7 +3894,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	Cadastro
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	As contas de entregadores estão cheias: {0} pessoas que concluíram o processo aguardam uma conta. {1}
 Haftalık kurye kapsaması	Cobertura semanal de entregadores
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	Números: entregadores trabalhando naquele dia da semana naqueles horários. Vermelho: há pedidos, mas não há entregadores. Amarelo: poucos entregadores. 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	Cinza: poucos pedidos naqueles horários. Os entregadores são contados pelo horário de trabalho (candidatos em Cadastros não incluídos).
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	Cinza: poucos pedidos naqueles horários. Os entregadores são contados pelo horário de trabalho (candidatos em Equipe > Candidaturas não incluídos).
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}: pedidos {2} (dias úteis), {3} (fins de semana)
 {0} eksik ({1}). {2}	Faltam {0} ({1}). {2}
 {0} çalışan adayları göster	Mostrar {0} candidatos que trabalham nesse horário
@@ -3912,7 +3912,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}: fechado
  ({0} bekliyor)	 ({0} aguardando)
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	As contas de entregadores estão cheias e há {0} pessoas no processo: novos cadastros vão automaticamente para a lista de espera 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	({0} pessoas). Elas entram no processo quando você aumentar o limite de contas de entregadores em Melhorias.
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	({0} pessoas). Elas entram no processo quando você aumentar o limite de contas de entregadores em Empresa > Melhoria.
 Kontrol sıkılığı	Rigor da verificação
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	São verificados documentos, CNH e seguro (veículos motorizados) e autorização de trabalho.
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	Rápida: a verificação leva algumas horas e todos passam (inclusive os descuidados).
@@ -3936,7 +3936,7 @@ Kural yok	Sem regra
 Müşteri puanı en az (son ~30 teslimat):	Avaliação mínima dos clientes (últimas ~30 entregas):
 Ayda teslim almayı iptal en fazla:	Máximo de coletas canceladas por mês:
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	Verificação de identidade (selfie): pega quem deixa outra pessoa usar a conta:
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	{0} entregadores suspeitos: outra pessoa pode estar usando a conta deles (Entregadores > cartão > "Pedir selfie").
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	{0} entregadores suspeitos: outra pessoa pode estar usando a conta deles (Equipe > Entregadores > "Pedir selfie").
 {0} kuryenin puanı sınıra yakın.	{0} entregadores estão com a avaliação perto do limite.
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	Suspensos agora: {0} entregadores (aparece no cartão deles na janela Entregadores).
 Süreçteki adaylar ({0})	Candidatos em processo ({0})
@@ -4393,7 +4393,7 @@ Alındı	Adquirido
 {0} puan · puanın yetmiyor	{0} pontos · pontos insuficientes
 Otomatik atama (dispatcher)	Atribuição automática (despachante)
 Atamada kârı öncele (kapalıysa en hızlı kurye)	Priorizar o lucro na atribuição (desligado = entregador mais rápido)
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	Atribuição básica: oferece ao entregador mais próximo. A atribuição inteligente está no menu Melhorias.
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	Atribuição básica: oferece ao entregador mais próximo. A atribuição inteligente está no menu Empresa > Melhoria.
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	LOTADO: mais pedidos em espera do que entregadores ociosos. Alguns clientes não estão pedindo (parte deixa avaliações baixas), e a área de entrega diminuiu. Solução: mais entregadores ou um boost; se suas contas de entregadores estiverem cheias, não feche com novas lojas.
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	Política de reembolso (se o cliente disser "não chegou / chegou faltando" e pedir reembolso):
 Kara liste: şaka sipariş veren adreslerden sipariş alma	Lista negra: não aceitar pedidos de endereços que fazem trotes
@@ -4453,7 +4453,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	A atribuição automática é liberada: {0}.
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	Pedidos perdidos hoje: {0} · entregas agrupadas: {1}  (passe o mouse para detalhes)
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	Entregadores treinados em catering: {0} (moto/carro). Entrega no prazo: bônus, reputação, satisfação da loja.
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	Você não tem entregadores treinados em catering: Entregadores > cartão > Treinamento (entregador de moto ou carro).
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	Você não tem entregadores treinados em catering: Equipe > Entregadores > cartão > Treinamento (entregador de moto ou carro).
 BEKLEYEN ({0})	PENDENTES ({0})
 YOLDA ({0} + {1} ROBOTTA)	A CAMINHO ({0} + {1} POR ROBÔ)
 YOLDA ({0})	A CAMINHO ({0})
@@ -4661,7 +4661,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	O suporte já ligou para a loja sobre o #{0}. Pronto em ~{1:0} min.
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	O suporte ({0}) ligou para {1}: o #{2} foi adiantado, pronto em ~{3:0} min.
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	Sem suporte no turno; {0} falou com a loja por conta própria, e o #{1} andou um pouco mais rápido (~{2:0} min).
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	Nenhum funcionário de suporte no turno. {0} continua esperando (~{1:0} min). Você pode contratar funcionários em Suporte.
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	Nenhum funcionário de suporte no turno. {0} continua esperando (~{1:0} min). Você pode contratar funcionários em Equipe > Suporte.
 Bugün henüz tamamlanan görev yok.	Nenhuma tarefa concluída hoje ainda.
 {0}'dan teslim alındı	Retirado em {0}
 Müşteriye ulaşılamadı	Cliente não atendeu
@@ -4682,12 +4682,12 @@ Son 7 günün ortalama net kârı: {0}/gün	Lucro líquido médio dos últimos 7
  (son 3 gün {0}, %{1:0})	 (últimos 3 dias {0}, {1:0}%)
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 Cada grande marco aumenta a receita permanentemente.\n
 Marka: {0}.\n	Marca: {0}.\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Valor da empresa {0} (Melhorias > Crescimento: você pode vender a empresa e começar em uma nova cidade com pontos de marca).
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	Valor da empresa {0} (Empresa > Melhoria: você pode vender a empresa e começar em uma nova cidade com pontos de marca).
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	Reputação {0:0.00} / 5. A média das avaliações dos clientes nos últimos 14 dias (um cancelamento conta como 1 estrela; uma entrega atrasada 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	tira pelo menos meia estrela; um quarto dos clientes que desistem pela lotação deixa 2 estrelas). 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	Hoje {0}{1:0.00}. Quanto maior a reputação, mais pedidos.
 Şu an çevrimiçi {0} kurye, toplam {1}.	{0} entregadores online agora, {1} no total.
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 Limite de contas de entregadores: {0} (Melhorias > pacote de plataforma).
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 Limite de contas de entregadores: {0} (Empresa > Melhoria: pacote de plataforma).
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	Sequência: {0} entregas no prazo seguidas (recorde da empresa {1}). Um atraso ou cancelamento quebra a sequência. 
 Rekor gün sayısı {0}, en kârlı gün {1}.	Dias recorde {0}, dia mais lucrativo {1}.
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}, {1} {2} · {3} · {4} · Ano {5} · dia {6} da empresa
@@ -4697,7 +4697,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	Sua particip
  (+{0:0.0} puan).	 (+{0:0.0} pontos).
  (−{0:0.0} puan).	 (−{0:0.0} pontos).
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}: {1:0}% · {2} entregadores · reputação {3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\nClique: Lojas > Rivais.
+\nTıkla: İşletme > Rakipler.	\nClique: Negócio > Rivais.
 günlük kâr · ×{0:0.00}	lucro diário · ×{0:0.00}
 çevrimiçi · hesaplar dolu	online · contas cheias
 seri · rekor {0}	sequência · recorde {0}
@@ -4707,7 +4707,7 @@ pazar payı	participação de mercado
 Uygulama çöktü	O app caiu
 {0:0} dk daha sipariş gelmiyor	sem pedidos por mais {0:0} min
 Vergi borcu {0}	Dívida de imposto {0}
-Her gün %2 büyür · tıkla: Finans	Cresce 2% por dia · clique: Finanças
+Her gün %2 büyür · tıkla: Şirket > Para	Cresce 2% por dia · clique: Empresa > Dinheiro
 {0} gün daha	mais {0} dias
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1} dias · pedidos lá −{2:0}%
 Taksit {0} · {1}	Parcela {0} · {1}
@@ -5022,7 +5022,7 @@ nakit ödenmedi	dinheiro não pago
 kart çalıntı çıktı	o cartão era roubado
 Kayıp {0}, {1} boşuna gitti. 	Prejuízo de {0}, {1} foi à toa. 
 Adres kara listeye alındı.	O endereço entrou na lista negra.
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	Se Pedidos > Lista negra estiver ativada, este endereço não poderá pedir de novo.
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	Se Pedidos > Regras > Lista negra estiver ativada, este endereço não poderá pedir de novo.
 soğuk geldi	chegou frio
 eksik geldi	chegou incompleto
 İade #{0} (müşteri: "{1}")	Reembolso #{0} (cliente: "{1}")
@@ -5047,7 +5047,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	Atenção: nenhum entregador c
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	Oferta de pedido corporativo: {0}, almoço para {1} pessoas ({2}), entrega {3}. 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	Taxa de entrega {0} + bônus de pontualidade {1}. Aceite na janela Pedidos.
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	Pedido corporativo aceito: {0}, entrega {1}.
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 Você não tem entregador com treinamento de catering (moto/carro): Entregadores > ficha > Treinamento.
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 Você não tem entregador com treinamento de catering (moto/carro): Equipe > Entregadores > ficha > Treinamento.
 Kurumsal sipariş primi ({0})	Bônus de pedido corporativo ({0})
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	Pedido corporativo entregue no horário: {0} ficou satisfeito. Bônus {1}.
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	Pedido corporativo entregue com {0:0} min de atraso: {1} não pagou o bônus.
@@ -5076,7 +5076,7 @@ Normal müşteri	Cliente comum
 Otomatik atama açıldı	Atribuição automática liberada
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	Você aprendeu a distribuir pedidos aos entregadores por conta própria: qual entregador está livre, qual está perto, limites de dinheiro, autonomia do veículo e peso.\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	Agora você pode deixar isso com um software: a atribuição automática oferece cada novo pedido ao entregador mais adequado (a chave "Atribuição automática" na janela Pedidos; 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	dá para desligar e voltar ao manual quando quiser). A atribuição inteligente (entregas agrupadas, picos de demanda) vem com o software Dispatcher em Melhorias.
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	dá para desligar e voltar ao manual quando quiser). A atribuição inteligente (entregas agrupadas, picos de demanda) vem com o software Dispatcher em Empresa > Melhoria.
 kilit açıldı	desbloqueado
 Otomatik atamayı aç	Ativar atribuição automática
 Şimdilik elle devam	Continuar no manual por enquanto
@@ -5085,7 +5085,7 @@ Otomatik atamayı aç	Ativar atribuição automática
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	Não foi possível contatar o cliente #{0} de jeito nenhum. O pedido ficou com {1} 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	(o cliente pagou e a comida ficou para o entregador).
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	Chegou um pedido de {0}, mas não havia entregador com certificado de farmácia on-line, então não foi possível aceitá-lo. 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	Entregadores > ficha > Treinamento: "Certificado de entrega de medicamentos".
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	Equipe > Entregadores > ficha > Treinamento: "Certificado de entrega de medicamentos".
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	Chegou um pedido pesado ({1}) de {0}, mas você não tem entregador de carro, então não foi possível aceitá-lo.
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	Chegou um pedido ({1}) de {0}, mas nenhum entregador conseguia carregá-lo, então não foi possível aceitá-lo.
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	Chegou um pedido de {0} a {1} de distância, mas você não tem entregador que vá tão longe 
@@ -5104,7 +5104,7 @@ mutfak çok yoğun	a cozinha está cheia demais
 müşteri fikrini değiştirdi	o cliente mudou de ideia
 {0:0} dk kurye bulunamadı, vazgeçti	nenhum entregador encontrado em {0:0} min, desistiu
 söz verilen saati {0:0} dk geçti, vazgeçti	{0:0} min depois do horário prometido, desistiu
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 (Mais {0} cancelamentos na última hora: veja Registros.)
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 (Mais {0} cancelamentos na última hora: veja Equipe > Candidaturas.)
 Boşa gidiş ücreti #{0}: {1}	Taxa de viagem perdida #{0}: {1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	estava esperando na loja, recebeu taxa de viagem perdida
 yoldaydı, yeni işe geçti	estava a caminho, passou para outro serviço
@@ -6896,8 +6896,8 @@ Daralt	Recolher
 Yalnız en önemli {0} kart görünsün	Mostrar só os {0} cartões mais importantes
 +{0} daha	+{0} a mais
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	o entregador chega tarde quando a comida já está pronta e ela esfria no balcão: coloque mais entregadores nesta região, um despachante ou uma atribuição mais rápida
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	esfria rápido no frio: bolsas térmicas para os entregadores (Equipamento)
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	fica tempo demais na rua (clientes longe, pedidos agrupados): bolsas térmicas (Equipamento) ou um veículo mais rápido
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	esfria rápido no frio: bolsas térmicas para os entregadores (Equipe > Equipamento)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	fica tempo demais na rua (clientes longe, pedidos agrupados): bolsas térmicas (Equipe > Equipamento) ou um veículo mais rápido
 kurye geç geliyor	entregador chega tarde
 soğuk hava	frio
 yol uzun	trajeto longo
@@ -6907,7 +6907,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Comida quente: {0:0
 Yemeği soğuk götürüyor (~%{0:0})	Entrega a comida fria (~{0:0}%)
 : termal çantası yok	: sem bolsa térmica
 . En çok: {0} %{1:0} ({2})	. Pior: {0} {1:0}% ({2})
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} entregadores costumam entregar frio e não têm bolsa térmica (Equipamento)
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	. {0} entregadores costumam entregar frio e não têm bolsa térmica (Equipe > Equipamento)
 {0} ortada	{0} em jogo
 YAZI!	CARA!
 +{0} · tıkla: devam	+{0} · clique: continuar

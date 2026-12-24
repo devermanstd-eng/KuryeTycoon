@@ -91,7 +91,7 @@ namespace KuryeTycoon
                     ? Dil.L("Çanta temizliği kuryenin kendi sorumluluğu: her gece temizler, titiz olanlar gün içinde de temizler. ") +
                       Dil.L("Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenenleri uyarabilirsin (ücretsiz, moral biraz düşer). ") +
                       Dil.F("{0} teslimattan sonra çanta yıpranır, yenisi gerekir.", Courier.BagWornUses)
-                    : Dil.F("{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.", Courier.BagWornUses));
+                    : Dil.F("{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.", Courier.BagWornUses));
 
                 var ks = K.Kaydir(sag);
                 ks.AddToClassList("ke-kisiler");

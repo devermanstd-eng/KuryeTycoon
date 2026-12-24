@@ -33,7 +33,7 @@ namespace KuryeTycoon
             EventManager.I.Push(new GameEvent(Dil.F("{0}: müşteriler rakibe alıştı", CityMap.DistrictNames[bolge]),
                 Dil.F("Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. ", CityMap.DistrictNames[bolge]) +
                 Dil.F("Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n", (once - bolgeSadakat[bolge]) * 100f, bolgeSadakat[bolge] * 100f) +
-                Dil.L("İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır."))
+                Dil.L("İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır."))
                 .Add(Dil.L("Tamam"), null));
         }
 

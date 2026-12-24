@@ -349,7 +349,7 @@ Sabah 06:00–14:00	早班 06:00–14:00
 Öğle 14:00–22:00	午班 14:00–22:00
 Gece 22:00–06:00	夜班 22:00–06:00
 {0} adlı adayın destek başvurusu reddedildi.	{0} 的客服申请已被拒绝。
-Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.	办公室没有空位：最多只能容纳 {0} 名客服人员。请在“发展 > 总部”中扩建。
+Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Şirket > Geliştirme > Merkez ofis'i büyüt.	办公室没有空位：最多只能容纳 {0} 名客服人员。请在“公司 > 升级 > 总部”中扩建。
 {0} destek ekibine katıldı ({1}, maaş {2}/ay).	{0} 加入了客服团队（{1}，月薪 {2}）。
 Son maaş: {0}	最后一笔工资：{0}
 {0} destek ekibinden ayrıldı (son maaşı {1}).	{0} 离开了客服团队（最后工资 {1}）。
@@ -475,11 +475,11 @@ Sparx Express	Sparx Express
 {0} açılışı (raf, soğutucu, tadilat)	{0} 开业（货架、冷柜、装修）
 {0} açılışı iade (yer bulunamadı)	{0} 开业退款（未找到店址）
 Açık bölgede depo için boş yer bulunamadı.	已解锁区域内没有可用的仓库空位。
-{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.	{0} 已开业！仓库位置：{1}。货架是空的：请在“超市”窗口进货。
+{0} açıldı! Depo yeri: {1}. Raflar boş: İşletme > Kendi işlerin'den stok al.	{0} 已开业！仓库位置：{1}。货架是空的：请在“经营 > 自营业务”进货。
 {0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.	{0} 已扩建：{1}。库存更多，订单更多，{2} 名拣货员。
 {0}: {1} için stok alınamadı, serbest kasa yetersiz.	{0}：无法为 {1} 进货，可用现金不足。
 {0}: {1} stok alındı.	{0}：已进货 {1}。
-{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).	{0}：货架空了，流失了一笔订单！请在“超市”窗口进货（或开启自动补货）。
+{0}: raflar boş, sipariş kaçtı! İşletme > Kendi işlerin'den stok al (ya da otomatik stoğu aç).	{0}：货架空了，流失了一笔订单！请在“经营 > 自营业务”进货（或开启自动补货）。
 {0} kira ve elektrik	{0} 租金和电费
 {0} toplayıcı ({1} kişi)	{0} 拣货员（{1} 人）
 {0} geniş çeşit (raf, soğutma)	{0} 丰富品类（货架、冷藏）
@@ -752,7 +752,7 @@ Yeni fatura: {0} {1} · son gün {2} gün sonra.	新账单：{0} {1} · {2} 天�
 İşletme: 	经营： 
 Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):	上周的运营成本（随公司规模增长）：
 İşletme faturası ({0}. hafta)	运营账单（第 {0} 周）
-Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.	新账单：{0} {1} · {2} 天后到期。明细：财务 > 账单。
+Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.	新账单：{0} {1} · {2} 天后到期。明细：公司 > 资金。
 Geçici vergi ({0})	预缴税（{0}）
 Vergi zamanı	缴税时间
 {0}: {1}.\n\n{2}\n\nSon gün: {3} gün sonra. 	{0}：{1}。\n\n{2}\n\n{3} 天后到期。 
@@ -986,7 +986,7 @@ Kurye sosyal katkısı	骑手社保缴款
 (21–35 kuryede %3, 36+ kuryede %6).	（21–35 名骑手时为 3%，36 名及以上为 6%）。
 Şirket büyüdü, işletme giderleri arttı: günde {0}	公司规模扩大，运营成本上升：每天 {0}
  (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})	 （全额 {0}；上限：配送利润的 {1:0}%{2}）
-. Kalemler: Finans > Özet.	。明细：财务 > 概览。
+. Kalemler: Şirket > Para.	。明细：公司 > 资金。
 CarePlus Pharmacy	CarePlus Pharmacy
 Eczane paketi (reçetesiz ilaç, bakım ürünü)	药房包裹（非处方药、护理用品）
 Eczane: kapıda teslim, kimlik sorulmaz.	药房：送货上门，无需查验身份证。
@@ -1068,7 +1068,7 @@ payının değeri en az {0} olmalı	你的股份价值须至少 {0}
 {0}: müşteriler rakibe alıştı	{0}：顾客已习惯对手
 Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. 	由于你没有在价格战中反击，{0} 的部分顾客已习惯使用对手的 App。 
 Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n	该区域的订单永久减少 {0:0}%（区域忠诚度 {1:0}%）。\n\n
-İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	只要服务好（口碑 4.2 及以上），顾客会慢慢回流。“商家 > 对手”中的挽回活动可立即挽回一半损失。
+İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. İşletme > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.	只要服务好（口碑 4.2 及以上），顾客会慢慢回流。“经营 > 竞争对手”中的挽回活动可立即挽回一半损失。
 Geri kazanma kampanyası ({0})	挽回活动（{0}）
 {0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. 	{0} 挽回活动：优惠券和广告。 
 Bölge sadakati %{0:0} → %{1:0}.	区域忠诚度 {0:0}% → {1:0}%。
@@ -1285,7 +1285,7 @@ Makaron (6)|1490|Y	马卡龙（6 个）|1490|Y
 şirketin {0}. gününden sonra	公司成立第 {0} 天后
 Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)	虚拟厨房搭建（厨房、设备、首个品牌）
 Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. 	虚拟厨房已开张（{0}）：你的首个品牌 {1} 已上线 App。 
-Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.	无需佣金，食材占订单金额的 32%；新品牌和菜单开发在“经营 > 厨房”中。
+Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Kendi işlerin'de.	无需佣金，食材占订单金额的 32%；新品牌和菜单开发在“经营 > 自营业务”中。
 Sanal mutfak: yeni marka ({0})	虚拟厨房：新品牌（{0}）
 Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.	新虚拟品牌：{0}（{1}）。在同一厨房烹制；每天新增 {2} 厨师费用。
 Sanal mutfak: {0} menü geliştirme	虚拟厨房：{0} 菜单开发
@@ -1518,11 +1518,11 @@ yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır	自动开关
 primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır	补贴和预约配送 + 按需开关骑手注册
 primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması	补贴、预约配送、注册 + 商家等待过长时签订优先备餐协议
  · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat	 · 游戏关闭期间收益 {0:0}%，最多 {1:0} 小时
-En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).	你已在使用最大的平台套餐：在某个区域建造或升级车队中心（经营 > 区域，{0}，+{1} 个账户）。
-Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.	请先解锁“{0}”区域（经营 > 商家，{1}），再到“发展”中升级骑手套餐。
-Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).	升级骑手套餐需要：{0}。或在某个区域建造车队中心（经营 > 区域，{1}，+{2} 个账户）。
+En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Dükkanlar, {0}, +{1} hesap).	你已在使用最大的平台套餐：在某个区域建造或升级车队中心（经营 > 商家，{0}，+{1} 个账户）。
+Önce "{0}" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Şirket > Geliştirme'den kurye paketini yükselt.	请先解锁“{0}”区域（经营 > 商家，{1}），再到“公司 > 升级”中升级骑手套餐。
+Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Dükkanlar, {1}, +{2} hesap).	升级骑手套餐需要：{0}。或在某个区域建造车队中心（经营 > 商家，{1}，+{2} 个账户）。
 Kurye paketini yükseltmek için {0}.	升级骑手套餐需要：{0}。
-Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	在“发展”中升级骑手套餐（{0}），或与一名骑手解约。
+Şirket > Geliştirme'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.	在“公司 > 升级”中升级骑手套餐（{0}），或与一名骑手解约。
 önce merkez ofisi büyüt ({0})	需先扩建总部（{0}）
 Geliştirme: {0} → {1}	升级：{0} → {1}
 {0} tamamlandı: {1}	{0} 已完成：{1}
@@ -1816,13 +1816,13 @@ market siparişleri ~%{0:0} fazla	超市订单增加约 {0:0}%
 market siparişleri az	超市订单减少
 siparişlerin ~%{0:0}'i etkinlik alanından	约 {0:0}% 的订单来自活动区域
 Dün {0} sipariş iptal oldu ya da kaçtı. 	昨天有 {0} 笔订单被取消或流失。 
-Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.	骑手账户已达上限：请在“发展”中提升平台等级。
-Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.	有 {0} 名候选人在注册流程中：可在“注册”中用新骑手奖励或广告加速。
-Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.	在“注册”中投放广告或开启新骑手奖励。
+Kurye hesabı sınırı dolu: Şirket > Geliştirme'den platform seviyesini yükselt.	骑手账户已达上限：请在“公司 > 升级”中提升平台等级。
+Kayıt sürecinde {0} aday var: Ekip > Başvurular'dan yeni kurye bonusu ya da reklamla hızlandır.	有 {0} 名候选人在注册流程中：可在“团队 > 应聘”中用新骑手奖励或广告加速。
+Ekip > Başvurular'dan reklam ver ya da yeni kurye bonusu aç.	在“团队 > 应聘”中投放广告或开启新骑手奖励。
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}	提示：晚高峰（18:00–21:00）即将到来。你有 {0}{1} 名骑手；这么多商家建议至少 {2} 名。{3}
 İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 	提示：午高峰（12:00–14:00）即将到来，而你只有 {0} 名骑手。订单等太久会被取消—— 
-Kayıtlar'dan kayıt kampanyası başlat.	请在“注册”中发起招募活动。
-Gelişim'den kurye sınırını artır.	请在“发展”中提高骑手上限。
+Ekip > Başvurular'dan kayıt kampanyası başlat.	请在“团队 > 应聘”中发起招募活动。
+Şirket > Geliştirme'den kurye sınırını artır.	请在“公司 > 升级”中提高骑手上限。
 Mesaj — {0}: {1}	消息——{0}：{1}
 Mesaj — {0}: {1} (cevap bekliyor)	消息——{0}：{1}（等待回复）
 Cevap gelmedi, kurye kendi karar verdi: 	没有收到回复，骑手自己做了决定： 
@@ -2092,7 +2092,7 @@ hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)	天气：{0}�
 {0} kurye izinde/hasta	{0} 名骑手休假/生病
 grip dalgası sürüyor	流感潮持续中
 Yarının planı ({0}): 	明日计划（{0}）： 
- Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.	 建议：晚上会很忙，你可以在“营销”中开启晚间补贴。
+ Öneri: akşam yoğun geçecek, İşletme > Kampanya'dan akşam primini açabilirsin.	 建议：晚上会很忙，你可以在“经营 > 活动”中开启晚间补贴。
 Yaklaşan etkinlik: {0}	即将到来的活动：{0}
 {0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n	{0} 将在 3 天后开始（{1}，{2} 天）。{3}\n\n
 Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. 	活动期间目标：配送量达到上周平均水平，且取消 + 流失订单比例不超过平时 6 个百分点。 
@@ -2381,7 +2381,7 @@ Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da d
 dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat	昨天在线 {0:0} 小时，其工作时间约为每天 {1:0} 小时
 kimlik kontrolünde selfie tutmadı	身份核验时自拍不匹配
 hesabıyla teslimat yapan kişi kaza yaptı	用其账户配送的人出了事故
-{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > "Selfie iste".	{0} 很可疑：{1}。是不是别人在用他的账户？骑手 > 卡片 >“要求自拍”。
+{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Ekip > Kuryeler > "Selfie iste".	{0} 很可疑：{1}。是不是别人在用他的账户？团队 > 骑手 >“要求自拍”。
 #{0} müşterisi: "gelen kurye uygulamadaki fotoğrafa benzemiyordu"	#{0} 顾客：“来的骑手和 App 里的照片不像”
 #{0} teslimatı bir {1} için fazla hızlıydı	#{0} 配送对于{1}来说太快了
 istediğin selfie tutmadı	你要求的自拍不匹配
@@ -2401,7 +2401,7 @@ Denetim cezası: hesap paylaşımı (kaçak çalışma)	稽查罚款：账户共
 Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.	稽查发现你的账户被他人使用。再犯将关闭你的账户。
 Denetim: hesap paylaşımı	稽查：账户共用
 Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. 	月末稽查发现 {0} 个骑手账户（{1}）被他人使用。 
-Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.	罚款：{0}，口碑下降。“注册 > 账户规则 > 身份核验”可防止此类情况。
+Ceza: {0}, itibar düştü. Ekip > Başvurular > Kurallar > Selfie kontrolü bunu önler.	罚款：{0}，口碑下降。“团队 > 应聘 > 规则 > 自拍验证”可防止此类情况。
 Hızlı	快速
 Sıkı	严格
 Kayıt formu	注册表
@@ -2473,10 +2473,10 @@ Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.	人人�
 Neredeyse yorulmaz: yorgunluk yarıya iner.	几乎不会累：疲劳减半。
 Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.	仿佛从公司创立第一天就在这里：几乎从不辞职，每次配送获得双倍经验。
 Efsane kurye: {0}	传奇骑手：{0}
-Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!	一名传奇骑手提交了申请：{0}。{1} 在“团队 > 注册”中，别错过！
+Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!	一名传奇骑手提交了申请：{0}。{1} 在“团队 > 应聘”中，别错过！
 Efsane koleksiyonu: {0}	传奇收藏：{0}
 {0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 	{0} 加入了你的团队。{1}\n\n收藏中已有 {2}/{3} 名传奇 
-(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.	（团队 > 传奇）。收藏跨存档保留。
+(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.	（目标 > 收藏）。收藏跨存档保留。
 Gece kuşu	夜猫子
 Sabahçı	早起型
 Güler yüzlü	笑容可掬
@@ -2665,7 +2665,7 @@ Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer
 Hız	速度
 Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.	通过顶栏或按键 1–8 加快时间。选择 2x 或更高速度以继续。
 Hazırsın!	准备就绪！
-Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. 	在“财务”中关注现金和贷款分期；年底要缴税，请留好备用现金。 
+Kasanı ve kredi taksitlerini Şirket > Para'da izle; yıl sonunda vergi var, kasanda yedek tut. 	在“公司 > 资金”中关注现金和贷款分期；年底要缴税，请留好备用现金。 
 Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).	灰色菜单会在之后几天陆续解锁。Esc = 菜单（保存 / 退出）。
 Segoe UI	Segoe UI
 SF Pro Text	SF Pro Text
@@ -2889,12 +2889,12 @@ Ekonomi	经济
 Harita	地图
 Gelişmiş	高级
 Arayüz	界面
-Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., 	锁定菜单：发展于第 {0} 天，营销活动第 {1} 天，图表第 {2} 天，客服第 {3} 天， 
+Kilitli sekmeler: Geliştirme {0}. günde, Kampanya {1}., İstatistik {2}., Destek {3}., 	锁定菜单：升级于第 {0} 天，营销活动第 {1} 天，统计第 {2} 天，客服第 {3} 天， 
 Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. "Bütün menüleri baştan aç" hepsini hemen açar.	超市于第 {0} 天（或满足条件时），评价在收到第一条顾客评价时解锁。“从一开始解锁所有菜单”会立即全部解锁。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)	界面风格（v2 欢快：浅色面板、3D 图标、菜单在底部 · 经典：深色、菜单在左侧）
 Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)	打开窗口时将地图右移（窗口不遮挡地图）
 Haritada teslimat kârını göster (uçan "+0,88 €" yazıları)	在地图上显示配送利润（飘出的“+€0.88”字样）
-Açıklamaları "?" balonu yerine hep açık göster (Kayıtlar)	始终显示说明，而非“?”气泡（报名）
+Açıklamaları "?" balonu yerine hep açık göster (Başvurular)	始终显示说明，而非“?”气泡（应聘）
 Bütün menüleri baştan aç (deneyimli oyuncular için)	从一开始解锁所有菜单（适合老玩家）
 Başlangıç rehberini yeniden göster	再次显示新手引导
 Başlangıç rehberini kapat	关闭新手引导
@@ -2950,7 +2950,7 @@ Vergi	税
 31 Aralık'ta (gelir − giderler) üzerinden ödenir; giderler vergiden düşülür. Yıl içinde de habersiz vergi ve harçlar çıkar: 	12 月 31 日按（收入 − 支出）缴纳；支出可抵税。年内也会有临时出现的税费： 
 yerel işletme vergisi, KDV farkı, vergi denetimi, belediye harcı, iş güvenliği fonu. Bazen de vergi iadesi gelir. Kasanda her zaman biraz yedek para tut.	地方营业税、增值税差额、税务稽查、市政规费、安全生产基金。有时也会有退税。请始终留有一些备用现金。
 Yıl sonunda yılın kârı (gelir − giderler) üzerinden kademeli vergi ödenir; giderler vergiden düşülür. 	年底按全年利润（收入 − 支出）缴纳累进税；支出可抵税。 
-3 ayda bir geçici vergi peşin istenir (Finans > Vergi).	每 3 个月预缴一次暂定税（财务 > 税）。
+3 ayda bir geçici vergi peşin istenir (Şirket > Para).	每 3 个月预缴一次暂定税（公司 > 资金）。
 Kârın her dilimi kendi oranıyla vergilenir: şirket büyüdükçe kârın üst kısmından daha yüksek oranda vergi ödenir.	每一档利润按各自税率计税：公司越大，利润中较高的部分税率越高。
 Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar. 	如果游戏卡顿，请降低画质。自动：游戏会根据帧率自行调整。 
 Yüksek: yumuşak gölgeler, ortam gölgesi, maket bulanıklığı, ışıma. Düşük: sert gölgeler, daha düşük çözünürlük, 	高：柔和阴影、环境光遮蔽、移轴模糊、泛光。低：硬阴影、较低分辨率、 
@@ -3104,7 +3104,7 @@ Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz	你的厨�
 İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)	你的合作伙伴 · 企业配送（无佣金，按件计费）
 Senin kargo deponun · paket dağıtımı	你的快递仓库 · 包裹配送
 Senin marketin · komisyonsuz	你的超市 · 无佣金
-Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.	同一厨房中有 {0} 个品牌在出餐；详情见“经营 > 厨房”。
+Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Kendi işlerin'de.	同一厨房中有 {0} 个品牌在出餐；详情见“经营 > 自营业务”。
 menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş	菜单 {0}/3 · 人气 {1:0.00} · 今日 {2} 单
 Dün net	昨日净利
 satış − malzeme − gider	销售额 − 食材 − 开支
@@ -3500,7 +3500,7 @@ Kirli çanta müşteri şikayeti ve düşük puan getirir; gün içinde kirlenen
 {0} kuryenin çantası kirli · {1} çanta yıpranmış	{0} 名骑手的配送箱脏了 · {1} 个配送箱已磨损
 Çantası kirli olanların hepsini uyar	提醒所有配送箱脏了的骑手
 Çanta yıpranması	配送箱磨损
-{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.	配送 {0} 次后保温配送箱会磨损；可在“骑手”窗口购买新的。
+{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.	配送 {0} 次后保温配送箱会磨损；可在“团队 > 骑手”购买新的。
 {0} çanta yıpranmış	{0} 个配送箱已磨损
 Yıpranmış çanta yok	没有磨损的配送箱
 Kurye bazında	按骑手
@@ -3894,7 +3894,7 @@ Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.	预计�
 Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}	骑手账户已满：{0} 名已完成流程的人正在等待账户。{1}
 Haftalık kurye kapsaması	每周骑手覆盖
 Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. 	数字：一周中该天该时段在岗的骑手数。红色：有订单但没有骑手。黄色：骑手较少。 
-Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).	灰色：该时段订单较少。骑手按其工作时间统计（不含“报名”中的候选人）。
+Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Ekip > Başvurular'daki adaylar dahil değil).	灰色：该时段订单较少。骑手按其工作时间统计（不含“团队 > 应聘”中的候选人）。
 {0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)	{0} {1}：订单 {2}（工作日），{3}（周末）
 {0} eksik ({1}). {2}	缺 {0} 人（{1}）。{2}
 {0} çalışan adayları göster	显示在该时段工作的 {0} 名候选人
@@ -3912,7 +3912,7 @@ Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bek
 {0}: kapalı	{0}：关闭
  ({0} bekliyor)	 （{0} 人等待）
 Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor 	骑手账户已满，流程中有 {0} 人：新报名者自动进入候补名单 
-({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.	（{0} 人）。在“发展”中提高骑手账户上限后，他们才会进入流程。
+({0} kişi). Şirket > Geliştirme'den kurye hesabı sınırını artırınca sürece girerler.	（{0} 人）。在“公司 > 升级”中提高骑手账户上限后，他们才会进入流程。
 Kontrol sıkılığı	审核严格度
 Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.	审核证件、驾照和保险（机动车）以及工作许可。
 Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).	快速：审核只需几个小时，所有人都能通过（包括粗心的骑手）。
@@ -3936,7 +3936,7 @@ Kural yok	无规则
 Müşteri puanı en az (son ~30 teslimat):	最低顾客评分（近约 30 次配送）：
 Ayda teslim almayı iptal en fazla:	每月取消取餐最多：
 Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:	身份验证（自拍）：抓出把账户借给他人使用的骑手：
-{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > "Selfie iste").	{0} 名骑手可疑：其账户可能被他人使用（骑手 > 卡片 > “要求自拍”）。
+{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Ekip > Kuryeler > "Selfie iste").	{0} 名骑手可疑：其账户可能被他人使用（团队 > 骑手 > “要求自拍”）。
 {0} kuryenin puanı sınıra yakın.	{0} 名骑手的评分接近下限。
 Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).	当前被封禁：{0} 名骑手（在“骑手”窗口的卡片中注明）。
 Süreçteki adaylar ({0})	流程中的候选人（{0}）
@@ -4393,7 +4393,7 @@ Alındı	已拥有
 {0} puan · puanın yetmiyor	{0} 点 · 点数不足
 Otomatik atama (dispatcher)	自动派单（调度员）
 Atamada kârı öncele (kapalıysa en hızlı kurye)	派单时优先利润（关闭则优先最快的骑手）
-Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.	基础派单：向最近的骑手派单。智能派单在“发展”菜单中。
+Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.	基础派单：向最近的骑手派单。智能派单在“公司 > 升级”菜单中。
 YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.	繁忙：等待中的订单多于空闲骑手。部分顾客没有下单（有些留下了低分），配送范围已缩小。解决办法：增加骑手或开启冲单奖励；如果骑手账户已满，请不要再签新商家。
 İade politikası (müşteri "gelmedi / eksik geldi" deyip iade isterse):	退款政策（顾客声称“没收到 / 缺件”并要求退款时）：
 Kara liste: şaka sipariş veren adreslerden sipariş alma	黑名单：不接受下过恶作剧订单的地址的订单
@@ -4453,7 +4453,7 @@ Elle atama: her siparişi bir kuryeye sen ver (satırdaki "Ata" en uygun kuryeye
 Otomatik atama açılır: {0}.	自动派单解锁条件：{0}。
 Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)	今日流失订单：{0} · 合单配送：{1}（悬停查看详情）
 Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.	受过团餐培训的骑手：{0}（摩托车/汽车）。准时送达：奖励、口碑、商家满意度。
-Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	你没有受过团餐培训的骑手：骑手 > 卡片 > 培训（摩托车或汽车骑手）。
+Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).	你没有受过团餐培训的骑手：团队 > 骑手 > 卡片 > 培训（摩托车或汽车骑手）。
 BEKLEYEN ({0})	待处理（{0}）
 YOLDA ({0} + {1} ROBOTTA)	配送中（{0} + 机器人 {1}）
 YOLDA ({0})	配送中（{0}）
@@ -4661,7 +4661,7 @@ Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.
 Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.	客服已就 #{0} 联系过商家。约 {1:0} 分钟后备好。
 Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.	客服（{0}）联系了 {1}：#{2} 已提前处理，约 {3:0} 分钟后备好。
 Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).	当前无客服当班；{0} 自己与商家沟通，#{1} 稍微加快了（约 {2:0} 分钟）。
-Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.	当前无客服人员当班。{0} 继续等待（约 {1:0} 分钟）。你可以在“客服”中雇用人员。
+Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Ekip > Destek'ten personel alabilirsin.	当前无客服人员当班。{0} 继续等待（约 {1:0} 分钟）。你可以在“团队 > 客服”中雇用人员。
 Bugün henüz tamamlanan görev yok.	今天还没有完成的任务。
 {0}'dan teslim alındı	已从 {0} 取货
 Müşteriye ulaşılamadı	联系不上顾客
@@ -4682,12 +4682,12 @@ Son 7 günün ortalama net kârı: {0}/gün	近 7 天平均净利润：{0}/天
  (son 3 gün {0}, %{1:0})	 （近 3 天 {0}，{1:0}%）
  Her büyük kilometre taşı geliri kalıcı olarak artırır.\n	 每个大里程碑都会永久提升收入。\n
 Marka: {0}.\n	品牌：{0}。\n
-Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	公司估值 {0}（发展 > 增长：你可以出售公司，带着品牌点数在新城市开始）。
+Şirketin değeri {0} (Şirket > Geliştirme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).	公司估值 {0}（公司 > 升级：你可以出售公司，带着品牌点数在新城市开始）。
 İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim 	口碑 {0:0.00} / 5。近 14 天顾客评分的平均值（取消计为 1 星；超时送达 
 en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). 	至少扣半颗星；因繁忙而放弃的顾客中有四分之一会给 2 星）。 
 Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.	今天 {0}{1:0.00}。口碑越高，订单越多。
 Şu an çevrimiçi {0} kurye, toplam {1}.	当前在线骑手 {0} 名，共 {1} 名。
- Kurye hesabı sınırı {0} (Gelişim > platform paketi).	 骑手账户上限 {0}（发展 > 平台套餐）。
+ Kurye hesabı sınırı {0} (Şirket > Geliştirme: platform paketi).	 骑手账户上限 {0}（公司 > 升级：平台套餐）。
 Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. 	连续：连续 {0} 次准时送达（公司纪录 {1}）。超时送达或取消会中断连续纪录。 
 Rekor gün sayısı {0}, en kârlı gün {1}.	纪录天数 {0}，最赚钱的一天 {1}。
 {0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü	{0}，{1} {2} · {3} · {4} · 第 {5} 年 · 公司第 {6} 天
@@ -4697,7 +4697,7 @@ Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende	你的市场
  (+{0:0.0} puan).	 （+{0:0.0} 个百分点）。
  (−{0:0.0} puan).	 （−{0:0.0} 个百分点）。
 \n{0}: %{1:0} · {2} kurye · itibar {3:0.0}	\n{0}：{1:0}% · {2} 名骑手 · 口碑 {3:0.0}
-\nTıkla: Dükkanlar > Rakipler.	\n点击：商家 > 对手。
+\nTıkla: İşletme > Rakipler.	\n点击：经营 > 竞争对手。
 günlük kâr · ×{0:0.00}	日利润 · ×{0:0.00}
 çevrimiçi · hesaplar dolu	在线 · 账户已满
 seri · rekor {0}	连续 · 纪录 {0}
@@ -4707,7 +4707,7 @@ pazar payı	市场份额
 Uygulama çöktü	应用崩溃
 {0:0} dk daha sipariş gelmiyor	还有 {0:0} 分钟没有订单
 Vergi borcu {0}	税务欠款 {0}
-Her gün %2 büyür · tıkla: Finans	每天增长 2% · 点击：财务
+Her gün %2 büyür · tıkla: Şirket > Para	每天增长 2% · 点击：公司 > 资金
 {0} gün daha	还有 {0} 天
 {0} · {1} gün · oradaki siparişler −%{2:0}	{0} · {1} 天 · 当地订单 −{2:0}%
 Taksit {0} · {1}	分期 {0} · {1}
@@ -5022,7 +5022,7 @@ nakit ödenmedi	未付现金
 kart çalıntı çıktı	银行卡被查出是盗刷的
 Kayıp {0}, {1} boşuna gitti. 	损失 {0}，{1}白跑了一趟。 
 Adres kara listeye alındı.	该地址已被拉入黑名单。
-Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.	如果开启了“订单 > 黑名单”，该地址将无法再次下单。
+Siparişler > Kurallar > Kara liste açılırsa bu adres tekrar sipariş veremez.	如果开启了“订单 > 规则 > 黑名单”，该地址将无法再次下单。
 soğuk geldi	送到时已经凉了
 eksik geldi	送到时缺东西
 İade #{0} (müşteri: "{1}")	退款 #{0}（顾客：“{1}”）
@@ -5047,7 +5047,7 @@ Dikkat: çevrimiçi catering eğitimli kurye yok!	注意：没有受过团餐培
 Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. 	企业订单邀约：{0}，{1} 人份午餐（{2}），送达时间 {3}。 
 Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.	配送费 {0} + 准时奖励 {1}。请在订单窗口中接单。
 Kurumsal sipariş kabul edildi: {0}, teslim {1}.	已接受企业订单：{0}，送达时间 {1}。
- Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.	 你没有受过团餐培训的（摩托车/汽车）骑手：骑手 > 卡片 > 培训。
+ Catering eğitimli (motorlu/arabalı) kuryen yok: Ekip > Kuryeler > kart > Eğitim.	 你没有受过团餐培训的（摩托车/汽车）骑手：团队 > 骑手 > 卡片 > 培训。
 Kurumsal sipariş primi ({0})	企业订单奖励（{0}）
 Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.	企业订单准时送达：{0}很满意。奖励 {1}。
 Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.	企业订单迟到 {0:0} 分钟送达：{1}没有支付奖励。
@@ -5076,7 +5076,7 @@ Normal müşteri	普通顾客
 Otomatik atama açıldı	自动派单已解锁
 Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n	你已经学会了亲自给骑手派单：哪位骑手空闲、哪位离得近、现金上限、车辆续航和载重。\n
 Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde 	现在你可以把这件事交给软件了：自动派单会把每笔新订单推送给最合适的骑手（订单窗口中的 
-"Otomatik atama" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.	“自动派单”开关；随时可以关闭并改回手动）。智能派单（合并配送、高峰需求）需在“发展”中解锁 Dispatcher 软件。
+"Otomatik dağıtım" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Şirket > Geliştirme'de Dispatcher yazılımıyla gelir.	“自动派单”开关；随时可以关闭并改回手动）。智能派单（合并配送、高峰需求）需在“公司 > 升级”中解锁 Dispatcher 软件。
 kilit açıldı	已解锁
 Otomatik atamayı aç	开启自动派单
 Şimdilik elle devam	暂时继续手动
@@ -5085,7 +5085,7 @@ Otomatik atamayı aç	开启自动派单
 #{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 	始终联系不上 #{0} 的顾客。订单留在了{1}手里 
 (müşteri ücreti ödedi, yemek kuryenin oldu).	（顾客已付款，餐品归骑手了）。
 {0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. 	{0}来了一笔订单，但没有持药品配送证书的骑手在线，无法接单。 
-Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	骑手 > 卡片 > 培训：“药品配送证书”。
+Ekip > Kuryeler > kart > Eğitim: "İlaç teslimatı sertifikası".	团队 > 骑手 > 卡片 > 培训：“药品配送证书”。
 {0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.	{0}来了一笔 {1} 的重货订单，但你没有开车的骑手，无法接单。
 {0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.	{0}来了一笔 {1} 的订单，但没有骑手能运送，无法接单。
 {0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 	{0}来了一笔距离 {1} 的订单，但你没有能跑这么远的骑手 
@@ -5104,7 +5104,7 @@ mutfak çok yoğun	后厨太忙
 müşteri fikrini değiştirdi	顾客改变了主意
 {0:0} dk kurye bulunamadı, vazgeçti	{0:0} 分钟没找到骑手，放弃了
 söz verilen saati {0:0} dk geçti, vazgeçti	超过承诺时间 {0:0} 分钟，放弃了
- (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)	 （过去一小时还有 {0} 笔取消：请查看「报名」。）
+ (Son bir saatte {0} iptal daha: Ekip > Başvurular'a bak.)	 （过去一小时还有 {0} 笔取消：请查看「团队 > 应聘」。）
 Boşa gidiş ücreti #{0}: {1}	空跑费 #{0}：{1}
 dükkanda bekliyordu, boşa gidiş ücreti aldı	已在店里等候，获得空跑费
 yoldaydı, yeni işe geçti	正在路上，已转去接新单
@@ -6896,8 +6896,8 @@ Daralt	收起
 Yalnız en önemli {0} kart görünsün	只显示最重要的 {0} 张卡片
 +{0} daha	还有 +{0}
 yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	餐做好后骑手来得晚，餐在柜台上凉了：给这个区域加骑手、雇调度员或加快派单
-soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	天冷时很快变凉：给骑手配保温袋（装备）
-yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	路上时间太长（远距离客户、合并订单）：保温袋（装备）或更快的交通工具
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekip > Ekipman)	天冷时很快变凉：给骑手配保温袋（团队 > 装备）
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekip > Ekipman) ya da daha hızlı araç	路上时间太长（远距离客户、合并订单）：保温袋（团队 > 装备）或更快的交通工具
 kurye geç geliyor	骑手来晚
 soğuk hava	天气寒冷
 yol uzun	路程太长
@@ -6907,7 +6907,7 @@ Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	热餐：最近几�
 Yemeği soğuk götürüyor (~%{0:0})	送餐常是凉的（约 {0:0}%）
 : termal çantası yok	：没有保温袋
 . En çok: {0} %{1:0} ({2})	。最严重：{0} {1:0}%（{2}）
-. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。{0} 名骑手常把餐送凉且没有保温袋（装备）
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekip > Ekipman)	。{0} 名骑手常把餐送凉且没有保温袋（团队 > 装备）
 {0} ortada	赌注 {0}
 YAZI!	正面！
 +{0} · tıkla: devam	+{0} · 点击继续

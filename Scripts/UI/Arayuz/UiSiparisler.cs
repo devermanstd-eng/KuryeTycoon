@@ -100,7 +100,7 @@ namespace KuryeTycoon
                 }
                 karOncele = U.OnayEkle(kok, Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"), () => OrderManager.I.prioritizeProfit,
                                        v => OrderManager.I.prioritizeProfit = v);
-                basitNot = U.Yazi(kok, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."), "kucuk", "soluk");
+                basitNot = U.Yazi(kok, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de."), "kucuk", "soluk");
                 yogunluk = U.Yazi(kok, Dil.L("YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma."),
                                   "kucuk", "uyari-renk");
                 yogunluk.style.marginTop = 4;
@@ -420,7 +420,7 @@ namespace KuryeTycoon
                 {
                     int egitimli = KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering);
                     U.Metin(kurumsalNot, egitimli > 0 ? Dil.F("Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.", egitimli)
-                                                      : Dil.L("Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye)."));
+                                                      : Dil.L("Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye)."));
                     kurumsal.Esitle(ks.Teklifler);
                 }
                 else kurumsal.Esitle(new List<KurumsalSiparisler.Teklif>());

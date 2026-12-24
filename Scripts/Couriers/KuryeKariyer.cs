@@ -119,7 +119,7 @@ namespace KuryeTycoon
             a.note = Dil.F("Efsane kurye: {0}", EfsaneAciklamalari[e]);
             if (EventManager.I != null && GameBootstrap.I != null && GameBootstrap.I.Started)
             {
-                EventManager.I.Notify(Dil.F("Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!", a.name, EfsaneAciklamalari[e]));
+                EventManager.I.Notify(Dil.F("Efsane bir kurye başvurdu: {0}. {1} Ekip > Başvurular'da, kaçırma!", a.name, EfsaneAciklamalari[e]));
                 GameSounds.Play(Sfx.Iyi);
             }
         }
@@ -135,7 +135,7 @@ namespace KuryeTycoon
             if (EventManager.I != null)
                 EventManager.I.Push(new GameEvent(Dil.F("Efsane koleksiyonu: {0}", EfsaneLakaplari[c.efsane]),
                     Dil.F("{0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var ", c.courierName, EfsaneAciklamalari[c.efsane], KoleksiyonSayisi, EfsaneSayisi) +
-                    Dil.L("(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.")));
+                    Dil.L("(Hedefler > Koleksiyon). Koleksiyon oyunlar arası kalır.")));
         }
 
         public static bool Koleksiyonda(int e) => (PlayerPrefs.GetInt(KoleksiyonAnahtari, 0) & (1 << e)) != 0;

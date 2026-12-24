@@ -306,7 +306,7 @@ namespace KuryeTycoon
             biriken = 0; birikenAd.Clear(); birikenTutar.Clear();
             Liste.Add(f);
             if (Liste.Count > 40) Liste.RemoveAt(0);
-            EventManager.I.Notify(Dil.F("Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Finans > Faturalar.", f.ad, Ft(f.tutar), Aralik));
+            EventManager.I.Notify(Dil.F("Yeni fatura: {0} {1} · son gün {2} gün sonra. Kalemler: Şirket > Para.", f.ad, Ft(f.tutar), Aralik));
         }
 
         /// <summary>Aylık geçici vergi (EconomyManager.GeciciVergiZamani, Klasik oyunda her ay başı): fatura olarak gelir.</summary>

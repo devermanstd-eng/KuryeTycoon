@@ -100,7 +100,7 @@ namespace KuryeTycoon
                 K.Yazi(otoAcik, Dil.L("Otomatik dağıtım"), "k-tek", "k-esnek");
                 otoAnahtar = K.Anahtar(otoAcik, () => OrderManager.I.autoAssign, v => { if (!OrderManager.I.otoAtamaKilitli) OrderManager.I.autoAssign = v; });
                 ui.Ipucu(otoAcik, () => UpgradeManager.I.SmartDispatch ? Dil.L("Otomatik atama (dispatcher)")
-                                                                       : Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."));
+                                                                       : Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de."));
                 DetayKur(sag);
             }
 
@@ -428,7 +428,7 @@ namespace KuryeTycoon
                     int e = KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering);
                     return Dil.F("Teslim {0} · ücret {1} + zamanında prim {2} · {3}", KurumsalSiparisler.SaatYazi(r.t.teslimAt), Ft(r.t.ucret), Ft(r.t.odul), GameData.KgText(r.t.kg)) + "\n" +
                            (e > 0 ? Dil.F("Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.", e)
-                                  : Dil.L("Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye)."));
+                                  : Dil.L("Catering eğitimli kuryen yok: Ekip > Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye)."));
                 });
                 return r;
             }
@@ -547,7 +547,7 @@ namespace KuryeTycoon
                         K.KuralAnahtari(ust, "para", Dil.L("Kârı öncele"), Dil.L("kapalıysa en hızlı kurye"), Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"),
                                         () => OrderManager.I.prioritizeProfit, v => OrderManager.I.prioritizeProfit = v);
                     else
-                        K.KuralYeri(ust, "rota", Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.")).kok.AddToClassList("ks-genis");
+                        K.KuralYeri(ust, "rota", Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Şirket > Geliştirme'de.")).kok.AddToClassList("ks-genis");
                     K.Cizgi(ust);
                     K.KuralSatiri(ust, "fis", Dil.L("İade politikası"), null, Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):"),
                                              Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => { Dolandiricilik.Politika = v; K.KuralTik(); });

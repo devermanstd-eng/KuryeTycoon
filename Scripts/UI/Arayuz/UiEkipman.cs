@@ -75,7 +75,7 @@ namespace KuryeTycoon
                 }
                 else
                 {
-                    y.Bolum(Dil.L("Çanta yıpranması"), Dil.F("{0} teslimattan sonra termal çanta yıpranır; yenisi Kuryeler penceresinden alınır.", Courier.BagWornUses));
+                    y.Bolum(Dil.L("Çanta yıpranması"), Dil.F("{0} teslimattan sonra termal çanta yıpranır; yenisi Ekip > Kuryeler'den alınır.", Courier.BagWornUses));
                     y.Yazi(yipranmis > 0 ? Dil.F("{0} çanta yıpranmış", yipranmis) : Dil.L("Yıpranmış çanta yok"), yipranmis > 0 ? "uyari-renk" : null);
                 }
 
