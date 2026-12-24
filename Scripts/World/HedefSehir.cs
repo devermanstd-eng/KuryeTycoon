@@ -150,7 +150,7 @@ namespace KuryeTycoon
             yakinVeri = Acilan(YakinKaynak);
             if (cevreVeri == null || yakinVeri == null) { veri = null; return; }
             int p = 0;
-            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '6') throw new Exception("imza");
+            if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '7') throw new Exception("imza");
             p = 4;
             arsaSayisi = I32(ref p);
             var s = new Sablon[I32(ref p)];

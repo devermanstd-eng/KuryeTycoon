@@ -49,7 +49,7 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Lambalar: sinyal şablonları (`sokak.h`) merceklerini `mercek()` ile bildirir; yerleri veriye yazılır, oyunda tek mesh çizilir.
 - Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
 - Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
-- `hedef_sehir.bytes` imzası `HDS6` (u420: yolların türü; u423–u425: taksi, uygulama aracı, polis, otobüs, körüklü parçaları ve ambulans listeleri); eski kodla okunmaz.
+- `hedef_sehir.bytes` imzası `HDS7` (u420: yolların türü; u423–u425: taksi, uygulama aracı, polis, otobüs, körüklü parçaları ve ambulans listeleri); eski kodla okunmaz.
 
 ## Şirket garajı, kültür evi, çiçek bahçeleri (u412)
 

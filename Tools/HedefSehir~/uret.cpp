@@ -560,7 +560,7 @@ static vector<array<f,6>> RKK;/*reklam yüzleri (levha.h reklamYaz); REKGOSTER=1
 #include "ustuste.h"
 #include "yerlesim_ulasim.h"
 #include "levha.h"
-static void yaz(const char*yol){Yaz w{fopen(yol,"wb")};fwrite("HDS6",1,4,w.g);w.v((int32_t)A.size());w.v((int32_t)SB.size());Yaz w0{fopen((string(yol)+".yakin").c_str(),"wb")};fwrite("HDY3",1,4,w0.g);/*yakın modeller ayrı dosyada*/for(auto&s:SB){metin(w,s.ad);w.v(s.w);w.v(s.d);w.v(s.h);
+static void yaz(const char*yol){Yaz w{fopen(yol,"wb")};fwrite("HDS7",1,4,w.g);w.v((int32_t)A.size());w.v((int32_t)SB.size());Yaz w0{fopen((string(yol)+".yakin").c_str(),"wb")};fwrite("HDY3",1,4,w0.g);/*yakın modeller ayrı dosyada*/for(auto&s:SB){metin(w,s.ad);w.v(s.w);w.v(s.d);w.v(s.h);
   for(int l=0;l<3;l++){auto t=s.lod[l];/*Unity: ön yüz +Z, yukarı +Y (x,z) → (−x,−z)*/for(auto&q:t)for(int k=0;k<3;k++){q.p[k].x*=-1;q.p[k].z*=-1;q.n[k].x*=-1;q.n[k].z*=-1;}meshYaz(l?w:w0,t,{0,0,0});}}fclose(w0.g);
  w.v((int32_t)Y.size());for(auto&y:Y){w.v((int16_t)y.s);w.v(y.x);w.v(y.y);w.v(y.aci);w.v(y.olcek);w.v((int16_t)y.tx);w.v((int16_t)y.ty);w.v((int16_t)y.a0);w.v((int16_t)y.a1);w.v((int16_t)lrintf(clampf(y.dz*100,-3000,3000)));}
  w.v((int32_t)OR.size());for(auto&o:OR){w.v(o.s);w.v(o.x);w.v(o.y);w.v(bahceK(o.s)?o.aci-90:o.aci);w.v(o.olcek);} // arazi ızgarası: başlangıç, adım (kare), boy; santimetre, satırda bir öncekinden fark
