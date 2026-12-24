@@ -19,7 +19,7 @@ static void donelCiz(const Donel&d,int no){OBJ++;if(getenv("YERLER"))fprintf(std
  if(d.ro-d.ri>7.5f){f r=(d.ri+d.ro)/2;for(int i=0;i<n;i+=2){f a=i*2*PI/n,b=a+1.2f*PI/n;quad(P(r-.07f,a,y+.018f),P(r-.07f,b,y+.018f),P(r+.07f,b,y+.018f),P(r+.07f,a,y+.018f),UP,BOYA,PLAIN);}}
  for(P2 k:d.kol){f a=atan2f(k.z,k.x);f en=d.sehir?3.2f:11.f;/*giren aracın yarısı*/for(f o=.4f;o<en;o+=1.1f){f t=a-SAG*o/d.ro,t2=t-SAG*.6f/d.ro;/*yaklaşan aracın sağı*/quad(P(d.ro-.55f,t,y+.018f),P(d.ro-.55f,t2,y+.018f),P(d.ro-.2f,t2,y+.018f),P(d.ro-.2f,t,y+.018f),UP,BOYA,PLAIN);}
   // yön levhası adada, giren aracın karşısında
-  auto it=GR.find("e_tabela");if(it!=GR.end()&&it->second.size()>4){P2 q=d.c+k*(d.ri-.8f);koy(it->second[4],q,perp(k*-1)*-SAG,1,-1,-1);if(!d.sehir)Y.back().tx=-1;}}
+  if(GR.count("b_lv_yonok"))bahce("b_lv_yonok",d.c+k*(d.ri-.8f),perp(k*-1)*-SAG,0);}
  // ada süsü
  auto es=[&](const char*g,P2 q,P2 yo){if(GR.count(g)){koy(GR[g][no%GR[g].size()],q,yo,1,-1,-1);if(!d.sehir)Y.back().tx=-1;}};
  if(d.sehir){if(no%3==0&&d.ri>5)es("e_heykel",d.c+P2{0,1.7f},{0,1});else if(no%3==1&&d.ri>5.8f)es("e_fiskiye",d.c+P2{0,3.3f},{0,1});else koy(AG_K[no%AG_K.size()],d.c,{1,0},.8f,-1,-1);for(int i=0;i<6;i++){f a=i*PI/3+.4f;P2 v={cosf(a),sinf(a)};es("e_cicek",d.c+v*(d.ri*.62f),v);}}
