@@ -42,7 +42,7 @@ namespace KuryeTycoon.EditorTools
         enum Asama { Oturma, Tarama, Olcme, Gpu, Deneme }
 
         // Aç-kapa denemesi: ilk ve son satır hiçbir şey kapatmaz (taban; ölçüm sırasındaki kayma ikisinin farkından görülür)
-        static readonly string[] Denemeler = { "taban", "gölge", "SSAO", "kenar yumuşatma", "kontur", "fırça", "arayüz", "bütün son işleme", "yarım çözünürlük", "taban (son)" };
+        static readonly string[] Denemeler = { "taban", "gölge", "ortam gölgesi", "yakın plan", "kenar yumuşatma", "kontur", "fırça", "arayüz", "bütün son işleme", "yarım çözünürlük", "taban (son)" };
         const int DenemeOturma = 12, DenemeKare = 40, GpuTopla = 40, EnCokGpuIsaret = 20;
 
         class Isaret { public string ad; public ProfilerRecorderHandle h; public ProfilerRecorder r; public double toplam; }
@@ -279,7 +279,10 @@ namespace KuryeTycoon.EditorTools
             switch (Denemeler[deneme])
             {
                 case "gölge": if (kamVeri != null) kamVeri.renderShadows = false; break;
-                case "SSAO": SsaoAc(false); break;
+                case "ortam gölgesi":
+                    if (HedefSehir.Acik) Shader.SetGlobalFloat("_HD_Temas", 0f); else SsaoAc(false);
+                    break;
+                case "yakın plan": Shader.SetGlobalFloat("_HD_Ayrinti", 0f); break;
                 case "kenar yumuşatma": if (kamVeri != null) kamVeri.antialiasing = AntialiasingMode.None; break;
                 case "kontur": GarajStil.OlcumCizgisiz = true; break;
                 case "fırça": GarajStil.OlcumFircasiz = true; break;
@@ -328,7 +331,8 @@ namespace KuryeTycoon.EditorTools
             if (asama != Asama.Deneme) return;
             string d = Denemeler[Mathf.Min(deneme, Denemeler.Length - 1)];
             // Uygula, Gorsel3D'ye kamera ayarını da yeniden yazdırır (sıradaki denemeyi bozar): yalnız ardından taban gelen ölçekte
-            if (d == "SSAO") SsaoAc(GrafikKalitesi.OrtamGolgesi);
+            if (d == "ortam gölgesi" && !HedefSehir.Acik) SsaoAc(GrafikKalitesi.OrtamGolgesi);
+            else if (d == "ortam gölgesi" || d == "yakın plan") GrafikKalitesi.YakinPlanUygula();
             else if (d == "yarım çözünürlük") GrafikKalitesi.Uygula();
         }
 

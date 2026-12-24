@@ -158,13 +158,13 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Ortam gölgesi açık mı? Kaliteye göre: yalnız Yüksek'te.</summary>
+        /// <summary>Ortam gölgesi açık mı? Kaliteye göre: Yüksek'te; hedef şehirde (ucuz temas gölgesi) Orta'da da.</summary>
         public static bool OrtamGolgesi
         {
             get
             {
                 int s = OrtamGolgesiSecimi;
-                return s == SecimAcik || (s == SecimKaliteyeGore && Seviye == Yuksek);
+                return s == SecimAcik || (s == SecimKaliteyeGore && (Seviye == Yuksek || (HedefSehir.Acik && Seviye >= Orta)));
             }
         }
 
@@ -177,8 +177,11 @@ namespace KuryeTycoon
         public static readonly int[] Olcekler = { 100, 90, 80 };
         static int olcekCache = -1;
 
-        /// <summary>Retina gibi çok pikselli ekran.</summary>
-        static bool CokPiksel => Screen.dpi > 150f || Screen.height > 1500;
+        /// <summary>
+        /// Çok piksel çizilen ekran (2560×1440 ve üstü). 24.12: ekranın dpi'ına değil çizilen piksele bakar: Retina'da 1920×1080 Game
+        /// penceresi de çok pikselli sayılıyor, MSAA kapanıyor, şehir %90 ölçekte çiziliyor ve kenarlar basamak basamak kalıyordu.
+        /// </summary>
+        static bool CokPiksel => (long)Screen.width * Screen.height > 3000000L;
 
         /// <summary>Çözünürlük ölçeği (100, 90, 80). Seçilmediyse çok pikselli ekranda 90, ötekilerde 100.</summary>
         public static int CozunurlukOlcegi
@@ -294,7 +297,7 @@ namespace KuryeTycoon
                     a.shadowDistance = golgeUst = Mathf.Min(oShadowDistance, 110f);
                     a.shadowCascadeCount = Mathf.Min(oCascades, 2);
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 2048));
-                    a.msaaSampleCount = 1;
+                    a.msaaSampleCount = retina ? 1 : Mathf.Min(oMsaa, 2);
                     a.supportsHDR = oHdr;
                 }
                 else
@@ -309,13 +312,29 @@ namespace KuryeTycoon
                 // küçük çizilen görüntü keskin büyütülür; tam boyda süzgeç hiç çalışmaz
                 a.upscalingFilter = a.renderScale < 0.999f ? UpscalingFilterSelection.FSR : oSuzgec;
                 var ssao = Ssao();
-                if (ssao != null) { ssao.SetActive(OrtamGolgesi); SsaoYarim(ssao, retina); }
+                if (ssao != null) { ssao.SetActive(OrtamGolgesi && !HedefSehir.Acik); SsaoYarim(ssao, retina); }
                 uygulandi = true;
             }
+            YakinPlanUygula();
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
             if (City3D.I != null) City3D.I.ApplyQuality();
             if (!lodAlindi) { lodAlindi = true; oLodBias = QualitySettings.lodBias; Application.quitting += () => QualitySettings.lodBias = oLodBias; }
             QualitySettings.lodBias = LodBiasDegeri;
+        }
+
+        // ---------------------------------------------------------------- hedef şehrin yakın planı (HedefDetay.hlsl)
+        static readonly int AyrintiId = Shader.PropertyToID("_HD_Ayrinti"), TemasId = Shader.PropertyToID("_HD_Temas");
+        static bool ssaoHedef;
+
+        /// <summary>
+        /// Hedef şehirde temas gölgesini kontur geçişi çizer (HedefCizgi.shader > HD_Temas); URP'nin SSAO'su kapalıdır: opaktan sonra siyahla
+        /// çarptığı için duvar diplerinde benekli kara haleler bırakıyordu. Seçim aynı ayar (OrtamGolgesi). Yakın plan malzeme katmanı Düşük'te kapalı.
+        /// </summary>
+        public static void YakinPlanUygula()
+        {
+            ssaoHedef = HedefSehir.Acik;
+            Shader.SetGlobalFloat(AyrintiId, Seviye >= Orta ? 1f : 0f);
+            Shader.SetGlobalFloat(TemasId, OrtamGolgesi ? 1f : 0f);
         }
 
         static bool lodAlindi;
@@ -336,6 +355,7 @@ namespace KuryeTycoon
             if (!uygulandi || cam == null || MapCamera.I == null) return;
             var a = Asset;
             if (a == null) return;
+            if (ssaoHedef != HedefSehir.Acik) Uygula();      // şehir türü ayar uygulandıktan sonra belli oldu: SSAO ya da temas gölgesi
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
             // Bütün ekran gölgenin eriştiği yerin ötesindeyse gölge geçişi hiç çalışmaz. Başka kamera da
