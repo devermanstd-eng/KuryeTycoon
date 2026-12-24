@@ -6,11 +6,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurye gözü (u395, prototip): Ekip penceresinde bir kuryenin "Gözünden gör" düğmesi kamerayı o kuryenin başına koyar;
     /// kurye yolda giderken sokak seviyesinde onun gördüğünü izlersin. Esc haritaya döndürür.
-    ///  • Kamera: kuryenin dünya konumunda (göz yüksekliği 1,7 m; bir harita karesi 10 m), gittiği yöne bakar, dönüşlerde yumuşak
+    ///  • Kamera: kuryenin dünya konumunda (göz, kurye modelinin göz hizasında; model 0,36 kare), gittiği yöne bakar, dönüşlerde yumuşak
     ///    döner, yürürken/sürerken çok hafif sallanır. Geniş görüş açısı (70°), yakın kesme düzlemi küçük.
     ///  • Dünya yukarı = −Z (harita XY düzleminde, binalar −Z yönünde yükselir): LookRotation'ın yukarısı Vector3.back.
-    ///  • MapCamera'ya dokunulmaz: bu bileşen MapCamera'dan SONRA çalışır (DefaultExecutionOrder) ve aynı karede kamerayı ezer.
-    ///    Model, çim, yaya ve maket bulanıklığı MapCamera.Zoom'a bağlı olduğundan her karede FocusOn(kurye, 1) çağrılır:
+    ///  • Giriş iki adım (u396): önce harita kamerası kuryeye yakınlaşır (~0,5 sn), sonra MapCamera kapatılır (dükkân içi kamerası
+    ///    gibi) ve kamera göze geçer. Bu bileşen öteki LateUpdate'lerden önce çalışır: şehir kümeleri aynı karede doğru kamerayı görür.
+    ///    Model, çim, yaya ve maket bulanıklığı MapCamera.Zoom'a bağlı olduğundan göze geçmeden en yakına inilir (FocusOn):
     ///    harita kamerası en yakın seviyede kalır (modeller görünür, bulanıklık kapanır); çıkınca harita kuryenin üstünde kalır.
     ///  • Kuryenin kendi modeli (ve halkası, çantası) gizlenir; çıkışta eski görünürlük geri verilir.
     ///  • Oyun hızı en çok 4× olur (daha hızlısı baş döndürür); çıkışta eski hıza dönülür (oyuncu o sırada değiştirmediyse).
@@ -19,7 +20,7 @@ namespace KuryeTycoon
     ///    (kaydırma, yakınlaştırma, tıklama) kapalıdır (GameUI.HandleMapMouse).
     /// Giriş: <see cref="Gir"/> (UiKuryeler.cs, "Gözünden gör"). Çıkış: <see cref="Cik"/> (GameUI.cs, Esc).
     /// </summary>
-    [DefaultExecutionOrder(1000)]
+    [DefaultExecutionOrder(-100)]
     public class KuryeGozuKamera : MonoBehaviour
     {
         public static KuryeGozuKamera I { get; private set; }
@@ -27,8 +28,8 @@ namespace KuryeTycoon
         /// <summary>Kurye gözü şu an açık mı?</summary>
         public static bool Aktif => I != null && I.etkin;
 
-        const float GozYuksekligi = 0.17f;   // 1,7 m (bisiklet, yürüyüş, scooter)
-        const float ArabaGozu = 0.12f;       // 1,2 m (arabanın içinde oturan)
+        const float GozYuksekligi = 0.33f;   // kurye modeli 0,36 kare (CharacterVisuals.TargetHeight): göz hizası
+        const float ArabaGozu = 0.24f;       // arabanın içinde oturan
         const float Fov = 70f;
         const float YakinKesme = 0.01f;      // 10 cm
         const float UzakKesme = 300f;
@@ -36,7 +37,11 @@ namespace KuryeTycoon
         const float DonusHizi = 5f;          // dönüşlerde yön yumuşatma (1/sn)
         const float MaxHiz = 4f;             // oyun hızı sınırı
 
-        bool etkin;
+        /// <summary>Kamera kuryenin gözüne yerleşti mi (yakınlaşma bitti)?</summary>
+        public static bool Gozde => I != null && I.etkin && I.gozde;
+
+        bool etkin, gozde;
+        float girisSuresi;
         Courier hedef;
         Vector3 sonDunya;
         float aci;                           // gidiş yönü (derece, harita XY düzleminde)
@@ -93,6 +98,8 @@ namespace KuryeTycoon
             if (etkin) Bitir(false);
             hedef = c;
             etkin = true;
+            gozde = false;
+            girisSuresi = 0f;
             yonVar = false;
             aci = 0f;
             hareketli = 0f;
@@ -109,7 +116,10 @@ namespace KuryeTycoon
         {
             var c = hedef;
             Geri();
+            // Dükkân içi kamerası açıldıysa harita kamerasını o yönetir
+            if (gozde && MapCamera.I != null && !IceriBakis.Acik) MapCamera.I.enabled = true;
             etkin = false;
+            gozde = false;
             hedef = null;
             if (haritayaDon && c != null && MapCamera.I != null) MapCamera.I.FocusOn(c.Position, 1f);
         }
@@ -148,7 +158,6 @@ namespace KuryeTycoon
             if (cam == null || mc == null) return;
 
             HiziSinirla();
-            mc.FocusOn(hedef.Position, 1f);   // harita kamerası en yakın seviyede kalsın (model, çim, yaya görünürlüğü yakınlığa bağlı)
 
             // Yön: gerçek hareketten (konum farkı); dururken son yön kalır
             Vector3 p = hedef.transform.position;
@@ -162,6 +171,16 @@ namespace KuryeTycoon
                 else aci = Mathf.LerpAngle(aci, hedefAci, 1f - Mathf.Exp(-DonusHizi * Time.unscaledDeltaTime));
             }
             sonDunya = p;
+
+            // Önce harita kamerası en yakına iner (model, çim, yaya görünürlüğü ve bulanıklık MapCamera.Zoom'a bağlı), sonra göze geçilir
+            if (!gozde)
+            {
+                mc.FocusOn(hedef.Position, 1f);
+                girisSuresi += Time.unscaledDeltaTime;
+                if (mc.Zoom < 0.97f && girisSuresi < 1.5f) return;
+                gozde = true;
+                mc.enabled = false;
+            }
 
             hareketli = Mathf.MoveTowards(hareketli, hareket ? 1f : 0f, Time.unscaledDeltaTime * 3f);
             sallanma += Time.unscaledDeltaTime * 9f * hareketli;
