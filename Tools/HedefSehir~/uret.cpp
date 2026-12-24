@@ -542,6 +542,7 @@ static void meshYaz(Yaz&w,const vector<Tri>&t,V3 mrk){
  for(int k=0;k<3;k++)d16([&](const K&z){return z.p[k];});for(int k=0;k<3;k++)d8([&](const K&z){return(uint8_t)z.n[k];});for(int k=0;k<3;k++)d8([&](const K&z){return z.c[k];});for(int k=0;k<2;k++)d16([&](const K&z){return z.u[k];});d8([&](const K&z){return z.m;});d8([&](const K&z){return z.s;});
  for(int m=0;m<7;m++){size_t c=ix[m].size();w.v((int32_t)c);vector<uint8_t> pl[4];for(auto&p:pl)p.resize(c);int son=0;for(size_t i=0;i<c;i++){int d=ix[m][i]-son;son=ix[m][i];uint32_t z=((uint32_t)d<<1)^(uint32_t)(d>>31);for(int b=0;b<4;b++)pl[b][i]=z>>(8*b);}for(auto&p:pl)fwrite(p.data(),1,c,w.g);}}
 static void metin(Yaz&w,const string&s){w.v((uint8_t)s.size());fwrite(s.data(),1,s.size(),w.g);}
+static vector<array<f,6>> RKK;/*reklam yüzleri (levha.h reklamYaz); REKGOSTER=1 önizlemede kırmızı çizer: konum ve yön denetimi*/
 #include "kopru.h"
 #include "trafik.h"
 #include "levha.h"
@@ -565,6 +566,7 @@ static void onizle(const char*yol){f tx=atof(getenv("TX")),tz=atof(getenv("TZ"))
  {vector<Tri> z(T.begin()+tb,T.end());T.resize(tb);araziBol(z);for(auto&t:z){for(auto&p:t.p)p.y+=YUK({p.x,p.z});T.push_back(t);}}
  auto Y2=Y;for(auto&o:OR){Yer y;y.s=o.s;y.x=o.x;y.y=o.y;y.aci=o.aci;y.olcek=o.olcek;Y2.push_back(y);}
  int say=0;for(auto&y:Y2){P2 o={y.x*M,y.y*M};if(len(o-P2{tx,tz})>r)continue;say++;P2 yo={cosf(y.aci*PI/180),sinf(y.aci*PI/180)},V=yo*-1,U={V.z,-V.x};OBJ+=40;f yh=YUK(o)+y.dz;bool yat=SB[y.s].ad.rfind("b_yer",0)==0;for(auto t:SB[y.s].lod[zl]){for(int k=0;k<3;k++){V3 p=t.p[k]*y.olcek;P2 q=o+U*p.x+V*p.z;t.p[k]={q.x,p.y+(yat?YUK(q):yh),q.z};V3 n=t.n[k];P2 m=U*n.x+V*n.z;t.n[k]={m.x,n.y,m.z};}t.o+=OBJ;T.push_back(t);}}
+ if(getenv("REKGOSTER"))for(auto&r:RKK){P2 q={r[0],r[1]};if(len(q-P2{tx,tz})>150)continue;f w=r[3]*PI/180;P2 n={-sinf(w),cosf(w)},u=perp(n)*(r[4]*.46f);q=q+n*.04f;f y=YUK(q)+r[2]+r[5]*.04f,h=r[5]*.92f;OBJ++;quad({q.x-u.x,y,q.z-u.z},{q.x+u.x,y,q.z+u.z},{q.x+u.x,y+h,q.z+u.z},{q.x-u.x,y+h,q.z-u.z},V3{n.x,0,n.z},hx(0xd03a2a),PLAIN);}
  {f ty=YUK({tx,tz});for(auto&t:T)for(auto&p:t.p){p.x-=tx;p.z-=tz;p.y-=ty;}}fprintf(stderr,"önizleme: %d nesne, %zu üçgen\n",say,T.size());unsetenv("TX");unsetenv("TZ");renderAll(yol);}
 // Geniş yolların ve kır adalarının asfaltında kalan ağaçları siler (yol sonradan genişledi).
 static bool genisAsfalt(P2 q){if(baglantida(q,.6f))return true;for(auto&d:DN)if(!d.sehir){f r=len(q-d.c);if(r>d.ri-1&&r<d.ro+1.5f)return true;}for(auto&b:BOL)if(fabsf(b.first.x-q.x)<b.second&&len(b.first-q)<b.second){bool ada=false;for(auto&d:DN)if(!d.sehir&&len(q-d.c)<d.ri)ada=true;if(!ada)return true;}return false;}
