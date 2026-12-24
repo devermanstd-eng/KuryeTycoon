@@ -145,7 +145,7 @@ static vector<Bt_Lob> bt_agac(V3 b,const Bt_Agac&A,int sd,function<V3(f,int,int)
 
 // sarkan sürgün (söğüt, huş): a'dan aşağı, 'dis' yönünde hafif açılan eğri boyunca karşılıklı küçük yapraklar. Uzakta uca incelen şerit
 static void bt_salkim(V3 a,V3 dis,f boy,f yb,f oran,V3 c,int adet,int sd){V3 yan=norm(cross(UP,dis));auto E=[&](f t){return a+dis*(boy*.18f*sinf(t*2.4f))-UP*(boy*t)+yan*(boy*.04f*sinf(t*5+sd));};
- if(LOD){int par=LOD==1?2:1;f en=yb*(LOD==1?1.6f:4.f);V3 p=a,n=norm(dis+UP*.3f);for(int i=0;i<par;i++){f t=(f)(i+1)/par;V3 q=E(t);f w0=1-.4f*i/par,w1=i+1==par?0:1-.4f*t;V3 s=yan*(en/2);ys_t(p-s*w0,p+s*w0,q+s*w1,n,n,n,c,LEAF);if(w1>0)ys_t(p-s*w0,q+s*w1,q-s*w1,n,n,n,c,LEAF);p=q;}return;}
+ if(LOD){/*uzakta: iki ucu dar, ortası geniş yumuşak şerit (sivri levha değil)*/if(LOD==2)return;int par=3;f en=yb*1.15f;V3 p=a,n=norm(dis+UP*.3f);static const f W[]={.35f,1.f,.8f,0};for(int i=0;i<par;i++){f t=(f)(i+1)/par;V3 q=E(t);f w0=W[i],w1=W[i+1];V3 s=yan*(en/2);ys_t(p-s*w0,p+s*w0,q+s*w1,n,n,n,c,LEAF);if(w1>0)ys_t(p-s*w0,q+s*w1,q-s*w1,n,n,n,c,LEAF);p=q;}return;}
  for(int i=0;i<adet;i++){f t=(i+.3f)/adet;V3 p=E(t),tg=norm(E(t+.05f)-p);f k=i&1?1.f:-1.f;V3 yon=norm(tg*.92f+(yan*k+dis*.35f)*.38f),ya=norm(cross(dis,yon)),us=cross(yon,ya);if(dot(us,dis)<0){us=us*-1;ya=ya*-1;}
   f b=yb*(.8f+.4f*bt_z(i,sd,50))*(1-.25f*t);bt_yaprak(p,yon,ya,us,b,b*oran,norm(dis+UP*.35f),c*(.96f+.04f*(int)(bt_z(i,sd,51)*3)),0);}}
 
@@ -188,7 +188,7 @@ static void bt_tur(int tur,const Fr&F,int k){V3 b=F.P(0,0,0);int sd=tur*131+k*17
   A.dal=false;A.kabar=LOD?0:2;A.kabarIr=.55f;A.kok=.4f;A.egik=.008f;A.o.sark=-1.2f;A.o.egim=.2f;A.o.yb=.24f;A.o.oran=.7f;A.o.ust=.15f;A.o.azami=1150;bt_agac(b,A,sd);break;}
  case BT_SOGUT:{f h=k%2?9.5f:8.2f;olcu(h,.24f,.52f,h*.042f,0x6a5a4b);renk(0x7fa846,0xc0d868);A.hk={{5,.58f,.46f,.36f},{3,.28f,.80f,.38f}};A.bas=.74f;A.kabar=1;A.o.oran=.34f;A.o.yb=.36f;A.o.bicim=0;A.o.sik=.5f;A.o.azami=900;A.kok=.8f;auto L=bt_agac(b,A,sd);
   // perde: tacın çevresinden yere doğru sarkan sürgünler
-  int n=LOD==0?64:LOD==1?40:8;for(int i=0;i<n;i++){f a=i*2.39996f+k,z=.60f+.44f*bt_z(i,sd,80);V3 d={cosf(a),0,sinf(a)},p=b+d*(A.R*z);const Bt_Lob*en=&L[0];f u=1e9;for(auto&l:L){f q=len(P2{l.c.x-p.x,l.c.z-p.z});if(q<u&&&l!=&L[0]){u=q;en=&l;}}
+  int n=LOD==0?64:LOD==1?30:0;for(int i=0;i<n;i++){f a=i*2.39996f+k,z=.60f+.44f*bt_z(i,sd,80);V3 d={cosf(a),0,sinf(a)},p=b+d*(A.R*z);const Bt_Lob*en=&L[0];f u=1e9;for(auto&l:L){f q=len(P2{l.c.x-p.x,l.c.z-p.z});if(q<u&&&l!=&L[0]){u=q;en=&l;}}
    f y=en->c.y+en->r.y*(.15f+.4f*bt_z(i,sd,81));if(z<.8f)y-=en->r.y*.5f;f boy=min(y-.45f-bt_z(i,sd,82)*1.6f,h*(.42f+.22f*bt_z(i,sd,83)));bt_salkim({p.x,y,p.z},d,boy,LOD==0?.44f:LOD==1?.75f:1.f,.26f,mix(A.o.koyu*.96f,A.o.acik,.25f+.5f*bt_z(i,sd,84)),max(4,(int)(boy/.30f)),sd+i*3);}break;}
  case BT_GENC:{f h=k%2?4.6f:5.2f;static const uint32_t a[]={0x62a03e,0x74a23c,0x8a6a48},c[]={0xa0cf52,0xb4cf56,0xbf8a50};tn={1,1,1};olcu(h,.44f,.215f,.05f,0x7a6858);renk(a[k%3],c[k%3]);A.hk={{3,.50f,.25f,.62f},{1,.05f,.72f,.70f}};A.bas=1.12f;A.o.yb=.15f;A.o.azami=520;A.kok=.2f;A.dolgu=0;A.uzakDil=0;A.egik=.015f;bt_agac(b,A,sd);break;}
  default:{f h=k%2?8.6f:7.2f;V3 c=k%3==1?hx(0x9a9186):hx(0x6d5d52);if(LOD<2)bt_govde(b,b+UP*(h*.20f),h*.032f,c,sd,.35f,nullptr,.92f);bt_catal(b+UP*(LOD<2?h*.18f:0),norm({(bt_z(sd,1,85)-.5f)*.12f,1,(bt_z(sd,2,85)-.5f)*.12f}),h*(LOD<2?.18f:.34f),h*.03f,0,1+(int)(bt_z(sd,3,85)*899),c);}}}
