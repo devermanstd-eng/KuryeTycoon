@@ -2,6 +2,9 @@
 // uret.cpp içinde ahir / sundurma'dan sonra include edilir. Her üretici arsanın tamamını (zemini dahil) çizer: u 0..w, v 0..d, sokak v=0 (-V).
 // Üç LOD'da aynı rastgele sayılar çekilir: LOD'a bağlı ayrıntı RsKoru içindedir. Yardımcılar oz_ ile başlar.
 #pragma once
+#define box vt_box /*yakında kenarları yuvarlak (vitrin.h); garaj.h sonunda kalkar*/
+#define kn_b vt_knb
+#define kn_cb vt_cubuk
 #include "yapilar.h"
 // ------------------------------------------------------------------ renkler
 static const V3 OZ_KERB=hx(0xcfc5b4),OZ_BEYAZ=hx(0xe6dfd0),OZ_ASF=hx(0x5d5a63),OZ_KAL=hx(0xb0a69a),OZ_CIM=hx(0x7f8c5c),OZ_CIM2=hx(0x74824f),OZ_CATI=hx(0xa19c9b),OZ_KOYU=hx(0x34333d),OZ_GRI=hx(0xb4b2b4),
@@ -16,15 +19,15 @@ static void oz_halka(const Fr&F,f u,f v,f r,f e,f y,f a0,f a1,int n,V3 c){if(LOD
 static void oz_daire(const Fr&F,f u,f v,f r,f y,int n,V3 c,Mat m){if(LOD)n=max(6,n/(LOD+1));for(int i=0;i<n;i++){f p=i*6.28318f/n,q=(i+1)*6.28318f/n;tri(F.P(u,v,y),F.P(u+cosf(p)*r,v+sinf(p)*r,y),F.P(u+cosf(q)*r,v+sinf(q)*r,y),UP,c,m,{u,v},{u+cosf(p)*r,v+sinf(p)*r},{u+cosf(q)*r,v+sinf(q)*r});}}
 static void oz_ucg(V3 a,V3 b,V3 c,V3 yon,V3 col,Mat m){V3 n=norm(cross(b-a,c-a));if(dot(n,yon)<0)n=n*-1;V3 U=norm(b-a),W=c-a-U*dot(c-a,U);tri(a,b,c,n,col,m,{0,0},{sqrtf(dot(b-a,b-a)),0},{dot(c-a,U),sqrtf(dot(W,W))});}
 // dik silindir / koni; uzakta da yuvarlak kalır
-static void oz_sil(const Fr&F,f u,f v,f y0,f y1,f r0,f r1,int n,V3 c,Mat m=PLAIN,bool kapak=true){if(LOD==2&&max(r0,r1)<.17f)return;if(LOD==1&&max(r0,r1)<.06f)return;n=LOD==0?n:LOD==1?max(5,n*2/3):max(4,n/2);f e=(r0-r1)/max(.01f,y1-y0);
+static void oz_sil(const Fr&F,f u,f v,f y0,f y1,f r0,f r1,int n,V3 c,Mat m=PLAIN,bool kapak=true){if(LOD==2&&max(r0,r1)<.17f)return;if(LOD==1&&max(r0,r1)<.06f)return;{f R=max(r0,r1);int n0=n;n=LOD==0?max(n,R<.03f?5:R<.06f?7:R<.13f?9:R<.3f?13:R<.8f?18:24):LOD==1?max(R<.12f?5:7,n0*2/3):max(4,n0/2);}f e=(r0-r1)/max(.01f,y1-y0);
  for(int i=0;i<n;i++){f p=i*6.28318f/n,q=(i+1)*6.28318f/n;f cp=cosf(p),sp=sinf(p),cq=cosf(q),sq=sinf(q);V3 d0=norm(F.u3()*cp+F.v3()*sp+UP*e),d1=norm(F.u3()*cq+F.v3()*sq+UP*e);size_t k=T.size();
   quad(F.P(u+cp*r0,v+sp*r0,y0),F.P(u+cq*r0,v+sq*r0,y0),F.P(u+cq*r1,v+sq*r1,y1),F.P(u+cp*r1,v+sp*r1,y1),d0,c,m);T[k].n[0]=d0;T[k].n[1]=d1;T[k].n[2]=d1;T[k+1].n[0]=d0;T[k+1].n[1]=d1;T[k+1].n[2]=d0;f a0=p*max(r0,r1),a1=q*max(r0,r1);T[k].uv[0][0]=a0;T[k].uv[1][0]=a1;T[k].uv[2][0]=a1;T[k+1].uv[0][0]=a0;T[k+1].uv[1][0]=a1;T[k+1].uv[2][0]=a0;
   if(kapak&&r1>.05f)tri(F.P(u,v,y1),F.P(u+cp*r1,v+sp*r1,y1),F.P(u+cq*r1,v+sq*r1,y1),UP,c,m==BRICK||m==STUCCO||m==STONE?PLAIN:m);}}
 // iki nokta arasında kare kesitli çubuk (her LOD'da kalır; ince olan düşer)
-static void oz_cubuk(V3 a,V3 b,f r,V3 c,Mat m=PLAIN){if(LOD==1&&r<.05f)return;if(LOD==2&&r<.16f)return;V3 ax=norm(b-a),s=norm(cross(ax,fabsf(ax.y)>.9f?V3{1,0,0}:UP))*r,t=cross(ax,s);quad(a+s+t,b+s+t,b+s-t,a+s-t,s,c,m);quad(a-s+t,b-s+t,b-s-t,a-s-t,s*-1,c,m);quad(a+s+t,b+s+t,b-s+t,a-s+t,t,c,m);quad(a+s-t,b+s-t,b-s-t,a-s-t,t*-1,c,m);}
+static void oz_cubuk(V3 a,V3 b,f r,V3 c,Mat m=PLAIN){if(!LOD){vt_cubuk(a,b,r,c,m);return;}if(LOD==1&&r<.05f)return;if(LOD==2&&r<.16f)return;V3 ax=norm(b-a),s=norm(cross(ax,fabsf(ax.y)>.9f?V3{1,0,0}:UP))*r,t=cross(ax,s);quad(a+s+t,b+s+t,b+s-t,a+s-t,s,c,m);quad(a-s+t,b-s+t,b-s-t,a-s-t,s*-1,c,m);quad(a+s+t,b+s+t,b-s+t,a-s+t,t,c,m);quad(a+s-t,b+s-t,b-s-t,a-s-t,t*-1,c,m);}
 static Face oz_yuz(const Fr&F,f u0,f u1,f v0,f v1,int s){return s==0?mkFace(F.p(u0,v0),F.U,F.V*-1):s==1?mkFace(F.p(u0,v1),F.U,F.V):s==2?mkFace(F.p(u0,v0),F.V,F.U*-1):mkFace(F.p(u1,v0),F.V,F.U);}
 static void oz_pano(const Face&X,f u0,f u1,f y0,f y1,f on,V3 c,Mat m=LINE){if(LOD==2&&min(u1-u0,y1-y0)<.2f)return;quad(X.F.P(u0,-on,y0),X.F.P(u1,-on,y0),X.F.P(u1,-on,y1),X.F.P(u0,-on,y1),X.F.v3()*-1,c,m);}
-static void oz_disk(const Face&X,f u,f y,f r,int n,f on,V3 c,Mat m=LINE){if(LOD)n=max(6,n/(LOD+1));for(int i=0;i<n;i++){f p=(i+.5f)*6.28318f/n,q=(i+1.5f)*6.28318f/n;tri(X.F.P(u,-on,y),X.F.P(u+cosf(p)*r,-on,y+sinf(p)*r),X.F.P(u+cosf(q)*r,-on,y+sinf(q)*r),X.F.v3()*-1,c,m);}}
+static void oz_disk(const Face&X,f u,f y,f r,int n,f on,V3 c,Mat m=LINE){if(!LOD)n=max(n,r>.6f?28:r>.2f?20:12);if(LOD)n=max(6,n/(LOD+1));for(int i=0;i<n;i++){f p=(i+.5f)*6.28318f/n,q=(i+1.5f)*6.28318f/n;tri(X.F.P(u,-on,y),X.F.P(u+cosf(p)*r,-on,y+sinf(p)*r),X.F.P(u+cosf(q)*r,-on,y+sinf(q)*r),X.F.v3()*-1,c,m);}}
 static void oz_saat(const Face&X,f u,f y,f r){oz_disk(X,u,y,r*1.16f,16,.06f,hx(0x8a7a5e));oz_disk(X,u,y,r,16,.1f,hx(0xf0e6cc));if(LOD==2)return;V3 a=X.F.P(u,-.14f,y);V3 n=X.F.v3()*-1;auto ibre=[&](f ac,f L,f e){f s=sinf(ac),c=cosf(ac);auto P=[&](f b,f z){return a+X.F.u3()*(s*b+c*z)+UP*(c*b-s*z);};quad(P(-L*.15f,-e),P(-L*.15f,e),P(L,e),P(L,-e),n,OZ_KOYU,LINE);};ibre(1.05f,r*.55f,r*.075f);ibre(-.7f,r*.82f,r*.055f);if(!LOD)for(int i=0;i<12;i++){f p=i*.5236f;V3 q=X.F.P(u+sinf(p)*r*.86f,-.13f,y+cosf(p)*r*.86f);f e=r*.05f;quad(q-X.F.u3()*e-UP*e,q+X.F.u3()*e-UP*e,q+X.F.u3()*e+UP*e,q-X.F.u3()*e+UP*e,n,OZ_KOYU,LINE);}}
 // yarım daire kemerli dolu yüzey
 static void oz_kemer(const Face&X,f u,f g,f y0,f y1,f on,V3 c,Mat m,int n=6){if(LOD)n=max(2,n/(LOD+1));f r=g/2;oz_pano(X,u-r,u+r,y0,y1,on,c,m);for(int i=0;i<n;i++){f p=i*3.14159f/n,q=(i+1)*3.14159f/n;tri(X.F.P(u,-on,y1),X.F.P(u+cosf(p)*r,-on,y1+sinf(p)*r),X.F.P(u+cosf(q)*r,-on,y1+sinf(q)*r),X.F.v3()*-1,c,m);}}

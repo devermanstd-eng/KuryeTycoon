@@ -13,8 +13,8 @@ static void ts_zemin(const Fr&F,f w,f d,V3 c=DK_ASF,Mat m=ASFALT,V3 yan=OZ_KERB)
 static void ts_ar(const Fr&F,f u,f v,int yon,int tur=0){pkKayit(F.p(u,v),yon==0?F.U:yon==1?F.V:yon==2?F.U*-1:F.V*-1,tur);} // yön: burnun baktığı yer. 0 +U, 1 +V, 2 -U, 3 -V
 static void ts_kamyon(const Fr&F,f u,f v,int yon){ts_ar(F,u,v,yon,22);}
 static Fr ts_ayna(const Fr&F,f w){return Fr{F.p(w,0),F.U*-1,F.V};}
-// Türkçe harfli yazı: küçük i o u c s g → İ Ö Ü Ç Ş Ğ (işaretleri yalnız yakında)
-static void ts_yaz(const DkD&D,const char*s,f h,V3 c,bool buyuk=false,f on=0,Mat m=LINE){string b;for(const char*p=s;*p;p++)b+=(char)toupper(*p);dk_yaz(D,b.c_str(),h,c,buyuk,on,0,m);if(LOD)return;f e=h/5,x=-dk_yazEn(b.c_str(),h)/2;for(size_t i=0;i<b.size();i++){char k=s[i];int n=k==' '?2:strlen(dk_harf(b[i]))/5;auto q=[&](f a0,f a1,f y0,f y1){dk_dik(D,x+a0*e,x+a1*e,y0*e,y1*e,on,c,m);};if(k=='i')q(1,2,5.5f,6.4f);else if(k=='o'||k=='u'){q(0,1,5.5f,6.4f);q(2,3,5.5f,6.4f);}else if(k=='c'||k=='s')q(1,2,-1.1f,-.3f);else if(k=='g')q(.4f,2.6f,5.5f,6.2f);x+=(n+.8f)*e;}}
+// Türkçe harfli yazı: küçük i o u c s g → İ Ö Ü Ç Ş Ğ (harf setinde hazır)
+static void ts_yaz(const DkD&D,const char*s,f h,V3 c,bool buyuk=false,f on=0,Mat m=LINE){dk_yaz(D,s,h,c,buyuk,on,0,m);}
 // yeşil haç: düzlemde (kollar üst üste binmez) ve iki yüzlü ışıklı kutu
 static void ts_hac(const DkD&D,f r,f on,V3 c,Mat m=EMIT){f a=r*.36f;dk_dik(D,-a,a,-r,r,on,c,m);dk_dik(D,-r,-a,-a,a,on,c,m);dk_dik(D,a,r,-a,a,on,c,m);}
 static void ts_hacKutu(const Fr&G,f u,f v,f y,f r,f t,int yuz=3){OBJ++;f a=r*.40f,R=r*1.08f;V3 k=TS_YESIL*.62f;if(LOD==2){kn_b(G,u-r*.8f,u+r*.8f,v-t,v+t,y-r*.8f,y+r*.8f,TS_YESILA*.92f,EMIT,KHEP);return;}
