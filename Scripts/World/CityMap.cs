@@ -1600,7 +1600,12 @@ namespace KuryeTycoon
                 float yol = SehirPlani.YolUzakligi(bina.x, bina.y);
                 uzak = Mathf.Clamp(yol - (dukkan ? 0.2f : 0.35f), dukkan ? 0.6f : 0.42f, uzak);   // dar cephede asfalta taşmasın
             }
-            return bina + BinaYonu(bina) * uzak;
+            var yon = BinaYonu(bina);
+            // Tek yolu yanında ya da arkasında olan bina (3101 adresin 17'si): o yoldaki yan / arka kapı. Yoksa kurye ön yüze
+            // gitmek için binanın içinden geçerdi.
+            Vector2 yolYonu = kapi - bina;
+            if (Vector2.Dot(yon, yolYonu) < 0.5f) yon = yolYonu.normalized;
+            return bina + yon * uzak;
         }
 
         void PlaceShops()
