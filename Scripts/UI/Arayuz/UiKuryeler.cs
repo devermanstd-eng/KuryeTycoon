@@ -184,6 +184,8 @@ namespace KuryeTycoon
                 dugmeler.style.flexWrap = Wrap.Wrap;
                 U.Dugme(dugmeler, Dil.L("Büyük kart"), () => ui.OpenBigCard(k.c), "kucuk-dg", "ilk");
                 U.Dugme(dugmeler, Dil.L("Telefon"), () => ui.TelefonAc(k.c), "kucuk-dg");
+                var gozDugme = U.Dugme(dugmeler, Dil.L("Gözünden gör"), () => { if (KuryeGozuKamera.Gir(k.c)) ui.panelOpen = false; }, "kucuk-dg");   // u395
+                ui.Ipucu(gozDugme, () => Dil.L("Kamera kuryenin gözüne geçer: gittiği yolu sokak seviyesinde görürsün. Esc ile haritaya dönersin. Kurye çevrimdışıysa açılmaz."));
                 U.Dugme(dugmeler, Dil.L("Ekipman"), () => { ui.selectedCourier = k.c; ui.tab = Tab.Ekipman; ui.panelOpen = true; ui.scroll = Vector2.zero; }, "kucuk-dg");
                 k.cantaDugme = U.Dugme(dugmeler, Dil.L("Yeni çanta"), () => CourierManager.I.ReplaceBag(k.c), "kucuk-dg");
                 k.selfieDugme = U.Dugme(dugmeler, Dil.L("Selfie iste"), () => KacakCalisma.SelfieIste(k.c), "kucuk-dg");

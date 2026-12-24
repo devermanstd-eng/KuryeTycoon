@@ -219,6 +219,7 @@ namespace KuryeTycoon
             var e = Event.current;
             if (e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return;
             e.Use();
+            if (KuryeGozuKamera.Aktif) { KuryeGozuKamera.Cik(); return; }   // u395: kurye gözünden haritaya dön
             // Önce bina kartı, kurye telefonu ve açık pencere kapanır, sonra Esc menüsü açılır
             if (IceriBakis.Acik) { IceriBakis.Cik(); return; }   // binanın içinden haritaya dön
             if (faturaKagidiAcik && !pauseMenuOpen) { faturaKagidiAcik = false; return; }   // u88: kâğıt fatura
@@ -402,6 +403,8 @@ namespace KuryeTycoon
                 if (e.type == EventType.MouseDrag && !UiUzerinde(m)) IceriBakis.Girdi(e);
                 return;
             }
+            // Kurye gözü (u395): kamera kuryede, harita kaydırma / yakınlaştırma / tıklama yok
+            if (KuryeGozuKamera.Aktif) return;
             // HUD v2: kutuların hepsi UI Toolkit'te ve yerleri farklı; eski sabit dikdörtgenlere bakılmaz
             bool overMap = HudV2 ? m.x > MapLeftGui && !UiUzerinde(m) :
                            m.x > MapLeftGui && m.y > TopBar &&
