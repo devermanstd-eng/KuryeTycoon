@@ -6924,3 +6924,313 @@ Sipariş #{0}	注文 #{0}
 Fatura: {0} gün	請求: {0}日
 {0:0} dk	{0:0} 分
 günlük kâr	1日の利益
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	契約済み
+{0} yeni	新規{0}件
+{0}. bölge	エリア{0}
+Son 7 günün günlük ortalama kârı	過去7日間の1日平均利益
+Memnuniyet {0:0}/100	満足度 {0:0}/100
+iş ortağı	ビジネスパートナー
+%{0:0.#} komisyon	手数料 {0:0.#}%
+Ayrılabilir	離脱のおそれ
+Yalnız senin	専属
+komisyon %{0:0.#} · sepet {1}–{2}	手数料 {0:0.#}% · 注文額 {1}–{2}
+Araba gerekir	車が必要
+Anlaş	契約
+bu ay sipariş	今月の注文
+payın	あなたのシェア
+Ayrıntı	詳細
+Memnuniyet {0:0}/100, ayrılabilir	満足度 {0:0}/100、離脱のおそれ
+Dükkan zor durumda: {0}	経営難の店舗：{0}
+{0} · sözleşme {1} gün	{0} · 契約残り{1}日
+Ortaklık seviyesi {0}. bölgede açılır	提携レベルはエリア{0}で解放
+{0} sonrası	{0}以降
+komisyon +2 puan	手数料 +2ポイント
+en üst komisyon	手数料は上限
+Şans %{0:0}	確率 {0:0}%
+Yalnız seninle	専属契約
++%15 sipariş	注文 +15%
++%15 sipariş, −3 puan	注文 +15%、−3ポイント
+Öncelikli mutfak	優先調理
+açık · komisyon −{0:0} puan	有効 · 手数料 −{0:0}ポイント
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0}分、−{2:0}ポイント
+Ortaklık Sv {0}	提携 Lv{0}
+Sv {0}: ×{1:0.#}	Lv{0}: ×{1:0.#}
+Seviye al	レベル購入
+{0} seviye al	{0}レベル購入
+Teklif et (şans %{0:0})	提案する（確率 {0:0}%）
+{0} primle teklif et (şans %{1:0})	{0}の契約金つきで提案（確率 {1:0}%）
+sepet	注文額
+Tahmini kazanç	予想収益
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	ほかの店舗の過去7日間の実績に基づくおおよその予想です。
+Kendini çıkarır	元が取れるまで
+Ağır sipariş gelir	重い注文が入る
+~{0} günde	約{0}日
+bir kez ödenir	初回のみ
+Yeni dükkanla kendi anlaşsın	新店舗と自動で契約
+Dükkana yatırsın	店舗に投資
+her sabah kasadan en çok	毎朝、資金からの上限
+Maaşı {0}/ay	給与 {0}/月
+{0} · yetenek %{1:0}	{0} · 能力 {1:0}%
+Uzmanlık	専門
+Yeni sözleşme	新規契約
+Yenileme	契約更新
+Verdiği karar	下した判断
+Dükkan seviyesi	店舗レベル
+Bütün müdürler	マネージャー全員
+{0} dükkan · {1} anlaşmalı	店舗{0}件 · 契約済み{1}件
+{0} yeni dükkan	新店舗{0}件
+Bölge müdürü {0}. bölgede açılır	エリアマネージャーはエリア{0}で解放
+Müdür · seviye {0}	マネージャー · レベル{0}
+{0}/gün	{0}/日
+Sv {0}: {1} gün	Lv{0}: あと{1}日
+en üst	最大
+Sipariş hücumu	注文ラッシュ
+sürüyor	実施中
+2 saat sipariş ×{0:0.#}	2時間 注文×{0:0.#}
+{0} hazır	{0}に再使用可
+Başlat	開始
+Filo merkezi Sv {0}	車両センター Lv{0}
++{0} kurye hesabı	配達員アカウント +{0}件
+{0} kalır	残り {0}
+{0} eksik	{0} 不足
+fatura bugün	今日が支払い期限
+{0} gün sonra fatura	請求書まで{0}日
+Liste	リスト
+Şirketin değeri	会社の価値
+Ortala	中央へ
+proje seç	研究を選ぶ
+Ofis Sv {0}	オフィス Lv{0}
+ Sv {0}	 Lv{0}
+tamam	完了
+kalıcı bonus	永続ボーナス
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#}日
+Sıradan çıkar	待機から外す
+Sıraya ekle	待機に追加
+Önce "{0}" al	先に「{0}」を取得
+{0} / {1} proje	研究 {0} / {1}
+Seviye {0}	レベル{0}
+{0:0} gün	{0:0}日
+Yükselt	アップグレード
+Araştır	研究する
+Sıradaki: {0}	次：{0}
+Günlük kâr	1日の利益
+7 günün ortalaması	7日間の平均
+Satarsan	売却すると
+cebinde {0}	所持 {0}
+Son 3 gün	直近3日
+Komisyon çarpanı	手数料倍率
+Geliştirmelerin günlük gideri	アップグレードの1日コスト
+Gidişat	推移
+Kaçanlar	取り逃し
+günde {0} · en iyi {1}	1日{0} · 最高 {1}
+ortalama %{0:0.#} · {1} sipariş	平均 {0:0.#}% · 注文{1}件
+günde ~{0}	1日約{0}
+dönem sonundaki değer	期間末の値
+Hangi saatte sipariş kaçıyor?	取り逃しが多い時間は？
+Kaçan	取り逃し
+Gelen	受注
+Kurye açığı	配達員不足
+Saat saat	時間別
+Son 7 gün, saat saat	過去7日間、時間別
+Haritada	地図
+Ne yapmalı?	どうする？
+kurye eksik	不足
+kurye boş	手すき
+dengede	均衡
+Gece kuryesi az	夜の配達員が少ない
+gece siparişlerinin %{0:0}'i kaçıyor	夜の注文の{0:0}%を取り逃し
+Aday bul	応募者を見る
+{0}, {1} arası	{0}、{1}
+siparişlerin %{0:0}'i kaçıyor	注文の{0:0}%を取り逃し
+mikro hub kuryeleri oraya yakın bekletir	マイクロハブで配達員が近くに待機
+prim daha çok kuryeyi çevrimiçi yapar	ボーナスで配達員が増える
+Geliştirmeye bak	アップグレードへ
+Primi artır	ボーナスを上げる
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00ごろ配達員が{1:0}人不足
+akşam primi şimdi %{0:0}	夜のボーナスは現在{0:0}%
+akşam primi kapalı	夜のボーナスはオフ
+Kurye bul	配達員を探す
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00ごろ配達員{1:0}人が手すき
+işletmelere teslimat bu saatlere paket getirir	法人配送がこの時間を埋める
+yeni dükkanla anlaş	新しい店舗と契約しよう
+Dükkanlara bak	店舗を見る
+Her şey yolunda	すべて順調
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	取り逃しは少なく、どの時間も配達員は足りています。
+Akşam primi	夜のボーナス
+Öğle primi	昼のボーナス
+Kötü hava	悪天候
+Sürpriz prim	サプライズボーナス
+Haftalık ödül	週間報酬
+Aylık ödül	月間報酬
+Öne çıkarma	おすすめ表示
+otomatik	自動
+sabah, öğle	朝・昼
+sabah	朝
+öğle	昼
+{0} üye	会員{0}人
+her gün {0}–{1}	毎日 {0}〜{1}時
+kuryelere ek ödeme	配達員への上乗せ
+Bugün bu saatte iptal	今日この時間のキャンセル
+kötü havada kendiliğinden	悪天候で自動オン
+sipariş ×{0:0.00}	注文 ×{0:0.00}
+Kurye hava bonusu	配達員の悪天候手当
+Müşteri hava ücreti	お客様の悪天候料金
+cumartesi, pazar	土・日
+Sabah {0}–{1}	朝 {0}〜{1}時
+Öğle {0}–{1}	昼 {0}〜{1}時
+hafta içi, saatini şirket seçer	平日、時間は会社が決定
+her pazartesi sıfırlanır	毎週月曜にリセット
+her ay başında sıfırlanır	毎月初にリセット
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	目標を達成した配達員全員に支払われます。その配達の利益を超えると赤字です。
+Kurye başına ödül	1人あたりの報酬
+Hedefi tutturan	達成者
+{0} paketten kârın	{0}件の利益
+dükkanlar reklam için öder	店舗が広告費を支払う
+Reklamlı dükkan	広告中の店舗
+Teslimat puanı	配達の評価
+−{0:0.00} yıldız	−{0:0.00} 星
+{0} dükkan · {1}	店舗{0}件 · {1}
+Toplam gelir	累計収入
+Üyeler daha sık sipariş verir	会員は注文回数が増える
+Aylık üyelik ücreti	月会費
+{0} üstü sepette teslimat	{0}以上の注文の配達料
+ücretsiz	無料
+Kur	導入
+aylık ücret	月額料金
+{0} (hedef {1:0})	{0}（目標 {1:0}）
+Üyelerin siparişi	会員の注文
+Dün kalan	昨日の残り
+Toplam üyelik geliri	会費収入の累計
+Çevrimiçi kurye	オンラインの配達員
+artar	増える
++1 paket	+1件
+Sipariş reddi	注文の拒否
+Her sabah kendi dolsun	毎朝自動で補充
+hedef %{0:0}	目標 {0:0}%
+Reyonu doldur	売り場を補充
+dolu	満杯
+Kendi marketin	自社マーケット
+komisyon yok	手数料なし
+bugün sipariş	今日の注文
+bugün brüt kâr	今日の粗利
+Stokta yoktu	在庫切れ
+{0} toplayıcı	ピッキング係{0}人
+Hepsini doldur · {0}	すべて補充 · {0}
+Raflar dolu	棚は満杯
+günlük gider	1日のコスト
+brüt marj	粗利率
+Toplayıcı	ピッキング係
+Henüz kilitli	まだロック中
+Marketi aç	マーケットを開く
+Popülerlik {0:0.00}	人気度 {0:0.00}
+{0} · menü {1}/3	{0} · メニュー {1}/3
+dün net	昨日の純利益
+Bugünkü satış	今日の売上
+Toplam kalan	累計の残り
+Açıldığından beri	開店から
+marka	ブランド
+İlk marka	最初のブランド
+Yeni marka	新ブランド
+Mutfağı kur	キッチンを開く
+Ödenecek	支払い予定
+Gelir gider	収支
+Ek para	追加資金
+bugün net	今日の純利益
+günlük sabit gider	1日の固定費
+30 günde ödenecek	30日以内の支払い
+kendi ödenir	自動支払い
+geç	遅延
+haciz {0} gün sonra	差し押さえまで{0}日
+{0}. fatura / {1}	請求書 {0} / {1}
+son gün {0}	期限 {0}
+İşletme faturası	運営費の請求書
+Gelecek fatura	次の請求書
+birikiyor	積み立て中
+her gece kârının %{0:0}'i	毎晩、利益の{0:0}%
+Vergi borcu	税金の滞納
+her gün %2 büyür	毎日2%増える
+Acil banka kredisi	銀行の緊急融資
+her gün {0}	毎日{0}
+Kredi taksidi	ローン返済
+{0} kaldı	残り {0}
+Kurye kazançları	配達員の報酬
+{0} kesimi	{0} 締め
+Yatacak kurye ödemeleri	振込予定の報酬
+Geçici vergi	予定納税
+tahmini	見込み
+Destek maaşları	サポートの給与
+ay başında	月初
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	今夜、取立人が利益の{0:0}%を持っていく
+Ek para bul	資金を調達
+Vergi borcu {0}, her gün %2 büyür	税金の滞納{0}、毎日2%増加
+Fatura için {0} eksik, {1} gün kaldı	請求書に{0}不足、残り{1}日
+Şartlar	条件
+Ödenecek bir şey yok	支払いはありません
+Ödenenler	支払い済み
+{0} günde kazanırsın	{0}日で稼げる額
+Ödeyince	支払うと
+1 kart seç	カードを1枚選択
+Kâğıdı aç	請求書を開く
+Borç bul	借りる
+Tutar her gece büyür.	金額は毎晩増えます。
+Taksiti öde	返済する
+Kurulum kredisi	開業ローン
+Öde · {0}	支払う · {0}
+Aldığın	借りた額
+Şimdiye dek kestiği	これまでの取り分
+Borcu kapat	完済する
+Ortalama vergi	平均税率
+Bu yıl ödenen	今年の納付額
+Vergi dökümü	税金の内訳
+Bu yılın vergisi	今年の税金
+Destek ekibine bak	サポートチームを見る
+dün	昨日
+Geçen hafta	先週
+Erken öde	繰り上げ返済
+Kurye sigortası	配達員の保険
+Kurye ödemesi	配達員への支払い
+Primler ve ödüller	ボーナスと報酬
+Paket başı {0}	1件あたり{0}
+not {0} / {1}	信用 {0} / {1}
+%{0:0} ödendi	{0:0}% 返済済み
+borç bitti	完済しました
+Taksit	返済
+tahmini {0} · %{1:0.#}	見込み{0} · {1:0.#}%
+henüz anlaşma yok	まだ契約なし
+{0} birikti · kesim {1}	{0}が貯まり中 · {1}締め
+Yatırım turu	資金調達ラウンド
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	保留中の{0}ポイントは破産か売却で確定します。確定ポイントは{1}、{2}周目。クリックでカードと特別注文の種類を表示します。
+İflas edip yeniden başla	破産してやり直す
+borcun; her gece kârının %{0:0}'i gidiyor	借金。毎晩、利益の{0:0}%が引かれます
+birkaç gün borç vermiyor	数日は貸してくれない
+Borç al	借りる
+geri ödeme {0}, her gece kârından pay alır	返済額{0}、毎晩利益の一部を取る
+{0} kazandın, {1} kaybettin · net {2}	{0}勝{1}敗 · 差引 {2}
+şans %{0:0}, günde 1 kez	確率{0:0}%、1日1回
+Yazı tura at	コインを投げる
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · 請求書{1}で経験1
+ilk iflastan sonra açılır	最初の破産後に解放
+Müşteri neden seni seçsin?	お客様に選ばれる理由は？
+teslim süresi	配達時間
+geç kalan	遅延
+Hizmet gücün	サービス力
+Şehrin talebi	街の需要
+geçen haftayla aynı	先週と同じ
+geçen haftadan {0}{1:0.#} puan	先週比 {0}{1:0.#}ポイント
+%{0:0} payda rakipler kızar	シェア{0:0}%でライバルが怒る
+Rakipler tetikte; %{0:0} payda saldırırlar	ライバルは警戒中。シェア{0:0}%で攻撃
+Rakipler saldırıda: sık hamle bekle	ライバルが攻勢。頻繁な動きに注意
+satın aldın	買収済み
+fiyat kırıyor · {0} gün	値下げ中 · {0}日
+reklam veriyor · {0} gün	広告中 · {0}日
+yatırım aldı · {0} gün	資金調達 · {0}日
+Satın al · {0}	買収 · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0}が値下げ：{1}の注文 −{2:0}%、{3}日
+{0} · {1} gün daha	{0} · あと{1}日
+{0} müşterisinin %{1:0}'i rakipte	{0}の顧客の{1:0}%がライバルに
+Geri kazan · {0}	取り戻す · {0}
+Rakipler	ライバル
+Kendi işlerin	自社事業
+En çok	最大
+sonra	次

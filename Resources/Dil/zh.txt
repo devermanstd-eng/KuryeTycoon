@@ -6924,3 +6924,313 @@ Sipariş #{0}	订单 #{0}
 Fatura: {0} gün	账单：{0}天
 {0:0} dk	{0:0} 分
 günlük kâr	每日利润
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	已签约
+{0} yeni	{0} 家新店
+{0}. bölge	第 {0} 区
+Son 7 günün günlük ortalama kârı	最近 7 天的日均利润
+Memnuniyet {0:0}/100	满意度 {0:0}/100
+iş ortağı	合作商户
+%{0:0.#} komisyon	佣金 {0:0.#}%
+Ayrılabilir	可能离开
+Yalnız senin	独家
+komisyon %{0:0.#} · sepet {1}–{2}	佣金 {0:0.#}% · 客单 {1}–{2}
+Araba gerekir	需要汽车
+Anlaş	签约
+bu ay sipariş	本月订单
+payın	你的份额
+Ayrıntı	详情
+Memnuniyet {0:0}/100, ayrılabilir	满意度 {0:0}/100，可能离开
+Dükkan zor durumda: {0}	商家经营困难：{0}
+{0} · sözleşme {1} gün	{0} · 合同剩 {1} 天
+Ortaklık seviyesi {0}. bölgede açılır	合作等级在第 {0} 区解锁
+{0} sonrası	{0} 之后
+komisyon +2 puan	佣金 +2 个点
+en üst komisyon	佣金已达上限
+Şans %{0:0}	概率 {0:0}%
+Yalnız seninle	独家合作
++%15 sipariş	订单 +15%
++%15 sipariş, −3 puan	订单 +15%，−3 个点
+Öncelikli mutfak	优先出餐
+açık · komisyon −{0:0} puan	已开启 · 佣金 −{0:0} 个点
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} 分钟，−{2:0} 个点
+Ortaklık Sv {0}	合作 {0} 级
+Sv {0}: ×{1:0.#}	{0} 级：×{1:0.#}
+Seviye al	购买等级
+{0} seviye al	购买 {0} 级
+Teklif et (şans %{0:0})	提出邀约（概率 {0:0}%）
+{0} primle teklif et (şans %{1:0})	附 {0} 签约金邀约（概率 {1:0}%）
+sepet	客单价
+Tahmini kazanç	预计收益
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	根据你其他商家最近 7 天的实际利润粗略估算。
+Kendini çıkarır	回本时间
+Ağır sipariş gelir	会有重物订单
+~{0} günde	约 {0} 天
+bir kez ödenir	一次性付款
+Yeni dükkanla kendi anlaşsın	自行签约新商家
+Dükkana yatırsın	投资商家
+her sabah kasadan en çok	每天早上最多动用资金
+Maaşı {0}/ay	工资 {0}/月
+{0} · yetenek %{1:0}	{0} · 能力 {1:0}%
+Uzmanlık	专长
+Yeni sözleşme	新签合同
+Yenileme	续约
+Verdiği karar	代你决定
+Dükkan seviyesi	商家等级
+Bütün müdürler	全部经理
+{0} dükkan · {1} anlaşmalı	{0} 家商家 · 已签 {1} 家
+{0} yeni dükkan	{0} 家新商家
+Bölge müdürü {0}. bölgede açılır	区域经理在第 {0} 区解锁
+Müdür · seviye {0}	经理 · {0} 级
+{0}/gün	{0}/天
+Sv {0}: {1} gün	{0} 级：{1} 天
+en üst	已满级
+Sipariş hücumu	订单冲刺
+sürüyor	进行中
+2 saat sipariş ×{0:0.#}	2 小时订单 ×{0:0.#}
+{0} hazır	{0} 可用
+Başlat	开始
+Filo merkezi Sv {0}	车队中心 {0} 级
++{0} kurye hesabı	+{0} 个骑手账户
+{0} kalır	剩余 {0}
+{0} eksik	还差 {0}
+fatura bugün	账单今天到期
+{0} gün sonra fatura	{0} 天后有账单
+Liste	列表
+Şirketin değeri	公司价值
+Ortala	居中
+proje seç	选择项目
+Ofis Sv {0}	办公室 {0} 级
+ Sv {0}	 {0} 级
+tamam	完成
+kalıcı bonus	永久加成
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} 天
+Sıradan çıkar	移出队列
+Sıraya ekle	加入队列
+Önce "{0}" al	先获得“{0}”
+{0} / {1} proje	{0} / {1} 个项目
+Seviye {0}	{0} 级
+{0:0} gün	{0:0} 天
+Yükselt	升级
+Araştır	研究
+Sıradaki: {0}	下一个：{0}
+Günlük kâr	日利润
+7 günün ortalaması	7 天平均
+Satarsan	若出售
+cebinde {0}	已有 {0}
+Son 3 gün	最近 3 天
+Komisyon çarpanı	佣金倍率
+Geliştirmelerin günlük gideri	升级每日开支
+Gidişat	走势
+Kaçanlar	流失
+günde {0} · en iyi {1}	日均 {0} · 最佳 {1}
+ortalama %{0:0.#} · {1} sipariş	平均 {0:0.#}% · {1} 单
+günde ~{0}	日均约 {0}
+dönem sonundaki değer	期末数值
+Hangi saatte sipariş kaçıyor?	什么时段流失订单？
+Kaçan	流失
+Gelen	收到
+Kurye açığı	骑手缺口
+Saat saat	逐小时
+Son 7 gün, saat saat	最近 7 天逐小时
+Haritada	地图
+Ne yapmalı?	怎么办？
+kurye eksik	骑手不足
+kurye boş	骑手空闲
+dengede	平衡
+Gece kuryesi az	夜间骑手太少
+gece siparişlerinin %{0:0}'i kaçıyor	夜间订单流失 {0:0}%
+Aday bul	寻找候选人
+{0}, {1} arası	{0}，{1}
+siparişlerin %{0:0}'i kaçıyor	订单流失 {0:0}%
+mikro hub kuryeleri oraya yakın bekletir	微型站点让骑手在附近待命
+prim daha çok kuryeyi çevrimiçi yapar	奖励让更多骑手上线
+Geliştirmeye bak	查看升级
+Primi artır	提高奖励
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00 左右缺 {1:0} 名骑手
+akşam primi şimdi %{0:0}	晚间奖励现为 {0:0}%
+akşam primi kapalı	晚间奖励已关闭
+Kurye bul	寻找骑手
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00 左右 {1:0} 名骑手空闲
+işletmelere teslimat bu saatlere paket getirir	企业配送可填补这些时段
+yeni dükkanla anlaş	签约新商家
+Dükkanlara bak	查看商家
+Her şey yolunda	一切顺利
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	流失订单少，各时段骑手充足。
+Akşam primi	晚间奖励
+Öğle primi	午间奖励
+Kötü hava	恶劣天气
+Sürpriz prim	惊喜奖励
+Haftalık ödül	每周奖励
+Aylık ödül	每月奖励
+Öne çıkarma	推广展示
+otomatik	自动
+sabah, öğle	早上、中午
+sabah	早上
+öğle	中午
+{0} üye	{0} 名会员
+her gün {0}–{1}	每天 {0}–{1} 点
+kuryelere ek ödeme	骑手额外报酬
+Bugün bu saatte iptal	今日该时段取消
+kötü havada kendiliğinden	恶劣天气自动开启
+sipariş ×{0:0.00}	订单 ×{0:0.00}
+Kurye hava bonusu	骑手天气补贴
+Müşteri hava ücreti	顾客天气附加费
+cumartesi, pazar	周六、周日
+Sabah {0}–{1}	早上 {0}–{1} 点
+Öğle {0}–{1}	中午 {0}–{1} 点
+hafta içi, saatini şirket seçer	工作日，时段由公司选定
+her pazartesi sıfırlanır	每周一重置
+her ay başında sıfırlanır	每月初重置
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	每位达标骑手都会获得此奖励。若超过这些配送的利润，你会亏钱。
+Kurye başına ödül	每名骑手奖励
+Hedefi tutturan	已达标
+{0} paketten kârın	{0} 单的利润
+dükkanlar reklam için öder	商家付费推广
+Reklamlı dükkan	推广商家
+Teslimat puanı	配送评分
+−{0:0.00} yıldız	−{0:0.00} 星
+{0} dükkan · {1}	{0} 家商家 · {1}
+Toplam gelir	总收入
+Üyeler daha sık sipariş verir	会员下单更频繁
+Aylık üyelik ücreti	会员月费
+{0} üstü sepette teslimat	满 {0} 的配送费
+ücretsiz	免费
+Kur	开通
+aylık ücret	月费
+{0} (hedef {1:0})	{0}（目标 {1:0}）
+Üyelerin siparişi	会员订单
+Dün kalan	昨日结余
+Toplam üyelik geliri	会员费总收入
+Çevrimiçi kurye	在线骑手
+artar	增加
++1 paket	+1 单
+Sipariş reddi	拒单
+Her sabah kendi dolsun	每天早上自动补货
+hedef %{0:0}	目标 {0:0}%
+Reyonu doldur	补满该货架
+dolu	已满
+Kendi marketin	自营超市
+komisyon yok	无佣金
+bugün sipariş	今日订单
+bugün brüt kâr	今日毛利
+Stokta yoktu	缺货
+{0} toplayıcı	{0} 名拣货员
+Hepsini doldur · {0}	全部补满 · {0}
+Raflar dolu	货架已满
+günlük gider	每日开支
+brüt marj	毛利率
+Toplayıcı	拣货员
+Henüz kilitli	尚未解锁
+Marketi aç	开设超市
+Popülerlik {0:0.00}	人气 {0:0.00}
+{0} · menü {1}/3	{0} · 菜单 {1}/3
+dün net	昨日净利
+Bugünkü satış	今日销售额
+Toplam kalan	累计结余
+Açıldığından beri	已营业
+marka	品牌
+İlk marka	首个品牌
+Yeni marka	新品牌
+Mutfağı kur	开设厨房
+Ödenecek	待付
+Gelir gider	收支
+Ek para	额外资金
+bugün net	今日净利
+günlük sabit gider	每日固定开支
+30 günde ödenecek	30 天内应付
+kendi ödenir	自动支付
+geç	逾期
+haciz {0} gün sonra	{0} 天后查封
+{0}. fatura / {1}	账单 {0} / {1}
+son gün {0}	{0} 到期
+İşletme faturası	运营账单
+Gelecek fatura	下一张账单
+birikiyor	累积中
+her gece kârının %{0:0}'i	每晚利润的 {0:0}%
+Vergi borcu	欠税
+her gün %2 büyür	每天增长 2%
+Acil banka kredisi	银行紧急贷款
+her gün {0}	每天 {0}
+Kredi taksidi	贷款分期
+{0} kaldı	剩余 {0}
+Kurye kazançları	骑手收入
+{0} kesimi	{0} 结算
+Yatacak kurye ödemeleri	待到账骑手收入
+Geçici vergi	预缴税
+tahmini	预估
+Destek maaşları	客服工资
+ay başında	月初
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	催收员今晚将拿走利润的 {0:0}%
+Ek para bul	筹钱
+Vergi borcu {0}, her gün %2 büyür	欠税 {0}，每天增长 2%
+Fatura için {0} eksik, {1} gün kaldı	账单还差 {0}，剩 {1} 天
+Şartlar	条款
+Ödenecek bir şey yok	暂无待付
+Ödenenler	已付账单
+{0} günde kazanırsın	{0} 天可赚
+Ödeyince	付清后
+1 kart seç	选 1 张卡
+Kâğıdı aç	打开纸质账单
+Borç bul	借钱
+Tutar her gece büyür.	金额每晚增加。
+Taksiti öde	偿还本期
+Kurulum kredisi	启动贷款
+Öde · {0}	支付 · {0}
+Aldığın	已借
+Şimdiye dek kestiği	至今抽走
+Borcu kapat	还清债务
+Ortalama vergi	平均税率
+Bu yıl ödenen	今年已缴
+Vergi dökümü	税务明细
+Bu yılın vergisi	今年税款
+Destek ekibine bak	查看客服团队
+dün	昨天
+Geçen hafta	上周
+Erken öde	提前还款
+Kurye sigortası	骑手保险
+Kurye ödemesi	骑手报酬
+Primler ve ödüller	奖励与奖金
+Paket başı {0}	每单 {0}
+not {0} / {1}	信用 {0} / {1}
+%{0:0} ödendi	已还 {0:0}%
+borç bitti	债务已清
+Taksit	分期
+tahmini {0} · %{1:0.#}	预计 {0} · {1:0.#}%
+henüz anlaşma yok	尚未签约
+{0} birikti · kesim {1}	已累积 {0} · {1} 结算
+Yatırım turu	融资轮
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	破产或出售时，{0} 点待定点数会变为永久。你有 {1} 点永久点数，第 {2} 轮。点击查看卡牌与特殊订单类型。
+İflas edip yeniden başla	破产并重新开始
+borcun; her gece kârının %{0:0}'i gidiyor	你的债务；每晚抽走利润的 {0:0}%
+birkaç gün borç vermiyor	这几天不放款
+Borç al	借款
+geri ödeme {0}, her gece kârından pay alır	需还 {0}，每晚抽取部分利润
+{0} kazandın, {1} kaybettin · net {2}	赢 {0} 输 {1} · 净 {2}
+şans %{0:0}, günde 1 kez	概率 {0:0}%，每天一次
+Yazı tura at	抛硬币
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · 账单 {1} = 1 点经验
+ilk iflastan sonra açılır	首次破产后解锁
+Müşteri neden seni seçsin?	顾客为什么选你？
+teslim süresi	配送时长
+geç kalan	迟到
+Hizmet gücün	你的服务
+Şehrin talebi	城市需求
+geçen haftayla aynı	与上周持平
+geçen haftadan {0}{1:0.#} puan	较上周 {0}{1:0.#} 点
+%{0:0} payda rakipler kızar	份额达 {0:0}% 对手会被激怒
+Rakipler tetikte; %{0:0} payda saldırırlar	对手已警惕；份额达 {0:0}% 会出手
+Rakipler saldırıda: sık hamle bekle	对手正在进攻：动作会很频繁
+satın aldın	已被你收购
+fiyat kırıyor · {0} gün	降价中 · {0} 天
+reklam veriyor · {0} gün	投放广告 · {0} 天
+yatırım aldı · {0} gün	获得投资 · {0} 天
+Satın al · {0}	收购 · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} 降价：{1} 订单 −{2:0}%，{3} 天
+{0} · {1} gün daha	{0} · 还有 {1} 天
+{0} müşterisinin %{1:0}'i rakipte	{0} 有 {1:0}% 的顾客在对手那里
+Geri kazan · {0}	赢回 · {0}
+Rakipler	竞争对手
+Kendi işlerin	自营业务
+En çok	最多
+sonra	之后

@@ -6924,3 +6924,313 @@ Sipariş #{0}	Ordine #{0}
 Fatura: {0} gün	Bolletta: {0} giorni
 {0:0} dk	{0:0} min
 günlük kâr	utile al giorno
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	Con contratto
+{0} yeni	{0} nuovi
+{0}. bölge	Zona {0}
+Son 7 günün günlük ortalama kârı	Profitto medio giornaliero degli ultimi 7 giorni
+Memnuniyet {0:0}/100	Soddisfazione {0:0}/100
+iş ortağı	partner commerciale
+%{0:0.#} komisyon	{0:0.#}% di commissione
+Ayrılabilir	Potrebbe andarsene
+Yalnız senin	Solo tuo
+komisyon %{0:0.#} · sepet {1}–{2}	commissione {0:0.#}% · carrello {1}–{2}
+Araba gerekir	Serve un'auto
+Anlaş	Firma
+bu ay sipariş	ordini questo mese
+payın	la tua quota
+Ayrıntı	Dettagli
+Memnuniyet {0:0}/100, ayrılabilir	Soddisfazione {0:0}/100, potrebbe andarsene
+Dükkan zor durumda: {0}	Negozio in difficoltà: {0}
+{0} · sözleşme {1} gün	{0} · contratto {1} giorni
+Ortaklık seviyesi {0}. bölgede açılır	I livelli di partnership si sbloccano nella zona {0}
+{0} sonrası	dopo il {0}
+komisyon +2 puan	commissione +2 punti
+en üst komisyon	commissione massima
+Şans %{0:0}	Prob. {0:0}%
+Yalnız seninle	Solo con te
++%15 sipariş	+15% di ordini
++%15 sipariş, −3 puan	+15% di ordini, −3 punti
+Öncelikli mutfak	Cucina prioritaria
+açık · komisyon −{0:0} puan	attiva · commissione −{0:0} punti
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} min, −{2:0} punti
+Ortaklık Sv {0}	Partnership liv. {0}
+Sv {0}: ×{1:0.#}	Liv. {0}: ×{1:0.#}
+Seviye al	Compra livello
+{0} seviye al	Compra {0} livelli
+Teklif et (şans %{0:0})	Fai un'offerta (prob. {0:0}%)
+{0} primle teklif et (şans %{1:0})	Offerta con bonus di {0} (prob. {1:0}%)
+sepet	carrello
+Tahmini kazanç	Guadagno stimato
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	Stima approssimativa in base al profitto reale degli altri negozi negli ultimi 7 giorni.
+Kendini çıkarır	Si ripaga
+Ağır sipariş gelir	Arrivano ordini pesanti
+~{0} günde	in ~{0} giorni
+bir kez ödenir	pagamento unico
+Yeni dükkanla kendi anlaşsın	Firma da solo nuovi negozi
+Dükkana yatırsın	Investe nei negozi
+her sabah kasadan en çok	della cassa ogni mattina, al massimo
+Maaşı {0}/ay	Stipendio {0}/mese
+{0} · yetenek %{1:0}	{0} · talento {1:0}%
+Uzmanlık	Specialità
+Yeni sözleşme	Nuovi contratti
+Yenileme	Rinnovi
+Verdiği karar	Decisioni prese
+Dükkan seviyesi	Livelli dei negozi
+Bütün müdürler	Tutti i responsabili
+{0} dükkan · {1} anlaşmalı	{0} negozi · {1} con contratto
+{0} yeni dükkan	{0} nuovi negozi
+Bölge müdürü {0}. bölgede açılır	Responsabile di zona dalla zona {0}
+Müdür · seviye {0}	Responsabile · livello {0}
+{0}/gün	{0}/giorno
+Sv {0}: {1} gün	Liv. {0}: {1} giorni
+en üst	max
+Sipariş hücumu	Assalto di ordini
+sürüyor	in corso
+2 saat sipariş ×{0:0.#}	2 ore di ordini ×{0:0.#}
+{0} hazır	pronto il {0}
+Başlat	Avvia
+Filo merkezi Sv {0}	Centro flotta liv. {0}
++{0} kurye hesabı	+{0} account rider
+{0} kalır	restano {0}
+{0} eksik	mancano {0}
+fatura bugün	fattura in scadenza oggi
+{0} gün sonra fatura	fattura tra {0} giorni
+Liste	Elenco
+Şirketin değeri	Valore dell'azienda
+Ortala	Centra
+proje seç	scegli un progetto
+Ofis Sv {0}	Ufficio liv. {0}
+ Sv {0}	 liv. {0}
+tamam	fatto
+kalıcı bonus	bonus permanente
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} giorni
+Sıradan çıkar	Togli dalla coda
+Sıraya ekle	Metti in coda
+Önce "{0}" al	Prima prendi "{0}"
+{0} / {1} proje	{0} / {1} progetti
+Seviye {0}	Livello {0}
+{0:0} gün	{0:0} giorni
+Yükselt	Migliora
+Araştır	Ricerca
+Sıradaki: {0}	Prossima: {0}
+Günlük kâr	Profitto giornaliero
+7 günün ortalaması	media di 7 giorni
+Satarsan	Se vendi
+cebinde {0}	ne hai {0}
+Son 3 gün	Ultimi 3 giorni
+Komisyon çarpanı	Moltiplicatore commissione
+Geliştirmelerin günlük gideri	Costo giornaliero dei miglioramenti
+Gidişat	Andamento
+Kaçanlar	Persi
+günde {0} · en iyi {1}	{0} al giorno · migliore {1}
+ortalama %{0:0.#} · {1} sipariş	media {0:0.#}% · {1} ordini
+günde ~{0}	~{0} al giorno
+dönem sonundaki değer	valore a fine periodo
+Hangi saatte sipariş kaçıyor?	Quando perdi ordini?
+Kaçan	Persi
+Gelen	Ricevuti
+Kurye açığı	Rider mancanti
+Saat saat	Ora per ora
+Son 7 gün, saat saat	Ultimi 7 giorni, ora per ora
+Haritada	Mappa
+Ne yapmalı?	Che fare?
+kurye eksik	rider mancanti
+kurye boş	rider liberi
+dengede	in equilibrio
+Gece kuryesi az	Pochi rider di notte
+gece siparişlerinin %{0:0}'i kaçıyor	si perde il {0:0}% degli ordini notturni
+Aday bul	Trova candidati
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	si perde il {0:0}% degli ordini
+mikro hub kuryeleri oraya yakın bekletir	un micro hub tiene i rider vicini
+prim daha çok kuryeyi çevrimiçi yapar	un bonus porta online più rider
+Geliştirmeye bak	Vedi miglioramenti
+Primi artır	Aumenta il bonus
+{0:00}:00 civarı {1:0} kurye eksik	Verso le {0:00}:00 mancano {1:0} rider
+akşam primi şimdi %{0:0}	bonus serale ora al {0:0}%
+akşam primi kapalı	bonus serale disattivato
+Kurye bul	Trova rider
+{0:00}:00 civarı {1:0} kurye boş	Verso le {0:00}:00 {1:0} rider sono liberi
+işletmelere teslimat bu saatlere paket getirir	le consegne per aziende riempiono queste ore
+yeni dükkanla anlaş	firma con un nuovo negozio
+Dükkanlara bak	Vedi negozi
+Her şey yolunda	Tutto bene
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Pochi ordini persi e abbastanza rider a ogni ora.
+Akşam primi	Bonus serale
+Öğle primi	Bonus pranzo
+Kötü hava	Maltempo
+Sürpriz prim	Bonus a sorpresa
+Haftalık ödül	Premio settimanale
+Aylık ödül	Premio mensile
+Öne çıkarma	In evidenza
+otomatik	automatico
+sabah, öğle	mattina, pranzo
+sabah	mattina
+öğle	pranzo
+{0} üye	{0} membri
+her gün {0}–{1}	ogni giorno {0}–{1}
+kuryelere ek ödeme	paga extra ai rider
+Bugün bu saatte iptal	Annullati oggi in queste ore
+kötü havada kendiliğinden	si attiva col maltempo
+sipariş ×{0:0.00}	ordini ×{0:0.00}
+Kurye hava bonusu	Bonus meteo rider
+Müşteri hava ücreti	Supplemento meteo cliente
+cumartesi, pazar	sabato, domenica
+Sabah {0}–{1}	Mattina {0}–{1}
+Öğle {0}–{1}	Pranzo {0}–{1}
+hafta içi, saatini şirket seçer	feriali, le ore le sceglie l'azienda
+her pazartesi sıfırlanır	si azzera ogni lunedì
+her ay başında sıfırlanır	si azzera ogni mese
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Ogni rider che raggiunge l'obiettivo riceve questo premio. Se supera il profitto di quelle consegne, ci perdi.
+Kurye başına ödül	Premio per rider
+Hedefi tutturan	Obiettivo raggiunto
+{0} paketten kârın	Il tuo profitto da {0} pacchi
+dükkanlar reklam için öder	i negozi pagano la pubblicità
+Reklamlı dükkan	Negozio sponsorizzato
+Teslimat puanı	Voto consegna
+−{0:0.00} yıldız	−{0:0.00} stelle
+{0} dükkan · {1}	{0} negozi · {1}
+Toplam gelir	Entrate totali
+Üyeler daha sık sipariş verir	I membri ordinano più spesso
+Aylık üyelik ücreti	Quota mensile
+{0} üstü sepette teslimat	Consegna per carrelli da {0}
+ücretsiz	gratis
+Kur	Attiva
+aylık ücret	quota mensile
+{0} (hedef {1:0})	{0} (obiettivo {1:0})
+Üyelerin siparişi	Ordini dei membri
+Dün kalan	Rimasto ieri
+Toplam üyelik geliri	Entrate totali abbonamenti
+Çevrimiçi kurye	Rider online
+artar	di più
++1 paket	+1 pacco
+Sipariş reddi	Ordini rifiutati
+Her sabah kendi dolsun	Rifornisci da solo ogni mattina
+hedef %{0:0}	obiettivo {0:0}%
+Reyonu doldur	Riempi il reparto
+dolu	pieno
+Kendi marketin	Il tuo market
+komisyon yok	senza commissione
+bugün sipariş	ordini oggi
+bugün brüt kâr	utile lordo oggi
+Stokta yoktu	Esaurito
+{0} toplayıcı	{0} addetti
+Hepsini doldur · {0}	Riempi tutto · {0}
+Raflar dolu	Scaffali pieni
+günlük gider	costo giornaliero
+brüt marj	margine lordo
+Toplayıcı	Addetti
+Henüz kilitli	Ancora bloccato
+Marketi aç	Apri il market
+Popülerlik {0:0.00}	Popolarità {0:0.00}
+{0} · menü {1}/3	{0} · menu {1}/3
+dün net	netto ieri
+Bugünkü satış	Vendite di oggi
+Toplam kalan	Totale rimasto
+Açıldığından beri	Aperta da
+marka	marchi
+İlk marka	Primo marchio
+Yeni marka	Nuovo marchio
+Mutfağı kur	Apri la cucina
+Ödenecek	Da pagare
+Gelir gider	Entrate e uscite
+Ek para	Soldi extra
+bugün net	netto oggi
+günlük sabit gider	costi fissi al giorno
+30 günde ödenecek	da pagare in 30 giorni
+kendi ödenir	automatico
+geç	ritardo
+haciz {0} gün sonra	pignoramento tra {0} giorni
+{0}. fatura / {1}	fattura {0} / {1}
+son gün {0}	scade il {0}
+İşletme faturası	Fattura operativa
+Gelecek fatura	Prossima fattura
+birikiyor	si accumula
+her gece kârının %{0:0}'i	il {0:0}% del profitto ogni notte
+Vergi borcu	Debito fiscale
+her gün %2 büyür	cresce del 2% al giorno
+Acil banka kredisi	Prestito bancario d'emergenza
+her gün {0}	{0} ogni giorno
+Kredi taksidi	Rata del prestito
+{0} kaldı	restano {0}
+Kurye kazançları	Guadagni dei rider
+{0} kesimi	chiusura del {0}
+Yatacak kurye ödemeleri	Pagamenti ai rider in arrivo
+Geçici vergi	Acconto sulle tasse
+tahmini	stima
+Destek maaşları	Stipendi assistenza
+ay başında	a inizio mese
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	L'esattore stanotte prende il {0:0}% del profitto
+Ek para bul	Trova soldi
+Vergi borcu {0}, her gün %2 büyür	Debito fiscale {0}, cresce del 2% al giorno
+Fatura için {0} eksik, {1} gün kaldı	Mancano {0} per la fattura, {1} giorni rimasti
+Şartlar	Condizioni
+Ödenecek bir şey yok	Niente da pagare
+Ödenenler	Fatture pagate
+{0} günde kazanırsın	Guadagni in {0} giorni
+Ödeyince	Una volta pagata
+1 kart seç	scegli 1 carta
+Kâğıdı aç	Apri il foglio
+Borç bul	Prendi in prestito
+Tutar her gece büyür.	L'importo cresce ogni notte.
+Taksiti öde	Paga la rata
+Kurulum kredisi	Prestito iniziale
+Öde · {0}	Paga · {0}
+Aldığın	Hai preso
+Şimdiye dek kestiği	Trattenuto finora
+Borcu kapat	Salda il debito
+Ortalama vergi	Tassa media
+Bu yıl ödenen	Pagato quest'anno
+Vergi dökümü	Dettaglio tasse
+Bu yılın vergisi	Tasse di quest'anno
+Destek ekibine bak	Vedi l'assistenza
+dün	ieri
+Geçen hafta	Settimana scorsa
+Erken öde	Paga in anticipo
+Kurye sigortası	Assicurazione rider
+Kurye ödemesi	Paga dei rider
+Primler ve ödüller	Bonus e premi
+Paket başı {0}	{0} a pacco
+not {0} / {1}	voto {0} / {1}
+%{0:0} ödendi	{0:0}% pagato
+borç bitti	debito saldato
+Taksit	Rata
+tahmini {0} · %{1:0.#}	circa {0} · {1:0.#}%
+henüz anlaşma yok	ancora nessun accordo
+{0} birikti · kesim {1}	{0} accumulati · chiusura {1}
+Yatırım turu	Round di investimento
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	{0} punti in sospeso diventano permanenti con fallimento o vendita. Hai {1} punti permanenti, ciclo {2}. Clicca per vedere le carte e i tipi di ordini speciali.
+İflas edip yeniden başla	Fallisci e ricomincia
+borcun; her gece kârının %{0:0}'i gidiyor	il tuo debito; ogni notte se ne va il {0:0}% del profitto
+birkaç gün borç vermiyor	niente prestiti per qualche giorno
+Borç al	Prendi il prestito
+geri ödeme {0}, her gece kârından pay alır	restituisci {0}, ogni notte prende una parte del profitto
+{0} kazandın, {1} kaybettin · net {2}	{0} vinte, {1} perse · netto {2}
+şans %{0:0}, günde 1 kez	{0:0}% di probabilità, una volta al giorno
+Yazı tura at	Lancia la moneta
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} di fatture = 1 esperienza
+ilk iflastan sonra açılır	si apre dopo il primo fallimento
+Müşteri neden seni seçsin?	Perché scegliere te?
+teslim süresi	tempo di consegna
+geç kalan	in ritardo
+Hizmet gücün	Il tuo servizio
+Şehrin talebi	Domanda in città
+geçen haftayla aynı	come la settimana scorsa
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} punti in una settimana
+%{0:0} payda rakipler kızar	Al {0:0}% di quota i rivali si arrabbiano
+Rakipler tetikte; %{0:0} payda saldırırlar	Rivali in allerta; attaccano al {0:0}% di quota
+Rakipler saldırıda: sık hamle bekle	I rivali attaccano: aspettati mosse frequenti
+satın aldın	acquistata da te
+fiyat kırıyor · {0} gün	taglia i prezzi · {0} giorni
+reklam veriyor · {0} gün	fa pubblicità · {0} giorni
+yatırım aldı · {0} gün	ha ricevuto fondi · {0} giorni
+Satın al · {0}	Compra · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} taglia i prezzi: ordini a {1} −{2:0}%, {3} giorni
+{0} · {1} gün daha	{0} · ancora {1} giorni
+{0} müşterisinin %{1:0}'i rakipte	Il {1:0}% dei clienti di {0} è con i rivali
+Geri kazan · {0}	Riconquista · {0}
+Rakipler	Rivali
+Kendi işlerin	Le tue attività
+En çok	Max
+sonra	dopo

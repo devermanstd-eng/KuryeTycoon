@@ -6924,3 +6924,313 @@ Sipariş #{0}	طلب #{0}
 Fatura: {0} gün	فاتورة: {0} أيام
 {0:0} dk	{0:0} د
 günlük kâr	الربح اليومي
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	متعاقدة
+{0} yeni	جديدة: {0}
+{0}. bölge	المنطقة {0}
+Son 7 günün günlük ortalama kârı	متوسط الربح اليومي لآخر 7 أيام
+Memnuniyet {0:0}/100	الرضا {0:0}/100
+iş ortağı	شريك أعمال
+%{0:0.#} komisyon	عمولة {0:0.#}%
+Ayrılabilir	قد يغادر
+Yalnız senin	معك فقط
+komisyon %{0:0.#} · sepet {1}–{2}	العمولة {0:0.#}% · السلة {1}–{2}
+Araba gerekir	يلزم سيارة
+Anlaş	تعاقد
+bu ay sipariş	طلبات هذا الشهر
+payın	حصتك
+Ayrıntı	التفاصيل
+Memnuniyet {0:0}/100, ayrılabilir	الرضا {0:0}/100، قد يغادر
+Dükkan zor durumda: {0}	المتجر يواجه صعوبة: {0}
+{0} · sözleşme {1} gün	{0} · العقد {1} يومًا
+Ortaklık seviyesi {0}. bölgede açılır	تُفتح مستويات الشراكة في المنطقة {0}
+{0} sonrası	بعد {0}
+komisyon +2 puan	العمولة +2 نقطة
+en üst komisyon	أعلى عمولة
+Şans %{0:0}	الاحتمال {0:0}%
+Yalnız seninle	معك وحدك
++%15 sipariş	طلبات +15%
++%15 sipariş, −3 puan	طلبات +15%، −3 نقاط
+Öncelikli mutfak	مطبخ بالأولوية
+açık · komisyon −{0:0} puan	مفعّل · العمولة −{0:0} نقاط
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} د، −{2:0} نقاط
+Ortaklık Sv {0}	الشراكة مستوى {0}
+Sv {0}: ×{1:0.#}	مستوى {0}: ×{1:0.#}
+Seviye al	اشترِ مستوى
+{0} seviye al	اشترِ {0} مستويات
+Teklif et (şans %{0:0})	قدّم عرضًا (الاحتمال {0:0}%)
+{0} primle teklif et (şans %{1:0})	عرض مع مكافأة {0} (الاحتمال {1:0}%)
+sepet	السلة
+Tahmini kazanç	الربح المقدّر
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	تقدير تقريبي حسب الربح الفعلي لمتاجرك الأخرى خلال آخر 7 أيام.
+Kendini çıkarır	يسترد تكلفته
+Ağır sipariş gelir	تأتي طلبات ثقيلة
+~{0} günde	خلال ~{0} يومًا
+bir kez ödenir	دفعة واحدة
+Yeni dükkanla kendi anlaşsın	يتعاقد بنفسه مع متاجر جديدة
+Dükkana yatırsın	يستثمر في المتاجر
+her sabah kasadan en çok	من الصندوق كل صباح كحد أقصى
+Maaşı {0}/ay	الراتب {0}/شهر
+{0} · yetenek %{1:0}	{0} · الموهبة {1:0}%
+Uzmanlık	التخصص
+Yeni sözleşme	عقود جديدة
+Yenileme	التجديدات
+Verdiği karar	قرارات اتخذها
+Dükkan seviyesi	مستويات المتاجر
+Bütün müdürler	كل المديرين
+{0} dükkan · {1} anlaşmalı	المتاجر: {0} · المتعاقدة: {1}
+{0} yeni dükkan	متاجر جديدة: {0}
+Bölge müdürü {0}. bölgede açılır	يُفتح مدير المنطقة في المنطقة {0}
+Müdür · seviye {0}	مدير · المستوى {0}
+{0}/gün	{0}/يوم
+Sv {0}: {1} gün	مستوى {0}: {1} يومًا
+en üst	الأقصى
+Sipariş hücumu	موجة طلبات
+sürüyor	جارية
+2 saat sipariş ×{0:0.#}	طلبات ×{0:0.#} لساعتين
+{0} hazır	جاهزة {0}
+Başlat	ابدأ
+Filo merkezi Sv {0}	مركز الأسطول مستوى {0}
++{0} kurye hesabı	حسابات السعاة: +{0}
+{0} kalır	يبقى {0}
+{0} eksik	ينقص {0}
+fatura bugün	الفاتورة اليوم
+{0} gün sonra fatura	الفاتورة بعد {0} يومًا
+Liste	قائمة
+Şirketin değeri	قيمة الشركة
+Ortala	توسيط
+proje seç	اختر مشروعًا
+Ofis Sv {0}	المكتب م. {0}
+ Sv {0}	 م. {0}
+tamam	تم
+kalıcı bonus	مكافأة دائمة
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} يومًا
+Sıradan çıkar	أزل من الطابور
+Sıraya ekle	أضف إلى الطابور
+Önce "{0}" al	احصل على "{0}" أولًا
+{0} / {1} proje	المشاريع: {0} / {1}
+Seviye {0}	المستوى {0}
+{0:0} gün	{0:0} يومًا
+Yükselt	رقِّ
+Araştır	ابحث
+Sıradaki: {0}	التالي: {0}
+Günlük kâr	الربح اليومي
+7 günün ortalaması	متوسط 7 أيام
+Satarsan	إذا بعت
+cebinde {0}	لديك {0}
+Son 3 gün	آخر 3 أيام
+Komisyon çarpanı	مضاعف العمولة
+Geliştirmelerin günlük gideri	التكلفة اليومية للتطويرات
+Gidişat	الاتجاهات
+Kaçanlar	الضائعة
+günde {0} · en iyi {1}	{0} يوميًا · الأفضل {1}
+ortalama %{0:0.#} · {1} sipariş	المتوسط {0:0.#}% · {1} طلبًا
+günde ~{0}	~{0} يوميًا
+dönem sonundaki değer	القيمة في نهاية الفترة
+Hangi saatte sipariş kaçıyor?	متى تضيع الطلبات؟
+Kaçan	الضائعة
+Gelen	الواردة
+Kurye açığı	نقص السعاة
+Saat saat	ساعة بساعة
+Son 7 gün, saat saat	آخر 7 أيام، ساعة بساعة
+Haritada	الخريطة
+Ne yapmalı?	ماذا تفعل؟
+kurye eksik	نقص سعاة
+kurye boş	سعاة متفرغون
+dengede	متوازن
+Gece kuryesi az	سعاة الليل قليلون
+gece siparişlerinin %{0:0}'i kaçıyor	يضيع {0:0}% من طلبات الليل
+Aday bul	ابحث عن مرشحين
+{0}, {1} arası	{0}، {1}
+siparişlerin %{0:0}'i kaçıyor	يضيع {0:0}% من الطلبات
+mikro hub kuryeleri oraya yakın bekletir	المركز المصغّر يبقي السعاة قريبين
+prim daha çok kuryeyi çevrimiçi yapar	المكافأة تجلب سعاة أكثر
+Geliştirmeye bak	انظر التطويرات
+Primi artır	ارفع المكافأة
+{0:00}:00 civarı {1:0} kurye eksik	حوالي {0:00}:00 ينقص {1:0} سعاة
+akşam primi şimdi %{0:0}	مكافأة المساء الآن {0:0}%
+akşam primi kapalı	مكافأة المساء متوقفة
+Kurye bul	ابحث عن سعاة
+{0:00}:00 civarı {1:0} kurye boş	حوالي {0:00}:00 يوجد {1:0} سعاة متفرغين
+işletmelere teslimat bu saatlere paket getirir	توصيل الشركات يملأ هذه الساعات
+yeni dükkanla anlaş	تعاقد مع متجر جديد
+Dükkanlara bak	انظر المتاجر
+Her şey yolunda	كل شيء على ما يرام
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	طلبات ضائعة قليلة، والسعاة يكفون في كل ساعة.
+Akşam primi	مكافأة المساء
+Öğle primi	مكافأة الغداء
+Kötü hava	طقس سيئ
+Sürpriz prim	مكافأة مفاجئة
+Haftalık ödül	مكافأة أسبوعية
+Aylık ödül	مكافأة شهرية
+Öne çıkarma	إبراز المتاجر
+otomatik	تلقائي
+sabah, öğle	صباحًا وظهرًا
+sabah	صباحًا
+öğle	ظهرًا
+{0} üye	{0} عضوًا
+her gün {0}–{1}	يوميًا {0}–{1}
+kuryelere ek ödeme	أجر إضافي للسعاة
+Bugün bu saatte iptal	ملغاة اليوم في هذه الساعات
+kötü havada kendiliğinden	يعمل تلقائيًا في الطقس السيئ
+sipariş ×{0:0.00}	الطلبات ×{0:0.00}
+Kurye hava bonusu	مكافأة الطقس للسعاة
+Müşteri hava ücreti	رسوم الطقس على الزبون
+cumartesi, pazar	السبت والأحد
+Sabah {0}–{1}	الصباح {0}–{1}
+Öğle {0}–{1}	الظهر {0}–{1}
+hafta içi, saatini şirket seçer	أيام الأسبوع، والشركة تختار الساعات
+her pazartesi sıfırlanır	تُصفَّر كل اثنين
+her ay başında sıfırlanır	تُصفَّر كل شهر
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	كل ساعٍ يبلغ الهدف يحصل على هذه المكافأة. إن تجاوزت ربح تلك التوصيلات فستخسر.
+Kurye başına ödül	المكافأة لكل ساعٍ
+Hedefi tutturan	بلغوا الهدف
+{0} paketten kârın	ربحك من {0} طردًا
+dükkanlar reklam için öder	المتاجر تدفع للإعلان
+Reklamlı dükkan	متجر مُعلَن عنه
+Teslimat puanı	تقييم التوصيل
+−{0:0.00} yıldız	−{0:0.00} نجمة
+{0} dükkan · {1}	المتاجر: {0} · {1}
+Toplam gelir	إجمالي الدخل
+Üyeler daha sık sipariş verir	الأعضاء يطلبون أكثر
+Aylık üyelik ücreti	رسوم العضوية الشهرية
+{0} üstü sepette teslimat	التوصيل لسلة فوق {0}
+ücretsiz	مجاني
+Kur	أنشئ
+aylık ücret	رسوم شهرية
+{0} (hedef {1:0})	{0} (الهدف {1:0})
+Üyelerin siparişi	طلبات الأعضاء
+Dün kalan	المتبقي أمس
+Toplam üyelik geliri	إجمالي دخل العضوية
+Çevrimiçi kurye	السعاة المتصلون
+artar	يزداد
++1 paket	+1 طرد
+Sipariş reddi	رفض الطلبات
+Her sabah kendi dolsun	تعبئة تلقائية كل صباح
+hedef %{0:0}	الهدف {0:0}%
+Reyonu doldur	املأ هذا القسم
+dolu	ممتلئ
+Kendi marketin	متجرك الخاص
+komisyon yok	بلا عمولة
+bugün sipariş	طلبات اليوم
+bugün brüt kâr	الربح الإجمالي اليوم
+Stokta yoktu	غير متوفر
+{0} toplayıcı	{0} مجهّزين
+Hepsini doldur · {0}	املأ الكل · {0}
+Raflar dolu	الرفوف ممتلئة
+günlük gider	التكلفة اليومية
+brüt marj	الهامش الإجمالي
+Toplayıcı	المجهّزون
+Henüz kilitli	ما زال مقفلًا
+Marketi aç	افتح المتجر
+Popülerlik {0:0.00}	الشعبية {0:0.00}
+{0} · menü {1}/3	{0} · القائمة {1}/3
+dün net	الصافي أمس
+Bugünkü satış	مبيعات اليوم
+Toplam kalan	إجمالي المتبقي
+Açıldığından beri	مفتوح منذ
+marka	علامات
+İlk marka	العلامة الأولى
+Yeni marka	علامة جديدة
+Mutfağı kur	أنشئ المطبخ
+Ödenecek	مستحقات
+Gelir gider	الدخل والإنفاق
+Ek para	مال إضافي
+bugün net	الصافي اليوم
+günlük sabit gider	تكلفة ثابتة يوميًا
+30 günde ödenecek	مستحق خلال 30 يومًا
+kendi ödenir	يُدفع تلقائيًا
+geç	متأخر
+haciz {0} gün sonra	الحجز بعد {0} يومًا
+{0}. fatura / {1}	فاتورة {0} / {1}
+son gün {0}	آخر موعد {0}
+İşletme faturası	فاتورة التشغيل
+Gelecek fatura	الفاتورة التالية
+birikiyor	يتراكم
+her gece kârının %{0:0}'i	{0:0}% من ربحك كل ليلة
+Vergi borcu	دين ضريبي
+her gün %2 büyür	يزيد 2% كل يوم
+Acil banka kredisi	قرض بنكي طارئ
+her gün {0}	{0} كل يوم
+Kredi taksidi	قسط القرض
+{0} kaldı	متبقٍّ {0}
+Kurye kazançları	أرباح السعاة
+{0} kesimi	تسوية {0}
+Yatacak kurye ödemeleri	دفعات السعاة قيد التحويل
+Geçici vergi	ضريبة مقدّمة
+tahmini	تقديري
+Destek maaşları	رواتب الدعم
+ay başında	في بداية الشهر
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	سيأخذ المحصّل {0:0}% من ربحك الليلة
+Ek para bul	دبّر مالًا
+Vergi borcu {0}, her gün %2 büyür	دين ضريبي {0}، يزيد 2% يوميًا
+Fatura için {0} eksik, {1} gün kaldı	ينقص الفاتورة {0}، بقي {1} يومًا
+Şartlar	الشروط
+Ödenecek bir şey yok	لا شيء للدفع
+Ödenenler	فواتير مدفوعة
+{0} günde kazanırsın	ستكسب خلال {0} يومًا
+Ödeyince	عند الدفع
+1 kart seç	اختر بطاقة
+Kâğıdı aç	افتح الورقة
+Borç bul	اقترض
+Tutar her gece büyür.	المبلغ يكبر كل ليلة.
+Taksiti öde	ادفع القسط
+Kurulum kredisi	قرض التأسيس
+Öde · {0}	ادفع · {0}
+Aldığın	ما اقترضته
+Şimdiye dek kestiği	ما أخذه حتى الآن
+Borcu kapat	سدّد الدين
+Ortalama vergi	متوسط الضريبة
+Bu yıl ödenen	مدفوع هذا العام
+Vergi dökümü	تفاصيل الضريبة
+Bu yılın vergisi	ضريبة هذا العام
+Destek ekibine bak	انظر فريق الدعم
+dün	أمس
+Geçen hafta	الأسبوع الماضي
+Erken öde	سداد مبكر
+Kurye sigortası	تأمين السعاة
+Kurye ödemesi	أجور السعاة
+Primler ve ödüller	المكافآت والجوائز
+Paket başı {0}	{0} لكل طرد
+not {0} / {1}	التصنيف {0} / {1}
+%{0:0} ödendi	سُدّد {0:0}%
+borç bitti	سُدّد الدين
+Taksit	القسط
+tahmini {0} · %{1:0.#}	تقديرًا {0} · {1:0.#}%
+henüz anlaşma yok	لا اتفاق بعد
+{0} birikti · kesim {1}	تجمّع {0} · التسوية {1}
+Yatırım turu	جولة استثمار
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	تصبح {0} نقطة معلّقة دائمة عند الإفلاس أو البيع. لديك {1} نقطة دائمة، الدورة {2}. انقر لرؤية بطاقاتك وأنواع الطلبات الخاصة.
+İflas edip yeniden başla	أفلس وابدأ من جديد
+borcun; her gece kârının %{0:0}'i gidiyor	دينك؛ يذهب {0:0}% من ربحك كل ليلة
+birkaç gün borç vermiyor	لا قروض لبضعة أيام
+Borç al	اقترض
+geri ödeme {0}, her gece kârından pay alır	تعيد {0}، ويأخذ حصة من ربحك كل ليلة
+{0} kazandın, {1} kaybettin · net {2}	ربحت {0}، خسرت {1} · الصافي {2}
+şans %{0:0}, günde 1 kez	احتمال {0:0}%، مرة في اليوم
+Yazı tura at	ارمِ العملة
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} فواتير = 1 خبرة
+ilk iflastan sonra açılır	يُفتح بعد أول إفلاس
+Müşteri neden seni seçsin?	لماذا يختارك الزبون؟
+teslim süresi	زمن التوصيل
+geç kalan	متأخرة
+Hizmet gücün	خدمتك
+Şehrin talebi	طلب المدينة
+geçen haftayla aynı	مثل الأسبوع الماضي
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} نقطة منذ أسبوع
+%{0:0} payda rakipler kızar	عند حصة {0:0}% يغضب المنافسون
+Rakipler tetikte; %{0:0} payda saldırırlar	المنافسون متيقظون؛ يهاجمون عند {0:0}%
+Rakipler saldırıda: sık hamle bekle	المنافسون يهاجمون: توقّع تحركات متكررة
+satın aldın	اشتريته
+fiyat kırıyor · {0} gün	يخفض الأسعار · {0} يومًا
+reklam veriyor · {0} gün	يعلن · {0} يومًا
+yatırım aldı · {0} gün	حصل على استثمار · {0} يومًا
+Satın al · {0}	اشترِ · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} يخفض الأسعار: طلبات {1} −{2:0}%، {3} يومًا
+{0} · {1} gün daha	{0} · {1} يومًا أخرى
+{0} müşterisinin %{1:0}'i rakipte	{1:0}% من زبائن {0} لدى المنافسين
+Geri kazan · {0}	استعدهم · {0}
+Rakipler	المنافسون
+Kendi işlerin	أعمالك
+En çok	الأقصى
+sonra	بعدها

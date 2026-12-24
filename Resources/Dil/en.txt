@@ -6924,3 +6924,313 @@ Sipariş #{0}	Order #{0}
 Fatura: {0} gün	Bill: {0} days
 {0:0} dk	{0:0} min
 günlük kâr	daily profit
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	Signed
+{0} yeni	{0} new
+{0}. bölge	District {0}
+Son 7 günün günlük ortalama kârı	Average daily profit over the last 7 days
+Memnuniyet {0:0}/100	Satisfaction {0:0}/100
+iş ortağı	business partner
+%{0:0.#} komisyon	{0:0.#}% commission
+Ayrılabilir	May leave
+Yalnız senin	Yours only
+komisyon %{0:0.#} · sepet {1}–{2}	commission {0:0.#}% · basket {1}–{2}
+Araba gerekir	Needs a car
+Anlaş	Sign
+bu ay sipariş	orders this month
+payın	your share
+Ayrıntı	Details
+Memnuniyet {0:0}/100, ayrılabilir	Satisfaction {0:0}/100, may leave
+Dükkan zor durumda: {0}	Shop is struggling: {0}
+{0} · sözleşme {1} gün	{0} · contract {1} days
+Ortaklık seviyesi {0}. bölgede açılır	Partnership levels unlock in district {0}
+{0} sonrası	after {0}
+komisyon +2 puan	commission +2 points
+en üst komisyon	highest commission
+Şans %{0:0}	Chance {0:0}%
+Yalnız seninle	Only with you
++%15 sipariş	+15% orders
++%15 sipariş, −3 puan	+15% orders, −3 points
+Öncelikli mutfak	Priority kitchen
+açık · komisyon −{0:0} puan	on · commission −{0:0} points
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} min, −{2:0} points
+Ortaklık Sv {0}	Partnership Lv {0}
+Sv {0}: ×{1:0.#}	Lv {0}: ×{1:0.#}
+Seviye al	Buy level
+{0} seviye al	Buy {0} levels
+Teklif et (şans %{0:0})	Make offer (chance {0:0}%)
+{0} primle teklif et (şans %{1:0})	Offer with {0} bonus (chance {1:0}%)
+sepet	basket
+Tahmini kazanç	Estimated earnings
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	A rough estimate based on the real profit of your other shops over the last 7 days.
+Kendini çıkarır	Pays for itself
+Ağır sipariş gelir	Heavy orders come in
+~{0} günde	in ~{0} days
+bir kez ödenir	one-time payment
+Yeni dükkanla kendi anlaşsın	Sign new shops on their own
+Dükkana yatırsın	Invest in shops
+her sabah kasadan en çok	of the cash each morning, at most
+Maaşı {0}/ay	Salary {0}/month
+{0} · yetenek %{1:0}	{0} · talent {1:0}%
+Uzmanlık	Specialty
+Yeni sözleşme	New contracts
+Yenileme	Renewals
+Verdiği karar	Decisions made
+Dükkan seviyesi	Shop levels
+Bütün müdürler	All managers
+{0} dükkan · {1} anlaşmalı	{0} shops · {1} signed
+{0} yeni dükkan	{0} new shops
+Bölge müdürü {0}. bölgede açılır	District manager unlocks in district {0}
+Müdür · seviye {0}	Manager · level {0}
+{0}/gün	{0}/day
+Sv {0}: {1} gün	Lv {0}: {1} days
+en üst	max
+Sipariş hücumu	Order rush
+sürüyor	in progress
+2 saat sipariş ×{0:0.#}	2 hours of orders ×{0:0.#}
+{0} hazır	ready {0}
+Başlat	Start
+Filo merkezi Sv {0}	Fleet center Lv {0}
++{0} kurye hesabı	+{0} courier accounts
+{0} kalır	{0} left
+{0} eksik	{0} short
+fatura bugün	bill due today
+{0} gün sonra fatura	bill in {0} days
+Liste	List
+Şirketin değeri	Company value
+Ortala	Center
+proje seç	pick a project
+Ofis Sv {0}	Office Lv {0}
+ Sv {0}	 Lv {0}
+tamam	done
+kalıcı bonus	permanent bonus
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} days
+Sıradan çıkar	Remove from queue
+Sıraya ekle	Add to queue
+Önce "{0}" al	Get "{0}" first
+{0} / {1} proje	{0} / {1} projects
+Seviye {0}	Level {0}
+{0:0} gün	{0:0} days
+Yükselt	Upgrade
+Araştır	Research
+Sıradaki: {0}	Next: {0}
+Günlük kâr	Daily profit
+7 günün ortalaması	7-day average
+Satarsan	If you sell
+cebinde {0}	you have {0}
+Son 3 gün	Last 3 days
+Komisyon çarpanı	Commission multiplier
+Geliştirmelerin günlük gideri	Daily cost of upgrades
+Gidişat	Trends
+Kaçanlar	Lost
+günde {0} · en iyi {1}	{0} a day · best {1}
+ortalama %{0:0.#} · {1} sipariş	average {0:0.#}% · {1} orders
+günde ~{0}	~{0} a day
+dönem sonundaki değer	value at the end of the period
+Hangi saatte sipariş kaçıyor?	When do you lose orders?
+Kaçan	Lost
+Gelen	Received
+Kurye açığı	Courier gap
+Saat saat	Hour by hour
+Son 7 gün, saat saat	Last 7 days, hour by hour
+Haritada	On map
+Ne yapmalı?	What to do?
+kurye eksik	couriers short
+kurye boş	couriers idle
+dengede	balanced
+Gece kuryesi az	Too few night couriers
+gece siparişlerinin %{0:0}'i kaçıyor	{0:0}% of night orders are lost
+Aday bul	Find couriers
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	{0:0}% of orders are lost
+mikro hub kuryeleri oraya yakın bekletir	a micro hub keeps couriers nearby
+prim daha çok kuryeyi çevrimiçi yapar	a bonus brings more couriers online
+Geliştirmeye bak	See upgrades
+Primi artır	Raise bonus
+{0:00}:00 civarı {1:0} kurye eksik	{1:0} couriers short around {0:00}:00
+akşam primi şimdi %{0:0}	evening bonus is {0:0}% now
+akşam primi kapalı	evening bonus is off
+Kurye bul	Find couriers
+{0:00}:00 civarı {1:0} kurye boş	{1:0} couriers idle around {0:00}:00
+işletmelere teslimat bu saatlere paket getirir	business deliveries fill these hours
+yeni dükkanla anlaş	sign a new shop
+Dükkanlara bak	See shops
+Her şey yolunda	All is well
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Few lost orders, and enough couriers at every hour.
+Akşam primi	Evening bonus
+Öğle primi	Lunch bonus
+Kötü hava	Bad weather
+Sürpriz prim	Surprise bonus
+Haftalık ödül	Weekly reward
+Aylık ödül	Monthly reward
+Öne çıkarma	Promotion
+otomatik	automatic
+sabah, öğle	morning, noon
+sabah	morning
+öğle	noon
+{0} üye	{0} members
+her gün {0}–{1}	every day {0}–{1}
+kuryelere ek ödeme	extra pay for couriers
+Bugün bu saatte iptal	Cancelled in these hours today
+kötü havada kendiliğinden	switches on in bad weather
+sipariş ×{0:0.00}	orders ×{0:0.00}
+Kurye hava bonusu	Courier weather bonus
+Müşteri hava ücreti	Customer weather fee
+cumartesi, pazar	Saturday, Sunday
+Sabah {0}–{1}	Morning {0}–{1}
+Öğle {0}–{1}	Lunch {0}–{1}
+hafta içi, saatini şirket seçer	weekdays, the company picks the hours
+her pazartesi sıfırlanır	resets every Monday
+her ay başında sıfırlanır	resets every month
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Every courier who reaches the goal gets this reward. If it exceeds the profit from those deliveries, you lose money.
+Kurye başına ödül	Reward per courier
+Hedefi tutturan	Reached the goal
+{0} paketten kârın	Your profit from {0} parcels
+dükkanlar reklam için öder	shops pay for ads
+Reklamlı dükkan	Advertised shop
+Teslimat puanı	Delivery rating
+−{0:0.00} yıldız	−{0:0.00} stars
+{0} dükkan · {1}	{0} shops · {1}
+Toplam gelir	Total income
+Üyeler daha sık sipariş verir	Members order more often
+Aylık üyelik ücreti	Monthly membership fee
+{0} üstü sepette teslimat	Delivery on baskets over {0}
+ücretsiz	free
+Kur	Set up
+aylık ücret	monthly fee
+{0} (hedef {1:0})	{0} (goal {1:0})
+Üyelerin siparişi	Member orders
+Dün kalan	Left over yesterday
+Toplam üyelik geliri	Total membership income
+Çevrimiçi kurye	Couriers online
+artar	more
++1 paket	+1 parcel
+Sipariş reddi	Declined orders
+Her sabah kendi dolsun	Restock itself every morning
+hedef %{0:0}	target {0:0}%
+Reyonu doldur	Fill this aisle
+dolu	full
+Kendi marketin	Your own market
+komisyon yok	no commission
+bugün sipariş	orders today
+bugün brüt kâr	gross profit today
+Stokta yoktu	Out of stock
+{0} toplayıcı	{0} pickers
+Hepsini doldur · {0}	Fill all · {0}
+Raflar dolu	Shelves are full
+günlük gider	daily cost
+brüt marj	gross margin
+Toplayıcı	Pickers
+Henüz kilitli	Still locked
+Marketi aç	Open market
+Popülerlik {0:0.00}	Popularity {0:0.00}
+{0} · menü {1}/3	{0} · menu {1}/3
+dün net	net yesterday
+Bugünkü satış	Sales today
+Toplam kalan	Total left over
+Açıldığından beri	Open for
+marka	brands
+İlk marka	First brand
+Yeni marka	New brand
+Mutfağı kur	Set up kitchen
+Ödenecek	To pay
+Gelir gider	In & out
+Ek para	Extra cash
+bugün net	net today
+günlük sabit gider	fixed daily cost
+30 günde ödenecek	due in 30 days
+kendi ödenir	paid automatically
+geç	late
+haciz {0} gün sonra	seizure in {0} days
+{0}. fatura / {1}	bill {0} / {1}
+son gün {0}	due {0}
+İşletme faturası	Operating bill
+Gelecek fatura	Next bill
+birikiyor	building up
+her gece kârının %{0:0}'i	{0:0}% of your profit every night
+Vergi borcu	Tax debt
+her gün %2 büyür	grows 2% every day
+Acil banka kredisi	Emergency bank loan
+her gün {0}	{0} every day
+Kredi taksidi	Loan installment
+{0} kaldı	{0} left
+Kurye kazançları	Courier earnings
+{0} kesimi	cut on {0}
+Yatacak kurye ödemeleri	Courier payouts on the way
+Geçici vergi	Advance tax
+tahmini	estimate
+Destek maaşları	Support salaries
+ay başında	at the start of the month
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	The collector takes {0:0}% of your profit tonight
+Ek para bul	Get extra cash
+Vergi borcu {0}, her gün %2 büyür	Tax debt {0}, grows 2% every day
+Fatura için {0} eksik, {1} gün kaldı	{0} short for the bill, {1} days left
+Şartlar	Terms
+Ödenecek bir şey yok	Nothing to pay
+Ödenenler	Paid bills
+{0} günde kazanırsın	You'd earn in {0} days
+Ödeyince	When paid
+1 kart seç	pick 1 card
+Kâğıdı aç	Open the paper
+Borç bul	Borrow
+Tutar her gece büyür.	The amount grows every night.
+Taksiti öde	Pay installment
+Kurulum kredisi	Startup loan
+Öde · {0}	Pay · {0}
+Aldığın	You borrowed
+Şimdiye dek kestiği	Taken so far
+Borcu kapat	Close the debt
+Ortalama vergi	Average tax
+Bu yıl ödenen	Paid this year
+Vergi dökümü	Tax details
+Bu yılın vergisi	This year's tax
+Destek ekibine bak	See support team
+dün	yesterday
+Geçen hafta	Last week
+Erken öde	Pay early
+Kurye sigortası	Courier insurance
+Kurye ödemesi	Courier pay
+Primler ve ödüller	Bonuses and rewards
+Paket başı {0}	{0} per parcel
+not {0} / {1}	score {0} / {1}
+%{0:0} ödendi	{0:0}% paid
+borç bitti	debt is paid off
+Taksit	Installment
+tahmini {0} · %{1:0.#}	est. {0} · {1:0.#}%
+henüz anlaşma yok	no deal yet
+{0} birikti · kesim {1}	{0} saved up · cut {1}
+Yatırım turu	Investment round
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	{0} pending points become permanent when you go bankrupt or sell. You have {1} permanent points, cycle {2}. Click for your cards and special order types.
+İflas edip yeniden başla	Go bankrupt and start over
+borcun; her gece kârının %{0:0}'i gidiyor	your debt; {0:0}% of your profit goes every night
+birkaç gün borç vermiyor	no loans for a few days
+Borç al	Borrow
+geri ödeme {0}, her gece kârından pay alır	pay back {0}, takes a share of your profit every night
+{0} kazandın, {1} kaybettin · net {2}	won {0}, lost {1} · net {2}
+şans %{0:0}, günde 1 kez	{0:0}% chance, once a day
+Yazı tura at	Flip the coin
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} of bills = 1 experience
+ilk iflastan sonra açılır	opens after your first bankruptcy
+Müşteri neden seni seçsin?	Why should customers pick you?
+teslim süresi	delivery time
+geç kalan	late
+Hizmet gücün	Your service
+Şehrin talebi	City demand
+geçen haftayla aynı	same as last week
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} points since last week
+%{0:0} payda rakipler kızar	Rivals get angry at {0:0}% share
+Rakipler tetikte; %{0:0} payda saldırırlar	Rivals are alert; they attack at {0:0}% share
+Rakipler saldırıda: sık hamle bekle	Rivals are attacking: expect frequent moves
+satın aldın	you bought them
+fiyat kırıyor · {0} gün	cutting prices · {0} days
+reklam veriyor · {0} gün	advertising · {0} days
+yatırım aldı · {0} gün	got investment · {0} days
+Satın al · {0}	Buy · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} is cutting prices: {1} orders −{2:0}%, {3} days
+{0} · {1} gün daha	{0} · {1} more days
+{0} müşterisinin %{1:0}'i rakipte	{1:0}% of {0} customers are with rivals
+Geri kazan · {0}	Win back · {0}
+Rakipler	Rivals
+Kendi işlerin	Your ventures
+En çok	Max
+sonra	then

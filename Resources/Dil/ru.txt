@@ -6924,3 +6924,313 @@ Sipariş #{0}	Заказ #{0}
 Fatura: {0} gün	Счёт: {0} дн.
 {0:0} dk	{0:0} мин
 günlük kâr	прибыль в день
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	С договором
+{0} yeni	Новых: {0}
+{0}. bölge	Район {0}
+Son 7 günün günlük ortalama kârı	Средняя прибыль в день за последние 7 дней
+Memnuniyet {0:0}/100	Удовлетворённость {0:0}/100
+iş ortağı	деловой партнёр
+%{0:0.#} komisyon	комиссия {0:0.#}%
+Ayrılabilir	Может уйти
+Yalnız senin	Только с вами
+komisyon %{0:0.#} · sepet {1}–{2}	комиссия {0:0.#}% · корзина {1}–{2}
+Araba gerekir	Нужна машина
+Anlaş	Договор
+bu ay sipariş	заказов за месяц
+payın	ваша доля
+Ayrıntı	Подробности
+Memnuniyet {0:0}/100, ayrılabilir	Удовлетворённость {0:0}/100, может уйти
+Dükkan zor durumda: {0}	У заведения трудности: {0}
+{0} · sözleşme {1} gün	{0} · договор: {1} дн.
+Ortaklık seviyesi {0}. bölgede açılır	Уровни партнёрства открываются в районе {0}
+{0} sonrası	после {0}
+komisyon +2 puan	комиссия +2 пункта
+en üst komisyon	максимальная комиссия
+Şans %{0:0}	Шанс {0:0}%
+Yalnız seninle	Только с вами
++%15 sipariş	+15% заказов
++%15 sipariş, −3 puan	+15% заказов, −3 пункта
+Öncelikli mutfak	Приоритет на кухне
+açık · komisyon −{0:0} puan	включён · комиссия −{0:0} п.
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} мин, −{2:0} п.
+Ortaklık Sv {0}	Партнёрство, ур. {0}
+Sv {0}: ×{1:0.#}	Ур. {0}: ×{1:0.#}
+Seviye al	Купить уровень
+{0} seviye al	Купить уровней: {0}
+Teklif et (şans %{0:0})	Предложить (шанс {0:0}%)
+{0} primle teklif et (şans %{1:0})	Предложить с бонусом {0} (шанс {1:0}%)
+sepet	корзина
+Tahmini kazanç	Ожидаемый доход
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	Примерная оценка по реальной прибыли других ваших заведений за 7 дней.
+Kendini çıkarır	Окупится
+Ağır sipariş gelir	Бывают тяжёлые заказы
+~{0} günde	за ~{0} дн.
+bir kez ödenir	разовый платёж
+Yeni dükkanla kendi anlaşsın	Сам заключает договоры
+Dükkana yatırsın	Вкладывает в заведения
+her sabah kasadan en çok	из кассы каждое утро, не более
+Maaşı {0}/ay	Зарплата {0}/мес.
+{0} · yetenek %{1:0}	{0} · талант {1:0}%
+Uzmanlık	Специализация
+Yeni sözleşme	Новые договоры
+Yenileme	Продления
+Verdiği karar	Принятые решения
+Dükkan seviyesi	Уровни заведений
+Bütün müdürler	Все управляющие
+{0} dükkan · {1} anlaşmalı	Заведений: {0} · с договором: {1}
+{0} yeni dükkan	Новых заведений: {0}
+Bölge müdürü {0}. bölgede açılır	Управляющий районом — с района {0}
+Müdür · seviye {0}	Управляющий · уровень {0}
+{0}/gün	{0}/день
+Sv {0}: {1} gün	Ур. {0}: {1} дн.
+en üst	макс.
+Sipariş hücumu	Наплыв заказов
+sürüyor	идёт
+2 saat sipariş ×{0:0.#}	2 ч заказов ×{0:0.#}
+{0} hazır	готово {0}
+Başlat	Начать
+Filo merkezi Sv {0}	Центр автопарка, ур. {0}
++{0} kurye hesabı	Аккаунтов курьеров: +{0}
+{0} kalır	останется {0}
+{0} eksik	не хватает {0}
+fatura bugün	счёт сегодня
+{0} gün sonra fatura	счёт через {0} дн.
+Liste	Список
+Şirketin değeri	Стоимость компании
+Ortala	По центру
+proje seç	выберите проект
+Ofis Sv {0}	Офис, ур. {0}
+ Sv {0}	 ур. {0}
+tamam	готово
+kalıcı bonus	постоянный бонус
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} дн.
+Sıradan çıkar	Убрать из очереди
+Sıraya ekle	В очередь
+Önce "{0}" al	Сначала «{0}»
+{0} / {1} proje	Проекты: {0} / {1}
+Seviye {0}	Уровень {0}
+{0:0} gün	{0:0} дн.
+Yükselt	Улучшить
+Araştır	Исследовать
+Sıradaki: {0}	Далее: {0}
+Günlük kâr	Прибыль в день
+7 günün ortalaması	среднее за 7 дней
+Satarsan	При продаже
+cebinde {0}	у вас {0}
+Son 3 gün	Последние 3 дня
+Komisyon çarpanı	Множитель комиссии
+Geliştirmelerin günlük gideri	Расходы на улучшения в день
+Gidişat	Динамика
+Kaçanlar	Потери
+günde {0} · en iyi {1}	{0} в день · лучший: {1}
+ortalama %{0:0.#} · {1} sipariş	в среднем {0:0.#}% · заказов: {1}
+günde ~{0}	~{0} в день
+dönem sonundaki değer	значение на конец периода
+Hangi saatte sipariş kaçıyor?	Когда теряются заказы?
+Kaçan	Потеряно
+Gelen	Поступило
+Kurye açığı	Нехватка курьеров
+Saat saat	По часам
+Son 7 gün, saat saat	Последние 7 дней, по часам
+Haritada	На карте
+Ne yapmalı?	Что делать?
+kurye eksik	не хватает
+kurye boş	свободны
+dengede	баланс
+Gece kuryesi az	Мало ночных курьеров
+gece siparişlerinin %{0:0}'i kaçıyor	теряется {0:0}% ночных заказов
+Aday bul	Найти кандидатов
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	теряется {0:0}% заказов
+mikro hub kuryeleri oraya yakın bekletir	микрохаб держит курьеров рядом
+prim daha çok kuryeyi çevrimiçi yapar	премия выводит на линию больше курьеров
+Geliştirmeye bak	К улучшениям
+Primi artır	Поднять премию
+{0:00}:00 civarı {1:0} kurye eksik	Около {0:00}:00 не хватает курьеров: {1:0}
+akşam primi şimdi %{0:0}	вечерняя премия сейчас {0:0}%
+akşam primi kapalı	вечерняя премия выключена
+Kurye bul	Найти курьеров
+{0:00}:00 civarı {1:0} kurye boş	Около {0:00}:00 свободно курьеров: {1:0}
+işletmelere teslimat bu saatlere paket getirir	доставка для бизнеса заполнит эти часы
+yeni dükkanla anlaş	заключите договор с новым заведением
+Dükkanlara bak	К заведениям
+Her şey yolunda	Всё в порядке
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Потерь мало, курьеров хватает в любое время.
+Akşam primi	Вечерняя премия
+Öğle primi	Обеденная премия
+Kötü hava	Непогода
+Sürpriz prim	Внезапная премия
+Haftalık ödül	Награда за неделю
+Aylık ödül	Награда за месяц
+Öne çıkarma	Продвижение
+otomatik	автоматически
+sabah, öğle	утро, обед
+sabah	утро
+öğle	обед
+{0} üye	Участников: {0}
+her gün {0}–{1}	ежедневно {0}–{1}
+kuryelere ek ödeme	доплата курьерам
+Bugün bu saatte iptal	Отменено сегодня в эти часы
+kötü havada kendiliğinden	включается в непогоду
+sipariş ×{0:0.00}	заказы ×{0:0.00}
+Kurye hava bonusu	Погодная доплата курьеру
+Müşteri hava ücreti	Погодный сбор с клиента
+cumartesi, pazar	суббота, воскресенье
+Sabah {0}–{1}	Утро {0}–{1}
+Öğle {0}–{1}	Обед {0}–{1}
+hafta içi, saatini şirket seçer	по будням, часы выбирает компания
+her pazartesi sıfırlanır	сбрасывается по понедельникам
+her ay başında sıfırlanır	сбрасывается каждый месяц
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Награду получает каждый курьер, выполнивший цель. Если она больше прибыли с этих доставок, вы теряете деньги.
+Kurye başına ödül	Награда на курьера
+Hedefi tutturan	Выполнили цель
+{0} paketten kârın	Ваша прибыль с {0} посылок
+dükkanlar reklam için öder	заведения платят за рекламу
+Reklamlı dükkan	Заведение с рекламой
+Teslimat puanı	Оценка доставки
+−{0:0.00} yıldız	−{0:0.00} звезды
+{0} dükkan · {1}	Заведений: {0} · {1}
+Toplam gelir	Всего доход
+Üyeler daha sık sipariş verir	Участники заказывают чаще
+Aylık üyelik ücreti	Ежемесячный взнос
+{0} üstü sepette teslimat	Доставка при корзине от {0}
+ücretsiz	бесплатно
+Kur	Запустить
+aylık ücret	плата в месяц
+{0} (hedef {1:0})	{0} (цель {1:0})
+Üyelerin siparişi	Заказы участников
+Dün kalan	Осталось вчера
+Toplam üyelik geliri	Всего с подписок
+Çevrimiçi kurye	Курьеры на линии
+artar	больше
++1 paket	+1 посылка
+Sipariş reddi	Отказы от заказов
+Her sabah kendi dolsun	Пополнять каждое утро
+hedef %{0:0}	цель {0:0}%
+Reyonu doldur	Пополнить отдел
+dolu	полный
+Kendi marketin	Ваш магазин
+komisyon yok	без комиссии
+bugün sipariş	заказов сегодня
+bugün brüt kâr	валовая прибыль сегодня
+Stokta yoktu	Не было в наличии
+{0} toplayıcı	Сборщиков: {0}
+Hepsini doldur · {0}	Пополнить всё · {0}
+Raflar dolu	Полки заполнены
+günlük gider	расход в день
+brüt marj	валовая маржа
+Toplayıcı	Сборщики
+Henüz kilitli	Пока закрыто
+Marketi aç	Открыть магазин
+Popülerlik {0:0.00}	Популярность {0:0.00}
+{0} · menü {1}/3	{0} · меню {1}/3
+dün net	чистыми вчера
+Bugünkü satış	Продажи сегодня
+Toplam kalan	Всего осталось
+Açıldığından beri	Работает
+marka	бренда
+İlk marka	Первый бренд
+Yeni marka	Новый бренд
+Mutfağı kur	Открыть кухню
+Ödenecek	К оплате
+Gelir gider	Доходы и расходы
+Ek para	Доп. деньги
+bugün net	чистыми сегодня
+günlük sabit gider	постоянный расход в день
+30 günde ödenecek	к оплате за 30 дней
+kendi ödenir	автоплатёж
+geç	просроч.
+haciz {0} gün sonra	арест имущества через {0} дн.
+{0}. fatura / {1}	счёт {0} / {1}
+son gün {0}	срок {0}
+İşletme faturası	Операционный счёт
+Gelecek fatura	Следующий счёт
+birikiyor	накапливается
+her gece kârının %{0:0}'i	каждую ночь {0:0}% прибыли
+Vergi borcu	Налоговый долг
+her gün %2 büyür	растёт на 2% в день
+Acil banka kredisi	Экстренный кредит
+her gün {0}	{0} каждый день
+Kredi taksidi	Платёж по кредиту
+{0} kaldı	осталось {0}
+Kurye kazançları	Заработок курьеров
+{0} kesimi	расчёт {0}
+Yatacak kurye ödemeleri	Выплаты курьерам в пути
+Geçici vergi	Авансовый налог
+tahmini	оценка
+Destek maaşları	Зарплаты поддержки
+ay başında	в начале месяца
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	Коллектор заберёт сегодня {0:0}% прибыли
+Ek para bul	Найти деньги
+Vergi borcu {0}, her gün %2 büyür	Налоговый долг {0}, +2% в день
+Fatura için {0} eksik, {1} gün kaldı	На счёт не хватает {0}, осталось {1} дн.
+Şartlar	Условия
+Ödenecek bir şey yok	Платить нечего
+Ödenenler	Оплаченные счета
+{0} günde kazanırsın	Заработаете за {0} дн.
+Ödeyince	После оплаты
+1 kart seç	выбор 1 карты
+Kâğıdı aç	Открыть бланк
+Borç bul	Занять
+Tutar her gece büyür.	Сумма растёт каждую ночь.
+Taksiti öde	Внести платёж
+Kurulum kredisi	Стартовый кредит
+Öde · {0}	Оплатить · {0}
+Aldığın	Вы взяли
+Şimdiye dek kestiği	Уже забрал
+Borcu kapat	Закрыть долг
+Ortalama vergi	Средний налог
+Bu yıl ödenen	Уплачено за год
+Vergi dökümü	Подробнее о налоге
+Bu yılın vergisi	Налог за год
+Destek ekibine bak	К команде поддержки
+dün	вчера
+Geçen hafta	Прошлая неделя
+Erken öde	Досрочно
+Kurye sigortası	Страховка курьеров
+Kurye ödemesi	Оплата курьерам
+Primler ve ödüller	Премии и награды
+Paket başı {0}	{0} за посылку
+not {0} / {1}	рейтинг {0} / {1}
+%{0:0} ödendi	выплачено {0:0}%
+borç bitti	долг погашен
+Taksit	Платёж
+tahmini {0} · %{1:0.#}	ок. {0} · {1:0.#}%
+henüz anlaşma yok	пока без договора
+{0} birikti · kesim {1}	накоплено {0} · расчёт {1}
+Yatırım turu	Инвестиционный раунд
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	Ожидающие очки ({0}) станут постоянными при банкротстве или продаже. Постоянных очков: {1}, цикл {2}. Нажмите, чтобы увидеть карты и особые типы заказов.
+İflas edip yeniden başla	Обанкротиться и начать заново
+borcun; her gece kârının %{0:0}'i gidiyor	ваш долг; каждую ночь уходит {0:0}% прибыли
+birkaç gün borç vermiyor	несколько дней не даёт в долг
+Borç al	Взять в долг
+geri ödeme {0}, her gece kârından pay alır	вернуть {0}, каждую ночь берёт долю прибыли
+{0} kazandın, {1} kaybettin · net {2}	побед {0}, поражений {1} · итог {2}
+şans %{0:0}, günde 1 kez	шанс {0:0}%, раз в день
+Yazı tura at	Бросить монету
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} по счетам = 1 опыт
+ilk iflastan sonra açılır	откроется после первого банкротства
+Müşteri neden seni seçsin?	Почему выберут вас?
+teslim süresi	время доставки
+geç kalan	опоздания
+Hizmet gücün	Ваш сервис
+Şehrin talebi	Спрос в городе
+geçen haftayla aynı	как на прошлой неделе
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} п. за неделю
+%{0:0} payda rakipler kızar	При доле {0:0}% конкуренты злятся
+Rakipler tetikte; %{0:0} payda saldırırlar	Конкуренты настороже; атакуют при доле {0:0}%
+Rakipler saldırıda: sık hamle bekle	Конкуренты атакуют: ждите частых ходов
+satın aldın	вы купили
+fiyat kırıyor · {0} gün	сбивает цены · {0} дн.
+reklam veriyor · {0} gün	рекламируется · {0} дн.
+yatırım aldı · {0} gün	получил инвестиции · {0} дн.
+Satın al · {0}	Купить · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} сбивает цены: заказы {1} −{2:0}%, {3} дн.
+{0} · {1} gün daha	{0} · ещё {1} дн.
+{0} müşterisinin %{1:0}'i rakipte	{1:0}% клиентов {0} у конкурентов
+Geri kazan · {0}	Вернуть · {0}
+Rakipler	Конкуренты
+Kendi işlerin	Свои дела
+En çok	Макс.
+sonra	потом

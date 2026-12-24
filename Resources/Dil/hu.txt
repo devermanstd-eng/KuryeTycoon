@@ -6924,3 +6924,313 @@ Sipariş #{0}	Rendelés #{0}
 Fatura: {0} gün	Számla: {0} nap
 {0:0} dk	{0:0} perc
 günlük kâr	napi profit
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	Szerződött
+{0} yeni	{0} új
+{0}. bölge	{0}. kerület
+Son 7 günün günlük ortalama kârı	Átlagos napi nyereség az elmúlt 7 napban
+Memnuniyet {0:0}/100	Elégedettség {0:0}/100
+iş ortağı	üzleti partner
+%{0:0.#} komisyon	{0:0.#}% jutalék
+Ayrılabilir	Elmehet
+Yalnız senin	Csak veled
+komisyon %{0:0.#} · sepet {1}–{2}	jutalék {0:0.#}% · kosár {1}–{2}
+Araba gerekir	Autó kell
+Anlaş	Aláírás
+bu ay sipariş	rendelés a hónapban
+payın	részesedésed
+Ayrıntı	Részletek
+Memnuniyet {0:0}/100, ayrılabilir	Elégedettség {0:0}/100, elmehet
+Dükkan zor durumda: {0}	Az üzlet bajban van: {0}
+{0} · sözleşme {1} gün	{0} · szerződés: {1} nap
+Ortaklık seviyesi {0}. bölgede açılır	A partnerségi szintek a {0}. kerülettől nyílnak
+{0} sonrası	{0} után
+komisyon +2 puan	jutalék +2 pont
+en üst komisyon	legmagasabb jutalék
+Şans %{0:0}	Esély {0:0}%
+Yalnız seninle	Csak veled
++%15 sipariş	+15% rendelés
++%15 sipariş, −3 puan	+15% rendelés, −3 pont
+Öncelikli mutfak	Elsőbbségi konyha
+açık · komisyon −{0:0} puan	aktív · jutalék −{0:0} pont
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0} perc, −{2:0} pont
+Ortaklık Sv {0}	Partnerség {0}. szint
+Sv {0}: ×{1:0.#}	{0}. szint: ×{1:0.#}
+Seviye al	Szint vétele
+{0} seviye al	{0} szint vétele
+Teklif et (şans %{0:0})	Ajánlat (esély {0:0}%)
+{0} primle teklif et (şans %{1:0})	Ajánlat {0} prémiummal (esély {1:0}%)
+sepet	kosár
+Tahmini kazanç	Becsült bevétel
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	Durva becslés a többi üzleted elmúlt 7 napi valós nyeresége alapján.
+Kendini çıkarır	Megtérül
+Ağır sipariş gelir	Nehéz rendelések jönnek
+~{0} günde	~{0} nap alatt
+bir kez ödenir	egyszeri díj
+Yeni dükkanla kendi anlaşsın	Maga szerződik új üzletekkel
+Dükkana yatırsın	Üzletekbe fektet
+her sabah kasadan en çok	a kasszából reggelente, legfeljebb
+Maaşı {0}/ay	Fizetés: {0}/hó
+{0} · yetenek %{1:0}	{0} · tehetség {1:0}%
+Uzmanlık	Szakterület
+Yeni sözleşme	Új szerződések
+Yenileme	Megújítások
+Verdiği karar	Meghozott döntések
+Dükkan seviyesi	Üzletszintek
+Bütün müdürler	Minden vezető
+{0} dükkan · {1} anlaşmalı	{0} üzlet · {1} szerződött
+{0} yeni dükkan	{0} új üzlet
+Bölge müdürü {0}. bölgede açılır	Kerületvezető a {0}. kerülettől
+Müdür · seviye {0}	Vezető · {0}. szint
+{0}/gün	{0}/nap
+Sv {0}: {1} gün	{0}. szint: {1} nap
+en üst	max.
+Sipariş hücumu	Rendelési roham
+sürüyor	folyamatban
+2 saat sipariş ×{0:0.#}	2 óra rendelés ×{0:0.#}
+{0} hazır	kész: {0}
+Başlat	Indítás
+Filo merkezi Sv {0}	Flottaközpont {0}. szint
++{0} kurye hesabı	+{0} futárfiók
+{0} kalır	{0} marad
+{0} eksik	{0} hiányzik
+fatura bugün	ma esedékes a számla
+{0} gün sonra fatura	számla {0} nap múlva
+Liste	Lista
+Şirketin değeri	A cég értéke
+Ortala	Középre
+proje seç	válassz projektet
+Ofis Sv {0}	Iroda {0}. sz.
+ Sv {0}	 {0}. sz.
+tamam	kész
+kalıcı bonus	állandó bónusz
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#} nap
+Sıradan çıkar	Kivétel a sorból
+Sıraya ekle	Sorba állítás
+Önce "{0}" al	Előbb: „{0}”
+{0} / {1} proje	{0} / {1} projekt
+Seviye {0}	{0}. szint
+{0:0} gün	{0:0} nap
+Yükselt	Fejlesztés
+Araştır	Kutatás
+Sıradaki: {0}	Következő: {0}
+Günlük kâr	Napi nyereség
+7 günün ortalaması	7 napos átlag
+Satarsan	Ha eladod
+cebinde {0}	van {0}
+Son 3 gün	Elmúlt 3 nap
+Komisyon çarpanı	Jutalékszorzó
+Geliştirmelerin günlük gideri	Fejlesztések napi költsége
+Gidişat	Alakulás
+Kaçanlar	Elvesztett
+günde {0} · en iyi {1}	napi {0} · legjobb: {1}
+ortalama %{0:0.#} · {1} sipariş	átlag {0:0.#}% · {1} rendelés
+günde ~{0}	naponta ~{0}
+dönem sonundaki değer	időszak végi érték
+Hangi saatte sipariş kaçıyor?	Mikor vesznek el rendelések?
+Kaçan	Elvesztett
+Gelen	Beérkezett
+Kurye açığı	Futárhiány
+Saat saat	Óránként
+Son 7 gün, saat saat	Elmúlt 7 nap, óránként
+Haritada	Térkép
+Ne yapmalı?	Mit tegyél?
+kurye eksik	futár hiányzik
+kurye boş	futár szabad
+dengede	egyensúly
+Gece kuryesi az	Kevés az éjszakai futár
+gece siparişlerinin %{0:0}'i kaçıyor	az éjszakai rendelések {0:0}%-a elvész
+Aday bul	Jelöltkeresés
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	a rendelések {0:0}%-a elvész
+mikro hub kuryeleri oraya yakın bekletir	egy mikrohub közelben tartja a futárokat
+prim daha çok kuryeyi çevrimiçi yapar	a prémium több futárt hoz online
+Geliştirmeye bak	Fejlesztések
+Primi artır	Prémium emelése
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00 körül {1:0} futár hiányzik
+akşam primi şimdi %{0:0}	esti prémium most {0:0}%
+akşam primi kapalı	esti prémium kikapcsolva
+Kurye bul	Futárkeresés
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00 körül {1:0} futár szabad
+işletmelere teslimat bu saatlere paket getirir	a céges kiszállítások kitöltik ezeket az órákat
+yeni dükkanla anlaş	szerződj új üzlettel
+Dükkanlara bak	Üzletek
+Her şey yolunda	Minden rendben
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	Kevés elveszett rendelés, minden órában van elég futár.
+Akşam primi	Esti prémium
+Öğle primi	Déli prémium
+Kötü hava	Rossz idő
+Sürpriz prim	Meglepi prémium
+Haftalık ödül	Heti jutalom
+Aylık ödül	Havi jutalom
+Öne çıkarma	Kiemelés
+otomatik	automatikus
+sabah, öğle	reggel, délben
+sabah	reggel
+öğle	délben
+{0} üye	{0} tag
+her gün {0}–{1}	naponta {0}–{1}
+kuryelere ek ödeme	plusz fizetés a futároknak
+Bugün bu saatte iptal	Ma ebben az idősávban törölve
+kötü havada kendiliğinden	rossz időben magától bekapcsol
+sipariş ×{0:0.00}	rendelés ×{0:0.00}
+Kurye hava bonusu	Futárok időjárási pótléka
+Müşteri hava ücreti	Ügyfél időjárási felára
+cumartesi, pazar	szombat, vasárnap
+Sabah {0}–{1}	Reggel {0}–{1}
+Öğle {0}–{1}	Dél {0}–{1}
+hafta içi, saatini şirket seçer	hétköznap, az órákat a cég választja
+her pazartesi sıfırlanır	minden hétfőn nullázódik
+her ay başında sıfırlanır	minden hónapban nullázódik
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	Minden futár, aki eléri a célt, megkapja ezt a jutalmat. Ha több, mint a csomagok nyeresége, veszítesz rajta.
+Kurye başına ödül	Jutalom futáronként
+Hedefi tutturan	Célt elérte
+{0} paketten kârın	Nyereséged {0} csomagból
+dükkanlar reklam için öder	az üzletek fizetnek a reklámért
+Reklamlı dükkan	Hirdetett üzlet
+Teslimat puanı	Kézbesítés értékelése
+−{0:0.00} yıldız	−{0:0.00} csillag
+{0} dükkan · {1}	{0} üzlet · {1}
+Toplam gelir	Összes bevétel
+Üyeler daha sık sipariş verir	A tagok gyakrabban rendelnek
+Aylık üyelik ücreti	Havi tagdíj
+{0} üstü sepette teslimat	Kiszállítás {0} feletti kosárnál
+ücretsiz	ingyenes
+Kur	Beállítás
+aylık ücret	havidíj
+{0} (hedef {1:0})	{0} (cél: {1:0})
+Üyelerin siparişi	Tagok rendelései
+Dün kalan	Tegnap maradt
+Toplam üyelik geliri	Összes tagdíjbevétel
+Çevrimiçi kurye	Online futárok
+artar	több
++1 paket	+1 csomag
+Sipariş reddi	Elutasított rendelések
+Her sabah kendi dolsun	Reggelente magától töltődjön
+hedef %{0:0}	cél {0:0}%
+Reyonu doldur	Részleg feltöltése
+dolu	tele
+Kendi marketin	A saját marketed
+komisyon yok	nincs jutalék
+bugün sipariş	mai rendelés
+bugün brüt kâr	mai bruttó nyereség
+Stokta yoktu	Nem volt készleten
+{0} toplayıcı	{0} összekészítő
+Hepsini doldur · {0}	Mind feltöltése · {0}
+Raflar dolu	A polcok tele vannak
+günlük gider	napi költség
+brüt marj	bruttó árrés
+Toplayıcı	Összekészítők
+Henüz kilitli	Még zárolva
+Marketi aç	Market megnyitása
+Popülerlik {0:0.00}	Népszerűség {0:0.00}
+{0} · menü {1}/3	{0} · étlap {1}/3
+dün net	tegnapi nettó
+Bugünkü satış	Mai eladás
+Toplam kalan	Összesen maradt
+Açıldığından beri	Nyitva
+marka	márka
+İlk marka	Első márka
+Yeni marka	Új márka
+Mutfağı kur	Konyha létrehozása
+Ödenecek	Fizetendő
+Gelir gider	Bevétel és kiadás
+Ek para	Extra pénz
+bugün net	mai nettó
+günlük sabit gider	napi fix költség
+30 günde ödenecek	30 napon belül fizetendő
+kendi ödenir	automatikus
+geç	késik
+haciz {0} gün sonra	végrehajtás {0} nap múlva
+{0}. fatura / {1}	{0}. számla / {1}
+son gün {0}	határidő: {0}
+İşletme faturası	Üzemeltetési számla
+Gelecek fatura	Következő számla
+birikiyor	gyűlik
+her gece kârının %{0:0}'i	minden éjjel a nyereséged {0:0}%-a
+Vergi borcu	Adótartozás
+her gün %2 büyür	naponta 2%-kal nő
+Acil banka kredisi	Sürgősségi bankhitel
+her gün {0}	naponta {0}
+Kredi taksidi	Hitelrészlet
+{0} kaldı	{0} van hátra
+Kurye kazançları	Futárok keresete
+{0} kesimi	elszámolás: {0}
+Yatacak kurye ödemeleri	Futárok folyó kifizetései
+Geçici vergi	Adóelőleg
+tahmini	becslés
+Destek maaşları	Ügyfélszolgálati bérek
+ay başında	a hónap elején
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	A behajtó ma éjjel a nyereséged {0:0}%-át viszi
+Ek para bul	Pénzszerzés
+Vergi borcu {0}, her gün %2 büyür	Adótartozás {0}, naponta 2%-kal nő
+Fatura için {0} eksik, {1} gün kaldı	A számlához {0} hiányzik, {1} nap maradt
+Şartlar	Feltételek
+Ödenecek bir şey yok	Nincs fizetnivaló
+Ödenenler	Kifizetett számlák
+{0} günde kazanırsın	{0} nap alatt keresel
+Ödeyince	Fizetéskor
+1 kart seç	1 kártya választása
+Kâğıdı aç	Papír megnyitása
+Borç bul	Kölcsön
+Tutar her gece büyür.	Az összeg minden éjjel nő.
+Taksiti öde	Részlet fizetése
+Kurulum kredisi	Indulóhitel
+Öde · {0}	Fizetés · {0}
+Aldığın	Felvetted
+Şimdiye dek kestiği	Eddig elvitt
+Borcu kapat	Tartozás rendezése
+Ortalama vergi	Átlagos adó
+Bu yıl ödenen	Idén befizetve
+Vergi dökümü	Adórészletek
+Bu yılın vergisi	Idei adó
+Destek ekibine bak	Ügyfélszolgálat
+dün	tegnap
+Geçen hafta	Múlt hét
+Erken öde	Előtörlesztés
+Kurye sigortası	Futárbiztosítás
+Kurye ödemesi	Futárok bére
+Primler ve ödüller	Prémiumok és jutalmak
+Paket başı {0}	{0} csomagonként
+not {0} / {1}	minősítés {0} / {1}
+%{0:0} ödendi	{0:0}% kifizetve
+borç bitti	nincs több tartozás
+Taksit	Részlet
+tahmini {0} · %{1:0.#}	kb. {0} · {1:0.#}%
+henüz anlaşma yok	még nincs szerződés
+{0} birikti · kesim {1}	{0} gyűlt össze · elszámolás: {1}
+Yatırım turu	Befektetési kör
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	{0} függő pont csőd vagy eladás esetén válik véglegessé. Végleges pontjaid: {1}, {2}. kör. Kattints a kártyáidért és a különleges rendeléstípusokért.
+İflas edip yeniden başla	Csőd és újrakezdés
+borcun; her gece kârının %{0:0}'i gidiyor	a tartozásod; minden éjjel a nyereség {0:0}%-a megy el
+birkaç gün borç vermiyor	néhány napig nem ad kölcsönt
+Borç al	Kölcsönkérés
+geri ödeme {0}, her gece kârından pay alır	visszafizetés {0}, minden éjjel elvisz a nyereségből
+{0} kazandın, {1} kaybettin · net {2}	{0} nyert, {1} vesztett · nettó {2}
+şans %{0:0}, günde 1 kez	{0:0}% esély, naponta egyszer
+Yazı tura at	Érmefeldobás
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · {1} számla = 1 tapasztalat
+ilk iflastan sonra açılır	az első csőd után nyílik meg
+Müşteri neden seni seçsin?	Miért téged válasszanak?
+teslim süresi	kiszállítási idő
+geç kalan	késő
+Hizmet gücün	Szolgáltatásod
+Şehrin talebi	A város kereslete
+geçen haftayla aynı	mint a múlt héten
+geçen haftadan {0}{1:0.#} puan	{0}{1:0.#} pont egy hét alatt
+%{0:0} payda rakipler kızar	{0:0}% részesedésnél a riválisok feldühödnek
+Rakipler tetikte; %{0:0} payda saldırırlar	A riválisok éberek; {0:0}%-nál támadnak
+Rakipler saldırıda: sık hamle bekle	A riválisok támadnak: gyakori lépésekre számíts
+satın aldın	megvetted
+fiyat kırıyor · {0} gün	árat vág · {0} nap
+reklam veriyor · {0} gün	reklámoz · {0} nap
+yatırım aldı · {0} gün	befektetést kapott · {0} nap
+Satın al · {0}	Megvétel · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} árat vág: {1} rendelései −{2:0}%, {3} nap
+{0} · {1} gün daha	{0} · még {1} nap
+{0} müşterisinin %{1:0}'i rakipte	{0} vásárlóinak {1:0}%-a a riválisoknál van
+Geri kazan · {0}	Visszaszerzés · {0}
+Rakipler	Riválisok
+Kendi işlerin	Saját üzletek
+En çok	Max.
+sonra	utána

@@ -6924,3 +6924,313 @@ Sipariş #{0}	주문 #{0}
 Fatura: {0} gün	청구서: {0}일
 {0:0} dk	{0:0} 분
 günlük kâr	일일 이익
+# Krem arayüz: İşletme ve Şirket pencereleri
+Anlaşmalı	계약됨
+{0} yeni	신규 {0}곳
+{0}. bölge	{0}구역
+Son 7 günün günlük ortalama kârı	최근 7일 하루 평균 이익
+Memnuniyet {0:0}/100	만족도 {0:0}/100
+iş ortağı	사업 파트너
+%{0:0.#} komisyon	수수료 {0:0.#}%
+Ayrılabilir	이탈 위험
+Yalnız senin	독점
+komisyon %{0:0.#} · sepet {1}–{2}	수수료 {0:0.#}% · 장바구니 {1}–{2}
+Araba gerekir	자동차 필요
+Anlaş	계약
+bu ay sipariş	이번 달 주문
+payın	내 점유율
+Ayrıntı	자세히
+Memnuniyet {0:0}/100, ayrılabilir	만족도 {0:0}/100, 이탈 위험
+Dükkan zor durumda: {0}	가게가 어려움에 처함: {0}
+{0} · sözleşme {1} gün	{0} · 계약 {1}일
+Ortaklık seviyesi {0}. bölgede açılır	제휴 레벨은 {0}구역에서 열려요
+{0} sonrası	{0} 이후
+komisyon +2 puan	수수료 +2포인트
+en üst komisyon	최고 수수료
+Şans %{0:0}	확률 {0:0}%
+Yalnız seninle	독점 계약
++%15 sipariş	주문 +15%
++%15 sipariş, −3 puan	주문 +15%, −3포인트
+Öncelikli mutfak	우선 조리
+açık · komisyon −{0:0} puan	켜짐 · 수수료 −{0:0}포인트
+{0:0} → {1:0} dk, −{2:0} puan	{0:0} → {1:0}분, −{2:0}포인트
+Ortaklık Sv {0}	제휴 Lv {0}
+Sv {0}: ×{1:0.#}	Lv {0}: ×{1:0.#}
+Seviye al	레벨 구매
+{0} seviye al	{0}레벨 구매
+Teklif et (şans %{0:0})	제안하기(확률 {0:0}%)
+{0} primle teklif et (şans %{1:0})	계약금 {0}로 제안(확률 {1:0}%)
+sepet	장바구니
+Tahmini kazanç	예상 수익
+Öteki dükkanlarının son 7 günlük gerçek kârına göre kaba tahmin.	다른 가게들의 최근 7일 실제 이익을 바탕으로 한 대략적인 추정이에요.
+Kendini çıkarır	본전 회수
+Ağır sipariş gelir	무거운 주문이 들어와요
+~{0} günde	약 {0}일
+bir kez ödenir	한 번만 내요
+Yeni dükkanla kendi anlaşsın	새 가게와 알아서 계약
+Dükkana yatırsın	가게에 투자
+her sabah kasadan en çok	매일 아침 자금에서 최대
+Maaşı {0}/ay	월급 {0}/월
+{0} · yetenek %{1:0}	{0} · 재능 {1:0}%
+Uzmanlık	전문 분야
+Yeni sözleşme	새 계약
+Yenileme	갱신
+Verdiği karar	내린 결정
+Dükkan seviyesi	가게 레벨
+Bütün müdürler	모든 매니저
+{0} dükkan · {1} anlaşmalı	가게 {0}곳 · 계약 {1}곳
+{0} yeni dükkan	새 가게 {0}곳
+Bölge müdürü {0}. bölgede açılır	구역 매니저는 {0}구역에서 열려요
+Müdür · seviye {0}	매니저 · 레벨 {0}
+{0}/gün	{0}/일
+Sv {0}: {1} gün	Lv {0}: {1}일
+en üst	최대
+Sipariş hücumu	주문 러시
+sürüyor	진행 중
+2 saat sipariş ×{0:0.#}	2시간 주문 ×{0:0.#}
+{0} hazır	{0} 준비 완료
+Başlat	시작
+Filo merkezi Sv {0}	차량 거점 Lv {0}
++{0} kurye hesabı	라이더 계정 +{0}개
+{0} kalır	{0} 남음
+{0} eksik	{0} 부족
+fatura bugün	오늘 청구서 마감
+{0} gün sonra fatura	청구서까지 {0}일
+Liste	목록
+Şirketin değeri	회사 가치
+Ortala	가운데로
+proje seç	연구 선택
+Ofis Sv {0}	사무실 Lv {0}
+ Sv {0}	 Lv {0}
+tamam	완료
+kalıcı bonus	영구 보너스
+%{0:0} · {1:0.#} gün	{0:0}% · {1:0.#}일
+Sıradan çıkar	대기열에서 빼기
+Sıraya ekle	대기열에 추가
+Önce "{0}" al	먼저 "{0}" 구매
+{0} / {1} proje	연구 {0} / {1}
+Seviye {0}	레벨 {0}
+{0:0} gün	{0:0}일
+Yükselt	업그레이드
+Araştır	연구하기
+Sıradaki: {0}	다음: {0}
+Günlük kâr	하루 이익
+7 günün ortalaması	7일 평균
+Satarsan	매각하면
+cebinde {0}	보유 {0}
+Son 3 gün	최근 3일
+Komisyon çarpanı	수수료 배율
+Geliştirmelerin günlük gideri	업그레이드 일일 비용
+Gidişat	추이
+Kaçanlar	놓침
+günde {0} · en iyi {1}	하루 {0} · 최고 {1}
+ortalama %{0:0.#} · {1} sipariş	평균 {0:0.#}% · 주문 {1}건
+günde ~{0}	하루 약 {0}
+dönem sonundaki değer	기간 말 값
+Hangi saatte sipariş kaçıyor?	언제 주문을 놓치나요?
+Kaçan	놓침
+Gelen	접수
+Kurye açığı	라이더 부족
+Saat saat	시간별
+Son 7 gün, saat saat	최근 7일, 시간별
+Haritada	지도
+Ne yapmalı?	어떻게 할까요?
+kurye eksik	부족
+kurye boş	대기 중
+dengede	균형
+Gece kuryesi az	야간 라이더 부족
+gece siparişlerinin %{0:0}'i kaçıyor	야간 주문의 {0:0}%를 놓쳐요
+Aday bul	지원자 찾기
+{0}, {1} arası	{0}, {1}
+siparişlerin %{0:0}'i kaçıyor	주문의 {0:0}%를 놓쳐요
+mikro hub kuryeleri oraya yakın bekletir	마이크로 허브가 라이더를 가까이 대기시켜요
+prim daha çok kuryeyi çevrimiçi yapar	보너스가 라이더를 더 온라인으로
+Geliştirmeye bak	업그레이드 보기
+Primi artır	보너스 올리기
+{0:00}:00 civarı {1:0} kurye eksik	{0:00}:00쯤 라이더 {1:0}명 부족
+akşam primi şimdi %{0:0}	저녁 보너스 현재 {0:0}%
+akşam primi kapalı	저녁 보너스 꺼짐
+Kurye bul	라이더 찾기
+{0:00}:00 civarı {1:0} kurye boş	{0:00}:00쯤 라이더 {1:0}명 대기
+işletmelere teslimat bu saatlere paket getirir	기업 배송이 이 시간을 채워요
+yeni dükkanla anlaş	새 가게와 계약하기
+Dükkanlara bak	가게 보기
+Her şey yolunda	모두 순조로워요
+Kaçan sipariş az, kurye sayısı saatlere yetiyor.	놓친 주문이 적고 모든 시간에 라이더가 충분해요.
+Akşam primi	저녁 보너스
+Öğle primi	점심 보너스
+Kötü hava	악천후
+Sürpriz prim	깜짝 보너스
+Haftalık ödül	주간 보상
+Aylık ödül	월간 보상
+Öne çıkarma	추천 노출
+otomatik	자동
+sabah, öğle	아침, 점심
+sabah	아침
+öğle	점심
+{0} üye	회원 {0}명
+her gün {0}–{1}	매일 {0}~{1}시
+kuryelere ek ödeme	라이더 추가 지급
+Bugün bu saatte iptal	오늘 이 시간대 취소
+kötü havada kendiliğinden	악천후에 자동으로 켜져요
+sipariş ×{0:0.00}	주문 ×{0:0.00}
+Kurye hava bonusu	라이더 날씨 수당
+Müşteri hava ücreti	고객 날씨 할증
+cumartesi, pazar	토, 일
+Sabah {0}–{1}	아침 {0}~{1}시
+Öğle {0}–{1}	점심 {0}~{1}시
+hafta içi, saatini şirket seçer	평일, 시간은 회사가 정해요
+her pazartesi sıfırlanır	매주 월요일 초기화
+her ay başında sıfırlanır	매월 초 초기화
+Hedefi tutturan her kurye bu ödülü alır. Ödül, o paketlerden kazandığın kârdan fazlaysa zarar edersin.	목표를 달성한 모든 라이더가 받아요. 그 배달의 이익보다 크면 손해예요.
+Kurye başına ödül	라이더당 보상
+Hedefi tutturan	목표 달성
+{0} paketten kârın	{0}건의 이익
+dükkanlar reklam için öder	가게가 광고비를 내요
+Reklamlı dükkan	광고 중인 가게
+Teslimat puanı	배달 평점
+−{0:0.00} yıldız	−{0:0.00}점
+{0} dükkan · {1}	가게 {0}곳 · {1}
+Toplam gelir	총수입
+Üyeler daha sık sipariş verir	회원은 더 자주 주문해요
+Aylık üyelik ücreti	월 회비
+{0} üstü sepette teslimat	{0} 이상 주문 배달비
+ücretsiz	무료
+Kur	설치
+aylık ücret	월 요금
+{0} (hedef {1:0})	{0}(목표 {1:0})
+Üyelerin siparişi	회원 주문
+Dün kalan	어제 남은 금액
+Toplam üyelik geliri	회비 총수입
+Çevrimiçi kurye	온라인 라이더
+artar	증가
++1 paket	+1건
+Sipariş reddi	주문 거절
+Her sabah kendi dolsun	매일 아침 자동 보충
+hedef %{0:0}	목표 {0:0}%
+Reyonu doldur	코너 채우기
+dolu	가득
+Kendi marketin	내 마켓
+komisyon yok	수수료 없음
+bugün sipariş	오늘 주문
+bugün brüt kâr	오늘 매출 총이익
+Stokta yoktu	재고 없음
+{0} toplayıcı	피커 {0}명
+Hepsini doldur · {0}	모두 채우기 · {0}
+Raflar dolu	선반이 가득 찼어요
+günlük gider	일일 비용
+brüt marj	매출 총이익률
+Toplayıcı	피커
+Henüz kilitli	아직 잠김
+Marketi aç	마켓 열기
+Popülerlik {0:0.00}	인기도 {0:0.00}
+{0} · menü {1}/3	{0} · 메뉴 {1}/3
+dün net	어제 순이익
+Bugünkü satış	오늘 매출
+Toplam kalan	남은 총액
+Açıldığından beri	영업 기간
+marka	브랜드
+İlk marka	첫 브랜드
+Yeni marka	새 브랜드
+Mutfağı kur	주방 만들기
+Ödenecek	낼 돈
+Gelir gider	수입·지출
+Ek para	추가 자금
+bugün net	오늘 순이익
+günlük sabit gider	일일 고정비
+30 günde ödenecek	30일 안에 낼 돈
+kendi ödenir	자동 납부
+geç	연체
+haciz {0} gün sonra	압류까지 {0}일
+{0}. fatura / {1}	청구서 {0} / {1}
+son gün {0}	마감 {0}
+İşletme faturası	운영비 청구서
+Gelecek fatura	다음 청구서
+birikiyor	쌓이는 중
+her gece kârının %{0:0}'i	매일 밤 이익의 {0:0}%
+Vergi borcu	세금 체납
+her gün %2 büyür	매일 2%씩 늘어요
+Acil banka kredisi	긴급 은행 대출
+her gün {0}	매일 {0}
+Kredi taksidi	대출 상환
+{0} kaldı	{0} 남음
+Kurye kazançları	라이더 수입
+{0} kesimi	{0} 정산
+Yatacak kurye ödemeleri	지급 예정 라이더 수입
+Geçici vergi	예납 세금
+tahmini	예상
+Destek maaşları	고객지원 급여
+ay başında	월초
+Tahsilatçı bu gece kârının %{0:0}'ini alacak	오늘 밤 추심원이 이익의 {0:0}%를 가져가요
+Ek para bul	자금 마련
+Vergi borcu {0}, her gün %2 büyür	세금 체납 {0}, 매일 2%씩 증가
+Fatura için {0} eksik, {1} gün kaldı	청구서에 {0} 부족, {1}일 남음
+Şartlar	조건
+Ödenecek bir şey yok	낼 돈이 없어요
+Ödenenler	낸 청구서
+{0} günde kazanırsın	{0}일 동안 벌 금액
+Ödeyince	내면
+1 kart seç	카드 1장 선택
+Kâğıdı aç	청구서 열기
+Borç bul	빌리기
+Tutar her gece büyür.	금액은 매일 밤 늘어나요.
+Taksiti öde	상환하기
+Kurulum kredisi	창업 대출
+Öde · {0}	내기 · {0}
+Aldığın	빌린 금액
+Şimdiye dek kestiği	지금까지 떼 간 돈
+Borcu kapat	빚 갚기
+Ortalama vergi	평균 세율
+Bu yıl ödenen	올해 낸 금액
+Vergi dökümü	세금 내역
+Bu yılın vergisi	올해 세금
+Destek ekibine bak	지원팀 보기
+dün	어제
+Geçen hafta	지난주
+Erken öde	조기 상환
+Kurye sigortası	라이더 보험
+Kurye ödemesi	라이더 지급액
+Primler ve ödüller	보너스와 보상
+Paket başı {0}	건당 {0}
+not {0} / {1}	신용 {0} / {1}
+%{0:0} ödendi	{0:0}% 상환
+borç bitti	빚 청산 완료
+Taksit	상환금
+tahmini {0} · %{1:0.#}	예상 {0} · {1:0.#}%
+henüz anlaşma yok	아직 계약 없음
+{0} birikti · kesim {1}	{0} 쌓임 · {1} 정산
+Yatırım turu	투자 라운드
+Bekleyen {0} puan iflas ya da satışta kalıcı olur. Kalıcı puanın {1}, {2}. döngü. Kartların ve özel sipariş türlerin için tıkla.	대기 중인 {0}점은 파산하거나 매각하면 영구 점수가 돼요. 영구 점수 {1}, {2}번째 사이클. 클릭하면 카드와 특별 주문 종류를 볼 수 있어요.
+İflas edip yeniden başla	파산하고 새로 시작
+borcun; her gece kârının %{0:0}'i gidiyor	내 빚. 매일 밤 이익의 {0:0}%가 나가요
+birkaç gün borç vermiyor	며칠간 안 빌려줘요
+Borç al	빌리기
+geri ödeme {0}, her gece kârından pay alır	갚을 돈 {0}, 매일 밤 이익의 일부를 가져가요
+{0} kazandın, {1} kaybettin · net {2}	{0}승 {1}패 · 합계 {2}
+şans %{0:0}, günde 1 kez	확률 {0:0}%, 하루 한 번
+Yazı tura at	동전 던지기
+{0} / {1} · {1} fatura = 1 tecrübe	{0} / {1} · 청구서 {1} = 경험치 1
+ilk iflastan sonra açılır	첫 파산 후에 열려요
+Müşteri neden seni seçsin?	고객이 왜 나를 고를까요?
+teslim süresi	배달 시간
+geç kalan	지연
+Hizmet gücün	내 서비스
+Şehrin talebi	도시 수요
+geçen haftayla aynı	지난주와 같음
+geçen haftadan {0}{1:0.#} puan	지난주보다 {0}{1:0.#}포인트
+%{0:0} payda rakipler kızar	점유율 {0:0}%면 경쟁사가 화나요
+Rakipler tetikte; %{0:0} payda saldırırlar	경쟁사 경계 중. 점유율 {0:0}%면 공격해요
+Rakipler saldırıda: sık hamle bekle	경쟁사가 공격 중: 잦은 움직임에 대비하세요
+satın aldın	인수함
+fiyat kırıyor · {0} gün	가격 인하 중 · {0}일
+reklam veriyor · {0} gün	광고 중 · {0}일
+yatırım aldı · {0} gün	투자 유치 · {0}일
+Satın al · {0}	인수 · {0}
+{0} fiyat kırıyor: {1} siparişleri −%{2:0}, {3} gün	{0} 가격 인하: {1} 주문 −{2:0}%, {3}일
+{0} · {1} gün daha	{0} · {1}일 더
+{0} müşterisinin %{1:0}'i rakipte	{0} 고객의 {1:0}%가 경쟁사에 있어요
+Geri kazan · {0}	되찾기 · {0}
+Rakipler	경쟁사
+Kendi işlerin	내 사업
+En çok	최대
+sonra	다음
