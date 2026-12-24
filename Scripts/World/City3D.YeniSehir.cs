@@ -222,6 +222,7 @@ namespace KuryeTycoon
             int nA = v.arsalar.Length;
             var dolu = new bool[nA];            // dükkân / merkez ofis satırına ayrılan arsalar
             int dukkan = 0, bos = 0, kurulan = 0;
+            hedefDolu = null; hedefDukkanKutu.Clear();
 
             // 1) merkez ofis ve dükkânlar: karenin kapı arsası (aynı cephe hattındaki satır arsalarının ön yüzü)
             if (map.HQTile.x >= 0 && YeniMerkezOfisKoy(map, dolu)) dukkan++;
@@ -526,6 +527,7 @@ namespace KuryeTycoon
                 return true;
             }
             SatiriAyir(v, r, dolu);
+            if (dolu != null) hedefDolu = dolu;
             YeniSatiraKoy(v, r, yalin, h, tile, shop);
             return true;
         }
@@ -566,6 +568,8 @@ namespace KuryeTycoon
             var on = new Vector2(v.adres_kx[r], v.adres_ky[r]) - yon * a.geri;
             float enM = Mathf.Max(v.adres_ken[r] * 14f, 4f);
             float olcek = Mathf.Clamp(enM / (h.width * AtolyeKurucu.Hucre), 0.8f, 1f);
+            // u428: dükkân modeli dar arsada komşu yapının içine giriyordu
+            if (HedefSehir.Acik) HedefSigdir(v, r, tile, h.width * AtolyeKurucu.Hucre, h.height * AtolyeKurucu.Hucre, aci, ref on, ref olcek);
             YeniBinaKoy(sablon, h, on, aci, olcek, tile, shop);
         }
     }
