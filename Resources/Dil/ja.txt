@@ -7426,3 +7426,9 @@ Kurye hesabı	アカウント
 Dağıtım	配車
 Avantajlar	特典
 İşletmelere	法人向け
+Tablet	タブレット
+sözleşme {0} gün	契約 {0}日
+{0}. günde	{0}日目
+değer {0} olunca	価値{0}で
+her gece	毎晩
+ilk haftadan sonra	1週目のあと

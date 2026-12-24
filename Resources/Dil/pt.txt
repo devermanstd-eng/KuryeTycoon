@@ -7426,3 +7426,9 @@ Kurye hesabı	Contas
 Dağıtım	Despacho
 Avantajlar	Vantagens
 İşletmelere	Empresas
+Tablet	Tablet
+sözleşme {0} gün	contrato {0} dias
+{0}. günde	no dia {0}
+değer {0} olunca	ao valer {0}
+her gece	cada noite
+ilk haftadan sonra	após a semana 1

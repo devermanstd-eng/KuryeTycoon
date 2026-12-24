@@ -90,6 +90,16 @@ namespace KuryeTycoon
             {
                 base.Acildi();
                 IstekBak();
+                KilitliyseCik();
+            }
+
+            /// <summary>Menüsü henüz açılmamışsa (şeritte sekmesi yok) pencere hiç gösterilmez, Dükkanlar açılır.</summary>
+            bool KilitliyseCik()
+            {
+                bool acik = TabOpen(Tab.KendiIsler);
+                kok.style.visibility = acik ? Visibility.Visible : Visibility.Hidden;
+                if (!acik) ui.tab = Tab.Dukkanlar;
+                return !acik;
             }
 
             void IstekBak()
@@ -120,6 +130,7 @@ namespace KuryeTycoon
 
             protected override void Guncelle(bool agir)
             {
+                if (KilitliyseCik()) return;
                 IstekBak();
                 isSec.Yenile();
                 var ds = DarkStore.I;

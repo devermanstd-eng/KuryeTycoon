@@ -7426,3 +7426,9 @@ Kurye hesabı	Comptes
 Dağıtım	Répartition
 Avantajlar	Avantages
 İşletmelere	Pros
+Tablet	Tablette
+sözleşme {0} gün	contrat {0} jours
+{0}. günde	au jour {0}
+değer {0} olunca	dès {0} de valeur
+her gece	chaque nuit
+ilk haftadan sonra	après la semaine 1

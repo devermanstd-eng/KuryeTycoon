@@ -7426,3 +7426,9 @@ Kurye hesabı	Cuentas
 Dağıtım	Reparto
 Avantajlar	Ventajas
 İşletmelere	Empresas
+Tablet	Tableta
+sözleşme {0} gün	contrato {0} días
+{0}. günde	el día {0}
+değer {0} olunca	al valer {0}
+her gece	cada noche
+ilk haftadan sonra	tras la semana 1

@@ -108,9 +108,7 @@ namespace KuryeTycoon
             void OdenecekKur(VisualElement ust)
             {
                 var (sol, sag) = K.IkiBolme(ust);
-                uyari = K.UyariSeridi(sol);
-                liste = new K.Sanal<string, Odeme, OdemeSatiri>(K.Kaydir(sol), 68f, o => o.anahtar, OdemeKur, r => r.s.kok, OdemeYaz);
-                var alt = K.Sayilar(sol);
+                var alt = K.Sayilar(K.Kart(sol, "pk-ozet"));
                 alt.AddToClassList("pk-sayilar");
                 net = K.BuyukSayi(alt, Dil.L("bugün net"));
                 ui.Ipucu(net.kok, () => Dil.F("{0} teslimat", EconomyManager.I.Today.deliveries));
@@ -118,6 +116,8 @@ namespace KuryeTycoon
                 U.Tikla(sabit.kok, () => Dokum(Dil.L("İşletme giderleri (günlük)"), UiFinans.Bolum.IsletmeGiderleri));
                 ui.Ipucu(sabit.kok, () => Dil.L("Günlük sabit gider: her gece kesilen işletme giderleri (aşağıda kalem kalem) ve geliştirmelerin günlük işletme bedeli."));
                 otuz = K.BuyukSayi(alt, Dil.L("30 günde ödenecek"));
+                uyari = K.UyariSeridi(sol);
+                liste = new K.Sanal<string, Odeme, OdemeSatiri>(KB.TamSatirKaydir(sol, 68f, out _), 68f, o => o.anahtar, OdemeKur, r => r.s.kok, OdemeYaz);
 
                 bas = KB.Baslik(sag, "fis", 50f);
                 ui.Ipucu(bas.kok, () => SeciliOdeme()?.ipucu);
@@ -159,8 +159,10 @@ namespace KuryeTycoon
                 U.Metin(r.s.ad, o.ad);
                 U.Metin(r.s.alt, o.alt);
                 K.SimgeAyarla(r.simge, o.simge);
-                U.Metin(r.gun, o.gunYok ? "–" : Mathf.Abs(o.gun).ToString());
-                U.Metin(r.gunAd, o.gun < 0 && !o.gunYok ? Dil.L("geç") : Dil.L("gün"));
+                U.Goster(r.gun, !o.gunYok);
+                U.Metin(r.gun, Mathf.Abs(o.gun).ToString());
+                U.Metin(r.gunAd, o.gunYok ? Dil.L("her gece") : o.gun < 0 ? Dil.L("geç") : Dil.L("gün"));
+                r.gunKutu.EnableInClassList("gece", o.gunYok);
                 r.gunKutu.EnableInClassList("acil", !o.gunYok && o.gun <= 2 && !o.kendi);
                 r.gunKutu.EnableInClassList("yakin", !o.gunYok && o.gun > 2 && o.gun <= 7 && !o.kendi);
                 U.Goster(r.kendi, o.kendi);

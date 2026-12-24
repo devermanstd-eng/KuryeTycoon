@@ -7426,3 +7426,9 @@ Kurye hesabı	الحسابات
 Dağıtım	التوزيع
 Avantajlar	المزايا
 İşletmelere	للشركات
+Tablet	جهاز لوحي
+sözleşme {0} gün	العقد {0} يوم
+{0}. günde	في اليوم {0}
+değer {0} olunca	عند قيمة {0}
+her gece	كل ليلة
+ilk haftadan sonra	بعد الأسبوع الأول

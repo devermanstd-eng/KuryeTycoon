@@ -7426,3 +7426,9 @@ Kurye hesabı	Accounts
 Dağıtım	Dispatch
 Avantajlar	Perks
 İşletmelere	Business
+Tablet	Tablet
+sözleşme {0} gün	contract {0} days
+{0}. günde	on day {0}
+değer {0} olunca	at {0} value
+her gece	every night
+ilk haftadan sonra	after week one

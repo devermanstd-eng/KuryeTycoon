@@ -7426,3 +7426,9 @@ Kurye hesabı	Konten
 Dağıtım	Verteilung
 Avantajlar	Vorteile
 İşletmelere	Firmen
+Tablet	Tablet
+sözleşme {0} gün	Vertrag {0} Tage
+{0}. günde	an Tag {0}
+değer {0} olunca	ab {0} Wert
+her gece	jede Nacht
+ilk haftadan sonra	nach Woche 1
