@@ -44,7 +44,7 @@ namespace KuryeTycoon
         const float BoyMin = 0.045f, BoyMax = 0.075f;   // 45–75 cm; uzun ot alanında ×1,6'ya kadar (bel boyu), şehirde ×0,6
         const int Izgara = 12;                 // kare başına 12 × 12 leke (~83 cm aralık, sarsılmış ızgara)
         const float KirPay = 43f;              // kır zemini KirOrman ile aynı kuşak
-        const float KirZeminZ = 0.012f;
+        static float KirZeminZ => City3D.KirZeminZ;
 
         const int Kisa = 0, Uzun = 1, Tohum = 2, Egr = 3, Cicek0 = 4, TurSayisi = 7;   // 4–6: üç çiçek karışımı
 

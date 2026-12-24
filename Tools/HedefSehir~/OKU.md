@@ -100,6 +100,15 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `gorev.h` `gorevKoy` (parkSon'dan hemen önce): sokaktaki polis sivile döner, belediye / meydan / gar / otogar önündeki en yakın araç polis olur. `YERLER=1`: `@polis`. `hizmetYaz` üç listeyi trafik verisine ekler.
 - Polis çubuğunun yeri `HZ_CAKAR`; `HedefTrafik.LambaCiz` aynı sayıyı kullanır.
 
+## Yakın plan bina ayrıntısı (LOD0)
+
+- `detay.h`: yuvarlak kenarlı çıta, çerçeve, tabla, silme profili (`kn_profil`: (v, y) noktaları aşağıdan yukarı), mahya, fener. `pencere.h`: `kn_pen` / `kn_kapi` / `kn_garaj` ile eski `window` / `door` / `chimney` / `skylight` yardımcılarının LOD0 hâli. LOD1 ve LOD2 `yapilar.h`'de, değişmedi.
+- `kn_b` LOD0'da kutunun görünen kenarlarını kendisi yuvarlar (kısa kenarı 3,2 cm'den büyükse); `kn_cb` yuvarlak çubuktur. Koyu demir rengi `kn_tur` ile `METAL` olur, doğrama ve kapı `BOYALI`.
+- Tuğla derzi, kiremit, perde ve cam yansıması geometriyle yapılmaz: `HedefDetay.hlsl` çizer. Cam saydam değildir; iç denizlikteki eşya (`kn_iceri`) için cam 20 cm geri alınır, ışığı yanan odanın içi `kn_isikli`.
+- Bir pencerenin bütün camları aynı gece grubundadır (`Tri.cg`, `CamG`). `cg = -2`: dar ama eteği uzayan duvar köşesi (`etek`).
+- Perde pencereye bağlıdır: `kn_camyer` camın uv'sine pencere içindeki yeri, ölçüyü ve perde türünü yazar (`Tri.cy`, yalnız LOD0; veri biçimi aynı), `HD_Cam` oradan okur. uv'si 0 olan camda perde çizilmez.
+- `SADE`: arka cephede ucuz doğrama. Üst üste iki yüz arasında en az 2 cm bırak.
+
 ## Otobüs, ambulans, yumuşak gövde (u424–u425)
 
 - `arac_otobus.h` `ob_govde`: 12 m, midibüs, körüklünün önü ve arkası. Körüklünün parçaları `otobuskoruk` grubundadır, tek başına konmaz; ölçüleri `HedefTrafik.cs` `Koruk*` sabitleriyle aynı olmalı. `OB_LED` gece yanar, `OB_CAM` içi ılık ışıklı görünür (`AracKiri.ParcaTuru` 4 ve 5).
@@ -111,6 +120,14 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 
 - `yumusak.h` (`ys_`): yuvarlak kenarlı kutu, gövde, torna, boru, küre, kumaş; normaller birleşik. `{ Ys_Mat m(METAL); ... }` bloğunda düz yüzler o türden olur.
 - `esya_yakin.h` (kutu, bank, çit, lamba, durak ...) ve `esya_mobilya.h` (bahçe, bisiklet, kapı ...): `es_` üreticileri LOD0 ve LOD1'i çizer; LOD2 `sokak.h` / `bahce.h`'deki eski sade biçim. Bitkiler henüz eski.
-- `cit_cizim.h` `citCiz`: çit yerleşimi kutu yerine bunu çağırır; ince çekirdek çevreye, tahta / harpuşta modülleri (`b_cit_t`, `b_cit_d`) `OR` listesine girer.
+- `cit_cizim.h` `citKutu`: çit yerleşimi (`citler`, `bahcecit.h` `citCiz`) kutu yerine bunu çağırır; ince çekirdek çevreye, tahta / harpuşta modülleri (`b_cit_t`, `b_cit_d`) `OR` listesine girer.
 - `SK_CEVRE`: sabit çevreye çizilen eşya (her uzaklıkta aynı mesh) orta ayrıntıda kalır.
 - `e_telkulube` artık bilet otomatı çizer, `e_posta` sarı / mavi posta kutusu; adlar yerleşim bozulmasın diye aynı.
+
+## Arsa ve yapı yerleşimi (u425)
+
+- `arsason.h`: oyunun arsasına bağlı olmayan (`a0 < 0`) dolgu yapıları. `arsaBagla`: dükkân kaldırıma en çok 6 m, ön yüzü sokağa dönük; büyük blok düz ya da dolanan yolla (`ABG`, tur 0-3) sokağa bağlanır, bağlanamayan yapı konmaz. Yol ev bahçesinden (`BAH`) geçmez. `girisKur`: hazır arsaların otopark ağzından yola asfalt (`AGY`); ağızlar şablonun ön kenarından okunur (`agizlar`), bordür orada alçalır, önüne durak gelmez.
+- `bahcecit.h`: arka bahçe sıra sıra bulunan kapalı alandır (`bahceBul`); zemin (`bahceZemin`) ve çit (`citCiz`) aynı kenarı izler, evin gerçek duvarına değer (`duvarMi`), 0,9 m'den yakın koşut çit ortaktır ve bir kez çizilir. Ön kapıların yeri şablondan gelir (`Sablon::kapi`); çit ve bitki kapının önünü kapatmaz.
+- `arsadenet.h`: `evOnuSon` ev önündeki aracı duvardan ve çitten 0,4 m açar, sığmazsa kısa modele çevirir ya da kaldırır; araç yerine giren ağacı siler. `yolaBagla` yola ulaşmayan arsasız yapıya (köy ve kır evleri dahil) yaya yolu çizer.
+- Günlükte `ARSA DENETİMİ` ve `BAHÇE DENETİMİ`; `YERLER=1`: `@bagsiz @ters_dukkan @taban @girissiz @evonu @kapali @acikcit @kapikapali`.
+- Araç şablonu ortalıdır: `Yer` aracın orta noktasıdır (`pkIz`, `aracIz`). Bina şablonunda ise ön kenarın ortasıdır.

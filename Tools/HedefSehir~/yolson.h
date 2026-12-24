@@ -39,7 +39,7 @@ static void cizgiKirp(){vector<Tri> o;o.reserve(CV.size());for(auto&t:CV){if(!se
   vector<V3> g;for(int k=0;k<3;k++){int j=(k+1)%3;if(a[k]<=0)g.push_back(t.p[k]);if((a[k]>0)!=(a[j]>0))g.push_back(t.p[k]+(t.p[j]-t.p[k])*(a[k]/(a[k]-a[j])));}if(g.size()<3)boyaSil++;else boyaKes++;for(size_t k=1;k+1<g.size();k++){Tri q=t;q.p[0]=g[0];q.p[1]=g[k];q.p[2]=g[k+1];o.push_back(q);}}
  CV.swap(o);fprintf(stderr,"yol boyası: asfalt dışına taşan %d üçgen kesildi, %d silindi\n",boyaKes,boyaSil);}
 // ---- eşya: bordüre ya da asfalta basan direk, tabela, ağaç, park etmiş araç
-static vector<P2> aracIz(const Yer&y){auto&s=SB[y.s];vector<P2> v;for(int i=0;i<=4;i++)for(int j=0;j<=2;j++)v.push_back(dunya(y,{(i/4.f-.5f)*(s.w-.15f),(j/2.f)*(s.d-.1f)+.05f}));return v;}
+static vector<P2> aracIz(const Yer&y){auto&s=SB[y.s];vector<P2> v;for(int i=0;i<=4;i++)for(int j=0;j<=2;j++)v.push_back(dunya(y,{(i/4.f-.5f)*(s.w-.15f),(j/2.f-.5f)*(s.d-.1f)}));/*araç şablonu enine de ortalı*/return v;}
 static bool aracMi(const string&g){return g=="araba"||g=="ticari"||g=="kamyon"||g=="otobus"||g=="motor"||g=="bisiklet";}
 /*araç bordüre biniyor mu: bir bölümü yolda, bir bölümü kaldırımda*/static int binen(const vector<P2>&v){int ic=0,dis=0;for(P2 q:v){f a=alanOku(AF,q);if(a<-.02f)ic++;else dis++;}return min(ic,dis);}
 static int esyaKotu(bool yaz_){int n=0;for(auto&y:Y){auto&g=SB[y.s].grup;if(y.sahip>=0)continue;if(aracMi(g)){if(binen(aracIz(y))>0){n++;if(yaz_)fprintf(stderr,"@arackenar %.0f %.0f\n",y.x*M,y.y*M);}continue;}if(!esyaMi(g)||g=="e_yolcalisma"||g=="e_adalevha"||g=="e_katener")continue;P2 q={y.x*M,y.y*M};if(donelde(q,-2)||genisYol(q))continue;f a=alanOku(AF,q);if(a<.28f){n++;if(yaz_)fprintf(stderr,"@esyayol %s %.0f %.0f %.2f\n",g.c_str(),q.x,q.z,a);}}return n;}
