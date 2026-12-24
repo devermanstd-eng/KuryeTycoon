@@ -6925,3 +6925,42 @@ Dolu	Hagel
 Sisli	Neblig
 Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Auflösungsskalierung: Die Stadt wird in dieser Größe gezeichnet, dann vergrößert und geschärft. Eine kleinere Skalierung entlastet die Grafikkarte; Oberfläche und Texte bleiben immer in voller Auflösung.
 Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	Die gewählte Grafikqualität zeichnet die Stadt höchstens mit {0} % Skalierung.
+Fincan Kahve	Tassenkaffee
+Güne bir fincan mola	Eine Tasse Pause für den Tag
+Dost Pati	Pfotenfreund
+Mamalar burada, kuyruklar havada	Futter da, Schwänze hoch
+Filiz Bahçe	Sprossengarten
+Balkonuna bahar gelsin	Hol den Frühling auf den Balkon
+Kapı Komşu Emlak	Nebenan Immobilien
+Aradığın ev bir sokak ötede	Dein Zuhause liegt eine Straße weiter
+Pırıl Mücevher	Funkel Juwelier
+Işıltın hep seninle	Dein Glanz ist immer dabei
+Rota Tatil	Kurs Urlaub
+Valizini hazırla, gerisi bizde	Koffer packen, den Rest machen wir
+Günebakan Enerji	Sonnenblume Energie
+Çatın çalışsın, faturan küçülsün	Das Dach arbeitet, die Rechnung schrumpft
+Pedal Bisiklet	Pedal Fahrräder
+Trafiği geç, şehri gör	Am Stau vorbei, die Stadt sehen
+Kıvılcım Elektronik	Funke Elektronik
+Şarjın bitmesin, keyfin kaçmasın	Voller Akku, gute Laune
+Mavi Hat	Blaue Linie
+Uzaklar bir telefon kadar yakın	Die Ferne ist nur einen Anruf entfernt
+Siper Sigorta	Schild Versicherung
+Sen yola bak, aklın kalmasın	Blick auf die Straße, Kopf frei
+Tıkır Saat	Ticktack Uhren
+Zamanın tadını çıkar	Genieß deine Zeit
+Perde Arası Sineması	Kino Zwischenakt
+Bu akşam ışıklar sönüyor	Heute Abend geht das Licht aus
+Köz Ocakbaşı	Glut Grillhaus
+Ateşin başında yerin hazır	Dein Platz am Feuer ist bereit
+Dakikalar içinde kapında	In Minuten vor deiner Tür
+Özenle taşır, gülerek getirir	Sorgsam getragen, lächelnd gebracht
+Cebini yormayan teslimat	Lieferung, die den Geldbeutel schont
+Şehrin yeni kuryesi	Der neue Kurier der Stadt
+Sağlığın için yanı başında	Ganz nah für deine Gesundheit
+Dolabın boşsa biz varız	Kühlschrank leer? Wir sind da
+Sıcak sıcak, tam vaktinde	Heiß und pünktlich
+Bir mola hepimize iyi gelir	Eine Pause tut allen gut
+BU PANO KİRALIK	DIESE TAFEL IST ZU VERMIETEN
+Senin reklamın da burada görünsün	Hier könnte deine Werbung stehen
+Siparişin emin ellerde	Deine Bestellung ist in guten Händen

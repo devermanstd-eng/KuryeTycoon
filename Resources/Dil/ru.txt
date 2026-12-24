@@ -6925,3 +6925,42 @@ Dolu	Град
 Sisli	Туман
 Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Масштаб разрешения: город рисуется в этом размере, затем увеличивается с повышением резкости. Меньший масштаб разгружает видеокарту; интерфейс и тексты всегда остаются в полном разрешении.
 Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	Выбранное качество графики рисует город в масштабе не более {0}%.
+Fincan Kahve	Кофе «Чашка»
+Güne bir fincan mola	Чашка отдыха среди дня
+Dost Pati	Дружная лапа
+Mamalar burada, kuyruklar havada	Корм здесь, хвосты трубой
+Filiz Bahçe	Сад «Росток»
+Balkonuna bahar gelsin	Весна на вашем балконе
+Kapı Komşu Emlak	Недвижимость «Сосед»
+Aradığın ev bir sokak ötede	Ваш дом на соседней улице
+Pırıl Mücevher	Ювелирный «Блеск»
+Işıltın hep seninle	Ваш блеск всегда с вами
+Rota Tatil	Туры «Маршрут»
+Valizini hazırla, gerisi bizde	Соберите чемодан, остальное за нами
+Günebakan Enerji	Энергия «Подсолнух»
+Çatın çalışsın, faturan küçülsün	Крыша работает, счёт уменьшается
+Pedal Bisiklet	Велосипеды «Педаль»
+Trafiği geç, şehri gör	Мимо пробок, навстречу городу
+Kıvılcım Elektronik	Электроника «Искра»
+Şarjın bitmesin, keyfin kaçmasın	Заряд полный, настроение тоже
+Mavi Hat	Синяя линия
+Uzaklar bir telefon kadar yakın	Далёкое на расстоянии звонка
+Siper Sigorta	Страхование «Щит»
+Sen yola bak, aklın kalmasın	Смотрите на дорогу, остальное под защитой
+Tıkır Saat	Часы «Тик-так»
+Zamanın tadını çıkar	Наслаждайтесь временем
+Perde Arası Sineması	Кинотеатр «Антракт»
+Bu akşam ışıklar sönüyor	Сегодня вечером гаснет свет
+Köz Ocakbaşı	Гриль «Угли»
+Ateşin başında yerin hazır	Место у огня ждёт вас
+Dakikalar içinde kapında	У вашей двери за минуты
+Özenle taşır, gülerek getirir	Везём бережно, вручаем с улыбкой
+Cebini yormayan teslimat	Доставка, щадящая кошелёк
+Şehrin yeni kuryesi	Новый курьер города
+Sağlığın için yanı başında	Рядом ради вашего здоровья
+Dolabın boşsa biz varız	Холодильник пуст? Мы рядом
+Sıcak sıcak, tam vaktinde	Горячее и точно в срок
+Bir mola hepimize iyi gelir	Перерыв полезен каждому
+BU PANO KİRALIK	ЩИТ СДАЁТСЯ
+Senin reklamın da burada görünsün	Здесь может быть ваша реклама
+Siparişin emin ellerde	Ваш заказ в надёжных руках

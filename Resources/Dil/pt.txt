@@ -6925,3 +6925,42 @@ Dolu	Granizo
 Sisli	Nevoeiro
 Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Escala de resolução: a cidade é desenhada neste tamanho e depois ampliada com mais nitidez. Uma escala menor alivia a placa de vídeo; a interface e os textos ficam sempre em resolução total.
 Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	A qualidade gráfica escolhida desenha a cidade em escala de no máximo {0}%.
+Fincan Kahve	Café Xícara
+Güne bir fincan mola	Uma xícara de pausa no seu dia
+Dost Pati	Pata Amiga
+Mamalar burada, kuyruklar havada	Ração aqui, rabinhos no ar
+Filiz Bahçe	Jardim Broto
+Balkonuna bahar gelsin	Primavera na sua varanda
+Kapı Komşu Emlak	Imobiliária Vizinha
+Aradığın ev bir sokak ötede	Sua casa está a uma rua daqui
+Pırıl Mücevher	Joalheria Brilho
+Işıltın hep seninle	Seu brilho sempre com você
+Rota Tatil	Viagens Rota
+Valizini hazırla, gerisi bizde	Faça a mala, o resto é conosco
+Günebakan Enerji	Energia Girassol
+Çatın çalışsın, faturan küçülsün	Seu telhado trabalha, sua conta cai
+Pedal Bisiklet	Bicicletas Pedal
+Trafiği geç, şehri gör	Fuja do trânsito, veja a cidade
+Kıvılcım Elektronik	Eletrônica Faísca
+Şarjın bitmesin, keyfin kaçmasın	Bateria cheia, bom humor
+Mavi Hat	Linha Azul
+Uzaklar bir telefon kadar yakın	O longe a uma ligação
+Siper Sigorta	Seguros Escudo
+Sen yola bak, aklın kalmasın	Olhe a estrada, fique tranquilo
+Tıkır Saat	Relógios Tique-Taque
+Zamanın tadını çıkar	Aproveite o seu tempo
+Perde Arası Sineması	Cinema Intervalo
+Bu akşam ışıklar sönüyor	Hoje à noite as luzes se apagam
+Köz Ocakbaşı	Churrascaria Brasa
+Ateşin başında yerin hazır	Seu lugar junto ao fogo está pronto
+Dakikalar içinde kapında	Na sua porta em minutos
+Özenle taşır, gülerek getirir	Com cuidado e com um sorriso
+Cebini yormayan teslimat	Entrega que cabe no bolso
+Şehrin yeni kuryesi	O novo entregador da cidade
+Sağlığın için yanı başında	Pertinho, pela sua saúde
+Dolabın boşsa biz varız	Geladeira vazia? Estamos aqui
+Sıcak sıcak, tam vaktinde	Quentinho e na hora certa
+Bir mola hepimize iyi gelir	Uma pausa faz bem a todos
+BU PANO KİRALIK	ESTE PAINEL ESTÁ PARA ALUGAR
+Senin reklamın da burada görünsün	Seu anúncio também pode estar aqui
+Siparişin emin ellerde	Seu pedido está em boas mãos

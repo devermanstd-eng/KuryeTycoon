@@ -76,6 +76,7 @@ namespace KuryeTycoon
                 yollar[en].cep.Add(cepler.Length + yeni.Count);
                 yeni.Add(new Cep { yol = en, kim = -1, s = enS, aci = Mathf.Atan2(enYon.y, enYon.x), p = y.p, dolu = false });
             }
+            YikamaUzakligi(yeni);
             if (yeni.Count == 0) return;
             int n = cepler.Length;
             System.Array.Resize(ref cepler, n + yeni.Count);
@@ -84,6 +85,41 @@ namespace KuryeTycoon
         }
 
         /// <summary>Araç bu cebe girer mi: sıradan cebe her araç, yıkamaya yalnız kirli olan.</summary>
+        const float CokKirli = 0.55f;
+        const float YikamaMenzil = 1400f / M;            // yıkamaya bu kadar yoldan yakınsa yönelir
+        static float[] yikamaUzak;                       // yolun başından en yakın yıkamanın şeridine kalan yol
+
+        /// <summary>Çok kirli aracın önündeki seçeneklerden yıkamaya en kısa gideni; araç temizse ya da yıkama uzaksa −1.</summary>
+        static int YikamaYonu(Arac a, int[] son)
+        {
+            if (yikamaUzak == null || yikamaUzak.Length != yollar.Length || a.agir || a.filo != 0 || AracKiri.TrafikKiri(a.t) <= CokKirli) return -1;
+            int en = -1; float enD = YikamaMenzil;
+            foreach (int c in son) if (yikamaUzak[c] < enD) { enD = yikamaUzak[c]; en = c; }
+            return en;
+        }
+
+        /// <summary>Yıkama şeritlerinden geriye doğru en kısa yollar (menzilin ötesi sonsuz kalır).</summary>
+        static void YikamaUzakligi(List<Cep> yikamalar)
+        {
+            yikamaUzak = null;
+            if (yikamalar.Count == 0) return;
+            var d = new float[yollar.Length];
+            for (int i = 0; i < d.Length; i++) d[i] = float.PositiveInfinity;
+            var sira = new Queue<int>();
+            foreach (var c in yikamalar) { d[c.yol] = 0f; sira.Enqueue(c.yol); }
+            while (sira.Count > 0)
+            {
+                int y = sira.Dequeue();
+                foreach (int o in yollar[y].once)
+                {
+                    float u = d[y] + yollar[o].L;
+                    if (u >= d[o] - 1e-4f || u > YikamaMenzil * 1.5f) continue;
+                    d[o] = u; sira.Enqueue(o);
+                }
+            }
+            yikamaUzak = d;
+        }
+
         static bool YikamaUygun(int cep, Transform arac) => cep < yikamaBas || AracKiri.TrafikKiri(arac) > 0.3f;
 
         static float ParkSuresi(int cep, float sure) => cep < yikamaBas ? sure : AracKiri.YikamaSuresi + 6f;

@@ -6925,3 +6925,42 @@ Dolu	Jégeső
 Sisli	Ködös
 Çözünürlük ölçeği: şehir bu oranda çizilip keskinleştirilerek büyütülür. Küçük ölçek ekran kartını rahatlatır; arayüz ve yazılar hep tam çözünürlükte kalır.	Felbontás aránya: a város ekkora méretben készül el, majd felnagyítva és élesítve jelenik meg. A kisebb arány tehermentesíti a videokártyát; a felület és a szövegek mindig teljes felbontásúak maradnak.
 Seçili grafik kalitesi şehri en çok %{0} ölçekte çizer.	A kiválasztott grafikai minőség legfeljebb {0}%-os arányban rajzolja ki a várost.
+Fincan Kahve	Csésze Kávé
+Güne bir fincan mola	Egy csésze szünet a napodba
+Dost Pati	Baráti Mancs
+Mamalar burada, kuyruklar havada	Itt a táp, fel a farkakkal
+Filiz Bahçe	Hajtás Kert
+Balkonuna bahar gelsin	Tavaszt az erkélyedre
+Kapı Komşu Emlak	Szomszéd Ingatlan
+Aradığın ev bir sokak ötede	Az otthonod egy utcára van
+Pırıl Mücevher	Csillogó Ékszer
+Işıltın hep seninle	A csillogásod mindig veled
+Rota Tatil	Irány Utazás
+Valizini hazırla, gerisi bizde	Csomagolj, a többi a mi dolgunk
+Günebakan Enerji	Napraforgó Energia
+Çatın çalışsın, faturan küçülsün	Dolgozzon a tető, csökkenjen a számla
+Pedal Bisiklet	Pedál Kerékpár
+Trafiği geç, şehri gör	Kerüld a dugót, lásd a várost
+Kıvılcım Elektronik	Szikra Elektronika
+Şarjın bitmesin, keyfin kaçmasın	Töltve az akku, töltve a kedv
+Mavi Hat	Kék Vonal
+Uzaklar bir telefon kadar yakın	A messzi csak egy hívásnyira
+Siper Sigorta	Pajzs Biztosító
+Sen yola bak, aklın kalmasın	Figyeld az utat, a gond a miénk
+Tıkır Saat	Tiktak Óra
+Zamanın tadını çıkar	Élvezd az időt
+Perde Arası Sineması	Szünet Mozi
+Bu akşam ışıklar sönüyor	Ma este kialszanak a fények
+Köz Ocakbaşı	Parázs Grill
+Ateşin başında yerin hazır	Vár a helyed a tűznél
+Dakikalar içinde kapında	Percek alatt az ajtódnál
+Özenle taşır, gülerek getirir	Gonddal visszük, mosollyal hozzuk
+Cebini yormayan teslimat	Pénztárcabarát kiszállítás
+Şehrin yeni kuryesi	A város új futárja
+Sağlığın için yanı başında	Közel hozzád, az egészségedért
+Dolabın boşsa biz varız	Üres a hűtő? Itt vagyunk
+Sıcak sıcak, tam vaktinde	Forrón, épp időben
+Bir mola hepimize iyi gelir	Egy kis szünet mindenkinek jót tesz
+BU PANO KİRALIK	EZ A TÁBLA KIADÓ
+Senin reklamın da burada görünsün	Itt a te hirdetésed is lehetne
+Siparişin emin ellerde	A rendelésed jó kezekben van

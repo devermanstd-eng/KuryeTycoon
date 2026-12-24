@@ -49,7 +49,7 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Lambalar: sinyal şablonları (`sokak.h`) merceklerini `mercek()` ile bildirir; yerleri veriye yazılır, oyunda tek mesh çizilir.
 - Kapaklar (`bahce.h` `b_yer_*`): toplu çizilir, zemine yatar.
 - Denetimler (`yonDenet`, `evreKur`), 0 olmalı: ters akan şerit, ters dönen ada, ters park cebi, meydana giren, çakışan yeşil. `YERLER=1`: `@ters`, `@tasan`, `@adada`, `@isikli`, `@durak`, `@siginak`.
-- `hedef_sehir.bytes` imzası `HDS4` (trafik bölümü değişti); eski kodla okunmaz.
+- `hedef_sehir.bytes` imzası `HDS5` (u420: yolların türü ve taksi listesi eklendi); eski kodla okunmaz.
 
 ## Şirket garajı, kültür evi, çiçek bahçeleri (u412)
 
@@ -83,3 +83,9 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - Demiryolu koridoru (`ulHatta`): en yakın ray ekseninden 12 m içinde ve tünel ağzında yapı, ağaç, çit, tarla olmaz; `demiryolu denetimi` satırında hepsi 0 olmalı. Çiftlik, kır evi ve tarla ayrılan yere düşerse kurulmaz.
 - Sanayi bölgesi ve durak yolları `KY`'nin sonundadır (`ulYolu`): çizilir, trafik girmez.
 - Önizlemede `YW=90` bakış yönünü derece olarak çevirir.
+
+## Park denetimi, fabrika ve gar trafiği (u420)
+
+- `parkson.h` `parkSon`: park eden bütün araçların son denetimi (araç araca 0,6 m yanal, 0,3 m uç; direğe 0,2 m). `YERLER=1`: `@parkkalkan`, `@parkcarp`.
+- `trafik_ek.h` `ekYollar`: bölge, gar ve durak yollarının şeritleri; `seritBol` ana şeridi kavşak bağlantısına böler, `ucDonus` uçtaki dönüş. `ekCiz` köşe asfaltını ve çakıl cebi çizer. `Yl.tur` (1 sanayi, 2 gar) oyunda `Yol.tur` olur. `YERLER=1`: `@sanayiyolu`, `@ekyol`.
+- Camlar: `AR_CAMY` / `AR_CAM2Y` yansıma bandı. Yeni cam rengi eklenirse `AracKiri.ParcaTuru` da bilmeli. Camın ardına insan, koltuk, direksiyon çizilmez.
