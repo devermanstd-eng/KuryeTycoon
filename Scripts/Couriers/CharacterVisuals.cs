@@ -254,10 +254,33 @@ namespace KuryeTycoon
             {
                 if (ctrl != null && !stilize) anim.runtimeAnimatorController = ctrl;   // stilize kurye kendi animatörüyle gelir
                 anim.applyRootMotion = false;             // animasyon kuryeyi yoldan kaydırmasın
-                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
+            GorunmezkenHesaplama(go, renderers, CombinedBounds(renderers));     // yerine oturduktan sonraki sınır
             if (Mode == 0) EnsureLight();
             return go;
+        }
+
+        /// <summary>
+        /// Ekran dışındaki karakterin iskeleti hesaplanmasın: animatör yalnız durumunu ilerletir (yeniden görününce doğru yerden sürer),
+        /// köşeler de yalnız çizilirken bükülür. Sınır kutusu artık her karede köşelerden hesaplanmadığı için burada bir kez, bütün modeli
+        /// ve yarım boy payı (yürürken açılan kol, bacak) alacak kadar geniş yazılır: ekran kenarında karakter erken kaybolmaz.
+        /// Ölçekleme bittikten sonra çağrılır; dunya: modelin o anki dünya sınırı.
+        /// </summary>
+        public static void GorunmezkenHesaplama(GameObject go, Renderer[] rs, Bounds dunya)
+        {
+            foreach (var anim in go.GetComponentsInChildren<Animator>(true)) anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            dunya.Expand(Mathf.Max(dunya.size.x, Mathf.Max(dunya.size.y, dunya.size.z)));
+            foreach (var r in rs)
+            {
+                if (!(r is SkinnedMeshRenderer smr)) continue;
+                // localBounds kök kemiğin uzayında: geniş kutunun sekiz köşesi oraya çevrilir
+                var m = (smr.rootBone != null ? smr.rootBone : smr.transform).worldToLocalMatrix;
+                var y = new Bounds(m.MultiplyPoint3x4(dunya.center), Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    y.Encapsulate(m.MultiplyPoint3x4(dunya.center + Vector3.Scale(dunya.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+                smr.updateWhenOffscreen = false;
+                smr.localBounds = y;
+            }
         }
 
         static Bounds CombinedBounds(Renderer[] rs)
@@ -317,12 +340,13 @@ namespace KuryeTycoon
                 if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y)) facingY = delta.x > 0 ? 270f : 90f; // doğu / batı
                 else facingY = delta.y > 0 ? 0f : 180f;                                       // kuzey (sırtı) / güney (yüzü)
             }
-            var target = Facing(model.name == CarName ? facingY + CarYawOffset : facingY);
+            if (!model.TryGetComponent(out KarakterBilgi k)) { k = model.AddComponent<KarakterBilgi>(); k.Kur(); }
+            var target = Facing(k.araba ? facingY + CarYawOffset : facingY);
             model.transform.localRotation = Quaternion.Slerp(model.transform.localRotation, target, 0.25f);
 
-            var anim = model.GetComponentInChildren<Animator>();
+            var anim = k.anim;
             if (anim == null) return;
-            if (model.name == StilizeName) { StilizeGuncelle(model, anim, moving); return; }
+            if (k.stilize) { StilizeGuncelle(k, moving); return; }
             // Animasyon menüsü oyun açıkken çalıştırıldıysa da controller'ı tak
             var ctrl = LoadController();
             if (ctrl != null && anim.runtimeAnimatorController != ctrl)
@@ -334,26 +358,20 @@ namespace KuryeTycoon
             // Oyun hızlandıkça adımlar da biraz hızlanır (aşırı değil)
             float gs = GameClock.I != null ? GameClock.I.SpeedMultiplier : 1f;
             anim.speed = moving ? Mathf.Clamp(Mathf.Sqrt(gs), 1f, 3f) : 1f;
-            foreach (var p in anim.parameters)
-            {
-                string n = p.name.ToLowerInvariant();
-                if (p.type == AnimatorControllerParameterType.Float && (n == "speed" || n == "movespeed" || n == "forward"))
-                    anim.SetFloat(p.nameHash, moving ? 1f : 0f);
-                else if (p.type == AnimatorControllerParameterType.Bool && (n == "walk" || n == "walking" || n == "iswalking" || n == "move" || n == "moving"))
-                    anim.SetBool(p.nameHash, moving);
-            }
+            foreach (var (hash, sayi) in k.Parametreler(anim))
+                if (sayi) anim.SetFloat(hash, moving ? 1f : 0f); else anim.SetBool(hash, moving);
         }
 
         /// <summary>
         /// Stilize kurye: yürürken "walking"; bisikletliyse hep "pedal" (dururken poz donar, sele üstünde kalır) ve tekerlerle
         /// pedal yürürken döner. Parametreler StilizeKuryeAnimator'deki adlarla aynı (Editor/StilizeVarlikKurucu.cs).
         /// </summary>
-        static void StilizeGuncelle(GameObject model, Animator anim, bool moving)
+        static void StilizeGuncelle(KarakterBilgi k, bool moving)
         {
+            var anim = k.anim;
             float gs = GameClock.I != null ? GameClock.I.SpeedMultiplier : 1f;
             float hiz = Mathf.Clamp(Mathf.Sqrt(gs), 1f, 3f);
-            var bis = model.transform.Find("Bisiklet");
-            if (bis != null)
+            if (k.bisiklet != null)
             {
                 anim.SetBool(PedalHash, true);
                 anim.SetBool(WalkingHash, false);
@@ -361,9 +379,9 @@ namespace KuryeTycoon
                 if (moving)
                 {
                     float derece = 540f * hiz * Time.deltaTime;   // ~1,5 tur/sn
-                    Dondur(bis, "Teker_On", derece);
-                    Dondur(bis, "Teker_Arka", derece);
-                    Dondur(bis, "Pedal", derece * 0.6f);
+                    Dondur(k.tekerOn, derece);
+                    Dondur(k.tekerArka, derece);
+                    Dondur(k.pedal, derece * 0.6f);
                 }
                 return;
             }
@@ -375,9 +393,8 @@ namespace KuryeTycoon
         static readonly int PedalHash = Animator.StringToHash("pedal");
         static readonly int WalkingHash = Animator.StringToHash("walking");
 
-        static void Dondur(Transform kok, string ad, float derece)
+        static void Dondur(Transform t, float derece)
         {
-            var t = kok.Find(ad);
             if (t != null) t.Rotate(Vector3.right, derece, Space.Self);   // aks Blender'da X (sol-sağ)
         }
 
@@ -390,6 +407,49 @@ namespace KuryeTycoon
             cars = null;
             if (CourierManager.I == null) return;
             foreach (var c in CourierManager.I.Couriers) c.RebuildModel();
+        }
+    }
+
+    /// <summary>
+    /// Karakter / araç modelinin her karede sorulan parçaları (CharacterVisuals.UpdateModel): nesne adı, animatör ve parametre listesi her
+    /// okunduğunda bellek ayırıyordu; burada bir kez bulunur.
+    /// </summary>
+    public class KarakterBilgi : MonoBehaviour
+    {
+        [System.NonSerialized] public bool araba, stilize;
+        [System.NonSerialized] public Animator anim;
+        [System.NonSerialized] public Transform bisiklet, tekerOn, tekerArka, pedal;
+        RuntimeAnimatorController denetleyici;
+        (int hash, bool sayi)[] parametreler;
+        static readonly (int, bool)[] Bos = new (int, bool)[0];
+
+        public void Kur()
+        {
+            string ad = name;
+            araba = ad == CharacterVisuals.CarName;
+            stilize = ad == CharacterVisuals.StilizeName;
+            anim = GetComponentInChildren<Animator>();
+            bisiklet = transform.Find("Bisiklet");
+            if (bisiklet == null) return;
+            tekerOn = bisiklet.Find("Teker_On"); tekerArka = bisiklet.Find("Teker_Arka"); pedal = bisiklet.Find("Pedal");
+        }
+
+        /// <summary>Yürümeyi anlatan parametreler (sayi: float, değilse bool). Animatör hazır olmadan liste boştur: o zaman saklanmaz.</summary>
+        public (int hash, bool sayi)[] Parametreler(Animator a)
+        {
+            var c = a.runtimeAnimatorController;
+            if (parametreler != null && denetleyici == c) return parametreler;
+            var hepsi = a.parameters;
+            if (hepsi.Length == 0) return Bos;
+            var l = new System.Collections.Generic.List<(int, bool)>();
+            foreach (var p in hepsi)
+            {
+                string n = p.name.ToLowerInvariant();
+                if (p.type == AnimatorControllerParameterType.Float && (n == "speed" || n == "movespeed" || n == "forward")) l.Add((p.nameHash, true));
+                else if (p.type == AnimatorControllerParameterType.Bool && (n == "walk" || n == "walking" || n == "iswalking" || n == "move" || n == "moving")) l.Add((p.nameHash, false));
+            }
+            denetleyici = c;
+            return parametreler = l.ToArray();
         }
     }
 }

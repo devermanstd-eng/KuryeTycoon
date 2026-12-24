@@ -233,6 +233,7 @@ namespace KuryeTycoon
             a.t.rotation = rot;
 
             a.prefab = true;
+            if (byHeight) CharacterVisuals.GorunmezkenHesaplama(inst, renderers, Bounds(renderers));      // yaya ekran dışındayken iskeleti hesaplanmaz
             a.anim = inst.GetComponentInChildren<Animator>();
             if (a.anim != null)
             {
