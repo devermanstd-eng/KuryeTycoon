@@ -1,7 +1,7 @@
 // Dönel kavşaklar (ada). Şehirde: yeri olan büyük kavşaklar; kırda: çevre yolu ile ana yolların kesişimi. Sağdan akış: saat yönünün tersine dönülür.
 struct Donel{P2 c;f ri,ro;bool sehir;vector<P2> kol;/*dışa yön*/};static vector<Donel> DN;
 static bool adaDugum(int v){for(auto&d:DN)if(d.sehir&&len(d.c-KV[v].p)<2)return true;return false;}
-static bool halkaMi(size_t i){static vector<char> h;if(h.empty())for(auto&k:KY){f L=0;for(size_t j=0;j+1<k.p.size();j++)L+=len(k.p[j+1]-k.p[j]);h.push_back(k.s==3&&L>1500);}return h[i];}
+static bool halkaMi(size_t i){static vector<char> h;if(h.size()!=KY.size()){h.clear();for(auto&k:KY){f L=0;for(size_t j=0;j+1<k.p.size();j++)L+=len(k.p[j+1]-k.p[j]);h.push_back(k.s==3&&L>1500);}}return h[i];}
 static f kyPay(size_t i){return halkaMi(i)?21.f:KY[i].s==1?13.f:8.f;}
 static bool donelde(P2 q,f pay){for(auto&d:DN)if(fabsf(q.x-d.c.x)<40&&len(q-d.c)<d.ro+pay)return true;return false;}
 static void sehirDonel(){int n=0;vector<pair<f,int>> s;for(size_t i=0;i<KV.size();i++){auto&k=KV[i];int a=0,b=0;for(auto&z:k.b){a+=z.s==1;b+=z.s<=2;}if(k.b.size()<3||b<1)continue;s.push_back({-(f)(a*2+b+(int)k.b.size())+HSH(i,41)*1.5f,(int)i});}sort(s.begin(),s.end());
