@@ -90,7 +90,8 @@ namespace KuryeTycoon
         // ---------- En uzak görünüm: haritayı ekrana tam sığdır ve ortala ----------
         float fitSize = 10f;
         Vector2 fitCenter;
-        string fitKey;
+        (float en, float egim, bool persp, Rect alan) fitKey;
+        bool fitVar;
 
         /// <summary>En uzakta kameranın baktığı nokta (perspektifte haritanın ortası değil: yakın kenar büyük göründüğü için kayar).</summary>
         Vector2 FitCenter
@@ -99,7 +100,7 @@ namespace KuryeTycoon
             {
                 var cam = Camera.main;
                 if (cam != null) SolveFit(cam);
-                return fitKey != null ? fitCenter : MapCenter;
+                return fitVar ? fitCenter : MapCenter;
             }
         }
 
@@ -118,8 +119,9 @@ namespace KuryeTycoon
         {
             float tilt = TiltDegrees(0f);
             bool persp = UsePerspective;
-            string key = $"{cam.aspect:0.000}|{tilt:0.00}|{persp}|{cam.rect}";
-            if (key == fitKey) return;
+            // karede birkaç kez sorulur: anahtar yazı değil, değerler (her çağrı çöp ayırmasın)
+            var key = (Mathf.Round(cam.aspect * 1000f), Mathf.Round(tilt * 100f), persp, cam.rect);
+            if (fitVar && key == fitKey) return;
 
             float w = CityMap.Width + 1f, h = CityMap.Height + 1f;
             float cosT = Mathf.Max(0.2f, Mathf.Cos(tilt * Mathf.Deg2Rad));
@@ -152,7 +154,7 @@ namespace KuryeTycoon
             }
             fitSize = Mathf.Max(minOrthoSize * 1.5f, size);
             fitCenter = c;
-            fitKey = key;
+            fitKey = key; fitVar = true;
         }
 
         float SizeFor(Camera cam, float zoom)
@@ -239,7 +241,8 @@ namespace KuryeTycoon
         Rect ZeminRect => Rect.MinMaxRect(-City3D.KirPay - 0.5f + ZeminPay, -City3D.KirPay - 0.5f + ZeminPay,
                                           CityMap.Width - 0.5f + City3D.KirPay - ZeminPay, CityMap.Height - 0.5f + City3D.KirPay - ZeminPay);
         static readonly Vector2[] IzKose = { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f) };
-        string enAzKey;
+        (float en, Rect alan, bool persp, float egik, float yon, int w, int h) enAzKey;
+        bool enAzVar;
         float enAzDeger;
 
         /// <summary>Odağa göre izin sınırları (min, max); ufuk görünüyorsa false.</summary>
@@ -270,8 +273,8 @@ namespace KuryeTycoon
         /// <summary>İzin zemine sığdığı en uzak yakınlık (0 = sığdır görünümü). Ekran oranı, eğim, açı değişince yeniden.</summary>
         float EnAzZoom(Camera cam)
         {
-            string key = $"{cam.aspect:0.000}|{cam.rect}|{UsePerspective}|{angled:0.00}|{Mathf.Round(yaw)}|{CityMap.Width}x{CityMap.Height}";
-            if (key == enAzKey) return enAzDeger;
+            var key = (Mathf.Round(cam.aspect * 1000f), cam.rect, UsePerspective, Mathf.Round(angled * 100f), Mathf.Round(yaw), CityMap.Width, CityMap.Height);
+            if (enAzVar && key == enAzKey) return enAzDeger;
             float sonuc = 0f;
             if (!Sigar(cam, 0f))
             {
@@ -284,7 +287,7 @@ namespace KuryeTycoon
                 }
             }
             Apply(cam, Zoom, focus);
-            enAzKey = key;
+            enAzKey = key; enAzVar = true;
             enAzDeger = sonuc;
             return sonuc;
         }
@@ -436,6 +439,16 @@ namespace KuryeTycoon
             targetFocus = FitCenter;
             Straighten();
         }
+
+        /// <summary>Hız ölçümü (Editor/HizOlcum): kamerayı beklemeden verilen yere ve yakınlığa koyar.</summary>
+        public void OlcumYeri(Vector2 yer, float zoom)
+        {
+            targetZoom = Zoom = Mathf.Clamp01(zoom);
+            targetFocus = focus = yer;
+        }
+
+        /// <summary>Hız ölçümü: kameranın baktığı yer.</summary>
+        public Vector2 Odak => focus;
 
         /// <summary>Bir noktaya yakınlaştır (ör. kurye seçilince).</summary>
         public void FocusOn(Vector2 tile, float zoom)

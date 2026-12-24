@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-24 u417 (trafik levhaları, çıkmaz sokaklar, bisiklet yolları, reklam panosu yerleri; u416: şirket garajı, kitap köşkü, sinyaller, dinî yapılar kalktı; trafik, reklam, duman, ray, araç kiri, yeni araçlar, hava)";
+        public const string CodeVersion = "2026-12-24 u418 (hız: şehir kümeleri, çevre ve orman çağrıları, açılışta arka planda veri, hız ölçümü menüsü; u417: trafik levhaları, çıkmaz sokaklar, bisiklet yolları, reklam panosu yerleri; u416: şirket garajı, kitap köşkü, sinyaller, dinî yapılar kalktı; trafik, reklam, duman, ray, araç kiri, yeni araçlar, hava)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
