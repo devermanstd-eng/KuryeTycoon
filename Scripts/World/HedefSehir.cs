@@ -712,6 +712,43 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>Uzakta çizilmeyen ince üçgenlerin sınırı (metre): en kısa yüksekliği bundan küçük olanlar.</summary>
+        public const float InceMetre = 0.25f;
+        /// <summary>Pikselin karşılığı bu kadar metreyi geçince ince üçgenler çizilmez (yarım pikselden ince kalırlar).</summary>
+        public const float IncePiksel = 0.5f;
+
+        /// <summary>Üçgen (köşeler kare biriminde) InceMetre'den ince mi.</summary>
+        public static bool InceMi(Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 u = b - a, w = c - a, z = c - b;
+            float en = Mathf.Max(u.sqrMagnitude, Mathf.Max(w.sqrMagnitude, z.sqrMagnitude));
+            const float S = InceMetre / KareMetre;
+            return Vector3.Cross(u, w).sqrMagnitude < S * S * en;      // iki alan = taban × yükseklik
+        }
+
+        /// <summary>
+        /// Çevrenin yapı grubundaki ince üçgenleri (çit çıtası, bordür yanı, direk) 5. gruba ayırır; açık renkli yatay çizgiler (yol
+        /// boyası) yapıda kalır: uzaktan yolların çizgisi kaybolmasın. Grup mesh'te en sonda durur, uzakta malzemesi verilmeyince çizilmez.
+        /// </summary>
+        static void InceleriAyir(MeshVeri m)
+        {
+            var t = m.ucgen[0];
+            int n = m.ucgenSay[0], kalin = 0, ince = 0;
+            MeshVeri.Buyut(ref m.ucgen[5], n);
+            var d = m.ucgen[5];
+            for (int i = 0; i < n; i += 3)
+            {
+                int a = t[i], b = t[i + 1], c = t[i + 2];
+                var r = m.c[a];
+                bool cizgi = m.nr[a].z < -0.9f && r.r > 150 && r.g > 150 && r.b > 150;
+                if (!cizgi && InceMi(m.v[a], m.v[b], m.v[c])) { d[ince++] = a; d[ince++] = b; d[ince++] = c; }
+                else { t[kalin++] = a; t[kalin++] = b; t[kalin++] = c; }
+            }
+            m.ucgenSay[0] = kalin; m.ucgenSay[5] = ince;
+        }
+
+        static readonly int[] GrupSirasi = { 0, 1, 2, 3, 4, 6, 5 };      // ayrılmış ince üçgenler (5) en sonda
+
         /// <summary>Verideki malzeme grubunun çizimdeki grubu: yaprak (5) yapıyla (0) birlikte.</summary>
         static int Grup(int g) => g == 5 ? 0 : g;
 
@@ -728,9 +765,10 @@ namespace KuryeTycoon
             m.SetUVs(1, d.u1, 0, d.n);
             if (d.arac) { m.SetUVs(2, d.u2, 0, d.n); m.SetUVs(3, d.u3, 0, d.n); }
             int say = 0;
-            for (int g = 0; g < AltSayi; g++) if (d.ucgenSay[g] > 0) { say++; altlar?.Add(g); }
+            foreach (int g in GrupSirasi) if (d.ucgenSay[g] > 0) { say++; altlar?.Add(g); }
             m.subMeshCount = say;
-            for (int g = 0, i = 0; g < AltSayi; g++) if (d.ucgenSay[g] > 0) m.SetTriangles(d.ucgen[g], 0, d.ucgenSay[g], i++, false);
+            int sira = 0;
+            foreach (int g in GrupSirasi) if (d.ucgenSay[g] > 0) m.SetTriangles(d.ucgen[g], 0, d.ucgenSay[g], sira++, false);
             m.RecalculateBounds();
             return m;
         }
@@ -1057,6 +1095,7 @@ namespace KuryeTycoon
                 }
                 gruplar[no].Add(c);
             }
+            var uzakta = g.gameObject.AddComponent<HedefCevre>();
             var altlar = new List<int>();
             const int Demet = 24;
             var d = new MeshVeri[Demet];
@@ -1068,6 +1107,7 @@ namespace KuryeTycoon
                     var m = d[k] = Kirala();
                     var yer = yerler_[b0 + k];
                     foreach (var c in gruplar[b0 + k]) Coz(cevreVeri, c.bas, m, true, c.x, c.y, yer.x, yer.y);
+                    InceleriAyir(m);
                 });
                 for (int k = 0; k < say; k++)
                 {
@@ -1079,10 +1119,49 @@ namespace KuryeTycoon
                     r.transform.localPosition = new Vector3(yer.x, yer.y, 0f);
                     r.shadowCastingMode = ShadowCastingMode.On;
                     r.receiveShadows = true;
+                    if (altlar.Count > 1 && altlar[altlar.Count - 1] == 5) uzakta.Ekle(r);
                     m.UploadMeshData(true);     // işlemcideki kopya bırakılır (kar kabuğu da eklenmez: kar gölgelendiricide)
                 }
             }
             cevreVeri = null;
+        }
+    }
+
+    /// <summary>
+    /// Hedef şehrin sabit çevresi uzaktayken ince üçgenlerini bırakır (HedefSehir.InceleriAyir): 2,1 milyon üçgenin ~740 bini, alanın
+    /// ~%2'si. Çizim listesinin sonundaki malzeme çıkarılınca o alt mesh çizilmez; ayrı mesh ve bellek yok.
+    /// </summary>
+    public class HedefCevre : MonoBehaviour
+    {
+        class Parca { public MeshRenderer r; public Material[] tam, uzak; public Bounds sinir; public bool ince; }
+        readonly List<Parca> parcalar = new List<Parca>();
+
+        public void Ekle(MeshRenderer r)
+        {
+            var tam = r.sharedMaterials;
+            var uzak = new Material[tam.Length - 1];
+            Array.Copy(tam, uzak, uzak.Length);
+            parcalar.Add(new Parca { r = r, tam = tam, uzak = uzak, sinir = r.bounds });
+        }
+
+        /// <summary>Kameranın o uzaklıktaki pikselinin karşılığı (metre).</summary>
+        public static float PikselMetre(Camera cam, float uzaklik) =>
+            (cam.orthographic ? cam.orthographicSize * 2f : uzaklik * 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 14f / Mathf.Max(1, cam.pixelHeight);
+
+        void LateUpdate()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var kam = cam.transform.position;
+            float birim = PikselMetre(cam, 1f);
+            foreach (var p in parcalar)
+            {
+                float pm = cam.orthographic ? birim : birim * Mathf.Sqrt(p.sinir.SqrDistance(kam));
+                bool ince = pm > (p.ince ? HedefSehir.IncePiksel * 0.92f : HedefSehir.IncePiksel);
+                if (ince == p.ince || p.r == null) continue;
+                p.ince = ince;
+                p.r.sharedMaterials = ince ? p.uzak : p.tam;
+            }
         }
     }
 }

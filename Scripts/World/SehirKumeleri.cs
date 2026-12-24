@@ -72,6 +72,8 @@ namespace KuryeTycoon
             public bool tek;                // tek büyük yapı: kumeler dizininde yok, yalnız listede
             public Vector3 merkez;          // birleşik modelin kökü (z = 0)
             public MeshRenderer duz;        // hedef şehir: gölge ve gündüz modeli (tek alt mesh; kilitli bina varsa iki)
+            public Material[] duzTam, duzUzak;  // düz modelin malzemeleri: tamamı / yalnız kalın üçgenler (alt mesh sırasıyla)
+            public bool ince;               // çok uzakta: ince üçgenler çizilmiyor
             public bool duzVar;             // düz model görüntü için de kullanılabilir (bütün malzemeler hedef şehrin)
             public float zTaban;            // u188: üyelerin en yüksekteki tabanı (−Z yukarı: en küçük z); basılırken buna göre
         }
@@ -381,6 +383,7 @@ namespace KuryeTycoon
             var kamPos = cam.transform.position;
             float bias = Mathf.Max(0.01f, QualitySettings.lodBias);
             float tanCarpan = cam.orthographic ? 0f : 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float pikselBirim = HedefCevre.PikselMetre(cam, 1f);
             yakinaGecen.Clear();
             uzagaGecen.Clear();
             foreach (var k in kumeListe)
@@ -399,6 +402,12 @@ namespace KuryeTycoon
                 if (cam.orthographic) rel = boy * 0.5f / Mathf.Max(0.01f, cam.orthographicSize);
                 else rel = boy / (Mathf.Max(0.01f, Mathf.Sqrt(b.SqrDistance(kamPos))) * tanCarpan);
                 k.rel = gorunur ? rel : -1f;
+                if (k.duzUzak != null)
+                {
+                    float pm = cam.orthographic ? pikselBirim : pikselBirim * Mathf.Sqrt(b.SqrDistance(kamPos));
+                    bool ince = pm > (k.ince ? HedefSehir.IncePiksel * 0.92f : HedefSehir.IncePiksel);
+                    if (ince != k.ince) { k.ince = ince; k.duz.sharedMaterials = ince ? k.duzUzak : k.duzTam; }
+                }
                 bool uzak = !gorunur || (k.uzakta ? rel < 1f : rel < 0.85f);
                 if (uzak == k.uzakta) continue;
                 (uzak ? uzagaGecen : yakinaGecen).Add(k);
@@ -513,6 +522,8 @@ namespace KuryeTycoon
             public Vector2[] h0, h1;        // hedef şehir: iki sayı yeter
             public int[] t = new int[0];
             int[] yaz = new int[0];
+            public int[] duzT = new int[0];                     // düz modelin üçgenleri: kalın açık, kalın kilitli, ince açık, ince kilitli
+            public readonly int[] duzSay = new int[4];
             public Vector3 min, max;
 
             public void Temizle()
@@ -571,6 +582,26 @@ namespace KuryeTycoon
                         yaz[grup] = o + ucg.Length;
                     }
                 }
+                if (hedef) DuzUcgenler();
+            }
+
+            /// <summary>Bütün malzemeleri hedef şehrin olan kümede düz modelin dört dilimi (yarım pikselden ince üçgenler sonda).</summary>
+            void DuzUcgenler()
+            {
+                Buyut(ref duzT, nI);
+                int acik = 0, o = 0;
+                foreach (var g in sirali) if (!g.b.kilitli) acik += g.say;
+                for (int d = 0; d < 4; d++)
+                {
+                    int bas = (d & 1) == 0 ? 0 : acik, son = (d & 1) == 0 ? acik : nI, ilk = o;
+                    for (int i = bas; i + 2 < son; i += 3)
+                    {
+                        int a = t[i], b = t[i + 1], c = t[i + 2];
+                        if (HedefSehir.InceMi(v[a], v[b], v[c]) != (d >= 2)) continue;
+                        duzT[o++] = a; duzT[o++] = b; duzT[o++] = c;
+                    }
+                    duzSay[d] = o - ilk;
+                }
             }
         }
 
@@ -601,7 +632,7 @@ namespace KuryeTycoon
             if (k.go != null) Destroy(k.go);
             if (k.mesh != null) Destroy(k.mesh);
             if (k.golge != null) Destroy(k.golge);
-            k.go = null; k.mr = null; k.mesh = null; k.golge = null; k.duz = null; k.duzVar = false;
+            k.go = null; k.mr = null; k.mesh = null; k.golge = null; k.duz = null; k.duzVar = false; k.duzTam = k.duzUzak = null; k.ince = false;
             ki.k = k;
             var kaydir = Matrix4x4.Translate(new Vector3(-k.merkez.x, -k.merkez.y, 0f));
 
@@ -736,20 +767,29 @@ namespace KuryeTycoon
         /// </summary>
         void KumeDuzModeli(Kume k, KumeIs ki, Transform ust)
         {
-            int acik = 0;
-            foreach (var g in ki.sirali) if (g.b.hedef && !g.b.kilitli) acik += g.say;
             Material yapi = HedefSehir.YapiMalzemesi, kilitli = null;
-            bool duzVar = ki.hedef && yapi != null && (acik == ki.nI || KoseKilitli(yapi, out kilitli));
+            bool duzVar = ki.hedef && yapi != null && (ki.duzSay[1] + ki.duzSay[3] == 0 || KoseKilitli(yapi, out kilitli));
             var m = KumeMeshi("Kume_Duz", ki);
             Material[] mats;
             if (duzVar)
             {
                 KumeRenkleri(m, ki);
-                bool iki = acik > 0 && acik < ki.nI;
-                m.subMeshCount = iki ? 2 : 1;
-                m.SetTriangles(ki.t, 0, iki ? acik : ki.nI, 0, false);
-                if (iki) m.SetTriangles(ki.t, acik, ki.nI - acik, 1, false);
-                mats = iki ? new[] { yapi, kilitli } : new[] { acik > 0 ? yapi : kilitli };
+                int say = 0, kalin = 0;
+                for (int d = 0; d < 4; d++) if (ki.duzSay[d] > 0) { say++; if (d < 2) kalin++; }
+                m.subMeshCount = say;
+                mats = new Material[say];
+                for (int d = 0, i = 0, bas = 0; d < 4; bas += ki.duzSay[d++])
+                {
+                    if (ki.duzSay[d] == 0) continue;
+                    m.SetTriangles(ki.duzT, bas, ki.duzSay[d], i, false);
+                    mats[i++] = (d & 1) == 0 ? yapi : kilitli;
+                }
+                if (kalin > 0 && kalin < say)
+                {
+                    k.duzTam = mats;
+                    k.duzUzak = new Material[kalin];
+                    System.Array.Copy(mats, k.duzUzak, kalin);
+                }
             }
             else
             {
