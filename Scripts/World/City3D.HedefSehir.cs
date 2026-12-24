@@ -71,6 +71,9 @@ namespace KuryeTycoon
         {
             int konan = 0, atlanan = 0;
             KonmayanPanolar.Clear();
+            var numaralar = new List<int>(HedefSehir.Yerler.Length);
+            foreach (var y in HedefSehir.Yerler) numaralar.Add(y.sablon);
+            HedefSehir.TopluHazirla(numaralar);      // çözüm ve gölge modelleri bütün çekirdeklerde
             foreach (var y in HedefSehir.Yerler)
             {
                 bool dukkan = false;

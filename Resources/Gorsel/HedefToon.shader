@@ -55,6 +55,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vert
             #pragma fragment frag
 
@@ -278,6 +279,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertG
             #pragma fragment fragG
             #pragma multi_compile_instancing
@@ -325,6 +327,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertD
             #pragma fragment fragD
             #pragma multi_compile_instancing
@@ -353,6 +356,7 @@ Shader "KuryeTycoon/HedefToon"
 
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex vertN
             #pragma fragment fragN
             #pragma multi_compile_instancing

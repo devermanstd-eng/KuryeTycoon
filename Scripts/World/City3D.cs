@@ -975,7 +975,8 @@ namespace KuryeTycoon
             Refresh(true);
             foreach (var p in pieces) p.t.gameObject.SetActive(false);
             Bolum("boyama");
-            Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})");   // u138
+            SonKurulum = $"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})";   // dil:yok
+            Debug.Log(SonKurulum);   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
         }
@@ -3707,6 +3708,8 @@ namespace KuryeTycoon
 
         /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
         public static bool AcilisHizli;
+        /// <summary>Son şehir kurulumunun bölüm süreleri (YuklemePerdesi raporu).</summary>
+        public static string SonKurulum = "";
 
         /// <summary>
         /// u156: yükleme ekranındaki şehir işlerinin süreleri (ms), YuklemePerdesi kapanınca Console'a yazar: hangi iş yüklemeyi uzatıyor.

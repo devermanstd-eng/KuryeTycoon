@@ -20,6 +20,7 @@ Shader "KuryeTycoon/HedefCizgi"
             Name "HedefCizgi"
             HLSLPROGRAM
             #pragma target 3.5
+            #pragma editor_sync_compilation      // editörde ilk açılışta çeşit derlenene kadar çizim atlanıyordu
             #pragma vertex Vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"

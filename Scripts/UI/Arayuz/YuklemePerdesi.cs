@@ -20,6 +20,9 @@ namespace KuryeTycoon
         static YuklemePerdesi I;
 
         /// <summary>Perde açık mı (yükleme sürüyor).</summary>
+        /// <summary>Son yüklemenin süre dökümü (hız ölçümü raporuna da girer).</summary>
+        public static string SonRapor = "";
+
         public static bool Acik => I != null && I.asama != Asama.Yok;
 
         enum Asama { Yok, Bekle, Doluyor }
@@ -158,7 +161,10 @@ namespace KuryeTycoon
                 }
                 double dolma = (Time.realtimeSinceStartup - dolmaBaslangic) * 1000.0;
                 sb.Append(Dil.F("toplam {0:0} ms; geri kalan (çizim, diğer betikler, GC) {1:0} ms; {2} kare, modelsiz bekleme {3} kare", top, dolma - top, dolmaKare, City3D.AcilisBosKare));
-                Debug.Log(sb.ToString());
+                sb.Append($"\n{City3D.SonKurulum}\nHedef şehir (ms): dosya bekleme {HedefSehir.SureDosya:0}, hazırlık {HedefSehir.SureHazirlik:0}, şablon kurma {HedefSehir.SureSablon:0}, " +
+                          $"yakın model çözme {HedefSehir.SureCozum:0}, yakın mesh yükleme {HedefSehir.SureMesh:0}; perde açılışından dolmaya {(dolmaBaslangic - baslangic) * 1000f:0}");   // dil:yok
+                SonRapor = sb.ToString();
+                Debug.Log(SonRapor);
             }
             if (gcSureKayit.Valid) gcSureKayit.Dispose();
             if (gcAyrilanKayit.Valid) gcAyrilanKayit.Dispose();
