@@ -188,6 +188,7 @@ namespace KuryeTycoon
         {
             sekmeSeritGrubu = g;
             sekmeSerit.Clear();
+            sekmeSerit.RemoveFromClassList("dar");
             sekmeOgeleri.Clear();
             var def = MenuGroups[g];
             for (int i = 0; i < def.tabs.Length; i++)
