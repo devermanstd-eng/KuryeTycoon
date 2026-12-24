@@ -80,5 +80,6 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `ulasim.h`, `fabrika.h`: modeller. `yerlesim_plan.h` (`ulPlan`, yapılardan önce): hat, tünel ağızları (`UL_TUN`, 7 m arazi ızgarasının üstünde olmalı), gar, tramvay yolu ve durakları, sanayi bölgeleri (`ULB`); yerleri `OZP` ile ayırır.
 - `yerlesim_ulasim.h`: `ulCevre` (tramvay rayı, duraklar, bölge yolları), `rayArazi` (boy kesiti, yarma ve dolgu), `rayCiz` (ray, tel, tünel ağzı, hemzemin geçit), `ulTrafik` (rayla kesişen şerit düğüme bölünür: tren varken araç girmez), `ulYaz` (`hedef_ray`, `hedef_yikama`, `hedef_baca`; `bol.py` sıkıştırmadan kopyalar).
 - Günlükte bakılacaklar: `tramvay denetimi` (kurp en az 22 m, binaya giren 0, binaya giren peron 0), `demiryolu kesiti` (eğim en çok %3), her `oto yıkama` satırı şeritten 1,8-12 m. Dosya denetimi: `python3 -I ray_yikama_dene.py ../../Resources/YeniSehir/hedef_ray.bytes ../../Resources/YeniSehir/hedef_yikama.bytes`.
+- Demiryolu koridoru (`ulHatta`): en yakın ray ekseninden 12 m içinde ve tünel ağzında yapı, ağaç, çit, tarla olmaz; `demiryolu denetimi` satırında hepsi 0 olmalı. Çiftlik, kır evi ve tarla ayrılan yere düşerse kurulmaz.
 - Sanayi bölgesi ve durak yolları `KY`'nin sonundadır (`ulYolu`): çizilir, trafik girmez.
 - Önizlemede `YW=90` bakış yönünü derece olarak çevirir.

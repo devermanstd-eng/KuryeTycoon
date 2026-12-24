@@ -9,8 +9,10 @@ static f ulUzak(const vector<P2>&p,P2 q,int*kim=nullptr){f m=1e18;int b=0;for(si
 // ------------------------------------------------------------------ demiryolu: çift hat, kuzey kenarından güney kenarına; şehir tepelerinin altından tünelle
 static vector<P2> ULR;/*iki hattın ortası, 4 m aralıklı*/static const f UL_TUN[4]={-203,427,1379,2037};/*arazi ızgarasının (7 m) üstünde; tünel ağızlarının z'si: [0,1] kuzey, [2,3] güney tüneli*/
 static bool ulTunel(f z){return(z>UL_TUN[0]&&z<UL_TUN[1])||(z>UL_TUN[2]&&z<UL_TUN[3]);}
+/*açık hattın (ve tünel ağzı bloğunun) koridoru: en yakın ray ekseninden pay metre*/static bool ulHatta(P2 q,f pay);
 static const P2 UL_GARY={1874,985};/*garın ön ortası (cephe batıya, şehre)*/static const f UL_GARX=UL_GARY.x+32.75f;/*30,65 ve 34,85 hatlarının ortası*/
 static const f UL_DURZ[2]={-330,2190};/*banliyö durakları*/
+static bool ulHatta(P2 q,f pay){int k;f d=ulUzak(ULR,q,&k);if(d>=pay+2.1f)return false;f z=ULR[k].z;return!ulTunel(z)||!ulTunel(z-16)||!ulTunel(z+16);}
 // ------------------------------------------------------------------ tramvay: gidiş dönüş tek halka; iki uçta dönüş halkası. Şehirde ana caddelerin iki iç şeridi
 static vector<P2> ULC;/*orta çizgi, güneyden gara*/static vector<P2> ULT;/*ray çizgisi, kapalı*/static set<int> ULTE;/*tramvaylı kenarlar*/struct UlDurak{const char*ad;P2 p,d;/*orta çizgide yer, garın yönü*/int e;f s;};static vector<UlDurak> ULD;
 static bool tramKenar(int i){return ULTE.count(i)>0;}static const f UL_TKAPI=33.f;/*durağın iki yanında şeridin raya kaydığı yarı boy*/
@@ -27,7 +29,7 @@ static void ulPlan(){
  // --- demiryolu
  {vector<P2> k={{1850,-640},{1822,-260},{1846,150},{1850,480},{1882,700},{UL_GARX,860},{UL_GARX,1070},{UL_GARX,1250},{1897,1480},{1900,1720},{1935,1950},{1985,2495}};ULR=ulEsit(ulYumusak(k,{900}),4);
   RAY.clear();Poly p;for(P2 q:ULR){if(!ulTunel(q.z)){p.push_back(q);}else if(!p.empty()){RAY.push_back(p);p.clear();}}if(!p.empty())RAY.push_back(p);
-  for(auto&r:RAY)for(size_t i=0;i+1<r.size();i+=6){size_t j=min(r.size()-1,i+6);P2 d=nrm(r[j]-r[i]);ulAyir((r[i]+r[j])*.5f,d,len(r[j]-r[i])/2,9,0,0);}
+  for(auto&r:RAY)for(size_t i=0;i+1<r.size();i+=6){size_t j=min(r.size()-1,i+6);P2 d=nrm(r[j]-r[i]);ulAyir((r[i]+r[j])*.5f,d,len(r[j]-r[i])/2+3,16.5f,0,0);}
   /*tünel ağzı: yarmanın ve alın bloğunun yeri*/for(int k=0;k<4;k++){int i;i=0;while(i+1<(int)ULR.size()&&ULR[i].z<UL_TUN[k])i++;ulAyir({ULR[i].x,UL_TUN[k]+(k&1?10.f:-10.f)},{0,1},31,18,0,0);}
   ulAyir({UL_GARY.x+30,UL_GARY.z},{0,1},62,31,3,0);TES.push_back({{UL_GARY.x+24,UL_GARY.z},{0,1},72,40,60});for(f z:UL_DURZ){int i;i=0;while(i+1<(int)ULR.size()&&ULR[i].z<z)i++;P2 d=ulYon(ULR,i);ulAyir(ULR[i],d,34,15,1,0);}}
  // --- tramvay yolu: ana caddelerde en kısa yol, uçlarda kendi yatağı
@@ -60,5 +62,5 @@ static void ulPlan(){
   if(m<420){KirYol y;y.s=3;P2 yn=nrm(bs-ULR[i]);y.p=ulEsit(ulYumusak({bs-d*24.f,bs+d*14.f+yn*0.f,he},{14.f}),6);if(dot(he-bs,d)<0)y.p=ulEsit(ulYumusak({bs+d*24.f,bs-d*14.f,he},{14.f}),6);KY.push_back(y);for(size_t j=0;j+2<y.p.size();j+=2)ulAyir(y.p[j+1],nrm(y.p[j+2]-y.p[j]),8,4,0,0);fprintf(stderr,"durak yolu %.0f m: %.0f %.0f > %.0f %.0f\n",m,bs.x,bs.z,he.x,he.z);}else fprintf(stderr,"UYARI durak yolu yok\n");}
  // --- gar
  ulKoy("gar",0,UL_GARY,{-1,0});
- /*ayrılan yere düşen çiftlik kurulmaz*/{size_t n=CF.size();CF.erase(remove_if(CF.begin(),CF.end(),[](P2 c){for(auto&p:OZP){if(icinde(p,c))return true;for(size_t i=0;i<p.size();i++){P2 a=p[i],e=p[(i+1)%p.size()]-a;f t=clampf(dot(c-a,e)/max(dot(e,e),1e-4f),0,1);if(len(c-a-e*t)<26)return true;}}return false;}),CF.end());fprintf(stderr,"kaldırılan çiftlik %zu\n",n-CF.size());}
+ /*ayrılan yere düşen çiftlik kurulmaz*/{auto ayri=[](P2 c,f pay){for(auto&p:OZP){if(icinde(p,c))return true;for(size_t i=0;i<p.size();i++){P2 a=p[i],e=p[(i+1)%p.size()]-a;f t=clampf(dot(c-a,e)/max(dot(e,e),1e-4f),0,1);if(len(c-a-e*t)<pay)return true;}}return false;};size_t n=CF.size()+CY.size()+KE.size();CF.erase(remove_if(CF.begin(),CF.end(),[&](P2 c){return ayri(c,26);}),CF.end());for(auto*v:{&CY,&KE})v->erase(remove_if(v->begin(),v->end(),[&](const Nokta&k){return ayri(k.p,13);}),v->end());fprintf(stderr,"kaldırılan çiftlik ve kır evi %zu\n",n-CF.size()-CY.size()-KE.size());}
  fprintf(stderr,"ulaşım planı: demiryolu %zu nokta, tramvay halkası %.0f m, durak %zu, tramvaylı kenar %zu, sanayi bölgesi %zu\n",ULR.size(),ULT.size()*len(ULT[1]-ULT[0]),ULD.size(),ULTE.size(),ULB.size());}
