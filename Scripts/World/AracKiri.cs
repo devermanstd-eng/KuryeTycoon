@@ -331,10 +331,10 @@ namespace KuryeTycoon
 
         static bool Yakin(Color32 c, byte r, byte g, byte b) => Mathf.Abs(c.r - r) < 5 && Mathf.Abs(c.g - g) < 5 && Mathf.Abs(c.b - b) < 5;
 
-        // Taşıt şablonlarında cam ve lamba malzeme değil renktir (Tools/HedefSehir~/arac.h: AR_CAM, AR_CAM2, tavan camı, AR_FAR, AR_STOP);
+        // Taşıt şablonlarında cam ve lamba malzeme değil renktir (Tools/HedefSehir~/arac.h: AR_CAM, AR_CAM2, yansıma bandı AR_CAMY / AR_CAM2Y, tavan camı, AR_FAR, AR_STOP);
         // cam türü (HedefToon.hlsl HS_CAM 6, HS_ISIK 14) olarak bırakılmış olabilir
         static byte ParcaTuru(Color32 c, float tur) =>
-            tur == 6f || Yakin(c, 0x3d, 0x48, 0x56) || Yakin(c, 0x4a, 0x57, 0x67) || Yakin(c, 0x36, 0x3c, 0x48) ? (byte)1
+            tur == 6f || Yakin(c, 0x3d, 0x48, 0x56) || Yakin(c, 0x4a, 0x57, 0x67) || Yakin(c, 0x36, 0x3c, 0x48) || Yakin(c, 0x44, 0x50, 0x5f) || Yakin(c, 0x55, 0x64, 0x75) ? (byte)1
             : Yakin(c, 0xf2, 0xea, 0xd2) ? (byte)2 : Yakin(c, 0xb5, 0x34, 0x2f) || Yakin(c, 0x74, 0x1c, 0x22) ? (byte)3 : (byte)0;
 
         /// <summary>Hedef şehir taşıt şablonunun mesh'lerine ölçülerini yazar (bir kez). HedefRay de çağırır (gece cam ışığı).</summary>
