@@ -1200,6 +1200,7 @@ namespace KuryeTycoon
 
         public void Generate()
         {
+            kapiEskiSira = Organik && YeniSehir.AyarAcik;   // u402: GetDoor
             root = new GameObject("Şehir").transform;
             root.SetParent(transform, false);
             roofRoot = new GameObject("Çatılar (2D)").transform;
@@ -1545,14 +1546,66 @@ namespace KuryeTycoon
             if (roofRoot.gameObject.activeSelf != flat) roofRoot.gameObject.SetActive(flat);
         }
 
+        /// <summary>
+        /// Binanın kapısının açıldığı yol karesi. u402: birden çok yol komşusu varsa binanın ön yüzünün baktığı ve çizili yola
+        /// yakın olan (eskiden sırayla sol, sağ, aşağı, yukarı ilk yol: 3101 adresin 651'inde kapı binanın yanında ya da
+        /// arkasında kalıyordu). Yeni şehirde eski sıra sürer: oyun.json'daki kapı arsaları o sıraya göre hesaplı.
+        /// </summary>
         public Vector2Int GetDoor(Vector2Int building)
         {
+            var bak = kapiEskiSira ? Vector2.zero : BinaYonu(building);
+            var en = building;
+            float enPuan = float.MinValue;
             foreach (var d in Dirs)
             {
                 var n = building + d;
-                if (InBounds(n) && IsRoad(n.x, n.y)) return n;
+                if (!InBounds(n) || !IsRoad(n.x, n.y)) continue;
+                if (kapiEskiSira) return n;
+                float puan = Vector2.Dot(d, bak) - (Organik ? 0.6f * Mathf.Min(SehirPlani.YolUzakligi(n.x, n.y), 3f) : 0f);
+                if (puan <= enPuan) continue;
+                enPuan = puan;
+                en = n;
             }
-            return building;
+            return en;
+        }
+
+        static bool kapiEskiSira;     // yeni şehir ayarı açık (Generate okur)
+
+        /// <summary>Binanın ön yüzünün baktığı yön (birim). City3D.FaceAngle ile aynı kural.</summary>
+        static Vector2 BinaYonu(Vector2Int t)
+        {
+            if (Organik)
+            {
+                float r = SehirPlani.YolaBakanAci(t.x, t.y) * Mathf.Deg2Rad;     // 0 kuzey, 90 batı, 180 güney, 270 doğu
+                return new Vector2(-Mathf.Sin(r), Mathf.Cos(r));
+            }
+            if (t.y > 0 && RoadAt(t.x, t.y - 1)) return Vector2.down;
+            if (t.x > 0 && RoadAt(t.x - 1, t.y)) return Vector2.left;
+            if (t.x < Width - 1 && RoadAt(t.x + 1, t.y)) return Vector2.right;
+            return Vector2.up;
+        }
+
+        /// <summary>
+        /// Kuryenin paketi bıraktığı (dükkânda beklediği) nokta: binanın ön yüzünün hemen önü, kaldırım. Yalnız görüntü
+        /// (KapiyaYanas): yol ve süre hesabı kapı karesiyle sürer. dukkan: önünde paket tezgâhına yer kalsın diye biraz uzak.
+        /// </summary>
+        public static Vector2 KapiNoktasi(Vector2Int bina, Vector2Int kapi, bool dukkan)
+        {
+            if (bina == kapi) return kapi;
+            int r = YeniSehir.AdresSatiri(bina);
+            if (r >= 0) return new Vector2(YeniSehir.V.adres_kx[r], YeniSehir.V.adres_ky[r]);     // yeni şehir: arsanın ön yüzü
+            float uzak = dukkan ? 0.74f : 0.56f;      // bina ayağı ~0,48 kare
+            if (Organik)
+            {
+                float yol = SehirPlani.YolUzakligi(bina.x, bina.y);
+                uzak = Mathf.Clamp(yol - (dukkan ? 0.2f : 0.35f), dukkan ? 0.6f : 0.42f, uzak);   // dar cephede asfalta taşmasın
+            }
+            var yon = BinaYonu(bina);
+            // Tek yolu yanında ya da arkasında olan bina (3101 adresin 17'si): o yoldaki yan / arka kapı. Yoksa kurye ön yüze
+            // gitmek için binanın içinden geçerdi.
+            Vector2 yolYonu = kapi - bina;
+            if (Vector2.Dot(yon, yolYonu) < 0.5f) yon = yolYonu.normalized;
+            return bina + yon * uzak;
         }
 
         void PlaceShops()

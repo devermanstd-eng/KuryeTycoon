@@ -106,15 +106,15 @@ namespace KuryeTycoon
             hazirlanan = o;
             basladi = GameClock.I != null ? GameClock.I.TotalMinutes : 0f;
             var shop = o.shop;
-            Vector2 kapi = shop.door;
-            Vector2 ice = (Vector2)(shop.tile - shop.door);
+            Vector2 kapi = CityMap.KapiNoktasi(shop.tile, shop.door, true);     // u402: tezgâh yolda değil dükkânın önünde
+            Vector2 ice = (Vector2)shop.tile - kapi;
             if (ice.sqrMagnitude < 0.01f) ice = Vector2.up;
             ice.Normalize();
             Vector2 yan = new Vector2(-ice.y, ice.x);
             // aynı dükkanda bekleyen kuryelerin tezgâhları üst üste binmesin
             float kay = ((Mathf.Abs(kurye.courierName.GetHashCode()) % 5) - 2) * 0.09f;
-            Vector2 kese2 = kapi + ice * 0.20f + yan * kay;
-            Vector2 calisan2 = kapi + ice * 0.33f + yan * kay;
+            Vector2 kese2 = kapi + ice * 0.13f + yan * kay;
+            Vector2 calisan2 = kapi + ice * 0.22f + yan * kay;
 
             istasyon = new GameObject("Paket hazırlığı (" + kurye.courierName + ")");
             keseYeri = CityMap.ToWorld(kese2) + Vector3.back * Zemin;              // karakterlerin ayağıyla aynı hizada
