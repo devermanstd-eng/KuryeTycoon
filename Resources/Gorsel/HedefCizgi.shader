@@ -60,6 +60,7 @@ Shader "KuryeTycoon/HedefCizgi"
             #include "HedefToon.hlsl"
             #include "HedefDetay.hlsl"
             #include "HedefHava.hlsl"
+            TEXTURE2D(_HV_BulutMaske); SAMPLER(sampler_HV_BulutMaske);     // bulutun örttüğü yer (HavaVfx.cs)
             float4 _HH_Isin0, _HH_IsinX, _HH_IsinY;     // sol alt köşenin ışını, ekran boyunca sağa ve yukarı (HedefHava.KameraYaz)
 
             // Öndeki pikselin arkasındaki boşluk (metre): iki komşunun ortalamasından ne kadar önde
@@ -105,14 +106,15 @@ Shader "KuryeTycoon/HedefCizgi"
                 // pikselin metresi büyüdükçe söner
                 float mpp = unity_OrthoParams.w > 0.5 ? unity_OrthoParams.y * 2.0 * 14.0 * t.y : c * 2.0 * t.y / max(abs(UNITY_MATRIX_P._m11), 1e-4);
                 float ol = HD_Kontur(max(Bosluk(c, dSag, dSol), Bosluk(c, dUst, dAlt)), mpp);
-                ol *= saturate((0.60 - mpp) / 0.35) * _Guc;
+                float acikYer = 1.0 - saturate(SAMPLE_TEXTURE2D_LOD(_HV_BulutMaske, sampler_HV_BulutMaske, renkUV, 0).r);
+                ol *= saturate((0.60 - mpp) / 0.35) * _Guc * acikYer;
                 float3 s = LinearToSRGB(saturate(renk.rgb));
                 float3 fazla = max((float3)renk.rgb - 1.0, 0.0);           // lamba ve pencere parlaklığı (ışıma) korunur
                 if (_HD_Temas > 0.5 && unity_OrthoParams.w < 0.5)
                 {
                     dSon = (int2)_ScaledScreenParams.xy - 1;
                     dPiksel = (int2)(uv * _ScaledScreenParams.xy);
-                    s = HD_TemasRenk(s, HD_Temas(c, dSol, dSag, dAlt, dUst, mpp));
+                    s = lerp(s, HD_TemasRenk(s, HD_Temas(c, dSol, dSag, dAlt, dUst, mpp)), acikYer);
                 }
                 s = lerp(s, s * float3(0.32, 0.28, 0.42), saturate(ol));
                 if (hava)

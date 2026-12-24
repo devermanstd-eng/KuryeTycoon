@@ -1,6 +1,7 @@
 // Kurye Tycoon — hacimli bulut kartı (Scripts/World/HavaVfx.cs). Bulutun yoğunluğu ve altı yönden aldığı ışık önceden hesaplanıp iki
 // dokuya yazılmıştır (Tools/HavaBulut~/pisir.c); burada güneşin yönüne göre karıştırılır. Kart kameraya döner, aynı hücre her bulutta
-// başka biçimde bükülür. Geçişler: 0) ekrana bulut, 1) bulut gölgesi haritası (yalnız CommandBuffer ile).
+// başka biçimde bükülür. Geçişler: 0) ekrana bulut, 1) bulut gölgesi haritası,
+// 2) bina çizgilerini örten ekran maskesi (son ikisi yalnız CommandBuffer ile).
 //  _HV_KartIsik : R sağdan, G soldan, B üstten, A alttan ışık      _HV_KartYogun : R arkadan, G önden ışık, A yoğunluk
 Shader "KuryeTycoon/HavaBulutKart"
 {
@@ -121,18 +122,20 @@ Shader "KuryeTycoon/HavaBulutKart"
                 float3 b = float3(dot(g, UNITY_MATRIX_V[0].xyz), dot(g, UNITY_MATRIX_V[1].xyz), dot(g, UNITY_MATRIX_V[2].xyz));
                 b.xy = float2(b.x * i.s.z + b.y * i.s.w, -b.x * i.s.w + b.y * i.s.z);
                 b.x *= i.h.z;
+                // ışık hep biraz yandan ve üstten: güneş kameranın arkasındayken hacim düzleşmesin
+                b = normalize(b * float3(1.0, 1.0, 0.42) + float3(b.x >= 0.0 ? 0.30 : -0.30, 0.42, 0.0));
                 float3 b2 = b * b;
                 float isik = b2.x * (b.x > 0.0 ? l.r : l.g) + b2.y * (b.y > 0.0 ? l.b : l.a) + b2.z * (b.z > 0.0 ? y.g : y.r);
-                float gok = l.b * 0.6 + y.g * 0.4;
-                float t = saturate((isik - 0.10) * 1.42);
-                t = lerp(t, t * t * (3.0 - 2.0 * t), 0.45);
+                float oyuk = y.g * 0.55 + l.b * 0.45;               // iki topak arasındaki çukur koyu kalır
+                float t = saturate((isik - 0.16) / 0.62);
+                t = lerp(t, t * t * (3.0 - 2.0 * t), 0.60) * (0.45 + 0.55 * saturate(oyuk * 1.5));
 
+                // sahnenin pozlaması bire yakın renkleri düz beyaza çeker: ışıklı yüz 0,9'da kalır
                 float koyu = saturate(i.s.y);
-                float3 acikR = _HV_BulutAcik.rgb * lerp(1.04, 1.0, koyu);
-                float3 koyuR = _HV_BulutKoyu.rgb * float3(0.82, 0.90, 0.98) * lerp(float3(1.0, 1.0, 1.0), float3(0.78, 0.74, 0.67), koyu);
-                float3 c = koyuR * (0.58 + 0.62 * gok) * (1.0 - t) + acikR * t;
-                // ince kenardan ışık sızar
-                c = lerp(c, acikR, (1.0 - y.a) * 0.35 * saturate(0.4 + isik));
+                float3 acikR = _HV_BulutAcik.rgb * lerp(float3(0.90, 0.90, 0.905), float3(1.02, 0.97, 0.90), koyu);
+                float3 koyuR = _HV_BulutKoyu.rgb * lerp(float3(0.80, 0.86, 0.84), float3(0.62, 0.60, 0.55), koyu);
+                float3 c = koyuR * (0.55 + 0.75 * oyuk) * (1.0 - t) + acikR * t;
+                float gok = oyuk;
                 c *= lerp(float3(1.0, 1.0, 1.0), float3(0.40, 0.39, 0.56), _HV_Isik.x);
                 // şimşek bulutun içinden aydınlatır; kalın yerde az
                 float2 d = (i.ws - _HV_SimsekYer.xy) / 9.0;
@@ -181,6 +184,50 @@ Shader "KuryeTycoon/HavaBulutKart"
                 float2 kk;
                 float2 uv = KartUV(i.k, i.h, kk);
                 float a = SAMPLE_TEXTURE2D_LOD(_HV_KartYogun, sampler_HV_KartYogun, uv, 3.0).a;
+                a = KartYogun(a, i.k, i.h) * saturate(i.s.x);
+                return half4(a, a, a, a);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            // Ekran maskesi: bina çizgileri ve temas gölgesi bulutun üstüne çıkmasın (HedefCizgi.shader okur)
+            Name "Maske"
+            Tags { "LightMode" = "HavaBulutMaske" }
+            ZWrite Off ZTest Always Cull Off
+            Blend One OneMinusSrcAlpha
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            float4x4 _HV_MaskeVP;
+            float4 _HV_MaskeSag, _HV_MaskeUst;
+
+            V vert(A v)
+            {
+                V o = (V)0;
+                UNITY_SETUP_INSTANCE_ID(v);
+                float4x4 m = UNITY_MATRIX_M;
+                float2 k = v.positionOS.xy;
+                float cs = cos(m[1].z), sn = sin(m[1].z);
+                float2 q = float2(k.x, k.y * 0.75 * m[2].z) * m[0].x;
+                q = float2(q.x * cs - q.y * sn, q.x * sn + q.y * cs);
+                float3 w = float3(m[0].w, m[1].w, m[2].w) + _HV_MaskeSag.xyz * q.x + _HV_MaskeUst.xyz * q.y;
+                o.positionCS = mul(_HV_MaskeVP, float4(w, 1.0));
+                o.k = k;
+                o.h = float4(m[0].y, m[0].z, m[1].x, m[1].y);
+                o.s = float4(m[2].x, m[2].y, cs, sn);
+                return o;
+            }
+
+            half4 frag(V i) : SV_Target
+            {
+                float2 kk;
+                float2 uv = KartUV(i.k, i.h, kk);
+                float a = SAMPLE_TEXTURE2D_LOD(_HV_KartYogun, sampler_HV_KartYogun, uv, 2.0).a;
                 a = KartYogun(a, i.k, i.h) * saturate(i.s.x);
                 return half4(a, a, a, a);
             }

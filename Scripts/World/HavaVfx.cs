@@ -128,8 +128,14 @@ namespace KuryeTycoon
 
         void Awake() { I = this; }
 
+        // Boş kalan genel doku gri okunur; bulut yokken çizgiler sönmesin
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void MaskeBosalt() => Shader.SetGlobalTexture(MaskeDokuId, Texture2D.blackTexture);
+
         void OnDestroy()
         {
+            MaskeBosalt();
+            if (maskeDoku != null) maskeDoku.Release();
             if (I == this) I = null;
             if (golgeDoku != null) golgeDoku.Release();
             if (catiDoku != null) catiDoku.Release();
@@ -627,13 +633,29 @@ namespace KuryeTycoon
                     kartlar.Add((derin, KartMatris(yer, z, yari, p, buyu, s, b.koyu)));
                 }
             }
-            if (kartlar.Count == 0) return;
+            if (kartlar.Count == 0) { Shader.SetGlobalTexture(MaskeDokuId, Texture2D.blackTexture); return; }
             kartlar.Sort((x, y) => y.uzak.CompareTo(x.uzak));
             for (int i = 0; i < kartlar.Count; i++) kartDizi[i] = kartlar[i].m;
             Graphics.RenderMeshInstanced(Ayar(kartMat), ekranMesh, 0, kartDizi, kartlar.Count);
+
+            // bina çizgileri bulutun üstüne çıkmasın: örtülen yerin küçük maskesi
+            if (maskeDoku == null) maskeDoku = Doku(512, RenderTextureFormat.R8, FilterMode.Bilinear, "Hava bulut maskesi");
+            if (!maskeDoku.IsCreated()) maskeDoku.Create();
+            Shader.SetGlobalMatrix(MaskeVPId, GL.GetGPUProjectionMatrix(kamera.projectionMatrix, true) * kamera.worldToCameraMatrix);
+            Shader.SetGlobalVector(MaskeSagId, kamera.transform.right);
+            Shader.SetGlobalVector(MaskeUstId, kamera.transform.up);
+            komut.Clear();
+            komut.SetRenderTarget(maskeDoku);
+            komut.ClearRenderTarget(false, true, Color.clear);
+            komut.DrawMeshInstanced(ekranMesh, 0, kartMat, 2, kartDizi, kartlar.Count);
+            Graphics.ExecuteCommandBuffer(komut);
+            Shader.SetGlobalTexture(MaskeDokuId, maskeDoku);
         }
 
         int kartGolgeSay;
+        RenderTexture maskeDoku;
+        static readonly int MaskeDokuId = Shader.PropertyToID("_HV_BulutMaske"), MaskeVPId = Shader.PropertyToID("_HV_MaskeVP"),
+            MaskeSagId = Shader.PropertyToID("_HV_MaskeSag"), MaskeUstId = Shader.PropertyToID("_HV_MaskeUst");
 
         static float Yumusak(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
 
