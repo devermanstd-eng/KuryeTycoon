@@ -31,7 +31,7 @@ namespace KuryeTycoon
             }
         }
 
-        static int KuryeSayisiKurucuHaric
+        internal static int KuryeSayisiKurucuHaric
         {
             get
             {
