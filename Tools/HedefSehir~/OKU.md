@@ -89,3 +89,11 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 - `parkson.h` `parkSon`: park eden bütün araçların son denetimi (araç araca 0,6 m yanal, 0,3 m uç; direğe 0,2 m). `YERLER=1`: `@parkkalkan`, `@parkcarp`.
 - `trafik_ek.h` `ekYollar`: bölge, gar ve durak yollarının şeritleri; `seritBol` ana şeridi kavşak bağlantısına böler, `ucDonus` uçtaki dönüş. `ekCiz` köşe asfaltını ve çakıl cebi çizer. `Yl.tur` (1 sanayi, 2 gar) oyunda `Yol.tur` olur. `YERLER=1`: `@sanayiyolu`, `@ekyol`.
 - Camlar: `AR_CAMY` / `AR_CAM2Y` yansıma bandı. Yeni cam rengi eklenirse `AracKiri.ParcaTuru` da bilmeli. Camın ardına insan, koltuk, direksiyon çizilmez.
+
+## Arsa ve yapı yerleşimi (u425)
+
+- `arsason.h`: oyunun arsasına bağlı olmayan (`a0 < 0`) dolgu yapıları. `arsaBagla`: dükkân kaldırıma en çok 6 m, ön yüzü sokağa dönük; büyük blok düz ya da dolanan yolla (`ABG`, tur 0-3) sokağa bağlanır, bağlanamayan yapı konmaz. Yol ev bahçesinden (`BAH`) geçmez. `girisKur`: hazır arsaların otopark ağzından yola asfalt (`AGY`); ağızlar şablonun ön kenarından okunur (`agizlar`), bordür orada alçalır, önüne durak gelmez.
+- `bahcecit.h`: arka bahçe sıra sıra bulunan kapalı alandır (`bahceBul`); zemin (`bahceZemin`) ve çit (`citCiz`) aynı kenarı izler, evin gerçek duvarına değer (`duvarMi`), 0,9 m'den yakın koşut çit ortaktır ve bir kez çizilir. Ön kapıların yeri şablondan gelir (`Sablon::kapi`); çit ve bitki kapının önünü kapatmaz.
+- `arsadenet.h`: `evOnuSon` ev önündeki aracı duvardan ve çitten 0,4 m açar, sığmazsa kısa modele çevirir ya da kaldırır; araç yerine giren ağacı siler. `yolaBagla` yola ulaşmayan arsasız yapıya (köy ve kır evleri dahil) yaya yolu çizer.
+- Günlükte `ARSA DENETİMİ` ve `BAHÇE DENETİMİ`; `YERLER=1`: `@bagsiz @ters_dukkan @taban @girissiz @evonu @kapali @acikcit @kapikapali`.
+- Araç şablonu ortalıdır: `Yer` aracın orta noktasıdır (`pkIz`, `aracIz`). Bina şablonunda ise ön kenarın ortasıdır.
