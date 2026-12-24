@@ -377,6 +377,24 @@ namespace KuryeTycoon
             return h11 + (h01 - h11) * (1f - a) + (h10 - h11) * (1f - b);
         }
 
+        /// <summary>
+        /// Zemin mesh'lerinin normali, yükseklik ızgarasından: şehir ve kır zemini ayrı mesh; ortak kenarda normal iki yanda aynı
+        /// olsun ki sınır ne ton farkı ne çizgi olarak görünsün. Hedef şehir kapalıysa dizi olduğu gibi döner.
+        /// </summary>
+        public static Vector3[] ZeminNormal(Vector3[] v, Vector3[] n)
+        {
+            if (!acik || yukseklik == null) return n;
+            float a = yAdim;
+            var r = new Vector3[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                float x = v[i].x, y = v[i].y;
+                float ex = (Yukseklik(x + a, y) - Yukseklik(x - a, y)) / (2f * a), ey = (Yukseklik(x, y + a) - Yukseklik(x, y - a)) / (2f * a);
+                r[i] = new Vector3(-ex, -ey, -1f).normalized;
+            }
+            return r;
+        }
+
         /// <summary>Zeminin eğimine yatıran dönüş (araçlar): düz zeminde birim.</summary>
         public static Quaternion Egim(float x, float y)
         {
