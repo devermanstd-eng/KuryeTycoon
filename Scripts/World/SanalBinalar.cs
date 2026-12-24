@@ -167,7 +167,7 @@ namespace KuryeTycoon
             var ls = holder.lossyScale;
             float boy = v.bilgi.lgBoy * v.olcek * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
             float oran = boy / Mathf.Max(0.0005f, v.bilgi.gecis1);
-            KumeyeEkle(holder, new KumeUye { holder = holder, sanal = v, oran = oran, agac = v.bilgi.agac, boyCarpani = v.boyCarpani });
+            KumeyeEkle(holder, new KumeUye { holder = holder, sanal = v, oran = oran, agac = v.bilgi.agac, boyCarpani = v.boyCarpani }, boy);
         }
 
         // ---------------------------------------------------------------- kurulum (yaklaşınca)
@@ -175,6 +175,17 @@ namespace KuryeTycoon
         readonly List<Kume> somutKuyruk = new List<Kume>();
         const float SomutButcesiMs = 3f;
         int somutKurulan;
+
+        /// <summary>Küme işi sürüyor mu (kurulum, bina kurma, geçiş): hız ölçümü durulmasını bekler.</summary>
+        public bool KumeCalisiyor
+        {
+            get
+            {
+                if (somutKuyruk.Count > 0 || yakinaGecen.Count > 0 || uzagaGecen.Count > 0) return true;
+                foreach (var k in kumeListe) if (k.kirli && k.uyeler.Count > 0) return true;
+                return false;
+            }
+        }
 
         void SomutKuyrugaEkle(Kume k)
         {
@@ -187,7 +198,7 @@ namespace KuryeTycoon
             if (somutKuyruk.Count == 0) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             double butce = AcilisHizli ? AcilisButcesiMs : SomutButcesiMs;
-            if (somutKuyruk.Count > 1) somutKuyruk.Sort((a, c) => c.rel.CompareTo(a.rel));   // en büyük görünen önce
+            if (somutKuyruk.Count > 1) somutKuyruk.Sort(BuyukOnce);   // en büyük görünen önce
             for (int i = 0; i < somutKuyruk.Count && sw.Elapsed.TotalMilliseconds < butce; i++)
             {
                 var k = somutKuyruk[i];
