@@ -139,7 +139,10 @@ namespace KuryeTycoon
                 CityMap.I.SetWetness(Enabled ? wetness : 0f);
             }
 
-            if (!Enabled) return;
+            // Hedef şehir (HedefHava): bütün görünüm bu yoğunluklardan türetilir; ekran parçacıkları (Simulate) orada çizilmez
+            HedefHava.Guncelle(rainAmt, snowAmt, windAmt, sunAmt, cloudAmt, coldAmt, stormAmt, heatAmt, snowCover, wetness, flash, rdt, gm, paused);
+
+            if (!Enabled || HedefHava.Acik) return;
             Simulate(dt);
         }
 
@@ -257,7 +260,7 @@ namespace KuryeTycoon
 
             // Gece ve gündüz: akşam turuncu, gece karanlık; pencere ışıkları ve sokak lambaları (hava efektleri kapalıyken de)
             DayNight.Draw(ciz, sw, sh);
-            if (!Enabled) return;
+            if (!Enabled || HedefHava.Acik) return;     // hedef şehirde hava 3D ve gölgelendiricide (HedefHava, HavaVfx, HedefCizgi)
             float sunV = sunAmt * DayNight.Daylight01;
 
             // Işık tonu: güneşte sıcak, bulutluda gri, yağmurda koyu mavi-gri, soğukta mavi (hepsi hafif: harita canlı kalsın).
@@ -273,7 +276,7 @@ namespace KuryeTycoon
             }
 
             // 3D hava açıkken (yakın görünüm) bulut, yağmur, kar ve yapraklar 3D modellerle çizilir: ekrandakiler atlanır
-            bool hava3D = Hava3D.Showing;
+            bool hava3D = Hava3D.Showing || HavaVfx.Ciziyor;
 
             // Bulut gölgeleri: haritanın üstünden rüzgârla kayan koyu lekeler
             if (!hava3D)
@@ -306,6 +309,7 @@ namespace KuryeTycoon
             }
 
             // Rüzgâr çizgileri
+            if (!HavaVfx.Ciziyor)
             foreach (var g in gusts)
             {
                 float fade = Mathf.Sin(Mathf.Clamp01(g.phase) * Mathf.PI);

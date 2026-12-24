@@ -6918,3 +6918,8 @@ SAYFA	PAGINA
 EK · KISAYOLLAR	ALLEGATO · SCORCIATOIE
 KAPAT	CHIUDI
 ŞİRKET KURULUŞ DOSYASI	FASCICOLO DI COSTITUZIONE
+Çisenti	Pioviggine
+Sağanak	Pioggia forte
+Tipi	Bufera di neve
+Dolu	Grandine
+Sisli	Nebbia

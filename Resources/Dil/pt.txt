@@ -6918,3 +6918,8 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATALHOS
 KAPAT	FECHAR
 ŞİRKET KURULUŞ DOSYASI	PROCESSO DE CONSTITUIÇÃO
+Çisenti	Garoa
+Sağanak	Chuva forte
+Tipi	Nevasca
+Dolu	Granizo
+Sisli	Nevoeiro

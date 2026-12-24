@@ -275,7 +275,7 @@ namespace KuryeTycoon
                 case VWarm: c = Warm; k = 2.2f; break;
                 case VWarm2: c = Warm2; k = 1.9f; break;
                 case VTv0: case VTv1: case VTv2: c = Tv; k = 1.0f; break;
-                case VOffice: c = OfficeC; k = 1.2f; break;
+                case VOffice: c = HedefSehir.Acik ? new Color(1f, 0.85f, 0.60f) : OfficeC; k = 1.2f; break;     // hedef şehirde ofis de sıcak
                 case VShop: c = ShopC; k = 2.0f; break;
                 case VSign:
                 {
@@ -351,7 +351,8 @@ namespace KuryeTycoon
         void ApplyAll(bool allOff)
         {
             float hour = DayNight.HourF;
-            float night = DayNight.Night01;
+            float night = Mathf.Max(DayNight.Night01, HedefHava.Karanlik * 0.6f);     // fırtına, tipi, yoğun sis: gündüz de lambalar
+            float karanlik = allOff ? 0f : HedefHava.Karanlik * (1f - DayNight.Night01);
             float rise = DayNight.Sunrise, set = DayNight.Sunset;
             float minutes = GameClock.I != null ? (float)GameClock.I.TotalMinutes : 0f;
             foreach (var e in entries)
@@ -364,6 +365,9 @@ namespace KuryeTycoon
                     continue;
                 }
                 bool lit = !allOff && IsLit(e, hour, night, rise, set, minutes);
+                // gündüz karanlığında bir kısım pencere, ofis ve vitrin de yanar (hangisi: parçanın tohumu)
+                if (!lit && karanlik > 0.08f && e.kind != Kind.Lamp)
+                    lit = e.canli != null ? e.canli.IsikAcik : R01(e.seed, 21) < karanlik * (e.kind == Kind.Window ? 0.45f : 0.9f) * (e.locked ? 0.5f : 1f);
                 int st = lit ? e.variant : 0;
                 if (st == e.state) continue;
                 e.state = st;
@@ -412,7 +416,7 @@ namespace KuryeTycoon
         void UpdateLights()
         {
             var cam = Camera.main;
-            float night = DayNight.Night01;
+            float night = Mathf.Max(DayNight.Night01, HedefHava.Karanlik * 0.6f);
             if (cam == null || lampPoints.Count == 0 || night < 0.08f) { HideLights(); return; }
             var focus = new Vector2(CityMap.Width / 2f, CityMap.Height / 2f);
             if (MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.45f), out var f)) focus = f;

@@ -1020,7 +1020,7 @@ namespace KuryeTycoon
             Bolum(Dil.L("zemin 3D"));
             OrganikSehir3D.Kur(root, ornek);
             Bolum(Dil.L("yol ağı"));
-            if (HedefSehir.Acik) { HedefSehir.CevreKur(root); Bolum(Dil.L("hedef şehir çevresi")); }   // u401
+            if (HedefSehir.Acik) { HedefHavaIz.Kur(root); HedefSehir.CevreKur(root); Bolum(Dil.L("hedef şehir çevresi")); }   // u401
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
@@ -1575,6 +1575,7 @@ namespace KuryeTycoon
                 // u402: tarla, çit, köy, çiftlik, koru hedef şehir verisinden (HedefSehir çevresi ve yerleşimi, HedefOrman)
                 kirParseller.Clear(); koyNoktalari.Clear(); banliyoEvleri.Clear();
                 HedefOrman.Kur(root);
+                ReklamPanolari.Kur(root); BacaDumani.Kur(root);   // yalnız görüntü; veri dosyası yoksa kapalı
                 Bolum(Dil.L("hedef kır"));
                 return;
             }

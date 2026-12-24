@@ -6918,3 +6918,8 @@ SAYFA	SEITE
 EK · KISAYOLLAR	ANLAGE · TASTENKÜRZEL
 KAPAT	SCHLIESSEN
 ŞİRKET KURULUŞ DOSYASI	FIRMENGRÜNDUNGSAKTE
+Çisenti	Nieselregen
+Sağanak	Starkregen
+Tipi	Schneesturm
+Dolu	Hagel
+Sisli	Neblig

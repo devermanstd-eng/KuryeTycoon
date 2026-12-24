@@ -6918,3 +6918,8 @@ SAYFA	쪽
 EK · KISAYOLLAR	별첨 · 단축키
 KAPAT	닫기
 ŞİRKET KURULUŞ DOSYASI	회사 설립 서류철
+Çisenti	이슬비
+Sağanak	폭우
+Tipi	눈보라
+Dolu	우박
+Sisli	안개

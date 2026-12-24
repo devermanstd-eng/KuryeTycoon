@@ -85,6 +85,8 @@ Shader "KuryeTycoon/GarajToon"
         _KarRenk("Kar rengi", Color) = (0.93, 0.95, 1, 1)
         _KarKarisim("Kar karışımı", Range(0, 1)) = 0
 
+        _Kir("Araç kiri (AracKiri.cs)", Range(0, 1)) = 0
+
         [HideInInspector] _IsikGoster("Kademe ölçüsünü göster (ayar aracı)", Float) = 0
 
         [Header(Ruzgar)]
@@ -145,7 +147,10 @@ Shader "KuryeTycoon/GarajToon"
         half _Smoothness;
         half _Metallic;
         half _Surface;
+        half _Kir;
     CBUFFER_END
+
+    #include "HedefKir.hlsl"
 
     float _KuryeSalinim;
     float4 _KuryeRuzgarYon;
@@ -156,6 +161,7 @@ Shader "KuryeTycoon/GarajToon"
     // u364 (C4-3): gece kararması (0 gündüz, 1 tam gece). Kademeler yüzdelikten bulunduğu için gece de yüzeylerin üçte biri "aydınlık"
     // kademede kalıyor, binalar beyazımsı görünüyordu. GarajStil yalnız yeni şehirde yazar; yazılmazsa 0 (eski davranış).
     float _GT_Gece;
+    float4 _HH_Gece;          // hedef şehirde gecenin çarpanı (HedefHava.cs), a: 1 geçerli
 
     // AnimeToon.shader > AT_Salinim ile aynı (yukarı dünya −Z; eski şehrin düzeni). Yeni şehir Y-yukarı olursa iki yerde birlikte değişmeli.
     float3 GT_Salinim(float3 pw)
@@ -385,6 +391,9 @@ Shader "KuryeTycoon/GarajToon"
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
+                float4 uv2 : TEXCOORD2;      // kurye aracı (AracKiri.cs): ön dingil, arka dingil, ön cam alt, üst; başka mesh'te yok (0)
+                float4 uv3 : TEXCOORD3;      // boy, parça türü (1 cam, 2 far, 3 stop)
+                float4 uv4 : TEXCOORD4;      // araçtaki konum (m), normalin x'i
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -398,6 +407,9 @@ Shader "KuryeTycoon/GarajToon"
                 half4 color : TEXCOORD4;
                 float3 positionOS : TEXCOORD5;
                 float3 normalOS : TEXCOORD6;
+                float4 aracYer : TEXCOORD7;
+                nointerpolation float4 arac : TEXCOORD8;
+                nointerpolation float2 aracB : TEXCOORD9;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -417,6 +429,9 @@ Shader "KuryeTycoon/GarajToon"
                 o.color = v.color;
                 o.positionOS = v.positionOS.xyz;
                 o.normalOS = v.normalOS;
+                o.aracYer = v.uv4;
+                o.arac = v.uv2;
+                o.aracB = v.uv3.xy;
                 return o;
             }
 
@@ -455,6 +470,13 @@ Shader "KuryeTycoon/GarajToon"
                 // doygunluk (toon_doygunluk)
                 half gri = (a.r + a.g + a.b) / 3.0h;
                 a = saturate(gri + (a - gri) * _Doygunluk);
+                if (_Kir > 0.01h && i.aracB.x > 0.1)      // araç kiri: aracın kendi koordinatında (boy 0: mesh işlenmemiş)
+                {
+                    float3 kq = i.aracYer.xyz;
+                    float kmpp = max(length(ddx(kq)), length(ddy(kq))) * 0.7;
+                    a = (half3)SRGBToLinear(KR_Boya(LinearToSRGB((float3)a), kq, i.aracYer.w, (float)_Kir, kmpp, (int)(i.aracB.y + 0.5),
+                                                    i.arac.x, i.arac.y, i.aracB.x, i.arac.z, i.arac.w));
+                }
                 gri = (a.r + a.g + a.b) / 3.0h;
 
                 float3 N = normalize(i.normalWS);
@@ -505,7 +527,7 @@ Shader "KuryeTycoon/GarajToon"
                 half3 s = a * (golge * (1.0h - w1) + ara * (w1 - w2) + orta * (w2 - w3) + acik * w3);
                 s = saturate(s);
                 // u364: gece kararması (ek ışıklar ve ışıma etkilenmez): ay ışığı serinliği
-                s *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.30h, 0.34h, 0.50h), (half)saturate(_GT_Gece));
+                s *= lerp(half3(1.0h, 1.0h, 1.0h), _HH_Gece.w > 0.5 ? (half3)_HH_Gece.rgb : half3(0.30h, 0.34h, 0.50h), (half)saturate(_GT_Gece));
 
                 // ek ışıklar: kendi renginde sert bir kademe
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -521,7 +543,13 @@ Shader "KuryeTycoon/GarajToon"
                 #endif
 
                 s = s + (1.0h - s) * _Taban.rgb;
-                s += _EmissionColor.rgb;
+                half3 isima = _EmissionColor.rgb;
+                if (_HH_Gece.w > 0.5)      // hedef şehir: ışık beyaza patlamasın, rengi sıcak kalsın
+                {
+                    half im = max(isima.r, max(isima.g, isima.b));
+                    if (im > 0.01h) { half3 ir = isima / im; isima = ir * ir * min(im, 1.05h); }
+                }
+                s += isima;
                 s = MixFog(s, i.fogCoord);
                 return half4(s, alfa);
             }

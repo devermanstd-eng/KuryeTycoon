@@ -6918,3 +6918,8 @@ SAYFA	STRONA
 EK · KISAYOLLAR	ZAŁĄCZNIK · SKRÓTY
 KAPAT	ZAMKNIJ
 ŞİRKET KURULUŞ DOSYASI	AKTA ZAŁOŻENIA FIRMY
+Çisenti	Mżawka
+Sağanak	Ulewa
+Tipi	Zamieć
+Dolu	Grad
+Sisli	Mgła

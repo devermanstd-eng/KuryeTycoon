@@ -231,19 +231,35 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası, {o.Length} kır ağacı");
         }
 
+        /// <summary>
+        /// Veri dosyasını açar. u413: depo sınırı (10 MB) için sıkıştırılmış veri parçalara bölünür: ad.bytes, ad_2.bytes, ad_3.bytes …
+        /// (uret.sh böler); parçalar sırayla birleştirilip tek gzip gibi açılır.
+        /// </summary>
         static byte[] Ac(string ad)
         {
             var ta = Resources.Load<TextAsset>(ad);
             if (ta == null) { Debug.LogWarning("Kurye Tycoon · hedef şehir: Resources/" + ad + ".bytes yok."); return null; }
+            byte[] sikisik = ta.bytes;
+            Resources.UnloadAsset(ta);
+            for (int k = 2; ; k++)
+            {
+                var ek = Resources.Load<TextAsset>(ad + "_" + k);
+                if (ek == null) break;
+                byte[] e = ek.bytes;
+                Resources.UnloadAsset(ek);
+                var yeni = new byte[sikisik.Length + e.Length];
+                Buffer.BlockCopy(sikisik, 0, yeni, 0, sikisik.Length);
+                Buffer.BlockCopy(e, 0, yeni, sikisik.Length, e.Length);
+                sikisik = yeni;
+            }
             byte[] r;
-            using (var giris = new MemoryStream(ta.bytes))
+            using (var giris = new MemoryStream(sikisik))
             using (var ac = new GZipStream(giris, CompressionMode.Decompress))
             using (var cikis = new MemoryStream(64 * 1024 * 1024))
             {
                 ac.CopyTo(cikis);
                 r = cikis.ToArray();
             }
-            Resources.UnloadAsset(ta);
             return r;
         }
 
@@ -368,6 +384,13 @@ namespace KuryeTycoon
 
         /// <summary>Su yüzeyinin zeminden aşağısı (kare; −Z yukarı olduğu için z'ye eklenir). Hedef şehir kapalıysa 0.</summary>
         public static float SuInis => acik ? suDerin : 0f;
+
+        /// <summary>Nehir maskesinin kendisi (HedefHavaIz: kıyı buzu, nehir sisi). Yoksa false.</summary>
+        public static bool NehirVerisi(out byte[] m, out float x0, out float y0, out float adim, out int en, out int boy)
+        {
+            m = nehir; x0 = nX0; y0 = nY0; adim = nAdim; en = nEn; boy = nBoy;
+            return acik && nehir != null && en > 1 && boy > 1;
+        }
 
         /// <summary>Nehrin içinde artı, karada eksi (kıyıya uzaklık, kare; ±0,5'te kırpılı).</summary>
         static float NehirIc(float x, float y)
