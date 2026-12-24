@@ -526,10 +526,9 @@ static void car(P2 p,P2 dir,int kind){if(pkKayit(p,dir,kind))return;OBJ++;Fr F{p
   box(F,k-.14f,k-.02f,s?w-.42f:-w+.1f,s?w-.1f:-w+.42f,.62f,.82f,hx(0xf0e6c8),LINE);box(F,-k-.01f,-k+.1f,s?w-.4f:-w+.1f,s?w-.1f:-w+.4f,.64f,.84f,hx(0xb23c34),LINE);}
  if(cab)box(F,-.2f,-.03f,-.25f,.25f,rt+.07f,rt+.24f,hx(0xffe6a0),LINE);
  for(int i=0;i<4;i++)wheel(F,(i&1)?k-.85f:-k+.8f,(i&2)?w-.06f:-w+.06f,.33f,.2f);}
-static void bus(P2 p,P2 dir){OBJ++;Fr F{p,dir,perp(dir)};V3 c=hx(0xa93a30);f k=5.2f,w=1.27f;box(F,-k,k,-w,w,.35f,4.1f,c,PLAIN);frus(F,-k,k,-w,w,4.1f,-k+.35f,k-.35f,-w+.25f,w-.25f,4.38f,c,PLAIN,hx(0xd9cfc0),PLAIN);V3 g=hx(0x465062);
- for(int s=0;s<2;s++)for(int j=0;j<2;j++){for(int i=0;i<7;i++){f u=-k+.35f+i*1.42f;f v=s?w+.02f:-w-.02f;f y=j?2.75f:1.15f;quad(F.P(u,v,y),F.P(u+1.22f,v,y),F.P(u+1.22f,v,y+.95f),F.P(u,v,y+.95f),F.v3()*(s?1:-1),g,GLASS);}}
- for(int s=0;s<2;s++)for(int j=0;j<2;j++){f u=s?k+.02f:-k-.02f;f y=j?2.75f:1.1f;quad(F.P(u,-w+.15f,y),F.P(u,w-.15f,y),F.P(u,w-.15f,y+1),F.P(u,-w+.15f,y+1),F.u3()*(s?1:-1),g,GLASS);}
- for(int i=0;i<4;i++)wheel(F,(i&1)?k-1.8f:-k+2,(i&2)?w-.06f:-w+.06f,.5f,.25f);}
+static void bus(P2 p,P2 dir){OBJ++;Fr F{p,dir,perp(dir)};V3 c=hx(0x3f9fdc),g=hx(0x465062);f k=5.9f,w=1.27f;box(F,-k,k,-w,w,.35f,2.85f,c,PLAIN);frus(F,-k,k,-w,w,2.85f,-k+.2f,k-.3f,-w+.15f,w-.15f,3.02f,c,PLAIN,hx(0xdfe2e2),PLAIN);
+ for(int s=0;s<2;s++){f v=s?w+.02f:-w-.02f;quad(F.P(-k+.35f,v,1.1f),F.P(k-.15f,v,1.1f),F.P(k-.15f,v,2.4f),F.P(-k+.35f,v,2.4f),F.v3()*(s?1:-1),g,GLASS);f u=s?k+.02f:-k-.02f;quad(F.P(u,-w+.12f,s?1.f:1.45f),F.P(u,w-.12f,s?1.f:1.45f),F.P(u,w-.12f,2.45f),F.P(u,-w+.12f,2.45f),F.u3()*(s?1:-1),g,GLASS);}
+ for(int i=0;i<4;i++)wheel(F,(i&1)?k-2.7f:-k+3.3f,(i&2)?w-.06f:-w+.06f,.5f,.25f);}
 static void scooter(P2 p,P2 dir,bool bike,V3 bc){OBJ++;f s=1.95f;Fr F{p,dir*s,perp(dir)*s};auto Y=[&](f y){return y*s;};V3 yel=hx(0xe9b22c),dk=hx(0x2f2e37);
  auto wh=[&](f u,f r){V3 a=F.P(u,-.07f,Y(r)),b=F.P(u,.07f,Y(r));cyl(a,b,r*s,r*s,12,dk,PLAIN);cyl(a-F.v3()*.02f,b+F.v3()*.02f,r*s*.6f,r*s*.6f,10,hx(0xc6c2be),PLAIN);};
  if(bike){wh(-.55f,.36f);wh(.58f,.36f);auto L=[&](f a,f y,f b,f y2,f r,V3 c){cyl(F.P(a,0,Y(y)),F.P(b,0,Y(y2)),r*s,r*s,6,c,PLAIN);};L(-.55f,.36f,-.15f,.8f,.045f,bc);L(-.15f,.8f,.42f,.86f,.05f,bc);L(-.05f,.35f,.42f,.84f,.05f,bc);L(-.55f,.36f,-.05f,.35f,.04f,bc);L(.42f,.95f,.58f,.36f,.045f,bc);L(-.05f,.35f,-.2f,.98f,.04f,dk);cyl(F.P(.42f,-.3f,Y(1.02f)),F.P(.42f,.3f,Y(1.02f)),.05f*s,.05f*s,6,dk,PLAIN);box(F,-.35f,-.05f,-.1f,.1f,Y(.96f),Y(1.05f),dk);
