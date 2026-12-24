@@ -96,13 +96,15 @@ namespace KuryeTycoon
         int sekmeSeritGrubu = -1;
         Tab? gosterilenSekme;
         VisualElement gosterilenUst;   // açık sekmenin kaymayan üst kısmı (UiSekme.ust)
+        UiSekme gosterilen;            // açık sekme (krem: gövde, başlıktaki sağ alan ve alt sekmeler)
+        VisualElement pencereSag;      // krem: başlıkta kapat düğmesinin solu (UiSekme.sag)
 
         class SekmeOge
         {
             public Tab t;
             public string ad;
-            public Label l;
-            public VisualElement yeni;
+            public Label l, rozet;
+            public VisualElement yeni, kok;   // kok: krem görünümde yazı ve rozeti saran kutu, öbürlerinde yazının kendisi
         }
 
         readonly List<SekmeOge> sekmeOgeleri = new List<SekmeOge>();
@@ -118,6 +120,9 @@ namespace KuryeTycoon
             pencereSimge = U.Simge(pencereSimgeKutu, Icons.Kind.Orders, Color.white, 18f);
             pencereBaslik = U.Kalin(bs, "", "pencere-baslik");
             var kapat = U.Tikla(U.El(bs, "simge-dugme"), () => panelOpen = false);
+            pencereSag = U.Gecirgen(null, "k-bas-yer");
+            bs.Insert(bs.IndexOf(kapat), pencereSag);
+            U.Goster(pencereSag, false);
             pencereKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, Dil.L("Kapat"));
             sekmeSerit = U.El(ust, "sekmeler");
@@ -137,9 +142,9 @@ namespace KuryeTycoon
         /// </summary>
         void UiSekmeleriKur()
         {
-            gosterilenSekme = null;
-            gosterilenUst?.RemoveFromHierarchy();
-            gosterilenUst = null;
+            GosterileniKaldir();
+            K.Baslat(this);
+            sekmeSeritGrubu = -1;   // görünüm değişince menülerin sekmeleri de değişir (MenuGroups.cs)
             pencereKaydir.Clear();
             uiSekmeler.Clear();
             // Bütün sekmeler UI Toolkit'te (eski IMGUI pencereleri 20.11'de silindi)
@@ -162,6 +167,21 @@ namespace KuryeTycoon
             UiSekmeEkle(Tab.Bolgeler, new UiBolgeler());
             UiSekmeEkle(Tab.Efsaneler, new UiEfsaneler());
             UiSekmeEkle(Tab.Ayarlar, new UiAyarlar());
+            KremSekmeleriKur();   // krem: hazır olan sade pencereler yukarıdakilerin yerine geçer (Krem/KremSekmeler.cs)
+        }
+
+        /// <summary>Açık sekmenin elemanlarını pencereden çıkarır (kendileri silinmez).</summary>
+        void GosterileniKaldir()
+        {
+            gosterilenSekme = null;
+            gosterilenUst?.RemoveFromHierarchy();
+            gosterilenUst = null;
+            if (gosterilen == null) return;
+            if (gosterilen.sabit) gosterilen.kok.RemoveFromHierarchy();
+            gosterilen.sag?.RemoveFromHierarchy();
+            gosterilen.basSekme?.RemoveFromHierarchy();
+            gosterilen = null;
+            K.HepsiniKapat();
         }
 
         void SekmeSeridiKur(int g)
@@ -174,7 +194,17 @@ namespace KuryeTycoon
             {
                 var so = new SekmeOge { t = def.tabs[i], ad = def.tabLabels[i] };
                 var t = so.t;
+                if (U.Krem)
+                {
+                    so.kok = U.Tikla(U.El(sekmeSerit, "k-sekme"), () => SelectSubTab(t));
+                    so.l = K.Yazi(so.kok, so.ad, "k-orta");
+                    so.rozet = K.Yazi(so.kok, "", "k-rozet");
+                    so.yeni = U.Gecirgen(so.kok, "yeni-nokta");
+                    sekmeOgeleri.Add(so);
+                    continue;
+                }
                 so.l = U.Kalin(sekmeSerit, so.ad, "sekme");
+                so.kok = so.l;
                 U.Tikla(so.l, () => SelectSubTab(t));
                 so.yeni = U.Gecirgen(so.l, "yeni-nokta");
                 sekmeOgeleri.Add(so);
@@ -187,12 +217,10 @@ namespace KuryeTycoon
             U.Goster(pencereKok, acik);
             if (!acik)
             {
-                gosterilenSekme = null;
-                gosterilenUst?.RemoveFromHierarchy();
-                gosterilenUst = null;
+                GosterileniKaldir();
                 return;
             }
-            float pw = U.Krem ? Mathf.Min(1120f, UiEkranGenisligi - 48f) : panelWidth;
+            float pw = U.Krem ? KremPencereEn : panelWidth;
             if (pencereKok.style.width != pw) pencereKok.style.width = pw;
 
             int g = GroupIndexOf(tab);
@@ -214,19 +242,19 @@ namespace KuryeTycoon
             int acikSekme = 0;
             foreach (var so in sekmeOgeleri)
             {
-                bool gor = TabOpen(so.t);
-                U.Goster(so.l, gor);
+                bool gor = TabOpen(so.t) && SekmeHedefi(so.t) == so.t;   // krem: başka pencereye taşınan sekme şeritte görünmez
+                U.Goster(so.kok, gor);
                 if (!gor) continue;
                 acikSekme++;
                 bool sec = so.t == tab;
                 int rozet = BadgeOf(so.t);
-                U.Metin(so.l, so.ad + (rozet > 0 ? $" ({rozet})" : ""));
-                if (U.Krem && agir)   // içinde "yeni" noktası olan yazı kendi enini ölçemiyor: en koddan
+                if (so.rozet != null)
                 {
-                    float en = Mathf.Ceil(so.l.MeasureTextSize(so.l.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x) + 38f;
-                    if (en > 40f && so.l.style.width != en) so.l.style.width = en;
+                    U.Goster(so.rozet, rozet > 0);
+                    if (rozet > 0) U.Metin(so.rozet, rozet > 99 ? "99+" : rozet.ToString());
                 }
-                U.Sinif(so.l, "secili", sec);   // u174: oyunsu görünümde seçili sekme kabarık değil, basılı durur (HudV2.uss)
+                else U.Metin(so.l, so.ad + (rozet > 0 ? $" ({rozet})" : ""));
+                U.Sinif(so.kok, "secili", sec);   // u174: oyunsu görünümde seçili sekme kabarık değil, basılı durur (HudV2.uss)
                 if (sec && !U.Krem) { U.Zemin(so.l, UITheme.Accent); U.Renk(so.l, UITheme.AccentText); }
                 else { ZeminSil(so.l); RenkSil(so.l); }
                 U.Goster(so.yeni, !sec && newTabs.Contains(so.t));
@@ -236,41 +264,69 @@ namespace KuryeTycoon
             subTabRects.Clear();
             if (acikSekme > 1)
                 foreach (var so in sekmeOgeleri)
-                    if (U.Gorunur(so.l) && so.l.worldBound.width > 1f) subTabRects[so.t] = so.l.worldBound;
+                    if (U.Gorunur(so.kok) && so.kok.worldBound.width > 1f) subTabRects[so.t] = so.kok.worldBound;
 
             bool uitk = uiSekmeler.TryGetValue(tab, out var s);
             U.Sinif(pencereGovde, "imgui", !uitk);
             pencereGovde.pickingMode = uitk ? PickingMode.Position : PickingMode.Ignore;
-            U.Goster(pencereKaydir, uitk);
+            U.Goster(pencereKaydir, uitk && !s.sabit);
             if (!uitk)
             {
-                gosterilenSekme = null;
-                gosterilenUst?.RemoveFromHierarchy();
-                gosterilenUst = null;
+                GosterileniKaldir();
                 return;
             }
             if (gosterilenSekme != tab)
             {
-                gosterilenUst?.RemoveFromHierarchy();
+                GosterileniKaldir();
+                gosterilen = s;
                 gosterilenUst = s.ust;
                 if (gosterilenUst != null) pencereGovde.Insert(0, gosterilenUst);
                 pencereKaydir.Clear();
-                pencereKaydir.Add(s.kok);
+                if (s.sabit) pencereGovde.Add(s.kok); else pencereKaydir.Add(s.kok);
+                U.Goster(pencereSag, s.sag != null);
+                if (s.sag != null) pencereSag.Add(s.sag);
+                if (s.basSekme != null) pencereBaslikSatir.Insert(pencereBaslikSatir.IndexOf(pencereSag), s.basSekme);
                 pencereKaydir.scrollOffset = Vector2.zero;
                 gosterilenSekme = tab;
                 s.Acildi();
                 s.Yenile();
             }
-            else if (agir) s.Yenile();
+            else if (agir)
+            {
+                s.Yenile();
+                K.KuralTik();
+            }
+            if (U.Krem && agir) KremBaslikSigdir(s.basSekme ?? sekmeSerit);
+        }
+
+        /// <summary>Uzun dillerde sekmeler başlığa sığmıyorsa bir boy küçülür ("dar").</summary>
+        void KremBaslikSigdir(VisualElement serit)
+        {
+            float yer = serit.layout.width, gerek = 0f;
+            if (!(yer > 1f)) return;
+            foreach (var c in serit.Children()) if (U.Gorunur(c)) gerek = Mathf.Max(gerek, c.layout.xMax);
+            if (gerek > yer + 1f) serit.AddToClassList("dar");
         }
 
         /// <summary>Test modu: UI Toolkit penceresini aşağı kaydırır. Dönüş: kaydırılabildi mi.</summary>
         bool UiPencereKaydir(float dy)
         {
             if (!UiAktif || pencereKaydir == null || !UiSekmeVar(tab)) return false;
-            var once = pencereKaydir.scrollOffset;
-            pencereKaydir.scrollOffset = once + new Vector2(0f, dy);
-            return pencereKaydir.scrollOffset.y > once.y + 0.5f;
+            var k = AcikKaydir;
+            if (k == null) return false;
+            var once = k.scrollOffset;
+            k.scrollOffset = once + new Vector2(0f, dy);
+            return k.scrollOffset.y > once.y + 0.5f;
+        }
+
+        /// <summary>Açık sekmede kayan alan: krem pencerede sekmenin kendi listesi (yoksa null), öbürlerinde pencerenin gövdesi.</summary>
+        ScrollView AcikKaydir
+        {
+            get
+            {
+                if (gosterilen != null && gosterilen.sabit) return gosterilen.AnaKaydir;
+                return pencereKaydir;
+            }
         }
     }
 }

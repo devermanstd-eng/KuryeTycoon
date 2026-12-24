@@ -31,6 +31,7 @@ namespace KuryeTycoon
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
                 e.Use();
+                if (K.Kapat()) return;   // krem: önce kartın açılır kutusu
                 deferred = CloseBigCard;
             }
         }

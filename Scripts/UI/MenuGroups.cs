@@ -22,7 +22,9 @@ namespace KuryeTycoon
         }
 
         static MenuGroupDef[] _MenuGroups_d; static int _MenuGroups_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
-        static MenuGroupDef[] MenuGroups => Dil.Kur(ref _MenuGroups_d, ref _MenuGroups_s, () => new MenuGroupDef[] {
+        static MenuGroupDef[] MenuGroups => U.Krem ? KremGruplari : EskiGruplar;
+
+        static MenuGroupDef[] EskiGruplar => Dil.Kur(ref _MenuGroups_d, ref _MenuGroups_s, () => new MenuGroupDef[] {
             new MenuGroupDef { label = Dil.L("Siparişler"), title = Dil.L("Siparişler"), icon = Icons.Kind.Orders, tabs = new[] { Tab.Siparisler }, tabLabels = new[] { Dil.L("Siparişler") } },
             new MenuGroupDef { label = Dil.L("Hedefler"), title = Dil.L("Hedefler"), icon = Icons.Kind.Flag, tabs = new[] { Tab.Hedefler, Tab.Basarimlar }, tabLabels = new[] { Dil.L("Haftalık"), Dil.L("Başarımlar") } },   // u189: Albüm → ödül duvarı (Esc menüsü, ana menü)
             new MenuGroupDef
@@ -42,6 +44,38 @@ namespace KuryeTycoon
                 label = Dil.L("Şirket"), title = Dil.L("Şirket"), icon = Icons.Kind.Finance,
                 tabs = new[] { Tab.Finans, Tab.Gelistirmeler, Tab.Istatistik, Tab.Analitik },   // Ar-Ge gelişim ağacında (u71)
                 tabLabels = new[] { Dil.L("Finans"), Dil.L("Gelişim"), Dil.L("Grafik"), Dil.L("Analitik") }
+            },
+            new MenuGroupDef { label = Dil.L("Ayarlar"), title = Dil.L("Ayarlar"), icon = Icons.Kind.Settings, tabs = new[] { Tab.Ayarlar }, tabLabels = new[] { Dil.L("Ayarlar") } },
+        });
+
+        // Krem (sade) arayüzün menüleri. Taşınan sekmeler (Bölgeler, Market, Mutfak, Analitik) listenin sonunda durur: yeni penceresi
+        // hazır olunca SekmeHedefi onları yönlendirir ve şeritte görünmezler; hazır değilse eskisi gibi sekmedir.
+        static MenuGroupDef[] _KremGruplari_d; static int _KremGruplari_s;
+        static MenuGroupDef[] KremGruplari => Dil.Kur(ref _KremGruplari_d, ref _KremGruplari_s, () => new MenuGroupDef[] {
+            new MenuGroupDef { label = Dil.L("Siparişler"), title = Dil.L("Siparişler"), icon = Icons.Kind.Orders, tabs = new[] { Tab.Siparisler }, tabLabels = new[] { Dil.L("Siparişler") } },
+            new MenuGroupDef
+            {
+                label = Dil.L("Hedefler"), title = Dil.L("Hedefler"), icon = Icons.Kind.Flag,
+                tabs = new[] { Tab.Hedefler, Tab.BuyukHedefler, Tab.Basarimlar, Tab.Efsaneler },
+                tabLabels = new[] { Dil.L("Haftalık"), Dil.L("Büyük hedefler"), Dil.L("Başarımlar"), Dil.L("Koleksiyon") }
+            },
+            new MenuGroupDef
+            {
+                label = Dil.L("Ekip"), title = Dil.L("Ekip"), icon = Icons.Kind.Couriers,
+                tabs = new[] { Tab.Kuryeler, Tab.IseAlim, Tab.Ekipman, Tab.Destek },
+                tabLabels = new[] { Dil.L("Kuryeler"), Dil.L("Başvurular"), Dil.L("Ekipman"), Dil.L("Destek") }
+            },
+            new MenuGroupDef
+            {
+                label = Dil.L("İşletme"), title = Dil.L("İşletme"), icon = Icons.Kind.Shops,
+                tabs = new[] { Tab.Dukkanlar, Tab.Rakipler, Tab.Kampanyalar, Tab.KendiIsler, Tab.Bolgeler, Tab.Market, Tab.Mutfak },
+                tabLabels = new[] { Dil.L("Dükkanlar"), Dil.L("Rakipler"), Dil.L("Kampanya"), Dil.L("Kendi işlerin"), Dil.L("Bölgeler"), Dil.L("Market"), Dil.L("Mutfak") }
+            },
+            new MenuGroupDef
+            {
+                label = Dil.L("Şirket"), title = Dil.L("Şirket"), icon = Icons.Kind.Finance,
+                tabs = new[] { Tab.Gelistirmeler, Tab.Finans, Tab.Istatistik, Tab.Analitik },
+                tabLabels = new[] { Dil.L("Geliştirme"), Dil.L("Para"), Dil.L("İstatistik"), Dil.L("Analitik") }
             },
             new MenuGroupDef { label = Dil.L("Ayarlar"), title = Dil.L("Ayarlar"), icon = Icons.Kind.Settings, tabs = new[] { Tab.Ayarlar }, tabLabels = new[] { Dil.L("Ayarlar") } },
         });
@@ -107,7 +141,7 @@ namespace KuryeTycoon
             if (GameBootstrap.I == null || !GameBootstrap.I.Started) return;
             foreach (Tab t in System.Enum.GetValues(typeof(Tab)))
             {
-                if (!TabOpen(t)) continue;
+                if (!TabOpen(t) || SekmeHedefi(t) != t) continue;
                 if (seenOpen.Add(t) && newTabsReady) newTabs.Add(t);
             }
             newTabsReady = true;   // ilk turda açık olanlar "yeni" sayılmaz (yeni oyun / kayıt yükleme)
