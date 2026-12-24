@@ -2719,6 +2719,7 @@ Gece ve gündüz: akşam turuncu ışık, gece karanlık, pencere ışıkları v
 Hava efektleri: yağmur, kar, rüzgâr, güneş, şimşek, kar örtüsü	مؤثرات الطقس: مطر، ثلج، رياح، شمس، برق، غطاء ثلجي
 Havayı dene:	جرّب الطقس:
 Trafik: arabalar, otobüsler, yayalar (kapatmak performansı artırır)	حركة المرور: سيارات، حافلات، مشاة (إطفاؤها يحسّن الأداء)
+Rakip kuryeleri haritada göster (yalnız görüntü: rakiplerin siparişleri ve pazar payı değişmez)	إظهار سعاة المنافسين على الخريطة (مظهر فقط: طلبات المنافسين وحصتهم السوقية لا تتغير)
 Şehir paketinden {0} araç ve {1} insan modeli kullanılıyor.	تُستخدم نماذج من حزمة المدينة: مركبات {0} وأشخاص {1}.
 Şehir paketinin araç ve insanları kurulu değil: basit kutular kullanılıyor. (Kurye Tycoon > Şehir Paketini Kur'u tekrar çalıştır.)	مركبات حزمة المدينة وأشخاصها غير مثبّتة: تُستخدم صناديق بسيطة. (شغّل Kurye Tycoon > Install City Pack مجددًا.)
 Araç yönü düzeltme (burnu ters gidiyorsa):	تصحيح اتجاه المركبات (إن كانت تسير بالمقلوب):

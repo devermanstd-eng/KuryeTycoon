@@ -2719,6 +2719,7 @@ Gece ve gündüz: akşam turuncu ışık, gece karanlık, pencere ışıkları v
 Hava efektleri: yağmur, kar, rüzgâr, güneş, şimşek, kar örtüsü	Időjárási effektek: eső, hó, szél, napsütés, villámlás, hótakaró
 Havayı dene:	Időjárás kipróbálása:
 Trafik: arabalar, otobüsler, yayalar (kapatmak performansı artırır)	Forgalom: autók, buszok, gyalogosok (kikapcsolása javítja a teljesítményt)
+Rakip kuryeleri haritada göster (yalnız görüntü: rakiplerin siparişleri ve pazar payı değişmez)	Rivális futárok megjelenítése a térképen (csak látvány: a riválisok rendelései és piaci részesedése nem változik)
 Şehir paketinden {0} araç ve {1} insan modeli kullanılıyor.	A városcsomagból {0} jármű- és {1} embermodell van használatban.
 Şehir paketinin araç ve insanları kurulu değil: basit kutular kullanılıyor. (Kurye Tycoon > Şehir Paketini Kur'u tekrar çalıştır.)	A városcsomag járművei és emberei nincsenek telepítve: egyszerű dobozok jelennek meg. (Futtasd újra: Kurye Tycoon > Városcsomag telepítése.)
 Araç yönü düzeltme (burnu ters gidiyorsa):	Járműirány javítása (ha tolatva halad):
