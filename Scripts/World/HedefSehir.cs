@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -19,6 +21,9 @@ namespace KuryeTycoon
     /// Sabit çevre (8 × 8 karelik parçalar) ayrı dosyada: hedef_cevre.bytes; yakın modeller (LOD0) hedef_yakin.bytes.
     /// Şablonların yapısı Atölye şablonlarıyla aynıdır (LOD0, LOD0Tek, LOD1, LOD2 "_UzakBina", Golge): sanal binalar, şehir kümeleri,
     /// kilitli semt tonu ve gece ışıkları değişmeden çalışır. Yakın modeller (LOD0Tek, LOD1) ilk gerektiğinde yazılır (Doldur).
+    /// Hız (24.12): sıkıştırılmış dosyalar menüdeyken iş parçacıklarında tam boyunda açılır (OnYukle); köşe çözümü çok çekirdekte, yeniden
+    /// kullanılan tamponlarda (MeshVeri, TopluDoldur, CevreKur); ana iş parçacığı yalnız mesh'leri yükler. Yaprak grubu yapıyla tek alt
+    /// mesh (malzemeleri aynı, tür köşede): ağaç ve bahçeli bina başına bir çağrı az.
     /// Yalnız görüntü: CityMap, yol bulma, denge ve kayıt aynıdır. Dükkânlar ve merkez ofis yine kendi Atölye binalarıyla kurulur.
     /// Unity'de derlenmeden yazıldı (u401).
     /// </summary>
@@ -96,7 +101,7 @@ namespace KuryeTycoon
         {
             acik = false; yollar = null; veri = null; cevreVeri = null; yakinVeri = null; yukseklik = null; sablonlar = null; yerler = null; cevre = null; kok = null; golgelendirici = null;
             malzemeler = null; cevreMalzemeler = null;
-            sahip.Clear(); zeminler.Clear();
+            sahip.Clear(); zeminler.Clear(); acilan.Clear();
         }
 
         /// <summary>Ayarı okur, açıksa veriyi yükler (YeniSehir.Yenile'den hemen sonra, City3D.Build başında). Sorun varsa kapalı kalır.</summary>
@@ -117,6 +122,7 @@ namespace KuryeTycoon
                 {
                     Debug.LogWarning("Kurye Tycoon · hedef şehir: veri okunamadı (" + e.Message + "). Yeni şehir Atölye binalarıyla kurulur.");
                     veri = null; cevreVeri = null; yakinVeri = null; yukseklik = null; sablonlar = null;
+                    acilan.Clear();
                     return;
                 }
             }
@@ -137,10 +143,11 @@ namespace KuryeTycoon
 
         static void Yukle()
         {
-            veri = Ac(Kaynak);
+            AcmayaBasla();
+            veri = Acilan(Kaynak);
             if (veri == null) return;
-            cevreVeri = Ac(CevreKaynak);
-            yakinVeri = Ac(YakinKaynak);
+            cevreVeri = Acilan(CevreKaynak);
+            yakinVeri = Acilan(YakinKaynak);
             if (cevreVeri == null || yakinVeri == null) { veri = null; return; }
             int p = 0;
             if (veri.Length < 16 || veri[0] != 'H' || veri[1] != 'D' || veri[2] != 'S' || veri[3] != '4') throw new Exception("imza");
@@ -247,7 +254,7 @@ namespace KuryeTycoon
         static void YolOku()
         {
             yollar = null;
-            var d = Ac(YolKaynak);
+            var d = Acilan(YolKaynak);
             if (d == null) return;
             var ana = veri;
             veri = d;
@@ -273,36 +280,76 @@ namespace KuryeTycoon
             finally { veri = ana; }
         }
 
-        /// <summary>
-        /// Veri dosyasını açar. u413: depo sınırı (10 MB) için sıkıştırılmış veri parçalara bölünür: ad.bytes, ad_2.bytes, ad_3.bytes …
-        /// (uret.sh böler); parçalar sırayla birleştirilip tek gzip gibi açılır.
-        /// </summary>
-        static byte[] Ac(string ad)
+        // Açılan (ya da açılmakta olan) dosyalar. Boş görev: dosya yok.
+        static readonly Dictionary<string, Task<byte[]>> acilan = new Dictionary<string, Task<byte[]>>();
+
+        /// <summary>Menüdeyken: şehir dosyaları (~208 MB açılmış) arka planda açılmaya başlar; "Devam et" yalnız bitmemiş olanı bekler.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void OnYukle()
         {
-            var ta = Resources.Load<TextAsset>(ad);
-            if (ta == null) { Debug.LogWarning("Kurye Tycoon · hedef şehir: Resources/" + ad + ".bytes yok."); return null; }
-            byte[] sikisik = ta.bytes;
-            Resources.UnloadAsset(ta);
-            for (int k = 2; ; k++)
+            if (!AyarAcik || !YeniSehir.AyarAcik || sablonlar != null) return;
+            try { AcmayaBasla(); }
+            catch (Exception e) { Debug.LogException(e); acilan.Clear(); }
+        }
+
+        static void AcmayaBasla()
+        {
+            foreach (var ad in new[] { YakinKaynak, CevreKaynak, Kaynak, YolKaynak }) if (!acilan.ContainsKey(ad)) acilan[ad] = Ac(ad);
+        }
+
+        /// <summary>Açılmış dosyayı alır (bitmediyse bekler) ve bırakır: ikinci istek dosyayı yeniden açar.</summary>
+        static byte[] Acilan(string ad)
+        {
+            if (!acilan.TryGetValue(ad, out var g)) g = Ac(ad);
+            acilan.Remove(ad);
+            return g?.GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Veri dosyasını okur ve açma işini başlatır. u413: depo sınırı (10 MB) için sıkıştırılmış veri parçalara bölünür: ad.bytes,
+        /// ad_2.bytes, ad_3.bytes … (uret.sh böler); parçalar sırayla birleştirilip tek gzip gibi açılır. Açılmış boy gzip'in son dört
+        /// baytında: sonuç bir kez, tam boyunda ayrılır (eskiden büyüyen akış ve kopyası ~3 kat bellek harcıyordu).
+        /// </summary>
+        static Task<byte[]> Ac(string ad)
+        {
+            var parcalar = new List<byte[]>();
+            int toplam = 0;
+            for (int k = 1; ; k++)
             {
-                var ek = Resources.Load<TextAsset>(ad + "_" + k);
-                if (ek == null) break;
-                byte[] e = ek.bytes;
-                Resources.UnloadAsset(ek);
-                var yeni = new byte[sikisik.Length + e.Length];
-                Buffer.BlockCopy(sikisik, 0, yeni, 0, sikisik.Length);
-                Buffer.BlockCopy(e, 0, yeni, sikisik.Length, e.Length);
-                sikisik = yeni;
+                var ta = Resources.Load<TextAsset>(k == 1 ? ad : ad + "_" + k);
+                if (ta == null) break;
+                var b = ta.bytes;
+                Resources.UnloadAsset(ta);
+                parcalar.Add(b);
+                toplam += b.Length;
             }
-            byte[] r;
-            using (var giris = new MemoryStream(sikisik))
-            using (var ac = new GZipStream(giris, CompressionMode.Decompress))
-            using (var cikis = new MemoryStream(64 * 1024 * 1024))
+            if (parcalar.Count == 0) { Debug.LogWarning("Kurye Tycoon · hedef şehir: Resources/" + ad + ".bytes yok."); return null; }
+            return Task.Run(() =>
             {
-                ac.CopyTo(cikis);
-                r = cikis.ToArray();
-            }
-            return r;
+                byte[] sikisik = parcalar[0];
+                if (parcalar.Count > 1)
+                {
+                    sikisik = new byte[toplam];
+                    int o = 0;
+                    foreach (var b in parcalar) { Buffer.BlockCopy(b, 0, sikisik, o, b.Length); o += b.Length; }
+                }
+                if (sikisik.Length < 18) throw new Exception(ad + ": kısa dosya");
+                int n = BitConverter.ToInt32(sikisik, sikisik.Length - 4);
+                if (n < 0) throw new Exception(ad + ": boy");
+                var r = new byte[n];
+                using (var giris = new MemoryStream(sikisik, false))
+                using (var ac = new GZipStream(giris, CompressionMode.Decompress))
+                {
+                    int dolu = 0;
+                    while (dolu < n)
+                    {
+                        int okunan = ac.Read(r, dolu, n - dolu);
+                        if (okunan <= 0) throw new Exception(ad + ": eksik veri");
+                        dolu += okunan;
+                    }
+                }
+                return r;
+            });
         }
 
         // ---------------------------------------------------------------- arazi (u404)
@@ -568,24 +615,55 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Mesh'i okur. Şablonda (cevreMi false) köşeler olduğu gibi (metre, yukarı +Y, ön +Z). Çevrede dünya düzenine çevrilir:
-        /// (x, yükseklik, z) metre → (x, z, −yükseklik) / 14 kare, araziye oturur; mesh parçanın ortasına göredir.
-        /// Var olan mesh verilirse o doldurulur. altlar: dolu malzeme gruplarının numaraları.
+        /// Çözülmüş mesh: diziler büyüyerek yeniden kullanılır (<see cref="Kirala"/> / <see cref="Birak"/>), n ve ucgenSay geçerli boydur.
         /// </summary>
-        static Mesh MeshOku(int p, string ad, Mesh m, List<int> altlar, bool cevreMi, float ox, float oy)
+        internal sealed class MeshVeri
         {
-            int n = I32(ref p);
-            var v = new Vector3[n];
-            var nr = new Vector3[n];
-            var c = new Color32[n];
-            var u0 = new Vector2[n];
-            var u1 = new Vector2[n];
+            public int n;
+            public Vector3[] v = new Vector3[0], nr = new Vector3[0];
+            public Color32[] c = new Color32[0];
+            public Vector2[] u0 = new Vector2[0], u1 = new Vector2[0];
+            public Vector4[] u2 = new Vector4[0], u3 = new Vector4[0];      // araç ölçüleri (AracKiri.Isaretle)
+            public bool arac;
+            public readonly int[][] ucgen = new int[AltSayi][];
+            public readonly int[] ucgenSay = new int[AltSayi];
+
+            public static void Buyut<T>(ref T[] d, int n, bool koru = false)
+            {
+                if (d != null && d.Length >= n) return;
+                var y = new T[Mathf.Max(n, d == null ? 0 : d.Length * 3 / 2)];
+                if (koru && d != null) Array.Copy(d, y, d.Length);
+                d = y;
+            }
+
+            public void Temizle() { n = 0; arac = false; Array.Clear(ucgenSay, 0, AltSayi); }
+        }
+
+        static readonly ConcurrentBag<MeshVeri> tamponlar = new ConcurrentBag<MeshVeri>();
+        static MeshVeri Kirala() { if (!tamponlar.TryTake(out var m)) m = new MeshVeri(); m.Temizle(); return m; }
+        static void Birak(MeshVeri m) { if (m != null) tamponlar.Add(m); }
+
+        static int Int(byte[] d, int p) => d[p] | d[p + 1] << 8 | d[p + 2] << 16 | d[p + 3] << 24;
+
+        /// <summary>
+        /// Mesh'i çözüp m'nin sonuna ekler (iş parçacığından çağrılabilir). Şablonda (cevreMi false) köşeler olduğu gibi (metre, yukarı +Y,
+        /// ön +Z). Çevrede dünya düzenine çevrilir: (x, yükseklik, z) metre → (x, z, −yükseklik) / 14 kare, araziye oturur; mesh (mx, my)
+        /// noktasına göredir. Yaprak grubu yapıya katılır (malzeme değerleri aynı, tür köşede).
+        /// </summary>
+        static void Coz(byte[] veri, int p, MeshVeri m, bool cevreMi = false, float ox = 0f, float oy = 0f, float mx = 0f, float my = 0f)
+        {
+            int n = Int(veri, p), bas = m.n;
+            p += 4;
+            bool koru = bas > 0;
+            MeshVeri.Buyut(ref m.v, bas + n, koru); MeshVeri.Buyut(ref m.nr, bas + n, koru); MeshVeri.Buyut(ref m.c, bas + n, koru);
+            MeshVeri.Buyut(ref m.u0, bas + n, koru); MeshVeri.Buyut(ref m.u1, bas + n, koru);
+            Vector3[] v = m.v, nr = m.nr; var c = m.c; Vector2[] u0 = m.u0, u1 = m.u1;
             // u404: diziler fark ve bayt düzlemi (int16: önce bütün alt baytlar, sonra üst baytlar)
             int px = p, py = p + n * 2, pz = p + n * 4, nx = p + n * 6, ny = nx + n, nz = ny + n, cr = nz + n, cg = cr + n, cb = cg + n;
             int uu = cb + n, uv = uu + n * 2, tur = uv + n * 2, toh = tur + n;
             short sx = 0, sy = 0, sz = 0, su = 0, sv = 0;
             byte bn = 0, bm = 0, bo = 0, kr = 0, kg = 0, kb = 0, bt = 0, bh = 0;
-            for (int i = 0; i < n; i++)
+            for (int i = 0, h = bas; i < n; i++, h++)
             {
                 unchecked
                 {
@@ -602,54 +680,69 @@ namespace KuryeTycoon
                 float a = (sbyte)bn / 127f, b = (sbyte)bm / 127f, d = (sbyte)bo / 127f;
                 if (cevreMi)
                 {
-                    float wx = x / KareMetre, wy = z / KareMetre;
+                    float wx = ox + x / KareMetre, wy = oy + z / KareMetre;
                     // nehir yatağına çökmez (köprü, rıhtım)
-                    v[i] = new Vector3(wx, wy, Mathf.Min(0f, Arazi.Z(ox + wx, oy + wy)) - y / KareMetre);
-                    nr[i] = new Vector3(a, d, -b);
+                    v[h] = new Vector3(wx - mx, wy - my, Mathf.Min(0f, Arazi.Z(wx, wy)) - y / KareMetre);
+                    nr[h] = new Vector3(a, d, -b);
                 }
-                else { v[i] = new Vector3(x, y, z); nr[i] = new Vector3(a, b, d); }
-                c[i] = new Color32(kr, kg, kb, 255);
-                u0[i] = new Vector2(su * 0.01f, sv * 0.01f);
-                u1[i] = new Vector2(bt, bh);
+                else { v[h] = new Vector3(x, y, z); nr[h] = new Vector3(a, b, d); }
+                c[h] = new Color32(kr, kg, kb, 255);
+                u0[h] = new Vector2(su * 0.01f, sv * 0.01f);
+                u1[h] = new Vector2(bt, bh);
             }
+            m.n = bas + n;
             p = toh + n;
-            if (m == null) m = new Mesh();
-            m.name = ad;
-            if (n > 65000) m.indexFormat = IndexFormat.UInt32;
-            m.vertices = v;
-            m.normals = nr;
-            m.colors32 = c;
-            m.uv = u0;
-            m.uv2 = u1;
-            var ucgen = new List<int[]>(AltSayi);
             for (int g = 0; g < AltSayi; g++)
             {
-                int k = I32(ref p);
+                int k = Int(veri, p);
+                p += 4;
                 if (k == 0) continue;
-                var t = new int[k];
+                int hedef = Grup(g), o = m.ucgenSay[hedef];
+                MeshVeri.Buyut(ref m.ucgen[hedef], o + k, o > 0);
+                var t = m.ucgen[hedef];
                 int son = 0;
                 for (int i = 0; i < k; i++)
                 {
                     uint q = veri[p + i] | (uint)veri[p + k + i] << 8 | (uint)veri[p + 2 * k + i] << 16 | (uint)veri[p + 3 * k + i] << 24;
                     son += (int)(q >> 1) ^ -(int)(q & 1);
-                    t[i] = son;
+                    t[o + i] = bas + son;
                 }
+                m.ucgenSay[hedef] = o + k;
                 p += k * 4;
-                ucgen.Add(t);
-                altlar?.Add(g);
             }
-            m.subMeshCount = ucgen.Count;
-            for (int i = 0; i < ucgen.Count; i++) m.SetTriangles(ucgen[i], i, false);
+        }
+
+        /// <summary>Verideki malzeme grubunun çizimdeki grubu: yaprak (5) yapıyla (0) birlikte.</summary>
+        static int Grup(int g) => g == 5 ? 0 : g;
+
+        /// <summary>Çözülmüş veriyi mesh'e yazar (ana iş parçacığı). altlar: dolu malzeme gruplarının numaraları.</summary>
+        static Mesh Yaz(MeshVeri d, string ad, Mesh m, List<int> altlar)
+        {
+            if (m == null) m = new Mesh();
+            m.name = ad;
+            if (d.n > 65000) m.indexFormat = IndexFormat.UInt32;
+            m.SetVertices(d.v, 0, d.n);
+            m.SetNormals(d.nr, 0, d.n);
+            m.SetColors(d.c, 0, d.n);
+            m.SetUVs(0, d.u0, 0, d.n);
+            m.SetUVs(1, d.u1, 0, d.n);
+            if (d.arac) { m.SetUVs(2, d.u2, 0, d.n); m.SetUVs(3, d.u3, 0, d.n); }
+            int say = 0;
+            for (int g = 0; g < AltSayi; g++) if (d.ucgenSay[g] > 0) { say++; altlar?.Add(g); }
+            m.subMeshCount = say;
+            for (int g = 0, i = 0; g < AltSayi; g++) if (d.ucgenSay[g] > 0) m.SetTriangles(d.ucgen[g], 0, d.ucgenSay[g], i++, false);
             m.RecalculateBounds();
             return m;
         }
 
-        static List<int> Altlar(int p)
+        static List<int> Altlar(byte[] veri, int p)
         {
             var l = new List<int>();
-            int n = I32(ref p);
-            p += n * 18;
-            for (int g = 0; g < AltSayi; g++) { int k = I32(ref p); if (k > 0) l.Add(g); p += k * 4; }
+            int n = Int(veri, p);
+            p += 4 + n * 18;
+            int dolu = 0;
+            for (int g = 0; g < AltSayi; g++) { int k = Int(veri, p); if (k > 0) dolu |= 1 << Grup(g); p += 4 + k * 4; }
+            for (int g = 0; g < AltSayi; g++) if ((dolu & 1 << g) != 0) l.Add(g);
             return l;
         }
 
@@ -670,18 +763,33 @@ namespace KuryeTycoon
             return m;
         }
 
+        static void MalzemeleriKur()
+        {
+            if (malzemeler != null && malzemeler[0] != null && cevreMalzemeler != null && cevreMalzemeler[0] != null) return;
+            malzemeler = new Material[AltSayi];
+            cevreMalzemeler = new Material[AltSayi];
+            for (int i = 0; i < AltSayi; i++)
+            {
+                malzemeler[i] = Yap(MalzemeAd[i]);
+                cevreMalzemeler[i] = Yap(i == 6 ? "Pastel_Isik_Kose_Hedef" : MalzemeAd[i]);
+            }
+        }
+
         static Material[] Malzemeler(List<int> altlar, bool cevreMi)
         {
-            ref var hepsi = ref (cevreMi ? ref cevreMalzemeler : ref malzemeler);
-            if (hepsi == null || hepsi[0] == null)
-            {
-                hepsi = new Material[AltSayi];
-                for (int i = 0; i < AltSayi; i++) hepsi[i] = Yap(cevreMi && i == 6 ? "Pastel_Isik_Kose_Hedef" : MalzemeAd[i]);
-            }
+            MalzemeleriKur();
+            var hepsi = cevreMi ? cevreMalzemeler : malzemeler;
             var r = new Material[altlar.Count];
             for (int i = 0; i < r.Length; i++) r[i] = hepsi[altlar[i]];
             return r;
         }
+
+        /// <summary>Bu şehrin şablon malzemesi mi (yalnız yüzey türü ve renk köşede; hepsi aynı değerlerde, kilitli semt ve gece hâli dışında).</summary>
+        public static bool MalzemeMi(Material m) =>
+            m != null && golgelendirici != null && m.shader == golgelendirici && m.GetFloat("_KoseRenk") > 0.5f && m.name.Contains("_Kose_");
+
+        /// <summary>Şablonların yapı malzemesi (birleşik modellerin düz hâli bununla çizilir).</summary>
+        public static Material YapiMalzemesi { get { MalzemeleriKur(); return malzemeler[0]; } }
 
         /// <summary>Yol ağının tek parça yüzeylerine (OrganikSehir3D) hedef boyama: asfalt, kaldırım, küp taş, park, su. Başka adda null.</summary>
         public static Material Zemin(string ad)
@@ -742,7 +850,9 @@ namespace KuryeTycoon
             var go = new GameObject("Hedef" + AtolyeAyari.Isaret + s.ad);
             go.transform.SetParent(kok, false);
             var altlar = new List<int>();
-            var uzak = MeshOku(s.lod[2], s.ad + "_UzakBina", null, altlar, false, 0f, 0f);
+            var cozum = Kirala();
+            Coz(veri, s.lod[2], cozum);
+            var uzak = Yaz(cozum, s.ad + "_UzakBina", null, altlar);
             var sinir = uzak.bounds;
             sinir.Encapsulate(new Vector3(0f, 0f, 0f));
             sinir.Encapsulate(new Vector3(0f, s.boy, 0f));
@@ -755,25 +865,33 @@ namespace KuryeTycoon
             var bos = new GameObject("LOD0");
             bos.transform.SetParent(go.transform, false);
             s.uzak = uzak;
-            var ana = veri;
-            veri = yakinVeri;
-            var yakinAlt = Altlar(s.lod[0]);
-            veri = ana;
-            s.yakinMat = Malzemeler(yakinAlt, false);
-            s.ortaMat = Malzemeler(Altlar(s.lod[1]), false);
+            s.yakinMat = Malzemeler(Altlar(yakinVeri, s.lod[0]), false);
+            s.ortaMat = Malzemeler(Altlar(veri, s.lod[1]), false);
             s.uzakMat = Malzemeler(altlar, false);
             var r0 = Parca(go.transform, "LOD0Tek", s.yakin, s.yakinMat);
             r0.gameObject.SetActive(false);
             var r1 = Parca(go.transform, "LOD1", s.orta, s.ortaMat);
             var r2 = Parca(go.transform, "LOD2", uzak, s.uzakMat);
 
-            var gm = new Mesh { name = uzak.name + "_Golge" };
-            gm.vertices = uzak.vertices;
-            gm.normals = uzak.normals;
-            var hepsi = new List<int>();
-            for (int k = 0; k < uzak.subMeshCount; k++) hepsi.AddRange(uzak.GetTriangles(k));
-            gm.SetTriangles(hepsi, 0);
-            gm.RecalculateBounds();
+            // tek alt mesh'li modelin gölge kopyası gerekmez
+            var gm = uzak;
+            if (uzak.subMeshCount > 1)
+            {
+                gm = new Mesh { name = uzak.name + "_Golge" };
+                gm.SetVertices(cozum.v, 0, cozum.n);
+                gm.SetNormals(cozum.nr, 0, cozum.n);
+                int ucSay = 0;
+                for (int k = 0; k < AltSayi; k++)
+                {
+                    int n = cozum.ucgenSay[k];
+                    MeshVeri.Buyut(ref golgeUcgen, ucSay + n, true);
+                    if (n > 0) Array.Copy(cozum.ucgen[k], 0, golgeUcgen, ucSay, n);
+                    ucSay += n;
+                }
+                gm.SetTriangles(golgeUcgen, 0, ucSay, 0, false);
+                gm.RecalculateBounds();
+            }
+            Birak(cozum);
             var rg = Parca(go.transform, "Golge", gm, Malzemeler(new List<int> { 0 }, false));
 
             // u404: araç, lamba, sokak eşyası en uzak görünümde birkaç piksel; çizilmezse karedeki çağrı sayısı düşer (ağaçlar kalır)
@@ -792,6 +910,8 @@ namespace KuryeTycoon
             return go;
         }
 
+        static int[] golgeUcgen = new int[0];
+
         static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] ms)
         {
             var go = new GameObject(ad);
@@ -808,13 +928,66 @@ namespace KuryeTycoon
             if (sablon == null || !sahip.TryGetValue(sablon, out var s)) return false;
             if (s.dolu || veri == null) return true;
             s.dolu = true;
-            var ana = veri;
-            veri = yakinVeri;
-            MeshOku(s.lod[0], s.yakin.name, s.yakin, null, false, 0f, 0f);
-            veri = ana;
-            MeshOku(s.lod[1], s.orta.name, s.orta, null, false, 0f, 0f);
+            var d = Kirala();
+            Coz(yakinVeri, s.lod[0], d);
+            Yaz(d, s.yakin.name, s.yakin, null);
+            d.Temizle();
+            Coz(veri, s.lod[1], d);
+            Yaz(d, s.orta.name, s.orta, null);
+            Birak(d);
             return true;
         }
+
+        /// <summary>
+        /// Birçok şablonun yakın modellerini birlikte yazar: çözüm (araçta kir ölçüleri de: AracKiri) iş parçacıklarında, 32'lik demetlerle;
+        /// burada yalnız mesh'e yükleme.
+        /// </summary>
+        public static void TopluDoldur(IEnumerable<int> numaralar)
+        {
+            if (sablonlar == null || veri == null) return;
+            var liste = new List<int>();
+            var gorulen = new HashSet<int>();
+            foreach (int i in numaralar)
+            {
+                var s = SablonBilgisi(i);
+                if (s != null && gorulen.Add(i) && Al(i) != null && !s.dolu) liste.Add(i);
+            }
+            const int Demet = 32;
+            var d = new MeshVeri[Demet * 3];
+            for (int bas = 0; bas < liste.Count; bas += Demet)
+            {
+                int say = Mathf.Min(Demet, liste.Count - bas), b0 = bas;
+                Parallel.For(0, say, k =>
+                {
+                    var s = sablonlar[liste[b0 + k]];
+                    var y = d[k * 3] = Kirala(); Coz(yakinVeri, s.lod[0], y);
+                    var o = d[k * 3 + 1] = Kirala(); Coz(veri, s.lod[1], o);
+                    d[k * 3 + 2] = null;
+                    if (!Arac(s.ad) || y.n == 0) return;
+                    var u = d[k * 3 + 2] = Kirala(); Coz(veri, s.lod[2], u);
+                    AracKiri.Isaretle(y, o, u, Mathf.Max(s.en, s.derin));
+                });
+                for (int k = 0; k < say; k++)
+                {
+                    int no = liste[bas + k];
+                    var s = sablonlar[no];
+                    s.dolu = true;
+                    Yaz(d[k * 3], s.yakin.name, s.yakin, null);
+                    Yaz(d[k * 3 + 1], s.orta.name, s.orta, null);
+                    var u = d[k * 3 + 2];
+                    if (u != null)
+                    {
+                        s.uzak.SetUVs(2, u.u2, 0, u.n);
+                        s.uzak.SetUVs(3, u.u3, 0, u.n);
+                        AracKiri.Olculdu(no);
+                    }
+                    for (int q = 0; q < 3; q++) { Birak(d[k * 3 + q]); d[k * 3 + q] = null; }
+                }
+            }
+        }
+
+        /// <summary>Yükleme bitti: çözüm tamponları bırakılır (bellek).</summary>
+        public static void TamponlariBirak() { while (tamponlar.TryTake(out _)) { } golgeUcgen = new int[0]; }
 
         /// <summary>Bu nesne hedef şehrin şablonu mu (kökü zemin seviyesinde, duvarların altı yokuş için uzar).</summary>
         public static bool SablonMu(GameObject go) => go != null && sahip.ContainsKey(go);
@@ -857,27 +1030,59 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- sabit çevre
 
-        /// <summary>Sabit çevreyi (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan) verilen kökün altına kurar.</summary>
+        const float CevreBoyu = 16f;      // kare: verideki 8 × 8'lik parçaların dördü tek mesh (çağrı sayısı dörtte bire iner)
+
+        /// <summary>
+        /// Sabit çevreyi (bahçe, bordür, yol çizgisi, rıhtım, köprü, park, meydan) verilen kökün altına kurar. Çözüm iş parçacıklarında,
+        /// demetlerle. Kurulunca açılmış dosya bırakılır (66 MB); şehir yeniden kurulursa yeniden açılır.
+        /// </summary>
         public static void CevreKur(Transform ust)
         {
-            if (!acik || cevre == null || cevreVeri == null) return;
+            if (!acik || cevre == null) return;
+            if (cevreVeri == null) cevreVeri = Acilan(CevreKaynak);
+            if (cevreVeri == null) return;
             var g = new GameObject("Hedef şehir çevresi").transform;
             g.SetParent(ust, false);
-            var altlar = new List<int>();
-            var ana = veri;
-            veri = cevreVeri;
+            var dizin = new Dictionary<Vector2Int, int>();
+            var gruplar = new List<List<CevreParca>>();
+            var yerler_ = new List<Vector2>();
             foreach (var c in cevre)
             {
-                altlar.Clear();
-                var m = MeshOku(c.bas, "HedefCevre", null, altlar, true, c.x, c.y);
-                var ms = Malzemeler(altlar, true);
-                var r = Parca(g, $"Çevre {c.x:0},{c.y:0}", m, ms);
-                r.transform.localPosition = new Vector3(c.x, c.y, 0f);
-                r.shadowCastingMode = ShadowCastingMode.On;
-                r.receiveShadows = true;
-                m.UploadMeshData(true);     // işlemcideki kopya bırakılır (kar kabuğu da eklenmez: kar gölgelendiricide)
+                var k = new Vector2Int(Mathf.FloorToInt(c.x / CevreBoyu), Mathf.FloorToInt(c.y / CevreBoyu));
+                if (!dizin.TryGetValue(k, out int no))
+                {
+                    dizin[k] = no = gruplar.Count;
+                    gruplar.Add(new List<CevreParca>(4));
+                    yerler_.Add(new Vector2((k.x + 0.5f) * CevreBoyu, (k.y + 0.5f) * CevreBoyu));
+                }
+                gruplar[no].Add(c);
             }
-            veri = ana;
+            var altlar = new List<int>();
+            const int Demet = 24;
+            var d = new MeshVeri[Demet];
+            for (int bas = 0; bas < gruplar.Count; bas += Demet)
+            {
+                int say = Mathf.Min(Demet, gruplar.Count - bas), b0 = bas;
+                Parallel.For(0, say, k =>
+                {
+                    var m = d[k] = Kirala();
+                    var yer = yerler_[b0 + k];
+                    foreach (var c in gruplar[b0 + k]) Coz(cevreVeri, c.bas, m, true, c.x, c.y, yer.x, yer.y);
+                });
+                for (int k = 0; k < say; k++)
+                {
+                    altlar.Clear();
+                    var yer = yerler_[bas + k];
+                    var m = Yaz(d[k], "HedefCevre", null, altlar);
+                    Birak(d[k]); d[k] = null;
+                    var r = Parca(g, $"Çevre {yer.x:0},{yer.y:0}", m, Malzemeler(altlar, true));
+                    r.transform.localPosition = new Vector3(yer.x, yer.y, 0f);
+                    r.shadowCastingMode = ShadowCastingMode.On;
+                    r.receiveShadows = true;
+                    m.UploadMeshData(true);     // işlemcideki kopya bırakılır (kar kabuğu da eklenmez: kar gölgelendiricide)
+                }
+            }
+            cevreVeri = null;
         }
     }
 }

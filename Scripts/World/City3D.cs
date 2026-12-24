@@ -2527,18 +2527,19 @@ namespace KuryeTycoon
         // sarı-turuncu-kızıl, kışın soluk kahve.
         static readonly Dictionary<(Material, int), Material> mevsimKopya = new Dictionary<(Material, int), Material>();
         static readonly HashSet<Material> mevsimKopyalari = new HashSet<Material>();
+        static readonly HashSet<Material> mevsimsiz = new HashSet<Material>();   // mevsimle değişmeyenler: adları her parça için yeniden ayrılmasın
         static readonly List<(Material m, string etiket, Color asil, int tohum)> mevsimBoyali = new List<(Material, string, Color, int)>();
         float sehirSonGuncelleme = -99f;
 
         static Material SehirMalzemesi(Material m, int cesit)
         {
-            if (m == null || mevsimKopyalari.Contains(m)) return m;
+            if (m == null || mevsimsiz.Contains(m) || mevsimKopyalari.Contains(m)) return m;
             var adParca = m.name.Split('_');
             // "Pastel_Yaprak_8fbf7a" (Bina Atölyesi): etiket ikinci parça; yaprak mevsimle değişir, çatı ve taş kar tutar
             string etiket = adParca[0] == "Pastel" && adParca.Length > 2 ? adParca[1] : adParca[0];
-            if (etiket.StartsWith("Kir")) return m;
+            if (etiket.StartsWith("Kir")) { mevsimsiz.Add(m); return m; }
             bool bitki = SehirMevsim.Bitki(etiket);
-            if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) return m;
+            if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) { mevsimsiz.Add(m); return m; }
             // u138: birleşik bitki malzemesi (renk köşede) mevsimi ve sonbahar çeşidini gölgelendiricide hesaplar: tek kopya yeter
             bool kose = m.name.Contains("_Kose_");
             int anahtar = bitki && !kose ? cesit : 0;
@@ -3213,6 +3214,7 @@ namespace KuryeTycoon
             foreach (var m in mevsimKopyalari) if (m != null) Destroy(m);
             mevsimKopya.Clear();
             mevsimKopyalari.Clear();
+            mevsimsiz.Clear();
             mevsimBoyali.Clear();
         }
 
