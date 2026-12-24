@@ -27,12 +27,12 @@ static void kavsakPlan(){TREP.resize(KV.size());for(size_t i=0;i<KV.size();i++)T
 /*sığınağın geçit ortasından uca boyu; ic: kavşağa bakan parça kısa*/static bool adaIc(const Gecit&g,int z){return g.uc>=0&&(g.uc==0)==(z<0);}static f adaUc(const Gecit&g,int z){return ZB/2+.1f+(adaIc(g,z)?0.f:2.5f);}
 static bool geciteYakin(int e,f s,f pay){for(auto&g:GC)if(g.e==e&&fabsf(g.s-s)<ZB/2+(g.ada?4.f:0)+pay)return true;return false;}
 // şeridin yol ekseninden uzaklığı: sığınağın yanında dışa açılır
-static f seritKay(int e,f s,f o){if(E[e].s!=2)return o;f a=0;for(auto&g:GC)if(g.e==e&&g.ada){f u=fabsf(g.s-s);a=max(a,1-sstep(4.5f,19.f,u));}return o+(2.42f-o)*a;}
+static f seritKay(int e,f s,f o){if(tramKenar(e))return ulSerit(e,s,o);if(E[e].s!=2)return o;f a=0;for(auto&g:GC)if(g.e==e&&g.ada){f u=fabsf(g.s-s);a=max(a,1-sstep(4.5f,19.f,u));}return o+(2.42f-o)*a;}
 // ---------------------------------------------------------------- otobüs durakları
 static bool durakta(P2 q,f pay){for(auto&d:DR){P2 v=q-d.p;f a=dot(v,d.ile),b=dot(v,d.sag);if(fabsf(a)<10.5f+pay&&b>d.h-3.2f-pay&&b<d.h+(d.camli?d.geri+2.f:1.4f)+pay)return true;}return false;}
 static bool gecitUcunda(P2 q,f pay){for(auto&g:GC){P2 v=q-g.m;if(fabsf(v.x)>12||fabsf(v.z)>12)continue;if(fabsf(dot(v,g.d))<g.b/2+pay&&fabsf(dot(v,perp(g.d)))<g.h+3.2f)return true;}return false;}
 static void durakPlan(){P2 mer={69*M,70*M};struct Ad{f p;Durak d;};vector<Ad> ad;
- for(size_t i=0;i<E.size();i++){auto&e=E[i];if(e.s>2||TKISA.count(i))continue;f h=yariEn(e.s),kw=kaldirimEn(e.s);for(int y=-1;y<2;y+=2){/*y: durağın yanı; akış yönü d·y·SAG*/f a=e.t0+20,b=e.L-e.t1-20;for(f s=a;s<=b;s+=4){if(kopruUstu(e,s,14)||geciteYakin(i,s,12))continue;Durak d;P2 dd;d.e=i;d.y=y;d.s=s;d.p=kenarda(e,s,dd);d.ile=dd*(f)(y*SAG);d.sag=dd*0+perp(dd)*(f)y;d.h=h;if(donelde2(d.p,16))continue;
+ for(size_t i=0;i<E.size();i++){auto&e=E[i];if(e.s>2||TKISA.count(i)||tramKenar(i))continue;f h=yariEn(e.s),kw=kaldirimEn(e.s);for(int y=-1;y<2;y+=2){/*y: durağın yanı; akış yönü d·y·SAG*/f a=e.t0+20,b=e.L-e.t1-20;for(f s=a;s<=b;s+=4){if(kopruUstu(e,s,14)||geciteYakin(i,s,12))continue;Durak d;P2 dd;d.e=i;d.y=y;d.s=s;d.p=kenarda(e,s,dd);d.ile=dd*(f)(y*SAG);d.sag=dd*0+perp(dd)*(f)y;d.h=h;if(donelde2(d.p,16))continue;
     /*18 m kutu boyunca yol düz mü*/P2 d1,d2;kenarda(e,s-9,d1);kenarda(e,s+9,d2);if(dot(d1,d2)<.985f)continue;bool su=false;for(f t:{-9.f,0.f,9.f})if(suda(d.p+dd*t+d.sag*(h+3)))su=true;if(su)continue;
     /*camlı durak: arkasında yer var mı*/d.geri=kw>2?1.05f:1.15f;d.camli=true;for(f t=-4.2f;t<=4.3f;t+=1.4f)for(f v=.4f;v<=d.geri+2.f;v+=.6f){P2 q=d.p+d.ile*t+d.sag*(h+v);if(binada(q,.15f)||asfaltta(q)||ozelde(q)||(otoGirisF&&otoGirisF(q)))d.camli=false;}
     bool yol=false;for(f t=-8;t<=8;t+=2)if(asfaltta(d.p+d.ile*t+d.sag*(h+1.f)))yol=true;if(yol)continue;
