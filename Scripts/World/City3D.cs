@@ -1583,6 +1583,7 @@ namespace KuryeTycoon
                 // u402: tarla, çit, köy, çiftlik, koru hedef şehir verisinden (HedefSehir çevresi ve yerleşimi, HedefOrman)
                 kirParseller.Clear(); koyNoktalari.Clear(); banliyoEvleri.Clear();
                 HedefOrman.Kur(root);
+                ReklamPanolari.Kur(root); BacaDumani.Kur(root);   // yalnız görüntü; veri dosyası yoksa kapalı
                 Bolum(Dil.L("hedef kır"));
                 return;
             }
