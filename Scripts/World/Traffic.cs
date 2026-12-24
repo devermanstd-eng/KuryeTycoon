@@ -233,6 +233,7 @@ namespace KuryeTycoon
             a.t.rotation = rot;
 
             a.prefab = true;
+            if (byHeight) CharacterVisuals.GorunmezkenHesaplama(inst, renderers, Bounds(renderers));      // yaya ekran dışındayken iskeleti hesaplanmaz
             a.anim = inst.GetComponentInChildren<Animator>();
             if (a.anim != null)
             {
@@ -254,11 +255,14 @@ namespace KuryeTycoon
             return b;
         }
 
+        readonly List<Vector2Int> secenekler = new List<Vector2Int>();
+
         /// <summary>Kavşakta sonraki kare: geri dönmez (çıkmaz sokak hariç), çoğunlukla düz devam eder.</summary>
         Vector2Int NextTile(Vector2Int cur, Vector2Int prev)
         {
             var dir = cur - prev;
-            var options = new List<Vector2Int>();
+            var options = secenekler;
+            options.Clear();
             Vector2Int straight = cur + dir;
             bool hasStraight = false;
             foreach (var d in Dirs)

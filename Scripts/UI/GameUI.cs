@@ -76,6 +76,7 @@ namespace KuryeTycoon
 
         void Start()
         {
+            useGUILayout = false;      // OnGUI yalnız girişi okur, GUILayout yok: yerleşim olayı ve ayırdığı bellek gerekmez
             EventManager.Notified -= OnNotified;
             EventManager.Notified += OnNotified;
             primary = CompanyProfile.Primary;
@@ -374,7 +375,8 @@ namespace KuryeTycoon
             if (cam == null || CourierManager.I == null) return null;
             Courier best = null;
             float bestD = float.MaxValue;
-            var stack = new Dictionary<Vector2Int, int>();
+            var stack = kareSayac;
+            stack.Clear();
             foreach (var c in CourierManager.I.Couriers)
             {
                 var key = Vector2Int.RoundToInt(c.Position);

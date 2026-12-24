@@ -23,7 +23,8 @@ namespace KuryeTycoon
     ///  • Fırça filtresi (ana menüdeki FircaFiltre'nin tam ekran kopyası, Resources/Gorsel/FircaEkran.shader) şehir kamerasının
     ///    görüntüsüne, ana menünün toon değerleriyle (şiddet ve açık / kapalı: FircaFiltre ayarı) uygulanır. Maket bulanıklığı
     ///    (tilt-shift) bu stilde kapalı (Diorama.TiltShift): menü sahnelerinde yok.
-    ///  • Yeni doğan nesneler (kuryeler, araçlar, dükkânlar) için tarama 1,5 sn'de bir; işlenmiş malzemeler atlanır.
+    ///  • Yeni doğan nesneler (kuryeler, araçlar, dükkânlar) için tarama 1,5 sn'de bir; işlenmiş malzemeler atlanır. Şehrin on binlerce
+    ///    parçası bu sürenin karelerine bölünür (SehirTara): hepsini tek karede dizi olarak toplamak hem takılma hem ~0,5 MB çöptü.
     ///  • Açık / kapalı: PlayerPrefs "KuryeTycoon.GarajStil" (ayar, kayıt değil; varsayılan açık). Kapanınca bir sonraki açılışta eski
     ///    görünüm (dönüşen malzemeler oturum boyunca GarajToon kalır).
     ///  • u364 (C4-3): yeni şehirde gece kararması (global _GT_Gece = DayNight.Night01; eski şehirde 0) ve oyun başında bir kez tanı
@@ -205,7 +206,8 @@ namespace KuryeTycoon
         void Update()
         {
             taramaSayac -= Time.unscaledDeltaTime;
-            if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : 1.5f; Tara(); }
+            if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : TaramaSuresi; Tara(); }
+            SehirTara();
             olcumSayac -= Time.unscaledDeltaTime;
             if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = 3f; Olc(); }
             // u364: yeni şehirde gece kararması (eski şehirde 0: eskisiyle aynı)
@@ -292,19 +294,76 @@ namespace KuryeTycoon
         }
 
         // ---- dönüştürme
+        const float TaramaSuresi = 1.5f;
+        readonly List<GameObject> kokler = new List<GameObject>();
+        readonly List<Renderer> taramaR = new List<Renderer>();
+        readonly List<Material> yeniMs = new List<Material>();
+        Transform sehirTaranan;
+        int sehirSira;
+        float sehirPay;
+
         void Tara()
         {
-            var rs = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             if (TamBos && CityMap.I != null)
             {
+                var rs = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
                 BosZeminKur();
                 foreach (var r in rs)
                     if (r.enabled && r.gameObject != bosZemin) r.enabled = false;
                 return;
             }
-            List<Material> yeni = null;
-            foreach (var r in rs)
+            // sahnelerin kökleri (bu nesnenin sahnesi: DontDestroyOnLoad); 3D şehrin kökü atlanır, onu SehirTara gezer
+            var sehir = City3D.I != null ? City3D.I.Root : null;
+            KokleriTara(gameObject.scene, sehir);
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
             {
+                var sahne = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                if (sahne != gameObject.scene) KokleriTara(sahne, sehir);
+            }
+        }
+
+        void KokleriTara(UnityEngine.SceneManagement.Scene sahne, Transform sehir)
+        {
+            if (!sahne.isLoaded) return;
+            sahne.GetRootGameObjects(kokler);
+            foreach (var go in kokler) if (go != null) DalTara(go.transform, sehir);
+        }
+
+        void DalTara(Transform t, Transform sehir)
+        {
+            if (t == sehir || !t.gameObject.activeInHierarchy) return;
+            if (sehir == null || !sehir.IsChildOf(t)) { t.GetComponentsInChildren(false, taramaR); Isle(); return; }
+            t.GetComponents(taramaR);
+            Isle();
+            for (int i = 0; i < t.childCount; i++) DalTara(t.GetChild(i), sehir);
+        }
+
+        /// <summary>3D şehrin çocukları: her karede bir dilim, bütünü TaramaSuresi'nde bir kez.</summary>
+        void SehirTara()
+        {
+            var sehir = City3D.I != null ? City3D.I.Root : null;
+            if (sehir != sehirTaranan) { sehirTaranan = sehir; sehirSira = 0; sehirPay = 0f; }
+            if (sehir == null || TamBos || !sehir.gameObject.activeInHierarchy) return;
+            int say = sehir.childCount;
+            if (say == 0) return;
+            sehirPay = Mathf.Min(say, sehirPay + say * Time.unscaledDeltaTime / TaramaSuresi);
+            for (; sehirPay >= 1f; sehirPay -= 1f)
+            {
+                if (sehirSira >= say) sehirSira = 0;
+                var c = sehir.GetChild(sehirSira++);
+                if (c.childCount == 0 && !c.TryGetComponent<Renderer>(out _)) continue;      // nesnesi kurulmamış bina (boş tutucu)
+                if (!c.gameObject.activeSelf) continue;
+                c.GetComponentsInChildren(false, taramaR);
+                Isle();
+            }
+        }
+
+        /// <summary>taramaR'deki parçaların yeni malzemelerini çevirir, konturları çıkarır.</summary>
+        void Isle()
+        {
+            foreach (var r in taramaR)
+            {
+                if (r == null) continue;
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
                 // on binlerce parça 1,5 sn'de bir taranır: dizi ve gölgelendirici adı her seferinde yeniden ayrılmasın
                 r.GetSharedMaterials(taramaMs);
@@ -319,12 +378,12 @@ namespace KuryeTycoon
                 }
                 if (!konturVar) continue;
                 // kontur yuvalarını çıkar; yalnız konturdan oluşan renderer kapanır
-                yeni ??= new List<Material>(taramaMs.Count);
-                yeni.Clear();
-                foreach (var m in taramaMs) if (m == null || !KonturMu(m)) yeni.Add(m);
-                if (yeni.Count == 0) r.enabled = false;
-                else r.sharedMaterials = yeni.ToArray();
+                yeniMs.Clear();
+                foreach (var m in taramaMs) if (m == null || !KonturMu(m)) yeniMs.Add(m);
+                if (yeniMs.Count == 0) r.enabled = false;
+                else r.SetSharedMaterials(yeniMs);
             }
+            taramaR.Clear();
         }
 
         readonly List<Material> taramaMs = new List<Material>(16);
@@ -448,27 +507,31 @@ namespace KuryeTycoon
             catch (System.Exception e) { Debug.LogWarning("GarajStil ölçüm: " + e.Message); olcumYolu = "hata: " + e.Message; }
             Shader.SetGlobalFloat(GtIsikGoster, 0f);
             olcumBekliyor = true;
-            AsyncGPUReadback.Request(olcumRt, 0, TextureFormat.RGBA32, Okundu);
+            AsyncGPUReadback.Request(olcumRt, 0, TextureFormat.RGBA32, okundu ??= Okundu);
         }
+
+        System.Action<AsyncGPUReadbackRequest> okundu;
+        readonly int[] tonSay = new int[256];      // ölçü zaten 8 bit: sıralama yerine kutu sayımı, sonuç birebir aynı
 
         void Okundu(AsyncGPUReadbackRequest istek)
         {
             olcumBekliyor = false;
             if (this == null || istek.hasError) return;
             var veri = istek.GetData<Color32>();
-            var ls = new List<float>(veri.Length);
+            System.Array.Clear(tonSay, 0, tonSay.Length);
+            int gecerli = 0;
             int siyah = 0, renkli = 0;
             for (int i = 0; i < veri.Length; i++)
             {
                 var c = veri[i];
                 if (c.r == 0) { siyah++; continue; }                       // arka plan
                 if (Mathf.Abs(c.r - c.g) > 2 || Mathf.Abs(c.g - c.b) > 2) { renkli++; continue; }   // GarajToon dışı (renkli) pikseller
-                ls.Add(c.r / 255f);
+                tonSay[c.r]++; gecerli++;
             }
             olcumSayisi++;
-            sonPiksel = ls.Count;
+            sonPiksel = gecerli;
             sonSiyah = siyah; sonRenkli = renkli;
-            if (ls.Count < 500)
+            if (gecerli < 500)
             {
                 // şehir görünmüyor (menü, yükleme) ya da ölçüm çizimi boş: ardışık başarısızlıkta yedek eşikler (sabit 0.04–0.084
                 // gündüz ışığında her yüzeyi "aydınlık" kademeye atıyordu: düz render görünümü)
@@ -482,8 +545,12 @@ namespace KuryeTycoon
             basarisiz = 0;
             yedekte = false;
             olcumNeden = "tamam";
-            ls.Sort();
-            float Y(float y) => ls[Mathf.Clamp((int)(ls.Count * y / 100f), 0, ls.Count - 1)];
+            float Y(float y)
+            {
+                int sira = Mathf.Clamp((int)(gecerli * y / 100f), 0, gecerli - 1), ton = 0;
+                for (int top = tonSay[0]; top <= sira && ton < 255; top += tonSay[++ton]) { }
+                return ton / 255f;
+            }
             var yeni = new Vector3(Y(20f), Y(42f), Y(66f));
             // sınırlar birbirine çakışmasın (tek düz ışıkta bile dört kademe ayrı kalsın)
             yeni.y = Mathf.Max(yeni.y, yeni.x + 0.004f);

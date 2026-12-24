@@ -34,6 +34,7 @@ namespace KuryeTycoon
             ayarCache = -2;
             otoCache = -2;
             orijinalAlindi = false;
+            baskaKamera = -99f;
             uygulandi = false;
             lodAlindi = false;
             tiltCache = ssaoCache = -2;
@@ -269,8 +270,28 @@ namespace KuryeTycoon
             if (a == null) return;
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
+            // Bütün ekran gölge sınırının ötesindeyse (gölge orada zaten sıfıra sönmüş) gölge geçişi hiç çalışmaz. Başka kamera da
+            // çiziyorsa (dükkân kartının pencere görüntüsü) mesafe olduğu gibi kalır.
+            if (Camera.allCamerasCount > 1) baskaKamera = Time.unscaledTime;
+            if (Time.unscaledTime - baskaKamera > 1f && EnYakinGorunen(cam) >= golgeUst)
+            {
+                if (a.shadowDistance > 0f) a.shadowDistance = 0f;
+                return;
+            }
             float hedef = Mathf.Clamp(d * 2.2f, 15f, golgeUst);
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
+        }
+
+        static float baskaKamera = -99f;
+
+        /// <summary>Ekranda görünebilecek en yakın noktanın kameraya uzaklığı: alt kenarın ortasından, en yüksek çatı ve tepelerin üstünden geçen düzleme.</summary>
+        static float EnYakinGorunen(Camera cam)
+        {
+            const float Tepe = 8f;       // kare: tepe + en yüksek yapı (−Z yukarı)
+            var kam = cam.transform.position;
+            if (cam.orthographic || -kam.z <= Tepe) return 0f;
+            var yon = cam.ViewportPointToRay(new Vector3(0.5f, 0f, 0f)).direction;
+            return yon.z > 1e-3f ? (-Tepe - kam.z) / yon.z : 0f;
         }
 
         // ---------------------------------------------------------------- kare sınırı (Ayarlar > Harita)
