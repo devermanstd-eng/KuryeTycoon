@@ -55,3 +55,12 @@ Tohum sabit: aynı veri aynı şehri verir. Bina çeşidi eklemek için `uret.cp
 
 - `garaj.h`: `gr_sirket` (şirketin garajı; yeri `uret.cpp` `merkezYaz` ile `hedef_merkez.json`'a yazılır, `CityMap.HQTile` oradan okur), `gr_kosk` (meydandaki kitap köşkü), `gr_kultur` (kiliselerin yerini alan kültür evi).
 - Plandaki `mezarlik` çokgenleri artık çiçek bahçesidir (`uret.cpp` `kir()`: halka ve çapraz yollar, tarhlar, köşk, çardak). Alan adı veri uyumu için değişmedi.
+
+## Yol alanı ve denetim (u412)
+
+- `yolag.h`: şehir çokgenleri + bağlantı yolları + dönel kavşak + dönüş yayları → uzaklık alanı (0,35 m ızgara, mm); kapama 1,8 m (sivri ada yuvarlanır), açma 0,9 m. `asfaltta()` ve `kaldirimda()` bu alanı okur.
+- `yolson.h` (trafik ağı kurulduktan sonra): `yolAlanSon` köşe açar ve kopuk yolu birleştirir, `bordurCiz` sınırı izler, `cizgiKirp` asfalt dışına taşan boyayı keser, `esyaDuzelt` bordüre basan direği / aracı kaydırır, `yolUcgenle` + `yolYaz` → `hedef_yol.bytes` (oyunda `OrganikSehir3D.HedefYollar`).
+- Boya katmanları: yama 9,4 cm, renkli şerit 9,95, beyaz 10,5, sarı 11. Yeni boya `YB2`'de olsun; asfalt 8,4 cm.
+- `denet.h` her üretimde yazar: `YOL DENETİMİ` (oyunun çizdiği yüzeyler 0,5 m ızgarada üst üste: gömülen, havada kalan, titreyen alan) ve `KAVŞAK DENETİMİ`. `DENET=1` en kötü yerleri `@gomuk @hava @titre @cizgi @ust` satırlarıyla, `YERLER=1` `@kaldirimsiz @tasanyay @kopuk` ile döker; `DENET=0` yüzey denetimini atlar.
+- `GOR=liste.txt`: art arda önizleme, satır başına `dosya.ppm x z uzaklık eğim yarıçap`. Önizleme oyunun C# yüzeylerini çizer (`csOturt` = `HedefSehir.AraziyeOturt`; biri değişirse öbürü de değişmeli).
+- Zemine yatan her katman `araziBol`'da 6,5 mm payla bölünür. Pay yükselirse alttaki katman üsttekinin içinden çıkar (üst geçit rampasındaki toprak lekeleri buydu).

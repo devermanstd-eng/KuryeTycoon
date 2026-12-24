@@ -176,7 +176,8 @@ namespace KuryeTycoon
         }
 
         /// <summary>Dünya z ofseti (−Z yukarı): tepelerde eksi, nehir yatağında (su altında) artı.</summary>
-        public static float Z(float x, float y) => NehirYatak(x, y) * NehirDerinlik - Tepe(x, y) - SehirTepe(x, y);
+        public static float Z(float x, float y) => HedefSehir.Acik ? -HedefSehir.Yukseklik(x, y)      // u412: tek yüzey; nehir maskeyle kesik, kare yatağı kıyıdaki yolun altını boşaltmasın
+            : NehirYatak(x, y) * NehirDerinlik - Tepe(x, y) - SehirTepe(x, y);
         public static float Z(Vector2 p) => Z(p.x, p.y);
     }
 }

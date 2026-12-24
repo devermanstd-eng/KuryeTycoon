@@ -25,7 +25,7 @@ namespace KuryeTycoon
     public static class HedefSehir
     {
         public const string Anahtar = "KuryeTycoon.HedefSehir";
-        const string Kaynak = "YeniSehir/hedef_sehir", CevreKaynak = "YeniSehir/hedef_cevre", YakinKaynak = "YeniSehir/hedef_yakin";
+        const string Kaynak = "YeniSehir/hedef_sehir", CevreKaynak = "YeniSehir/hedef_cevre", YakinKaynak = "YeniSehir/hedef_yakin", YolKaynak = "YeniSehir/hedef_yol";
         const string GolgelendiriciAdi = "KuryeTycoon/HedefToon";
         const float Cozunurluk = 0.005f;      // konum birimi: 5 mm
         const float KareMetre = 14f;
@@ -94,7 +94,7 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi()
         {
-            acik = false; veri = null; cevreVeri = null; yakinVeri = null; yukseklik = null; sablonlar = null; yerler = null; cevre = null; kok = null; golgelendirici = null;
+            acik = false; yollar = null; veri = null; cevreVeri = null; yakinVeri = null; yukseklik = null; sablonlar = null; yerler = null; cevre = null; kok = null; golgelendirici = null;
             malzemeler = null; cevreMalzemeler = null;
             sahip.Clear(); zeminler.Clear();
         }
@@ -224,11 +224,53 @@ namespace KuryeTycoon
                 if (p != veri.Length) throw new Exception("çevre boyu");
             }
             finally { veri = ana; }
+            YolOku();
             yukseklik = yz;
             nehir = nm;
             doneller = dn;
             sablonlar = s; yerler = y; cevre = c; kirAgaclari = o;
             Debug.Log($"Kurye Tycoon · hedef şehir verisi: {s.Length} şablon, {y.Length} yerleşim, {c.Length} çevre parçası, {o.Length} kır ağacı");
+        }
+
+        // ---------------------------------------------------------------- yol yüzeyleri (u412)
+
+        /// <summary>Üretilmiş yol yüzeyi: kare biriminde köşeler ve üçgenler (düz; araziye <see cref="AraziyeOturt"/> oturtur).</summary>
+        public class YolYuzeyi { public Vector2[] v; public int[] t; }
+        /// <summary>Yüzey sırası (Tools/HedefSehir~/yolson.h > YKM).</summary>
+        public const int YolKaldirim = 0, YolAsfalt = 1, YolKupTas = 2, YolBanket = 3, YolCakil = 4, YolKirCizgi = 5, YolKirAsfalt = 6;
+        static YolYuzeyi[] yollar;
+
+        /// <summary>Şehir ve kır yolları hedef_yol.bytes'tan çizilir mi (bordür ve boya aynı alandan çıkar; dosya yoksa eski çokgenler).</summary>
+        public static bool YolVar => acik && yollar != null;
+        public static YolYuzeyi Yol(int i) => yollar[i];
+
+        static void YolOku()
+        {
+            yollar = null;
+            var d = Ac(YolKaynak);
+            if (d == null) return;
+            var ana = veri;
+            veri = d;
+            try
+            {
+                if (d.Length < 8 || d[0] != 'H' || d[1] != 'D' || d[2] != 'R' || d[3] != '1') throw new Exception("yol imzası");
+                int p = 4;
+                var r = new YolYuzeyi[I32(ref p)];
+                for (int i = 0; i < r.Length; i++)
+                {
+                    var y = new YolYuzeyi { v = new Vector2[I32(ref p)] };
+                    for (int k = 0; k < y.v.Length; k++) y.v[k].x = F32(ref p);
+                    for (int k = 0; k < y.v.Length; k++) y.v[k].y = F32(ref p);
+                    y.t = new int[I32(ref p)];
+                    Buffer.BlockCopy(d, p, y.t, 0, y.t.Length * 4);
+                    p += y.t.Length * 4;
+                    r[i] = y;
+                }
+                if (p != d.Length || r.Length <= YolKirAsfalt) throw new Exception("yol boyu");
+                yollar = r;
+            }
+            catch (Exception e) { Debug.LogWarning("Kurye Tycoon · hedef şehir: yol yüzeyleri okunamadı (" + e.Message + "). Yollar oyun.json çokgenlerinden çizilir."); }
+            finally { veri = ana; }
         }
 
         /// <summary>
@@ -344,22 +386,46 @@ namespace KuryeTycoon
             t.Clear(); t.AddRange(yt);
         }
 
-        // Üçgen araziden 1 cm'den az ayrılıyorsa bölmeye gerek yok
+        // Üçgen araziden 4 mm'den az ayrılıyorsa bölmeye gerek yok. u412: tam fark. Üçgen de arazi de parça parça düz olduğundan en büyük
+        // fark ya kenarın ızgara çizgisini kestiği yerde ya da üçgenin içindeki ızgara düğümündedir (eskiden 10 noktaya bakılıyordu).
         static bool Duzgun(Vector3 p0, Vector3 p1, Vector3 p2)
         {
-            float uzun = Mathf.Max((p0 - p1).sqrMagnitude, Mathf.Max((p1 - p2).sqrMagnitude, (p2 - p0).sqrMagnitude));
-            if (uzun < 0.003f) return true;
-            if (uzun > 4f) return false;
-            const float Pay = 0.0006f;
+            float x0 = Mathf.Min(p0.x, Mathf.Min(p1.x, p2.x)), x1 = Mathf.Max(p0.x, Mathf.Max(p1.x, p2.x));
+            float y0 = Mathf.Min(p0.y, Mathf.Min(p1.y, p2.y)), y1 = Mathf.Max(p0.y, Mathf.Max(p1.y, p2.y));
+            if (Mathf.Max(x1 - x0, y1 - y0) > 1.5f) return false;
+            const float Pay = 0.0003f;
             float h0 = Yukseklik(p0.x, p0.y), h1 = Yukseklik(p1.x, p1.y), h2 = Yukseklik(p2.x, p2.y);
-            bool Tut(float a, float b, float c)
+            if (!KenarTut(p0, p1, h0, h1, Pay) || !KenarTut(p1, p2, h1, h2, Pay) || !KenarTut(p2, p0, h2, h0, Pay)) return false;
+            float d = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+            if (Mathf.Abs(d) < 1e-9f) return true;
+            int j1 = Mathf.FloorToInt((y1 - yY0) / yAdim), i1 = Mathf.FloorToInt((x1 - yX0) / yAdim);
+            for (int j = Mathf.CeilToInt((y0 - yY0) / yAdim); j <= j1; j++)
+                for (int i = Mathf.CeilToInt((x0 - yX0) / yAdim); i <= i1; i++)
+                {
+                    float x = yX0 + i * yAdim, y = yY0 + j * yAdim;
+                    float a = ((x - p0.x) * (p2.y - p0.y) - (y - p0.y) * (p2.x - p0.x)) / d, b = ((p1.x - p0.x) * (y - p0.y) - (p1.y - p0.y) * (x - p0.x)) / d;
+                    if (a < 0f || b < 0f || a + b > 1f) continue;
+                    if (Mathf.Abs(Yukseklik(x, y) - (h0 + (h1 - h0) * a + (h2 - h0) * b)) > Pay) return false;
+                }
+            return true;
+        }
+
+        /// <summary>Kenarın ızgarayı (yatay, düşey, köşegen) kestiği her noktada arazi farkı pay içinde mi.</summary>
+        static bool KenarTut(Vector3 u, Vector3 v, float hu, float hv, float pay)
+        {
+            for (int e = 0; e < 3; e++)
             {
-                var p = p0 * a + p1 * b + p2 * c;
-                return Mathf.Abs(Yukseklik(p.x, p.y) - (h0 * a + h1 * b + h2 * c)) < Pay;
+                float s = e == 0 ? (u.x - yX0) / yAdim : e == 1 ? (u.y - yY0) / yAdim : (u.x - yX0 + u.y - yY0) / yAdim;
+                float t = e == 0 ? (v.x - yX0) / yAdim : e == 1 ? (v.y - yY0) / yAdim : (v.x - yX0 + v.y - yY0) / yAdim;
+                if (Mathf.Abs(t - s) < 1e-5f) continue;
+                int son = Mathf.FloorToInt(Mathf.Max(s, t));
+                for (int n = Mathf.CeilToInt(Mathf.Min(s, t)); n <= son; n++)
+                {
+                    float w = (n - s) / (t - s);
+                    if (Mathf.Abs(Yukseklik(u.x + (v.x - u.x) * w, u.y + (v.y - u.y) * w) - (hu + (hv - hu) * w)) > pay) return false;
+                }
             }
-            return Tut(0.5f, 0.5f, 0f) && Tut(0f, 0.5f, 0.5f) && Tut(0.5f, 0f, 0.5f) && Tut(0.334f, 0.333f, 0.333f) &&
-                   Tut(0.75f, 0.25f, 0f) && Tut(0.25f, 0.75f, 0f) && Tut(0f, 0.75f, 0.25f) && Tut(0f, 0.25f, 0.75f) &&
-                   Tut(0.75f, 0f, 0.25f) && Tut(0.25f, 0f, 0.75f);
+            return true;
         }
 
         // Dışbükey çokgenin a·x + b·y >= c tarafı

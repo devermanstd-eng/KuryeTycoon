@@ -215,7 +215,8 @@ namespace KuryeTycoon
             // Şehir dışı yollar (plan kırsalı veriyorsa): banket + asfalt (ana / ikincil) ya da çakıl (köy yolu)
             var banket = new MeshKurucu();
             var cakil = new MeshKurucu();
-            foreach (var c in SehirPlani.KirYollari)
+            var kirYollari = HedefSehir.YolVar ? new SehirPlani.Cizgi[0] : SehirPlani.KirYollari;     // u412: hedef şehirde kır yolları da hedef_yol.bytes'tan
+            foreach (var c in kirYollari)
             {
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
@@ -224,7 +225,7 @@ namespace KuryeTycoon
                 if (sinif == SehirPlani.Ana || sinif == SehirPlani.Cadde) Serit(asf, c, g * 0.5f, ZAsfalt);
                 else Serit(cakil, c, g * 0.5f, ZAsfalt + 0.0005f);
             }
-            foreach (var c in SehirPlani.KirYollari)
+            foreach (var c in kirYollari)
             {
                 if (c == null || c.Sayi < 2) continue;
                 if (c.Sinif == SehirPlani.Ana) YanCizgi(cizgi, c, 0f, 0.007f, ZCizgi, true);      // ana yol: kesik orta çizgi
@@ -248,9 +249,9 @@ namespace KuryeTycoon
             var korkuluk = yv.korkuluk; var derz = yv.derz; var izgaraM = yv.izgaraM; var rogar = yv.rogar; var yama = yv.yama;
             var banket = yv.banket; var cakil = yv.cakil;
             City3D.Bolum(Dil.L("yol ağı: veri"));
-            sonuc.Add(Nesne(Dil.L("Kaldırımlar (organik)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
-            sonuc.Add(Nesne(Dil.L("Bordürler (organik)"), parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
-            sonuc.Add(Nesne(Dil.L("Yollar (organik)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
+            if (kal.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kaldırımlar (organik)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
+            if (bordur.v.Count > 0) sonuc.Add(Nesne(Dil.L("Bordürler (organik)"), parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
+            if (asf.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yollar (organik)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
             if (cizgi.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri (organik)"), parent, cizgi, Malzeme("OrganikCizgi", CizgiRenk)));
             if (sari.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri sarı (organik)"), parent, sari, Malzeme("OrganikSariCizgi", SariRenk)));
             if (ara.v.Count > 0) sonuc.Add(Nesne(Dil.L("Ara sokaklar (organik)"), parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));
