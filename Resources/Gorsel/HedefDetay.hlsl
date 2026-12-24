@@ -60,26 +60,27 @@ float3 HD_Karo(float3 c, float x, float y, float en, float boy, float derz, floa
     return lerp(kc, c * float3(0.66, 0.63, 0.70), d);
 }
 
-// Yaprak dokusu: her hücrede eğik bir yaprak; koyu dip, açık uç, ince orta damar. x, y: yüzeye yatık metre, L: hücre
+// Yaprak dokusu: her hücrede eğik bir yaprak; koyu dip, açık uç, ince orta damar. x, y: yüzeye yatık metre, L: hücre.
+// İkinci kat birinciye göre 37° dönüktür ve yapraklar hücre içinde iki yönde kayar: küçük yapraklı taçta örgü / halı gibi yinelenmez.
 float HD_Yaprak(float x, float y, float L, int s, float mpp)
 {
-    float k = 0.80;                                         // yaprakların arasındaki koyu boşluk
+    float k = 0.86;                                         // yaprakların arasındaki koyu boşluk
     float w = max(mpp / L, 0.02);
     for (int i = 0; i < 2; i++)
     {
-        float xx = x / L + (float)i * 0.5;
-        float yy = y / L + (float)i * 0.37;
+        float xx = (i == 0 ? x : x * 0.799 + y * 0.602) / L + (float)i * 0.5;
+        float yy = (i == 0 ? y : y * 0.799 - x * 0.602) / L + (float)i * 0.37;
         float X = floor(xx);
         float Y = floor(yy);
         float h = HS_K((int)X, (int)Y, s + i * 7);
         float a = h * 6.2832;
-        float dx = xx - X - 0.5 + (HS_K((int)X, (int)Y, s + 20 + i) - 0.5) * 0.25;
-        float dy = yy - Y - 0.5;
+        float dx = xx - X - 0.5 + (HS_K((int)X, (int)Y, s + 20 + i) - 0.5) * 0.34;
+        float dy = yy - Y - 0.5 + (HS_K((int)Y, (int)X, s + 30 + i) - 0.5) * 0.34;
         float u = dx * cos(a) + dy * sin(a);
         float v = dy * cos(a) - dx * sin(a);
         float en = 0.24 * saturate(1.0 - u * u * 4.6);      // iki ucu sivri
         float m = smoothstep(-w, w, en - abs(v)) * step(0.03, en);
-        float ton = 0.90 + 0.20 * HS_K((int)Y, (int)X, s + 40 + i) + 0.22 * u - 0.07 * smoothstep(w * 1.5, 0.0, abs(v));
+        float ton = 0.93 + 0.14 * HS_K((int)Y, (int)X, s + 40 + i) + 0.16 * u - 0.05 * smoothstep(w * 1.5, 0.0, abs(v));
         k = lerp(k, ton, m);
     }
     return k;
@@ -242,8 +243,8 @@ float3 HD_Yuzey(int t, float3 c, float3 p, float3 N, float2 uv, int sd, float mp
             float a = an.x > max(an.y, an.z) ? p.z : p.x;
             float b = an.y > max(an.x, an.z) ? p.z : p.y;
             float y1 = 0.90 + 0.20 * HS_N3(p * 6.5);
-            float yk = saturate((0.034 - mpp) / 0.012);
-            HS_DAL if (yk > 0.0) y1 *= lerp(1.0, HD_Yaprak(a, b, 0.115, 61, mpp) * 1.06, yk);
+            float yk = saturate((0.048 - mpp) / 0.016);
+            HS_DAL if (yk > 0.0) y1 *= lerp(1.0, HD_Yaprak(a, b, 0.17, 61, mpp) * 1.04, yk);
             c *= lerp(1.0, y1, pay);
         }
         return c;
