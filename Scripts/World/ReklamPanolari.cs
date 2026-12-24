@@ -90,7 +90,7 @@ namespace KuryeTycoon
         }
 
         static readonly int IcerikId = Shader.PropertyToID("_PanoIcerik"), BilgiId = Shader.PropertyToID("_PanoBilgi"), OlcuId = Shader.PropertyToID("_PanoOlcu"),
-                            ZamanId = Shader.PropertyToID("_ReklamZaman"), DilimId = Shader.PropertyToID("_ReklamDilim"), AtlasId = Shader.PropertyToID("_ReklamAtlas");
+                            ZamanId = Shader.PropertyToID("_ReklamZaman"), AtlasId = Shader.PropertyToID("_ReklamAtlas");
 
         // tür başına ilgi katsayısı (sıra: ReklamTuru)
         static readonly float[] IlgiKat = { 0.8f, 0.9f, 1f, 1.6f, 1.4f, 1.5f, 0.9f, 1.1f };
@@ -108,7 +108,7 @@ namespace KuryeTycoon
         Material malzeme;
         Mesh yuz;
         float zaman, denetim;
-        int afisImza, dagitimImza;
+        int afisImza, dagitimImza, yazilanSurum;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi() { ben = null; ham = null; okundu = false; }
@@ -150,9 +150,17 @@ namespace KuryeTycoon
                     Resources.UnloadAsset(ta);
                 }
             }
-            if (ham == null || ham.Length == 0) return;
+            if (ham == null || ham.Length == 0)
+            {
+                Debug.LogWarning("Kurye Tycoon · reklam panoları kapalı: hedef_reklam.bytes yok ya da bozuk; pano yüzleri boş kalır.");
+                return;
+            }
             var sh = Shader.Find(GolgelendiriciAdi);
-            if (sh == null || !sh.isSupported) return;
+            if (sh == null || !sh.isSupported)
+            {
+                Debug.LogWarning("Kurye Tycoon · reklam panoları kapalı: " + GolgelendiriciAdi + (sh == null ? " bulunamadı" : " bu ekran kartında derlenmedi") + "; pano yüzleri boş kalır.");
+                return;
+            }
             var go = new GameObject("Reklam panoları");
             go.transform.SetParent(ust, false);
             go.AddComponent<ReklamPanolari>().Hazirla(sh);
@@ -194,7 +202,11 @@ namespace KuryeTycoon
         void Hazirla(Shader sh)
         {
             ben = this;
-            malzeme = new Material(sh) { name = "Reklam panosu", enableInstancing = true };   // dil:yok
+            // Malzeme dosyası, toplu çizim çeşidinin oyun paketinden atılmaması için (Resources/Gorsel/ReklamPano_derleme.mat)
+            var kalip = Resources.Load<Material>("Gorsel/ReklamPano_derleme");   // dil:yok
+            malzeme = kalip != null && kalip.shader == sh ? new Material(kalip) : new Material(sh);
+            malzeme.name = "Reklam panosu";   // dil:yok
+            malzeme.enableInstancing = true;
             YuzKur();
             DukkanlariSec();
             var map = CityMap.I;
@@ -213,7 +225,7 @@ namespace KuryeTycoon
                 };
                 p.semt = CityMap.RegionOf(p.kare);
                 p.ilgi = Mathf.Clamp01(Mathf.Sqrt(p.en * p.boy) / 10f * IlgiKat[h.tur]);
-                p.gizli = h.tx >= 0 && (p.tur == ReklamTuru.BinaDuvari || p.tur == ReklamTuru.CatiUstu) && DukkanYeri(map, p.kare, x, y);
+                p.gizli = (p.tur == ReklamTuru.BinaDuvari || p.tur == ReklamTuru.CatiUstu) && GovdeYok(x, y);
                 Dagit(p);
                 panolar[i] = p;
                 if (p.gizli) continue;
@@ -229,15 +241,15 @@ namespace KuryeTycoon
             }
             foreach (var b in bolgeler) Bitir(b);
             atlas = gameObject.AddComponent<ReklamAtlasi>();
-            malzeme.SetVectorArray(DilimId, ReklamAtlasi.Dilimler());
         }
 
-        /// <summary>Hedef şehrin bu karedeki binası yerine dükkân ya da merkez ofis kurulmuş mu (City3D.HedefYerlestir atlar): duvarı yok.</summary>
-        static bool DukkanYeri(CityMap map, Vector2Int kare, float x, float y)
+        /// <summary>
+        /// Panonun gövdesi binasıyla birlikte konmadı (yerine dükkân ya da merkez ofis geldi). u422: eskiden yakındaki herhangi bir dükkân
+        /// yüzü gizliyordu; gövde yerinde durduğu için pano boş görünüyordu.
+        /// </summary>
+        static bool GovdeYok(float x, float y)
         {
-            bool Yakin(Vector2Int t) => t == kare || (new Vector2(t.x - x, t.y - y)).sqrMagnitude < 0.6f;
-            if (Yakin(map.HQTile)) return true;
-            foreach (var s in map.Shops) if (s != null && Yakin(s.tile)) return true;
+            foreach (var k in City3D.KonmayanPanolar) if ((k - new Vector2(x, y)).sqrMagnitude < 0.12f * 0.12f) return true;
             return false;
         }
 
@@ -391,6 +403,7 @@ namespace KuryeTycoon
                     d = d * 31 + (RakipVar(i) ? 1 : 0);
                 }
             }
+            atlas.Yokla();
             if (a != afisImza || atlas.YenilemeGerek)
             {
                 afisImza = a;
@@ -399,6 +412,27 @@ namespace KuryeTycoon
             else if (d == dagitimImza) return;
             dagitimImza = d;
             HepsiKirli();                // afiş yenilendiyse dükkân gözleri de değişmiş olabilir
+        }
+
+        /// <summary>Atlas her yayınlandığında bir satır: kaç yüz var, kaçının bütün afişleri çizili, kaçı boş. Boş 0 olmalı.</summary>
+        void DolulukYaz()
+        {
+            int gizli = 0, dolu = 0, bos = 0, kiralik = 0;
+            foreach (var p in panolar)
+            {
+                if (p.gizli) { gizli++; continue; }
+                int bicim = (int)ReklamAtlasi.BicimSec(p.en / p.boy);
+                bool tam = p.dizi != null;
+                for (int k = 0; k < p.icerik.Length; k++)
+                {
+                    int g = Goz(p.icerik[k], p.no + k);
+                    if (!atlas.Dolu(bicim, g)) tam = false;
+                    if (k == 0 && g == ReklamAtlasi.Kiralik) kiralik++;
+                }
+                if (tam) dolu++; else bos++;
+            }
+            string s = $"Kurye Tycoon · reklam panoları: {panolar.Length} yüz, dolu {dolu}, boş {bos}, binası kurulmayan {gizli}; kiralık afişi gösteren {kiralik}, yedek çizilen afiş {atlas.YedekSay}, deneme {atlas.Deneme}";
+            if (bos > 0) Debug.LogWarning(s); else Debug.Log(s);
         }
 
         void HepsiKirli()
@@ -435,6 +469,7 @@ namespace KuryeTycoon
             denetim -= Time.unscaledDeltaTime;
             if (denetim <= 0f) { denetim = 1f; Denetle(); }
             if (!atlas.Hazir) return;                            // ilk çizim birkaç kare sürer
+            if (yazilanSurum != atlas.Surum) { yazilanSurum = atlas.Surum; HepsiKirli(); DolulukYaz(); }
             var saat = GameClock.I;
             if (saat != null && !saat.Paused && !saat.EventPause)
                 zaman = Mathf.Repeat(zaman + Mathf.Min(Time.deltaTime, 0.1f), Sure * SiraSayisi * 64f);   // tam tur: başa dönerken sıçramaz

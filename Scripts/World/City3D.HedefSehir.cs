@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KuryeTycoon
@@ -63,15 +64,24 @@ namespace KuryeTycoon
         /// <summary>Kurulan hedef yapının zeminden ek yüksekliği (kare); AddPrefabIc okur.</summary>
         float hedefEk;
 
+        /// <summary>Binasıyla birlikte konmayan duvar ve çatı panoları (kare; ReklamPanolari yüzünü de çizmez).</summary>
+        internal static readonly List<Vector2> KonmayanPanolar = new List<Vector2>();
+
         void HedefYerlestir(bool[] dolu)
         {
             int konan = 0, atlanan = 0;
+            KonmayanPanolar.Clear();
             foreach (var y in HedefSehir.Yerler)
             {
                 bool dukkan = false;
                 if (y.arsa0 >= 0)
                     for (int j = y.arsa0; j <= y.arsa1 && j < dolu.Length; j++) if (dolu[j]) { dukkan = true; break; }
-                if (dukkan) { atlanan++; continue; }
+                if (dukkan)
+                {
+                    atlanan++;
+                    if (HedefSehir.SablonBilgisi(y.sablon).ad.StartsWith("e_rk_", System.StringComparison.Ordinal)) KonmayanPanolar.Add(new Vector2(y.x, y.y));
+                    continue;
+                }
                 var s = HedefSehir.Al(y.sablon);
                 if (s == null) continue;
                 // tx −1: kırdaki yapı (köy, çiftlik), merkez ofisin karesine bağlı (kilitli semt gibi solmaz)

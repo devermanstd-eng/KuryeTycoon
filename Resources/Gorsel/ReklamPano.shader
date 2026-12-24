@@ -17,8 +17,20 @@ Shader "KuryeTycoon/ReklamPano"
         float _ReklamZaman;
     CBUFFER_END
 
-    #define GOZ 32                          // ReklamAtlasi.Goz
-    float4 _ReklamDilim[GOZ * 3];           // [biçim * GOZ + göz] = u0, v0, en, boy
+    // Atlas düzeni: ReklamAtlasi.cs'teki Boy, Pay, GozEn, GozBoy, Satirda, IlkY ile aynı olmalı. u422: eskiden malzemeye bir kez yazılan
+    // bir diziden okunuyordu; malzeme yeniden kurulursa dizi silinir ve bütün panolar atlasın boş köşesini gösterir.
+    #define ATLAS_BOY 2048.0
+    #define ATLAS_PAY 2.5
+
+    float4 Dilim(float bicim, float goz)    // u0, v0, en, boy (v aşağıdan yukarı)
+    {
+        uint g = (uint)(goz + 0.5);
+        float2 olcu = bicim < 0.5 ? float2(256.0, 128.0) : bicim < 1.5 ? float2(170.0, 256.0) : float2(512.0, 64.0);
+        uint satirda = bicim < 0.5 ? 8u : bicim < 1.5 ? 12u : 4u;
+        float ilk = bicim < 0.5 ? 0.0 : bicim < 1.5 ? 512.0 : 1280.0;
+        float x = (float)(g % satirda) * olcu.x, y = ilk + (float)(g / satirda) * olcu.y;
+        return float4(x + ATLAS_PAY, ATLAS_BOY - (y + olcu.y - ATLAS_PAY), olcu - 2.0 * ATLAS_PAY) / ATLAS_BOY;
+    }
 
     UNITY_INSTANCING_BUFFER_START(PanoKopya)
         UNITY_DEFINE_INSTANCED_PROP(float4, _PanoIcerik)    // sıradaki dört reklamın gözü
@@ -75,11 +87,6 @@ Shader "KuryeTycoon/ReklamPano"
                 nointerpolation float oran : TEXCOORD6;         // panonun en / boyu
                 UNITY_VERTEX_OUTPUT_STEREO
             };
-
-            float4 Dilim(float bicim, float goz)
-            {
-                return _ReklamDilim[(int)(bicim * GOZ + goz + 0.5)];
-            }
 
             Varyings vert(Attributes v)
             {
